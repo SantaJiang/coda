@@ -1,4 +1,5 @@
 import { For, Show, createSignal } from "solid-js"
+import { Icon } from "./Icon"
 import { isTerminalRunning } from "../lib/api"
 import type { TerminalInfo } from "../lib/terminal-contracts"
 import { terminalStatusLabel, type Terminals } from "../lib/terminals"
@@ -73,13 +74,13 @@ export function TerminalDock(props: { terminals: Terminals }) {
                 const title = () => t.title?.(info) ?? terminalGoalTitle(info.command)
                 return <div class="terminal-card-row" role="listitem">
                   <button type="button" class="terminal-card-open" title={info.command} onClick={() => { t.open(info.id); setTray(false) }}>
-                    <span class="terminal-card-glyph" aria-hidden="true">&gt;_</span>
+                    <Icon name="terminal" class="terminal-card-glyph" />
                     <span class="terminal-card-title">{title()}</span>
                     <span class="terminal-small-status">{terminalStatusLabel(info)}</span>
                     <span class="terminal-card-time">{ranFor(info, t.now())}</span>
                   </button>
                   <Show when={isTerminalRunning(info)}>
-                    <button type="button" class="terminal-card-kill" aria-label={`停止 ${title()}`} title="停止任务" onClick={() => void t.action(info.id, "cancel")}>×</button>
+                    <button type="button" class="terminal-card-kill" aria-label={`停止 ${title()}`} title="停止任务" onClick={() => void t.action(info.id, "cancel")}><Icon name="times" size={12} /></button>
                   </Show>
                 </div>
               }}</For>

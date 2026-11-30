@@ -46,13 +46,14 @@ export function Composer() {
   }
 
   const hasDraft = () => !!runtime.composer().trim() || runtime.attachments().length > 0
+  const showsStop = () => runtime.busy() && !hasDraft()
 
   const canSend = () =>
     !!projects.selectedProject() &&
     !projects.selectedProject()?.missing &&
     !runtime.blocked() &&
     !runtime.stopping() &&
-    ((runtime.busy() && !hasDraft()) ||
+    (showsStop() ||
       (!runtime.attachmentsLoading() && !attachmentError() && hasDraft()))
 
   // The send key is configurable; surface the active one beside the button.
@@ -305,16 +306,17 @@ export function Composer() {
         </Show>
         <button
           type="button"
-          class="send-btn"
-          classList={{ stop: runtime.busy() && !hasDraft() }}
+          class="send-btn composer-send-btn"
+          classList={{ stop: showsStop() }}
           disabled={!canSend()}
           // Keeps focus in the textarea: WebView2 focuses the button on mousedown.
           onMouseDown={(event) => {
             if (event.button === 0) event.preventDefault()
           }}
-          onClick={() => (runtime.busy() && !hasDraft() ? void runtime.abort() : submit())}
+          onClick={() => (showsStop() ? void runtime.abort() : submit())}
         >
-          {runtime.busy() && !hasDraft() ? "停止" : "发送"}
+          <Icon name={showsStop() ? "stop" : "send"} size={14} />
+          <span>{showsStop() ? "停止" : "发送"}</span>
         </button>
       </div>
     </div>

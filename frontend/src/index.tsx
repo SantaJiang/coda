@@ -1,6 +1,7 @@
 /* @refresh reload */
 import { render } from "solid-js/web"
 import "virtual:uno.css"
+import "./styles/icons.css"
 import "./styles/global.css"
 import { applyWindowChromeAttr, revealMainWindow } from "./lib/platform"
 import { hydrateShared } from "./lib/shared"

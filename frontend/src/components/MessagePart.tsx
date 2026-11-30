@@ -94,7 +94,7 @@ function MessageMeta(props: {
     <div class="msg-meta" classList={{ "is-assistant": props.relative }}>
       <span class="msg-meta-info" title={props.relative ? detail() : undefined}>{info()}</span>
       <button type="button" class="msg-meta-copy" aria-label="复制" title="复制" onClick={(event) => void copy(event)}>
-        <Icon name="copy" />
+        <Icon name="copy" size={14} />
       </button>
       <Show when={props.onRollback}>
         {(rollback) => (
@@ -108,7 +108,7 @@ function MessageMeta(props: {
               rollback()()
             }}
           >
-            <Icon name="undo" />
+            <Icon name="undo" size={14} />
           </button>
         )}
       </Show>

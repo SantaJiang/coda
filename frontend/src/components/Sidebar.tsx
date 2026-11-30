@@ -8,49 +8,11 @@ import { type SessionDot } from "../lib/session-status"
 import { useChrome, useProjects, useRuntime } from "../store/app"
 import type { Project, Session } from "../lib/types"
 import { ChromeDrag } from "./WindowChrome"
+import { Icon } from "./Icon"
 
 const COLLAPSE_MS = 200
 const COLLAPSE_EASE = "cubic-bezier(0.16, 1, 0.3, 1)"
 const SESSION_PREVIEW_COUNT = 5
-
-// Draw at the rendered size: half-pixel centers keep 1px strokes aligned
-// with the pixel grid instead of scaling 24px geometry down to 16px.
-const SIDEBAR_ICON_PATHS = {
-  plus: "M8.5 3.5v10M3.5 8.5h10",
-  chevron: "M6 4.25 10.25 8.5 6 12.75",
-  compose: "M7.5 3.5H5a2.5 2.5 0 0 0-2.5 2.5v5a2.5 2.5 0 0 0 2.5 2.5h6a2.5 2.5 0 0 0 2.5-2.5V8.5",
-  folder: "M2.5 6.5v-2a1 1 0 0 1 1-1H6l1.5 2h5a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1v-6h11",
-  "folder-open": "M2.5 11.5v-7a1 1 0 0 1 1-1H6l1.5 2h5a1 1 0 0 1 1 1M3.5 13.5h8.25a1 1 0 0 0 .95-.68l1.65-5A1 1 0 0 0 13.4 6.5H5.75a1 1 0 0 0-.95.68l-2.25 5a1 1 0 0 0 .95 1.32Z",
-  home: "m2 7 6-5 6 5M3.5 6v7.5h9V6M6.5 13.5v-5h3v5",
-  warning: "m7.13 2.5-6 10.5a1 1 0 0 0 .87 1.5h12a1 1 0 0 0 .87-1.5l-6-10.5a1 1 0 0 0-1.74 0ZM8 6v3.5M8 12h.01",
-  "ellipsis-h": "M3.5 8.5h.01M8.5 8.5h.01M13.5 8.5h.01",
-  pencil: "m10.5 2.5 3 3M3 10l-.5 3.5L6 13l7.5-7.5a2.12 2.12 0 0 0-3-3Z",
-  cog: "M6.5 1.5h3l.5 2 1.5 1 2-.5L15 6.5l-1.5 1v1l1.5 1-1.5 2.5-2-.5-1.5 1-.5 2h-3l-.5-2-1.5-1-2 .5L1 9.5l1.5-1v-1L1 6.5 2.5 4l2 .5 1.5-1ZM10.5 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z",
-  times: "m4 4 8 8M4 12l8-8",
-} as const
-
-function SidebarIcon(props: { name: keyof typeof SIDEBAR_ICON_PATHS; class?: string }) {
-  return (
-    <svg
-      class={`sidebar-icon ${props.class ?? ""}`}
-      viewBox="0 0 16 16"
-      width="16"
-      height="16"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="1"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-      aria-hidden="true"
-    >
-      <path d={SIDEBAR_ICON_PATHS[props.name]} />
-      <Show when={props.name === "compose"}>
-        {/* A solid nib stays legible at 16px without two antialiased outlines merging. */}
-        <path d="m6 8 5.5-5.5a.707.707 0 0 1 1 1L7 9l-1.5.5Z" fill="currentColor" stroke="none" />
-      </Show>
-    </svg>
-  )
-}
 
 function TreeCollapse(props: { open: boolean; children: JSX.Element }) {
   let el: HTMLDivElement | undefined
@@ -229,14 +191,14 @@ export function Sidebar() {
         onClick={() => projects.startDraft()}
         disabled={!projects.selectedProject() || projects.selectedProject()?.missing}
       >
-        <SidebarIcon name="compose" />
+        <Icon name="compose" class="sidebar-icon" />
         <span>新会话</span>
       </button>
 
       <div class="projects-head">
         <span>项目</span>
-        <button class="icon-btn" type="button" title="添加项目文件夹" onClick={() => void projects.addProject()}>
-          <SidebarIcon name="plus" />
+        <button class="icon-btn project-add-button" type="button" title="添加项目文件夹" aria-label="添加项目文件夹" onClick={() => void projects.addProject()}>
+          <Icon name="folder-add" class="sidebar-icon" />
         </button>
       </div>
 
@@ -289,10 +251,10 @@ export function Sidebar() {
                       onClick={() => projects.toggleProject(project().id)}
                     >
                       <span class="tree-icon" classList={{ chevron: !isLocalProject(project()) && !project().missing }}>
-                        <SidebarIcon
-                          class={isLocalProject(project()) || project().missing ? "tree-folder" : "tree-chevron"}
+                        <Icon
+                          class={isLocalProject(project()) || project().missing ? "sidebar-icon tree-folder" : "sidebar-icon tree-chevron"}
                           name={
-                            isLocalProject(project()) ? "home" : project().missing ? "warning" : "chevron"
+                            isLocalProject(project()) ? "home" : project().missing ? "warning" : "chevron-right"
                           }
                         />
                       </span>
@@ -317,7 +279,7 @@ export function Sidebar() {
                             aria-label="更多"
                             onClick={() => toggleMoreMenu(project().id)}
                           >
-                            <SidebarIcon name="ellipsis-h" />
+                            <Icon name="ellipsis-h" class="sidebar-icon" />
                           </button>
                           <Show when={moreMenuId() === project().id}>
                             <div class="context-menu tree-more-menu" role="menu">
@@ -358,7 +320,7 @@ export function Sidebar() {
                           projects.startDraft()
                         }}
                       >
-                        <SidebarIcon name="plus" />
+                        <Icon name="compose" class="sidebar-icon" />
                       </button>
                     </div>
                   </div>
@@ -428,7 +390,7 @@ export function Sidebar() {
                                 }
                               >
                                 <span class="tree-draft-icon" title="未提交的草稿">
-                                  <SidebarIcon name="pencil" />
+                                  <Icon name="pencil" class="sidebar-icon" />
                                 </span>
                               </Show>
                               <span class="truncate">{sessionLabel(session())}</span>
@@ -471,7 +433,7 @@ export function Sidebar() {
               : "正在重连…"}
         </span>
         <button class="icon-btn" type="button" title="设置" aria-label="设置" onClick={() => chrome.openSettings()}>
-          <SidebarIcon name="cog" />
+          <Icon name="settings" class="sidebar-icon" />
         </button>
       </div>
 
@@ -528,7 +490,7 @@ export function Sidebar() {
                     aria-label="关闭"
                     onClick={() => setConfirmTarget(null)}
                   >
-                    <SidebarIcon name="times" />
+                    <Icon name="times" class="sidebar-icon" />
                   </button>
                 </header>
                 <p class="dialog-hint">
