@@ -160,10 +160,8 @@ html[data-window-material="glass"],
 html[data-window-material="mica"],
 html[data-window-material="glass"] body,
 html[data-window-material="glass"] #root,
-html[data-window-material="glass"] .shell,
 html[data-window-material="mica"] body,
-html[data-window-material="mica"] #root,
-html[data-window-material="mica"] .shell {
+html[data-window-material="mica"] #root {
   background: transparent;
 }
 
@@ -193,6 +191,11 @@ button {
   background: var(--nav-solid);
   -webkit-user-select: none;
   user-select: none;
+}
+
+:root:is([data-window-material="glass"], [data-window-material="mica"]) .shell {
+  /* One tint covers the navigation and the area outside the session's rounded corners. */
+  background: var(--nav-material-bg);
 }
 
 .sidebar-resize {
@@ -241,7 +244,6 @@ a,
 }
 
 .sidebar {
-  --nav-bg: var(--nav-solid);
   --nav-hover: #2a2a2f;
   --nav-active: #333339;
   --nav-text: #e6e6e6;
@@ -249,7 +251,6 @@ a,
   --nav-faint: #6e6e6e;
   display: flex;
   flex-direction: column;
-  background: var(--nav-bg);
   min-width: 0;
   min-height: 0;
   overflow: hidden;
@@ -274,10 +275,8 @@ a,
   --nav-faint: #8e8e93;
 }
 
-/* 原生材质透出后用半透明叠加层替换实色导航底色；
-   hover/active 也改成 layer fill，避免像贴上去的实心色块。 */
+/* Mica and Liquid Glass use translucent hover and active fills. */
 :root:is([data-window-material="glass"], [data-window-material="mica"]) .sidebar {
-  --nav-bg: var(--nav-material-bg);
   --nav-hover: var(--nav-material-hover);
   --nav-active: var(--nav-material-active);
 }
@@ -905,10 +904,10 @@ button.ctx-pill:hover {
   flex-direction: column;
   min-width: 0;
   min-height: 0;
-  height: 100%;
+  margin: 4px 4px 4px 0;
   overflow: hidden;
-  --session-radius: 12px;
-  border-radius: var(--session-radius) 0 0 var(--session-radius);
+  border: 1px solid var(--border);
+  border-radius: 12px 0 0 12px;
   background: var(--chat-bg);
   color: var(--chat-text);
   font-family:
@@ -922,16 +921,11 @@ button.ctx-pill:hover {
     sans-serif;
 }
 
-.session::before {
-  content: "";
-  position: absolute;
-  z-index: 6;
-  inset: 0 auto 0 0;
-  width: var(--session-radius);
-  border: 1px solid var(--border);
-  border-right: 0;
-  border-radius: inherit;
-  pointer-events: none;
+.session-window-chrome {
+  display: flex;
+  flex: 0 0 var(--chrome-h);
+  justify-content: flex-end;
+  box-shadow: inset 0 -1px var(--border);
 }
 
 .session-chrome {

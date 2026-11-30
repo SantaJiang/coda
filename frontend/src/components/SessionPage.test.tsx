@@ -1,4 +1,4 @@
-import { batch, createSignal } from "solid-js"
+import { batch, createSignal, type JSX } from "solid-js"
 import { render } from "solid-js/web"
 import { afterEach, expect, it, vi } from "vitest"
 import { StoreProviders } from "../store/ctx"
@@ -6,6 +6,7 @@ import type { ChromeApi, ModelApi, ProjectApi, RuntimeApi } from "../store/contr
 import type { Message, Session } from "../lib/types"
 import type { TerminalClient } from "../lib/terminal-client"
 import type { TerminalInfo } from "../lib/terminal-contracts"
+import { isWindowsPlatform, usesCustomWindowControls } from "../lib/platform"
 import { SessionPage } from "./SessionPage"
 
 vi.mock("./TerminalPanel", () => ({ default: () => <div class="terminal-panel" /> }))
@@ -20,9 +21,24 @@ vi.mock("./ComposerPlus", () => ({ ComposerPlus: () => null }))
 vi.mock("./ModelMenu", () => ({ ModelMenu: () => null }))
 vi.mock("./VariantMenu", () => ({ VariantMenu: () => null }))
 vi.mock("./PermissionMenu", () => ({ PermissionMenu: () => null }))
-vi.mock("./WindowChrome", () => ({ ChromeDrag: (props: { children: unknown }) => props.children, WindowControls: () => null }))
+vi.mock("../lib/platform", async (original) => ({
+  ...(await original<typeof import("../lib/platform")>()),
+  isWindowsPlatform: vi.fn(() => false),
+  usesCustomWindowControls: vi.fn(() => false),
+}))
+vi.mock("./WindowChrome", () => ({
+  ChromeDrag: (props: { class?: string; children: JSX.Element }) => <div class={props.class}>{props.children}</div>,
+  WindowControls: () => <div class="win-controls" />,
+}))
 let dispose: (() => void) | undefined
-afterEach(() => { dispose?.(); document.body.replaceChildren(); localStorage.clear(); vi.unstubAllGlobals() })
+afterEach(() => {
+  dispose?.()
+  document.body.replaceChildren()
+  localStorage.clear()
+  vi.unstubAllGlobals()
+  vi.mocked(isWindowsPlatform).mockReset()
+  vi.mocked(usesCustomWindowControls).mockReset()
+})
 
 const frames = () => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
 const flush = async () => { for (let i = 0; i < 8; i++) await Promise.resolve() }
@@ -136,4 +152,27 @@ it("opens and closes the terminal aside immediately when motion is reduced", asy
   expect(aside?.classList.contains("is-open")).toBe(true)
   host.querySelector<HTMLButtonElement>('[aria-label="收起侧栏"]')!.click()
   expect(host.querySelector(".terminal-aside")).toBeNull()
+})
+
+it("keeps Windows controls above the terminal toolbar while the side panel opens and closes", async () => {
+  vi.mocked(isWindowsPlatform).mockReturnValue(true)
+  vi.mocked(usesCustomWindowControls).mockReturnValue(true)
+  vi.stubGlobal("matchMedia", () => ({ matches: true }))
+  const host = terminalSession()
+  await flush()
+
+  const chrome = host.querySelector(".session-window-chrome")!
+  const controls = chrome.querySelector(".win-controls")!
+  const body = host.querySelector(".session-body")!
+  expect(chrome.nextElementSibling).toBe(body)
+  expect(body.querySelector(".session-terminal-button")).not.toBeNull()
+
+  host.querySelector<HTMLButtonElement>(".terminal-pill")!.click()
+  const toolbar = body.querySelector(".terminal-panel-head")!
+  expect(toolbar.querySelector(".win-controls")).toBeNull()
+  expect(host.querySelectorAll(".win-controls")).toHaveLength(1)
+
+  toolbar.querySelector<HTMLButtonElement>('[aria-label="收起侧栏"]')!.click()
+  expect(body.querySelector(".terminal-panel-head")).toBeNull()
+  expect(chrome.querySelector(".win-controls")).toBe(controls)
 })
