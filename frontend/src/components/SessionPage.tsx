@@ -2,7 +2,7 @@ import { useTerminalClient } from "../store/ctx"
 import { TerminalDock } from "./TerminalDock"
 import { useTerminals } from "../lib/terminals"
 import { terminalGoalHints } from "../lib/terminal-title"
-import { Show, Suspense, createEffect, createMemo, createSignal, lazy, onCleanup, type JSX } from "solid-js"
+import { For, Show, Suspense, createEffect, createMemo, createSignal, lazy, onCleanup, type JSX } from "solid-js"
 import { isLocalDraft, draftSidebarTitle } from "../lib/draft-session"
 import { formatSessionTitle } from "../lib/session-label"
 import { useChrome, useProjects, useRuntime } from "../store/app"
@@ -18,6 +18,7 @@ import { ChromeDrag, WindowControls } from "./WindowChrome"
 import { Icon } from "./Icon"
 
 const TerminalPanel = lazy(() => import("./TerminalPanel"))
+const ProjectTerminal = lazy(() => import("./ProjectTerminal"))
 const ASIDE_FALLBACK_MS = 400
 
 function prefersReducedMotion() {
@@ -28,6 +29,7 @@ function TerminalAside(props: {
   open: boolean
   width: number
   resizing: boolean
+  keepMounted: boolean
   onPresent: (present: boolean) => void
   children: JSX.Element
 }) {
@@ -95,11 +97,12 @@ function TerminalAside(props: {
   }
 
   return (
-    <Show when={present()}>
+    <Show when={present() || props.keepMounted}>
       <aside
         ref={host}
         class="session-aside terminal-aside"
         classList={{ "is-open": entered(), "is-resizing": props.resizing }}
+        inert={!props.open}
         style={{ "--terminal-width": `${props.width}px` }}
         onTransitionEnd={onTransitionEnd}
       >
@@ -124,12 +127,27 @@ export function SessionPage() {
     (info) => goalHints().get(info.id),
   )
   const planAvailable = () => runtime.hasPlan() && !chrome.planPanelDismissed()
-  const showTerminal = () => terminals.view().open && terminals.view().tab === "terminal" && terminals.visible().length > 0
-  const showAside = () => showTerminal() || (terminals.view().open && terminals.view().tab === "plan" && runtime.hasPlan()) || planAvailable()
-  const [asidePane, setAsidePane] = createSignal<"terminal" | "plan">("terminal")
+  const projectDirectory = () => {
+    const project = projects.selectedProject()
+    return project?.missing ? undefined : project?.path
+  }
+  const [shellDirectories, setShellDirectories] = createSignal<string[]>([])
+  const [shellFocus, requestShellFocus] = createSignal(0)
+  const activeShell = () => shellDirectories().find((directory) => directory === projectDirectory())
+  const openShell = () => {
+    const directory = projectDirectory()
+    if (!directory) return
+    if (!activeShell()) setShellDirectories((directories) => [...directories, directory])
+    terminals.patch({ open: true, tab: "shell" })
+    requestShellFocus((request) => request + 1)
+  }
+  const showTerminal = () => terminals.view().open && terminals.view().tab === "terminal"
+  const showShell = () => terminals.view().open && terminals.view().tab === "shell" && !!activeShell()
+  const showAside = () => showShell() || showTerminal() || (terminals.view().open && terminals.view().tab === "plan" && runtime.hasPlan()) || planAvailable()
+  const [asidePane, setAsidePane] = createSignal<"terminal" | "shell" | "plan">("terminal")
   createEffect(() => {
     if (!showAside()) return
-    setAsidePane(showTerminal() ? "terminal" : "plan")
+    setAsidePane(showShell() ? "shell" : showTerminal() ? "terminal" : "plan")
   })
   const asideWidth = () => (asidePane() === "plan" ? terminals.view().planWidth : terminals.view().width)
   const [asidePresent, setAsidePresent] = createSignal(false)
@@ -169,6 +187,17 @@ export function SessionPage() {
             <span class="session-chrome-title truncate" data-tauri-drag-region="">
               {chromeTitle()}
             </span>
+            <button
+              type="button"
+              class="icon-btn session-terminal-button"
+              disabled={!projectDirectory()}
+              title="项目终端"
+              aria-label="打开项目终端"
+              aria-expanded={showShell()}
+              onClick={openShell}
+            >
+              <Icon name="terminal" />
+            </button>
             <Show when={!asidePresent()}>
               <WindowControls />
             </Show>
@@ -195,22 +224,40 @@ export function SessionPage() {
             <ContextBar />
           </div>
         </div>
-        <TerminalAside open={showAside()} width={asideWidth()} resizing={resizing()} onPresent={setAsidePresent}>
+        <TerminalAside open={showAside()} width={asideWidth()} resizing={resizing()} keepMounted={shellDirectories().length > 0} onPresent={setAsidePresent}>
           <div class="aside-resize" onPointerDown={resize} role="separator" aria-orientation="vertical" aria-label="调整侧栏宽度" />
           <div class="terminal-aside-sheet">
             <header class="terminal-panel-head">
-              <Show when={terminals.visible().length && runtime.hasPlan()}><button class="session-chrome-title" classList={{ active: asidePane() === "terminal" }} onClick={() => terminals.patch({ open: true, tab: "terminal" })}>终端</button></Show>
+              <Show when={terminals.visible().length || asidePane() === "terminal"}>
+                <button class="session-chrome-title" aria-pressed={asidePane() === "terminal"} classList={{ active: asidePane() === "terminal" }} onClick={() => terminals.patch({ open: true, tab: "terminal" })}>Agent 输出</button>
+              </Show>
+              <Show when={activeShell()}>
+                <button class="session-chrome-title" aria-pressed={asidePane() === "shell"} classList={{ active: asidePane() === "shell" }} onClick={openShell}>项目终端</button>
+              </Show>
               <Show when={runtime.hasPlan()}><button class="session-chrome-title" classList={{ active: asidePane() === "plan" }} onClick={() => terminals.patch({ open: true, tab: "plan" })}>计划</button></Show>
               <span class="terminal-head-space" /><WindowControls />
               <button class="icon-btn" aria-label="收起侧栏" title="收起侧栏" onClick={() => { terminals.patch({ open: false }); chrome.closePlanPanel() }}>
                 <Icon name="chevron-right" />
               </button>
             </header>
-            <Show when={asidePane() === "terminal"} fallback={<TodoDock embedded />}>
+            <Show when={asidePresent() && asidePane() === "terminal"}>
               <Suspense fallback={<div class="terminal-notice">正在加载终端…</div>}>
                 <TerminalPanel terminals={terminals} directory={projects.selectedProject()?.path ?? ""} sessionID={selected()?.id ?? ""} />
               </Suspense>
             </Show>
+            <Show when={asidePresent() && asidePane() === "plan"}><TodoDock embedded /></Show>
+            <For each={shellDirectories()}>
+              {(directory) => (
+                <div class="terminal-project-view" hidden={asidePane() !== "shell" || directory !== activeShell()}>
+                  <Suspense fallback={<div class="terminal-notice">正在加载终端…</div>}>
+                    <ProjectTerminal directory={directory} focusRequest={showShell() && directory === activeShell() ? shellFocus() : 0} onClose={() => {
+                      setShellDirectories((directories) => directories.filter((item) => item !== directory))
+                      terminals.patch(terminals.visible().length ? { tab: "terminal" } : { open: false })
+                    }} />
+                  </Suspense>
+                </div>
+              )}
+            </For>
           </div>
         </TerminalAside>
       </div>

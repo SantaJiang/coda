@@ -19,8 +19,7 @@ const glyphs = {
   ),
   settings: () => (
     <>
-      <rect class="icon-surface" x="1.5" y="2" width="13" height="12" rx="3" />
-      <path d="M4 6h8M4 10h8" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
+      <path d="M2.5 6h11m-11 4h11" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
       <rect class="icon-slider-top" x="5" y="4.4" width="2.25" height="3.2" rx="1" />
       <rect class="icon-slider-bottom" x="8.75" y="8.4" width="2.25" height="3.2" rx="1" />
     </>
@@ -35,8 +34,7 @@ const glyphs = {
   ),
   plus: () => (
     <>
-      <rect class="icon-surface" x="1.5" y="1.5" width="13" height="13" rx="3.5" />
-      <path class="icon-add-mark" d="M8 4.5v7M4.5 8h7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+      <path class="icon-add-mark" d="M8 3.5v9M3.5 8h9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
     </>
   ),
   send: () => (

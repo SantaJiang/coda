@@ -2,6 +2,7 @@ import type { McpServerConfig } from "./mcp"
 import { agentInfoFrom, type AgentInfo } from "./agent-params"
 import { integrationFrom, oauthAttemptFrom, oauthStatusFrom, type McpIntegration, type McpOAuthAttempt, type McpOAuthStatus } from "./mcp-oauth"
 import type { TerminalInfo } from "./terminal-contracts"
+import { LONG_TERMINAL_MS } from "./terminal-policy"
 import { API_BASE, DEFAULT_AGENT } from "./config"
 import type { ComposerAttachment } from "./attachments"
 import type { ConfigPatch, ModelRef } from "./models"
@@ -74,6 +75,7 @@ async function request<T>(
     extraQuery?: Record<string, string>
     headers?: Record<string, string>
     signal?: AbortSignal
+    keepalive?: boolean
     raw?: boolean
     scope?: "location" | "session" | "none"
   },
@@ -91,6 +93,7 @@ async function request<T>(
     headers,
     body: options?.body === undefined ? undefined : JSON.stringify(options.body),
     signal: options?.signal,
+    ...(options?.keepalive ? { keepalive: true } : {}),
   })
 
   if (response.status === 204) return undefined as T
@@ -508,6 +511,8 @@ export type { TerminalInfo, TerminalLog } from "./terminal-contracts"
 export const isTerminalRunning = (info: TerminalInfo) => info.status === "starting" || info.status === "running"
 
 const seenShells = new Map<string, Set<string>>()
+const finishedShells = new Map<string, TerminalInfo>()
+const RECENT_TERMINALS = 8
 const hiddenKey = (sessionID: string, id: string) => `coda.terminalHidden:${sessionID}:${id}`
 const rememberedKey = (sessionID: string) => `coda.shells:${sessionID}`
 
@@ -538,30 +543,41 @@ async function readShell(directory: string, id: string) {
 export async function listTerminals(directory: string, sessionID: string) {
   const running = await request<Record<string, unknown>[]>("GET", "/api/shell", { directory })
   const ids = rememberedShells(sessionID)
-  const rows = new Map<string, Record<string, unknown>>()
+  const rows = new Map<string, TerminalInfo>()
   for (const row of Array.isArray(running) ? running : []) {
-    const info = shellToTerminal(row, sessionID)
+    const info = shellToTerminal(row, sessionID, shellHidden(sessionID, String(row.id)))
     if (info && isTerminalRunning(info)) {
-      rows.set(String(row.id), row)
-      ids.add(String(row.id))
+      rows.set(info.id, info)
+      ids.add(info.id)
     }
   }
   await Promise.all([...ids].filter((id) => !rows.has(id)).map(async (id) => {
+    const cached = finishedShells.get(id)
+    if (cached?.sessionID === sessionID) {
+      rows.set(id, { ...cached, hidden: shellHidden(sessionID, id) })
+      return
+    }
     try {
       const row = await readShell(directory, id)
-      const info = shellToTerminal(row, sessionID)
-      // Completed shells have already closed; forget them on the next refresh.
-      if (info && isTerminalRunning(info)) rows.set(id, row)
-      else ids.delete(id)
-    } catch {
-      ids.delete(id)
+      const info = shellToTerminal(row, sessionID, shellHidden(sessionID, id))
+      if (info && (isTerminalRunning(info) || (info.endedAt ?? 0) - info.startedAt >= LONG_TERMINAL_MS)) {
+        rows.set(id, info)
+        if (!isTerminalRunning(info)) finishedShells.set(id, info)
+      } else ids.delete(id)
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404) ids.delete(id)
     }
   }))
+  const completed = [...rows.values()].filter((item) => !isTerminalRunning(item))
+    .sort((a, b) => (b.endedAt ?? 0) - (a.endedAt ?? 0))
+  for (const item of completed.slice(RECENT_TERMINALS)) {
+    rows.delete(item.id)
+    ids.delete(item.id)
+    finishedShells.delete(item.id)
+  }
+  while (finishedShells.size > 64) finishedShells.delete(finishedShells.keys().next().value!)
   storeShells(sessionID, ids)
-  const items = [...rows.values()].flatMap((row) => {
-    const info = shellToTerminal(row, sessionID, shellHidden(sessionID, String(row.id)))
-    return info ? [info] : []
-  })
+  const items = [...rows.values()].sort((a, b) => b.startedAt - a.startedAt)
   return { backendID: "v2", items }
 }
 
@@ -582,17 +598,50 @@ export async function terminalControl(directory: string, sessionID: string, id: 
 }
 
 export async function terminalLog(directory: string, _sessionID: string, id: string, cursor = 0, limit?: number) {
-  const [info, page] = await Promise.all([
-    readShell(directory, id).catch(() => undefined),
+  const readOutput = (at: number) =>
     request<Record<string, unknown>>("GET", `/api/shell/${encodeURIComponent(id)}/output`, {
       directory,
-      extraQuery: { cursor: String(cursor), ...(limit === undefined ? {} : { limit: String(limit) }) },
-    }),
-  ])
+      extraQuery: { cursor: String(at), ...(limit === undefined ? {} : { limit: String(limit) }) },
+    })
+  // The exit state is final only once the backend has completed its output capture.
+  const info = await readShell(directory, id).catch(() => undefined)
   const status = info ? shellStatus(info.status, info.exit) : "running"
+  const page = await readOutput(cursor)
+  if (typeof page.cursor === "number" && page.cursor < cursor) {
+    return { ...shellOutputToLog(await readOutput(0), 0, status), truncated: true }
+  }
   return shellOutputToLog(page, cursor, status)
 }
 
 export function terminalStreamURL(_directory: string, _sessionID: string, _id: string, _cursor: number) {
   return ""
+}
+
+const projectPtyPath = (id: string) => `/api/pty/${encodeURIComponent(id)}`
+
+export async function createProjectPty(directory: string) {
+  const result = await request<{ id: string }>("POST", "/api/pty", {
+    directory,
+    body: { title: "Coda", env: { COLORTERM: "truecolor", CODA_TERMINAL: "1" } },
+  })
+  return result.id
+}
+
+export async function projectPtySocket(directory: string, id: string) {
+  const path = projectPtyPath(id)
+  const { ticket } = await request<{ ticket: string }>("POST", `${path}/connect-token`, {
+    directory,
+    headers: { "x-coda-ticket": "1" },
+  })
+  const url = new URL(withDirectory(`${path}/connect`, directory, { ticket }))
+  url.protocol = url.protocol === "https:" ? "wss:" : "ws:"
+  return url.toString()
+}
+
+export function resizeProjectPty(directory: string, id: string, cols: number, rows: number) {
+  return request("PUT", projectPtyPath(id), { directory, body: { size: { cols, rows } } })
+}
+
+export function removeProjectPty(directory: string, id: string) {
+  return request("DELETE", projectPtyPath(id), { directory, keepalive: true })
 }

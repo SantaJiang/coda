@@ -29,7 +29,7 @@
   --text-muted: #a5a5ad;
   --text-faint: #7a7a83;
   --user: #183E76;
-  --chat-bg: #141414;
+  --chat-bg: #18181a;
   --chat-text: #e8e8e8;
   --chat-secondary: #a3a3a8;
   --chat-faint: #8d8d93;
@@ -63,7 +63,8 @@
   --hljs-meta: #89ddff;
   /* 原生材质模式下侧栏的叠加层。玻璃自带染色，Mica 对比更低，
      两者都留一层半透明底色保证文字可读性。 */
-  --nav-material-bg: rgba(18, 18, 20, 0.76);
+  --nav-material-bg: rgb(32 32 36 / 86%);
+  --nav-solid: #202024;
   --nav-material-hover: rgba(255, 255, 255, 0.07);
   --nav-material-active: rgba(255, 255, 255, 0.11);
   --nav-material-border: rgba(255, 255, 255, 0.09);
@@ -131,7 +132,8 @@
   --hljs-variable: #24292f;
   --hljs-name: #953800;
   --hljs-meta: #0550ae;
-  --nav-material-bg: rgba(250, 250, 250, 0.76);
+  --nav-material-bg: rgb(241 242 244 / 86%);
+  --nav-solid: #f1f2f4;
   --nav-material-hover: rgba(0, 0, 0, 0.05);
   --nav-material-active: rgba(0, 0, 0, 0.085);
   --nav-material-border: rgba(0, 0, 0, 0.09);
@@ -165,14 +167,6 @@ html[data-window-material="mica"] .shell {
   background: transparent;
 }
 
-html[data-window-material="glass"] {
-  --nav-material-bg: rgba(24, 24, 26, 0.7);
-}
-
-html[data-theme="light"][data-window-material="glass"] {
-  --nav-material-bg: rgba(224, 224, 226, 0.68);
-}
-
 button,
 textarea {
   font: inherit;
@@ -189,13 +183,38 @@ button {
 }
 
 .shell {
+  position: relative;
   display: grid;
-  grid-template-columns: var(--sidebar) 1fr;
+  --navigation-width: min(var(--sidebar), max(176px, 42%));
+  grid-template-columns: var(--navigation-width) minmax(0, 1fr);
   height: 100%;
   min-height: 0;
   overflow: hidden;
+  background: var(--nav-solid);
   -webkit-user-select: none;
   user-select: none;
+}
+
+.sidebar-resize {
+  position: absolute;
+  z-index: 8;
+  inset-block: 0;
+  left: var(--navigation-width);
+  width: 8px;
+  transform: translateX(-50%);
+  cursor: col-resize;
+  touch-action: none;
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+
+.sidebar-resize:is(:hover, :active, :focus-visible)::after {
+  content: "";
+  position: absolute;
+  inset: 12px 3px;
+  border-radius: 2px;
+  background: var(--focus-border);
+  pointer-events: none;
 }
 
 .shell .timeline,
@@ -222,16 +241,15 @@ a,
 }
 
 .sidebar {
-  --nav-bg: #181818;
-  --nav-hover: #242424;
-  --nav-active: #2a2a2a;
+  --nav-bg: var(--nav-solid);
+  --nav-hover: #2a2a2f;
+  --nav-active: #333339;
   --nav-text: #e6e6e6;
   --nav-muted: #8d8d8d;
   --nav-faint: #6e6e6e;
   display: flex;
   flex-direction: column;
   background: var(--nav-bg);
-  border-right: 1px solid #222;
   min-width: 0;
   min-height: 0;
   overflow: hidden;
@@ -249,13 +267,11 @@ a,
 }
 
 :root[data-theme="light"] .sidebar {
-  --nav-bg: #e0e0e0;
-  --nav-hover: #d4d4d4;
-  --nav-active: #cbcbcb;
+  --nav-hover: #e6e8eb;
+  --nav-active: #dedfe4;
   --nav-text: #1c1c1e;
   --nav-muted: #6e6e73;
   --nav-faint: #8e8e93;
-  border-right-color: #e4e4e4;
 }
 
 /* 原生材质透出后用半透明叠加层替换实色导航底色；
@@ -264,7 +280,6 @@ a,
   --nav-bg: var(--nav-material-bg);
   --nav-hover: var(--nav-material-hover);
   --nav-active: var(--nav-material-active);
-  border-right-color: var(--nav-material-border);
 }
 
 .sidebar-icon {
@@ -329,6 +344,13 @@ a,
 
 .new-session .sidebar-icon {
   color: var(--nav-muted);
+}
+
+.sidebar-session-divider {
+  flex: none;
+  height: 1px;
+  margin: 0 12px 5px;
+  background: var(--nav-material-border);
 }
 
 .new-session:hover:not(:disabled) {
@@ -843,6 +865,10 @@ button.ctx-pill:hover {
   border-top: 1px solid color-mix(in srgb, var(--nav-text) 8%, transparent);
 }
 
+.sidebar .sidebar-settings:hover {
+  background: transparent;
+}
+
 .status-pill {
   display: inline-flex;
   align-items: center;
@@ -874,12 +900,15 @@ button.ctx-pill:hover {
 }
 
 .session {
+  position: relative;
   display: flex;
   flex-direction: column;
   min-width: 0;
   min-height: 0;
   height: 100%;
   overflow: hidden;
+  --session-radius: 12px;
+  border-radius: var(--session-radius) 0 0 var(--session-radius);
   background: var(--chat-bg);
   color: var(--chat-text);
   font-family:
@@ -891,6 +920,18 @@ button.ctx-pill:hover {
     "Hiragino Sans GB",
     "Noto Sans SC",
     sans-serif;
+}
+
+.session::before {
+  content: "";
+  position: absolute;
+  z-index: 6;
+  inset: 0 auto 0 0;
+  width: var(--session-radius);
+  border: 1px solid var(--border);
+  border-right: 0;
+  border-radius: inherit;
+  pointer-events: none;
 }
 
 .session-chrome {
@@ -910,6 +951,10 @@ button.ctx-pill:hover {
   color: var(--text-muted);
   font-size: 12px;
   line-height: var(--chrome-h);
+}
+
+.session-terminal-button {
+  margin-inline: 4px;
 }
 
 .session-error {
@@ -2470,7 +2515,6 @@ button.ctx-pill:hover {
 
 .plus-btn:hover,
 .plus-btn.open {
-  background: var(--bg-hover);
   color: var(--text);
 }
 
@@ -4534,11 +4578,55 @@ span.capability-pill.added {
 }
 .aside-resize { position: absolute; z-index: 5; left: -4px; top: 0; bottom: 0; width: 8px; cursor: col-resize; touch-action: none; }
 .terminal-panel-head { display: flex; align-items: center; flex: 0 0 var(--chrome-h); height: var(--chrome-h); min-width: 0; box-shadow: inset 0 -1px var(--border); }
-.terminal-panel-head > button.session-chrome-title { flex: 0 1 auto; background: transparent; border: 0; cursor: pointer; text-align: left; }
-.terminal-panel-head > button.session-chrome-title:not(.active) { opacity: 0.6; }
+.terminal-panel-head > button.session-chrome-title { flex: 0 1 auto; background: transparent; border: 0; cursor: pointer; text-align: left; padding-inline: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.terminal-panel-head > button.session-chrome-title.active { color: var(--text); box-shadow: inset 0 -1px var(--text-muted); }
 .terminal-panel-head > .icon-btn { margin-right: 8px; }
 .terminal-head-space { flex: 1; }
-.terminal-panel { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; background: var(--bg-sidebar); }
+.terminal-panel, .terminal-project-view { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; background: var(--chat-bg); }
+.terminal-project-view[hidden] { display: none; }
+.terminal-task-picker, .terminal-project-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 4px 10px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 11px;
+}
+.terminal-task-picker select {
+  width: 100%;
+  min-width: 0;
+  padding: 2px 5px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--chat-bg);
+  color: var(--text);
+  font: inherit;
+}
+.terminal-project-bar > span { flex: 1; }
+.terminal-action {
+  padding: 2px 4px;
+  border: 0;
+  background: transparent;
+  color: var(--chat-link);
+}
+.terminal-command {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  flex: 0 0 auto;
+  max-height: 28%;
+  overflow: auto;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  color: var(--chat-text);
+  font-size: 12px;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.terminal-command span { color: var(--ok); }
+.terminal-command code { white-space: pre-wrap; overflow-wrap: anywhere; }
 .terminal-small-status { flex-shrink: 0; font-size: 10px; color: var(--text-muted); white-space: nowrap; }
 .terminal-small-status[data-status="running"],
 .terminal-small-status[data-status="starting"] { color: var(--dot-busy); }
@@ -4554,15 +4642,17 @@ span.capability-pill.added {
   flex-direction: column;
   padding: 0;
   overflow: hidden;
-  background: #151517;
+  background: var(--chat-bg);
 }
-:root[data-theme="light"] .terminal-output { background: #fafafa; }
 .terminal-screen {
   position: relative;
   flex: 1 1 auto;
   min-width: 0;
   min-height: 0;
-  background: inherit;
+  background: var(--chat-bg);
+}
+:root[data-theme="light"] .terminal-screen {
+  background: #fafafa;
 }
 .terminal-canvas {
   position: absolute;
@@ -4572,8 +4662,8 @@ span.capability-pill.added {
   padding: 10px 8px 12px 16px;
   cursor: text;
 }
-.terminal-canvas canvas { display: block; }
-.terminal-notice { flex: 0 0 auto; color: var(--text-muted); font-size: 11px; padding: 6px 20px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.terminal-canvas .xterm { height: 100%; }
+.terminal-notice { flex: 0 0 auto; color: var(--text-muted); font-size: 11px; padding: 6px 12px; overflow-wrap: anywhere; }
 .terminal-follow { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); z-index: 2; box-shadow: 0 2px 8px #0003; }
 .terminal-earlier { align-self: center; margin: 4px 0; flex: 0 0 auto; }
 

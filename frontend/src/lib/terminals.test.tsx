@@ -149,7 +149,7 @@ describe("terminal output response", () => {
 
 
 describe("long terminal visibility", () => {
-  it("reveals the first silent long task before any output, then closes it on completion", async () => {
+  it("keeps a silent long task selected after it completes", async () => {
     vi.useFakeTimers()
     const silent = { ...task("silent"), startedAt: Date.now(), cursor: 0 }
     const log = vi.fn()
@@ -167,11 +167,11 @@ describe("long terminal visibility", () => {
     expect(log).not.toHaveBeenCalled()
     vi.mocked(listTerminals).mockResolvedValue({ backendID: "backend", items: [{ ...silent, status: "completed", endedAt: Date.now() }] })
     await vi.advanceTimersByTimeAsync(1000)
-    expect(model.visible()).toHaveLength(0)
-    expect(model.items()).toHaveLength(1)
-    expect(model.selected()).toBeUndefined()
+    expect(model.visible()).toHaveLength(1)
+    expect(model.selected()?.status).toBe("completed")
+    expect(model.view().open).toBe(true)
   })
-  it("only shows live terminals, so a finished task yields to the one still running", async () => {
+  it("keeps both completed and running terminals available for selection", async () => {
     vi.useFakeTimers()
     const first = task("inspected"), second = task("new-task")
     vi.mocked(listTerminals).mockResolvedValue({ backendID: "backend", items: [first] })
@@ -181,7 +181,9 @@ describe("long terminal visibility", () => {
     expect(model.selected()?.id).toBe("inspected")
     vi.mocked(listTerminals).mockResolvedValue({ backendID: "backend", items: [{ ...first, status: "completed", endedAt: Date.now() }, second] })
     await vi.advanceTimersByTimeAsync(1000)
-    expect(model.visible().map((info) => info.id)).toEqual(["new-task"])
+    expect(model.visible().map((info) => info.id)).toEqual(["inspected", "new-task"])
+    expect(model.selected()?.id).toBe("inspected")
+    model.open("new-task")
     expect(model.selected()?.id).toBe("new-task")
   })
   it("only promotes commands that actually ran for the long-terminal threshold", () => {

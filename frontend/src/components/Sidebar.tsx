@@ -194,6 +194,7 @@ export function Sidebar() {
         <Icon name="compose" class="sidebar-icon" />
         <span>新会话</span>
       </button>
+      <div class="sidebar-session-divider" aria-hidden="true" />
 
       <div class="projects-head">
         <span>项目</span>
@@ -432,7 +433,7 @@ export function Sidebar() {
               ? "正在连接"
               : "正在重连…"}
         </span>
-        <button class="icon-btn" type="button" title="设置" aria-label="设置" onClick={() => chrome.openSettings()}>
+        <button class="icon-btn sidebar-settings" type="button" title="设置" aria-label="设置" onClick={() => chrome.openSettings()}>
           <Icon name="settings" class="sidebar-icon" />
         </button>
       </div>

@@ -8,7 +8,7 @@ import { terminalGoalTitle } from "./terminal-title"
 
 type View = {
   open: boolean
-  tab: "terminal" | "plan"
+  tab: "terminal" | "shell" | "plan"
   selected?: string
   width: number
   planWidth: number
@@ -52,9 +52,7 @@ export function useTerminals(
   const [error, setError] = createSignal("")
   const [now, setNow] = createSignal(Date.now())
   const snapshots = new Map<string, TerminalInfo[]>()
-  // Output can be buffered or deliberately silent; elapsed execution owns visibility.
-  // Completed terminals close on their own, so the panel only ever shows live work.
-  const canView = (info: TerminalInfo) => isTerminalRunning(info) && isLongTerminal(info, now())
+  const canView = (info: TerminalInfo) => isLongTerminal(info, now())
   const key = createMemo(() => JSON.stringify([directory() ?? "", sessionID() ?? ""]))
   const storageKey = () => `${directory() ?? ""}:${sessionID() ?? ""}`
   const pendingViews = new Map<string, View>()
@@ -124,11 +122,11 @@ export function useTerminals(
       visible().find((info) => info.id === view().selected) ??
       visible().find((info) => info.id === previous?.id) ??
       visible().find(isTerminalRunning) ??
-      visible()[visible().length - 1],
+      visible()[0],
   )
   const open = (id?: string) => {
     const info = id ? items().find((info) => info.id === id) : selected()
-    if (!info || !canView(info)) return
+    if (!info || !canView(info) || (info.hidden && !isTerminalRunning(info))) return
     if (info.hidden) void action(info.id, "show")
     patch({ open: true, tab: "terminal", selected: info.id })
   }

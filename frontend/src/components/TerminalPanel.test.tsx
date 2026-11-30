@@ -7,7 +7,7 @@ import type { TerminalLog } from "../lib/terminal-contracts"
 import type { TerminalInfo } from "../lib/api"
 import type { Terminals } from "../lib/terminals"
 
-const mocked = vi.hoisted(() => ({ instances: [] as any[], action: vi.fn() }))
+const mocked = vi.hoisted(() => ({ instances: [] as any[] }))
 vi.mock("../store/theme", () => ({
   useTheme: () => ({ theme: () => "light", resolvedTheme: () => "light" }),
 }))
@@ -24,60 +24,45 @@ vi.mock("../lib/api", async (original) => ({
   }),
   terminalStreamURL: () => "http://localhost/terminal-stream",
 }))
-vi.mock("ghostty-web", () => ({
-  Ghostty: { load: async () => ({}) },
-  FitAddon: class {
-    fit() {}
-  },
+vi.mock("@xterm/addon-fit", () => ({ FitAddon: class { fit() {} } }))
+vi.mock("@xterm/xterm", () => ({
   Terminal: class {
-    options: any
+    options: { disableStdin: boolean }
     textarea = document.createElement("textarea")
-    buffer = {
-      active: {
-        length: 1,
-        getLine: () => ({ translateToString: () => "你好" }),
-      },
-    }
+    buffer = { active: { baseY: 0, viewportY: 0 } }
     selectAll = vi.fn()
-    copySelection = vi.fn()
     keyHandler?: (event: KeyboardEvent) => boolean
     attachCustomKeyEventHandler(handler: (event: KeyboardEvent) => boolean) {
       this.keyHandler = handler
     }
-    viewport = 0
-    scrollback = 0
     scrollHandler?: () => void
-    write = vi.fn((text: string) => {
-      this.scrollback += text.split("\n").length - 1
-      this.scrollToBottom()
+    write = vi.fn((data: string | Uint8Array, callback?: () => void) => {
+      const text = typeof data === "string" ? data : new TextDecoder().decode(data)
+      const buffer = this.buffer.active
+      const atBottom = buffer.viewportY === buffer.baseY
+      buffer.baseY += text.split("\n").length - 1
+      this.scrollToLine(atBottom ? buffer.baseY : buffer.viewportY)
+      callback?.()
     })
     dispose = vi.fn()
-    constructor(options: any) {
+    constructor(options: { disableStdin: boolean }) {
       this.options = options
       mocked.instances.push(this)
     }
-    open(host: HTMLElement) {
-      host.append(this.textarea)
-      this.focus()
-      setTimeout(() => this.focus(), 0)
-    }
-    focus = vi.fn(() => this.textarea.focus())
-    blur() {}
+    open(host: HTMLElement) { host.append(this.textarea) }
     loadAddon() {}
-    getViewportY() { return this.viewport }
-    getScrollbackLength() { return this.scrollback }
-    scrollToLine(value: number) { this.viewport = value; this.scrollHandler?.() }
-    scrollToBottom() { if (this.viewport) this.scrollToLine(0) }
-    scrollToTop() { this.scrollToLine(this.scrollback) }
-    scrollLines(value: number) { this.scrollToLine(Math.max(0, this.viewport - value)) }
-    reset = vi.fn(() => { this.scrollback = 0; this.scrollToBottom() })
+    scrollToLine(value: number) {
+      this.buffer.active.viewportY = Math.max(0, value)
+      this.scrollHandler?.()
+    }
+    scrollToBottom() { this.scrollToLine(this.buffer.active.baseY) }
+    scrollToTop() { this.scrollToLine(0) }
+    scrollLines(value: number) { this.scrollToLine(this.buffer.active.viewportY + value) }
     onScroll(handler: () => void) {
       this.scrollHandler = handler
       return { dispose() {} }
     }
-    getSelection() {
-      return ""
-    }
+    hasSelection() { return false }
   },
 }))
 let cleanup: (() => void) | undefined
@@ -119,8 +104,8 @@ it("supports read-only selection and exposes the command with terminal status", 
     visible: () => items,
     selected: () => items.find((item) => item.id === selected()),
     view: () => ({ scroll: {} }),
-    patch: (value: { selected?: string }) => value.selected && setSelected(value.selected),
-    action: mocked.action,
+    patch: () => {},
+    open: setSelected,
     error: () => "",
   } as unknown as Terminals
   const host = document.createElement("div")
@@ -133,24 +118,18 @@ it("supports read-only selection and exposes the command with terminal status", 
   const terminal = mocked.instances[0]
   expect(terminal.options.disableStdin).toBe(true)
   expect(terminal.textarea.readOnly).toBe(true)
-  expect(terminal.textarea.tabIndex).toBe(-1)
-  expect(host.querySelector('[role="log"]')?.getAttribute("contenteditable")).toBe("false")
-  await vi.waitFor(() => expect(terminal.write).toHaveBeenCalledWith("你好"))
+  expect(terminal.textarea.getAttribute("aria-label")).toBe("Agent 命令输出")
+  await vi.waitFor(() => expect(new TextDecoder().decode(terminal.write.mock.calls[0]?.[0])).toBe("你好"))
   await new Promise((resolve) => setTimeout(resolve, 0))
   expect(document.activeElement).toBe(composer)
-  expect(terminal.write).not.toHaveBeenCalledWith("")
-  expect(host.querySelector(".terminal-command")).toBeNull()
-  expect(host.querySelector(".terminal-readonly-banner")).toBeNull()
-  expect(host.querySelector(".terminal-list")).toBeNull()
-  expect(host.textContent).not.toContain("Agent 正在使用此终端")
-  expect(host.textContent).not.toContain("$ bun install")
-  expect(host.querySelector("input")).toBeNull()
-  expect(terminal.keyHandler(new KeyboardEvent("keydown", { key: "a", metaKey: true }))).toBe(true)
+  expect(host.querySelector(".terminal-command code")?.textContent).toBe("bun install")
+  const picker = host.querySelector("select")!
+  expect(picker.value).toBe("first")
+  picker.value = "second"
+  picker.dispatchEvent(new Event("change", { bubbles: true }))
+  expect(host.querySelector(".terminal-command code")?.textContent).toBe("bun test")
+  expect(terminal.keyHandler(new KeyboardEvent("keydown", { key: "a", metaKey: true }))).toBe(false)
   expect(terminal.selectAll).toHaveBeenCalledOnce()
-  expect(terminal.keyHandler(new KeyboardEvent("keydown", { key: "c", ctrlKey: true }))).toBe(true)
-  expect(terminal.copySelection).toHaveBeenCalledOnce()
-  expect(terminal.keyHandler(new KeyboardEvent("keydown", { key: "v", metaKey: true }))).toBe(true)
-  expect(terminal.keyHandler(new KeyboardEvent("keydown", { key: "x" }))).toBe(false)
 })
 
 it("shows a silent command explicitly and replaces the notice when streamed output arrives", async () => {
@@ -166,13 +145,13 @@ it("shows a silent command explicitly and replaces the notice when streamed outp
   cleanup = render(() => <TerminalOutput client={client} directory="/tmp" sessionID="one" info={info} scroll={0} onScroll={() => {}} />, host)
   await vi.waitFor(() => expect(host.textContent).toContain("暂未产生输出"))
   expect(host.querySelector(".terminal-readonly-banner")).toBeNull()
-  expect(host.textContent).not.toContain(`$ ${info.command}`)
+  expect(host.querySelector(".terminal-command code")?.textContent).toBe(info.command)
   emit({ data: btoa("download complete\r\n"), start: 0, cursor: 19, baseCursor: 0, endCursor: 19, truncated: false, status: "completed", ended: true })
-  expect(mocked.instances[0].write).toHaveBeenCalledWith("download complete\r\n")
+  expect(new TextDecoder().decode(mocked.instances[0].write.mock.lastCall[0])).toBe("download complete\r\n")
   expect(host.textContent).not.toContain("暂未产生输出")
 })
 
-it("keeps the inspected buffer line when Ghostty auto-scrolls on incoming output", async () => {
+it("keeps the inspected buffer line while new ANSI output arrives", async () => {
   vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} })
   let emit!: (frame: TerminalLog) => void
   const frame = (text: string): TerminalLog => ({ data: btoa(text), start: 0, cursor: text.length, baseCursor: 0, endCursor: text.length, truncated: false, status: "running" })
@@ -189,8 +168,10 @@ it("keeps the inspected buffer line when Ghostty auto-scrolls on incoming output
   const terminal = mocked.instances[0]
   terminal.scrollToLine(80)
   expect(host.querySelector(".terminal-follow")).not.toBeNull()
-  emit(frame("next line\r\nanother line\r\n"))
-  expect(terminal.getViewportY()).toBe(82)
-  expect(onScroll).toHaveBeenLastCalledWith(82)
+  const ansi = "\x1b[32mnext line\x1b[0m\r\nanother line\r\n"
+  emit(frame(ansi))
+  expect(new TextDecoder().decode(terminal.write.mock.lastCall[0])).toBe(ansi)
+  expect(terminal.buffer.active.viewportY).toBe(80)
+  expect(onScroll).toHaveBeenLastCalledWith(122)
   expect(host.querySelector(".terminal-follow")).not.toBeNull()
 })
