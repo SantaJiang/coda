@@ -1,16 +1,62 @@
+diff --git a/packages/server/src/handlers/artifact.ts b/packages/server/src/handlers/artifact.ts
+index 60841d58fe..9b1c55c37f 100644
+--- a/packages/server/src/handlers/artifact.ts
++++ b/packages/server/src/handlers/artifact.ts
+@@ -16,5 +16,5 @@ import { Effect } from "effect"
+ import { type HttpServerRequest, HttpServerResponse } from "effect/http"
+ import { HttpApiSchema } from "effect/http-api"
+-import { locationErrors, requestRef, response } from "../location"
++import { locationErrors, requestedDirectory, requestRef, response } from "../location"
+ import { missingSession } from "./session-error"
+ 
+@@ -25,20 +25,4 @@ export const makeArtifact = Effect.gen(function* () {
+   const kv = yield* KV.Service
+ 
+-  const explicitDirectory = (
+-    request: HttpServerRequest.HttpServerRequest,
+-    location?: { readonly directory?: string; readonly workspace?: string },
+-  ) => {
+-    if (location?.directory !== undefined) return location.directory
+-    const query = new URL(request.url, "http://localhost").searchParams.get("location[directory]")
+-    if (query) return query
+-    const header = request.headers["x-opencode-directory"]
+-    if (!header) return undefined
+-    try {
+-      return decodeURIComponent(header)
+-    } catch {
+-      return header
+-    }
+-  }
+-
+   const resolveLocation = (
+     request: HttpServerRequest.HttpServerRequest,
+@@ -50,5 +34,5 @@ export const makeArtifact = Effect.gen(function* () {
+   ) =>
+     Effect.gen(function* () {
+-      const requestedDir = explicitDirectory(request, options.location)
++      const requestedDir = options.location?.directory ?? requestedDirectory(request)
+       if (requestedDir !== undefined) {
+         return Location.Ref.make({ directory: AbsolutePath.make(requestedDir) })
 diff --git a/packages/server/src/location.ts b/packages/server/src/location.ts
-index 25fecc82f5..e25e83dc23 100644
+index c37979e941..fae2f44c98 100644
 --- a/packages/server/src/location.ts
 +++ b/packages/server/src/location.ts
-@@ -73,9 +73,8 @@ export const sessionInfo = Effect.fnUntraced(function* (sessions: Session.Interf
+@@ -55,11 +55,13 @@ export const sessionInfo = Effect.fnUntraced(function* (sessions: Session.Interf
+ })
  
- export function requestRef(request: HttpServerRequest.HttpServerRequest): Location.Ref {
+-export function requestRef(request: HttpServerRequest.HttpServerRequest): Location.Ref {
++export function requestedDirectory(request: HttpServerRequest.HttpServerRequest) {
    const query = new URL(request.url, "http://localhost").searchParams
 -  const directory =
 -    query.get("location[directory]") ||
 -    (request.headers["x-opencode-directory"] ? decode(request.headers["x-opencode-directory"]) : process.cwd())
 +  const header = request.headers["x-coda-directory"] || request.headers["x-opencode-directory"]
-+  const directory = query.get("location[directory]") || (header ? decode(header) : process.cwd())
++  return query.get("location[directory]") || (header ? decode(header) : undefined)
++}
++
++export function requestRef(request: HttpServerRequest.HttpServerRequest): Location.Ref {
    return Location.Ref.make({
-     directory: AbsolutePath.make(directory),
+-    directory: AbsolutePath.make(directory),
++    directory: AbsolutePath.make(requestedDirectory(request) ?? process.cwd()),
    })
+ }

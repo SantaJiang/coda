@@ -1,52 +1,76 @@
+diff --git a/packages/client/src/solid/pty.ts b/packages/client/src/solid/pty.ts
+index 117a70386a..8ec3af875f 100644
+--- a/packages/client/src/solid/pty.ts
++++ b/packages/client/src/solid/pty.ts
+@@ -64,7 +64,7 @@ export function createPersistentPtyClient(api: OpenCodeClient, options: PtyClien
+     async connect(input: PersistentPtyConnectInput) {
+       const token = await api.experimental.persistentPty.connectToken({
+         ptyID: input.ptyID,
+-        "x-opencode-ticket": "1",
++        "x-coda-ticket": "1",
+       })
+       const baseUrl = new URL(options.url)
+       if (!baseUrl.pathname.endsWith("/")) baseUrl.pathname += "/"
 diff --git a/packages/protocol/src/groups/mcp.ts b/packages/protocol/src/groups/mcp.ts
-index d32c57e9a7..9cb3923f8d 100644
+index aae0bc81a8..edaa21d7a5 100644
 --- a/packages/protocol/src/groups/mcp.ts
 +++ b/packages/protocol/src/groups/mcp.ts
 @@ -5,7 +5,7 @@ import { Context, Schema } from "effect"
  import { HttpApiEndpoint, HttpApiGroup, HttpApiMiddleware, HttpApiSchema, OpenApi } from "effect/http-api"
  import { ForbiddenError, LocationNotFoundError, McpServerNotFoundError } from "../errors.js"
  import { LocationQuery, locationQueryOpenApi } from "./location.js"
--import { PTY_CONNECT_TICKET_QUERY, PTY_CONNECT_TOKEN_HEADER } from "./pty.js"
+-import { PTY_CONNECT_TICKET_QUERY, PTY_CONNECT_TOKEN_HEADER, PTY_CONNECT_TOKEN_HEADER_VALUE } from "./pty.js"
 +import { PTY_CONNECT_TICKET_QUERY, PTY_CONNECT_TOKEN_HEADERS } from "./pty.js"
  
  export const MCP_CLIENT_PATH = "/api/experimental/client-mcp"
  
-@@ -119,7 +119,7 @@ export const makeMcpGroup = <LocationId extends HttpApiMiddleware.AnyId, Locatio
+@@ -121,11 +121,7 @@ export const makeMcpGroup = <LocationId extends HttpApiMiddleware.AnyId, Locatio
      .add(
        HttpApiEndpoint.post("mcp.clientToken", `${MCP_CLIENT_PATH}/token`, {
          query: McpClientQuery,
--        headers: Schema.Struct({ [PTY_CONNECT_TOKEN_HEADER]: Schema.optional(Schema.String) }),
+-        headers: Schema.Struct({
+-          [PTY_CONNECT_TOKEN_HEADER]: Schema.optional(Schema.String).annotateKey({
+-            description: `Must be ${PTY_CONNECT_TOKEN_HEADER_VALUE}; requests without it are refused.`,
+-          }),
+-        }),
 +        headers: Schema.Struct(PTY_CONNECT_TOKEN_HEADERS),
          success: Location.response(PtyTicket.ConnectToken),
          error: ForbiddenError,
        })
 diff --git a/packages/protocol/src/groups/persistent-pty.ts b/packages/protocol/src/groups/persistent-pty.ts
-index 65e5099850..cbce1eea71 100644
+index 166e41d927..71a9a3fdc2 100644
 --- a/packages/protocol/src/groups/persistent-pty.ts
 +++ b/packages/protocol/src/groups/persistent-pty.ts
-@@ -11,7 +11,7 @@ import {
+@@ -11,9 +11,9 @@ import {
    PtyNotFoundError,
    ServiceUnavailableError,
  } from "../errors.js"
 -import { PTY_CONNECT_TICKET_QUERY, PTY_CONNECT_TOKEN_HEADER, PTY_CONNECT_TOKEN_HEADER_VALUE } from "./pty.js"
-+import { PTY_CONNECT_TICKET_QUERY, PTY_CONNECT_TOKEN_HEADERS, PTY_CONNECT_TOKEN_HEADER, PTY_CONNECT_TOKEN_HEADER_VALUE } from "./pty.js"
++import { PTY_CONNECT_TICKET_QUERY, PTY_CONNECT_TOKEN_HEADERS } from "./pty.js"
  
- export { PTY_CONNECT_TICKET_QUERY, PTY_CONNECT_TOKEN_HEADER, PTY_CONNECT_TOKEN_HEADER_VALUE }
+-export { PTY_CONNECT_TICKET_QUERY, PTY_CONNECT_TOKEN_HEADER, PTY_CONNECT_TOKEN_HEADER_VALUE }
++export { PTY_CONNECT_TICKET_QUERY, PTY_CONNECT_TOKEN_HEADER, PTY_CONNECT_TOKEN_HEADER_VALUE } from "./pty.js"
  
-@@ -109,7 +109,7 @@ export const PersistentPtyGroup = HttpApiGroup.make("server.experimental")
+ export const PERSISTENT_PTY_CONNECT_PATH = "/api/experimental/persistent-pty/:ptyID/connect"
+ 
+@@ -112,11 +112,7 @@ export const PersistentPtyGroup = HttpApiGroup.make("server.experimental")
    .add(
      HttpApiEndpoint.post("persistentPty.connectToken", "/api/experimental/persistent-pty/:ptyID/connect-token", {
        params: { ptyID: Pty.ID },
--      headers: Schema.Struct({ [PTY_CONNECT_TOKEN_HEADER]: Schema.optional(Schema.String) }),
+-      headers: Schema.Struct({
+-        [PTY_CONNECT_TOKEN_HEADER]: Schema.optional(Schema.String).annotateKey({
+-          description: `Must be ${PTY_CONNECT_TOKEN_HEADER_VALUE}; requests without it are refused.`,
+-        }),
+-      }),
 +      headers: Schema.Struct(PTY_CONNECT_TOKEN_HEADERS),
        success: Schema.Struct({ data: PtyTicket.ConnectToken }),
        error: [ForbiddenError, PtyNotFoundError, ServiceUnavailableError],
      }).annotateMerge(OpenApi.annotations({ identifier: "experimental.persistentPty.connectToken" })),
 diff --git a/packages/protocol/src/groups/pty.ts b/packages/protocol/src/groups/pty.ts
-index 0c17bb0cb1..37a7974e72 100644
+index c4aebfb466..11d0e71cf4 100644
 --- a/packages/protocol/src/groups/pty.ts
 +++ b/packages/protocol/src/groups/pty.ts
-@@ -7,8 +7,17 @@ import { ForbiddenError, LocationNotFoundError, PtyNotFoundError } from "../erro
+@@ -7,8 +7,21 @@ import { ForbiddenError, LocationNotFoundError, PtyNotFoundError, ServiceUnavail
  import { LocationQuery, locationQueryOpenApi } from "./location.js"
  
  export const PTY_CONNECT_TICKET_QUERY = "ticket"
@@ -56,8 +80,12 @@ index 0c17bb0cb1..37a7974e72 100644
  export const PTY_CONNECT_TOKEN_HEADER_VALUE = "1"
 +// Coda sends the new header; the upstream name stays valid for older clients.
 +export const PTY_CONNECT_TOKEN_HEADERS = {
-+  [PTY_CONNECT_TOKEN_HEADER]: Schema.optional(Schema.String),
-+  [PTY_CONNECT_TOKEN_HEADER_LEGACY]: Schema.optional(Schema.String),
++  [PTY_CONNECT_TOKEN_HEADER]: Schema.optional(Schema.String).annotateKey({
++    description: `Must be ${PTY_CONNECT_TOKEN_HEADER_VALUE}; requests without a valid ticket header are refused.`,
++  }),
++  [PTY_CONNECT_TOKEN_HEADER_LEGACY]: Schema.optional(Schema.String).annotateKey({
++    description: `Legacy spelling of ${PTY_CONNECT_TOKEN_HEADER}.`,
++  }),
 +}
 +export const hasConnectToken = (headers: Record<string, string | undefined>) =>
 +  headers[PTY_CONNECT_TOKEN_HEADER] === PTY_CONNECT_TOKEN_HEADER_VALUE ||
@@ -65,11 +93,15 @@ index 0c17bb0cb1..37a7974e72 100644
  export const PTY_CONNECT_PATH = "/api/pty/:ptyID/connect"
  
  const PTY_CONNECT_URL = /^\/api\/pty\/[^/]+\/connect$/
-@@ -103,7 +112,7 @@ export const makePtyGroup = <LocationId extends HttpApiMiddleware.AnyId, Locatio
+@@ -104,11 +117,7 @@ export const makePtyGroup = <LocationId extends HttpApiMiddleware.AnyId, Locatio
        HttpApiEndpoint.post("pty.connectToken", "/api/pty/:ptyID/connect-token", {
          params: { ptyID: Pty.ID },
          query: LocationQuery,
--        headers: Schema.Struct({ [PTY_CONNECT_TOKEN_HEADER]: Schema.optional(Schema.String) }),
+-        headers: Schema.Struct({
+-          [PTY_CONNECT_TOKEN_HEADER]: Schema.optional(Schema.String).annotateKey({
+-            description: `Must be ${PTY_CONNECT_TOKEN_HEADER_VALUE}; requests without it are refused.`,
+-          }),
+-        }),
 +        headers: Schema.Struct(PTY_CONNECT_TOKEN_HEADERS),
          success: Location.response(PtyTicket.ConnectToken),
          error: [ForbiddenError, PtyNotFoundError],
@@ -97,7 +129,7 @@ index f2c062a835..d88503199d 100644
            )
              return yield* new ForbiddenError({ message: "Invalid client MCP connect token request" })
 diff --git a/packages/server/src/handlers/persistent-pty.ts b/packages/server/src/handlers/persistent-pty.ts
-index d57340829e..f7acefbbca 100644
+index 185af99d6b..23b917f24f 100644
 --- a/packages/server/src/handlers/persistent-pty.ts
 +++ b/packages/server/src/handlers/persistent-pty.ts
 @@ -6,11 +6,7 @@ import {
@@ -113,7 +145,7 @@ index d57340829e..f7acefbbca 100644
  import { Effect, Queue } from "effect"
  import { HttpServerRequest, HttpServerResponse } from "effect/http"
  import { HttpApiBuilder, HttpApiSchema } from "effect/http-api"
-@@ -133,7 +129,7 @@ export const PersistentPtyHandler = HttpApiBuilder.group(Api, "server.experiment
+@@ -165,7 +161,7 @@ export const PersistentPtyHandler = HttpApiBuilder.group(Api, "server.experiment
          Effect.fn(function* (ctx) {
            const request = yield* HttpServerRequest.HttpServerRequest
            if (
@@ -123,13 +155,13 @@ index d57340829e..f7acefbbca 100644
            )
              return yield* new ForbiddenError({ message: "Invalid persistent PTY connect token request" })
 diff --git a/packages/server/src/handlers/pty.ts b/packages/server/src/handlers/pty.ts
-index 3bd59f159b..8eec4c09f9 100644
+index 5092e73545..50ab20aa24 100644
 --- a/packages/server/src/handlers/pty.ts
 +++ b/packages/server/src/handlers/pty.ts
 @@ -10,11 +10,7 @@ import { Socket } from "effect/socket"
  import { Api } from "../api"
  import { CorsConfig, isAllowedRequestOrigin } from "../cors"
- import { ForbiddenError, PtyNotFoundError } from "@opencode/protocol/errors"
+ import { ForbiddenError, PtyNotFoundError, ServiceUnavailableError } from "@opencode/protocol/errors"
 -import {
 -  PTY_CONNECT_TICKET_QUERY,
 -  PTY_CONNECT_TOKEN_HEADER,
@@ -139,7 +171,7 @@ index 3bd59f159b..8eec4c09f9 100644
  import { locationErrors, requestRef, response } from "../location"
  import { holdLocation, type Outbound, runPtySocket } from "./pty-socket"
  
-@@ -84,7 +80,7 @@ export const PtyHandler = HttpApiBuilder.group(Api, "server.pty", (handlers) =>
+@@ -88,7 +84,7 @@ export const PtyHandler = HttpApiBuilder.group(Api, "server.pty", (handlers) =>
            // The custom header forces a CORS preflight, so cross-origin browser pages cannot
            // mint tickets without passing the server's origin policy.
            if (

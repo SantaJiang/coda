@@ -212,6 +212,7 @@ echo "==> 启动 Coda 后端  http://127.0.0.1:$PORT  (${BACKEND_VERSION})"
     bun --cwd "$PKG_DIR" --conditions=browser \
       --define OPENCODE_VERSION="'${BACKEND_VERSION}'" \
       --define OPENCODE_CHANNEL="'local'" \
+      --define OPENCODE_CLI_NAME="'coda'" \
       --user-agent="coda/${BACKEND_VERSION}" \
       src/index.ts serve --port "$PORT" --hostname 127.0.0.1
 ) >"$BACKEND_LOG" 2>&1 &

@@ -65,7 +65,7 @@ echo "==> sidecar 版本 ${BACKEND_VERSION}（channel=local）"
 # 上游构建脚本只认 OPENCODE_VERSION / OPENCODE_CHANNEL（构建入参，等价于 CLI 选项，
 # 不是运行时品牌变量）。Console 的免费额度按 User-Agent 里的版本号做门槛，必须把
 # 后端真实 semver 注进二进制，否则会被当成 0.0.0 拒绝。
-OPENCODE_CHANNEL=local OPENCODE_VERSION="$BACKEND_VERSION" bun run --cwd "$PKG" script/build.ts --single --skip-web-ui --skip-install
+CODA_CLIENT=coda OPENCODE_CHANNEL=local OPENCODE_VERSION="$BACKEND_VERSION" bun run --cwd "$PKG" script/build.ts --single --skip-web-ui --skip-install
 
 if [[ ! -f "$SRC_BIN" ]]; then
   echo "后端编译完成，但找不到二进制：$SRC_BIN"

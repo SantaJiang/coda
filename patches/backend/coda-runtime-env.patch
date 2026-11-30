@@ -1,0 +1,135 @@
+diff --git a/packages/cli/script/build.ts b/packages/cli/script/build.ts
+index d9f1df9cae..f9dbd70264 100755
+--- a/packages/cli/script/build.ts
++++ b/packages/cli/script/build.ts
+@@ -18,6 +18,7 @@ import { bundledModelsSnapshot, modelsSnapshotPlugin } from "../../core/script/m
+ 
+ const dir = path.resolve(import.meta.dirname, "..")
+ const binary = "opencode"
++const cliName = process.env.CODA_CLIENT === "coda" ? "coda" : binary
+ const outdir = path.resolve(
+   dir,
+   process.argv.find((arg) => arg.startsWith("--outdir="))?.slice("--outdir=".length) ?? "dist",
+@@ -214,7 +215,7 @@ export default { path: file, version: ${JSON.stringify(opencodePty.version)}, sh
+       outfile: path.join(outdir, name, "bin", binary),
+       execArgv: [
+         "--smol",
+-        `--user-agent=opencode/${Script.channel}/${Script.version}/cli`,
++        `--user-agent=${cliName}/${Script.channel}/${Script.version}/cli`,
+         "--use-system-ca",
+         "--no-warnings",
+         "--",
+@@ -223,7 +224,7 @@ export default { path: file, version: ${JSON.stringify(opencodePty.version)}, sh
+     },
+     define: {
+       OPENCODE_VERSION: `'${Script.version}'`,
+-      OPENCODE_CLI_NAME: "'opencode'",
++      OPENCODE_CLI_NAME: JSON.stringify(cliName),
+       OPENCODE_CHANNEL: `'${Script.channel}'`,
+       OPENCODE_ARTIFACT: `'cli'`,
+       ...(highlights ? { OPENCODE_RELEASE_HIGHLIGHTS: JSON.stringify(highlights) } : {}),
+diff --git a/packages/cli/src/env.ts b/packages/cli/src/env.ts
+index 8361bdb185..5aa58130f2 100644
+--- a/packages/cli/src/env.ts
++++ b/packages/cli/src/env.ts
+@@ -12,6 +12,8 @@ export const password = Config.Redacted("OPENCODE_PASSWORD").pipe(
+   Config.withDefault(undefined),
+ )
+ 
++export const configDirectory = () => process.env.CODA_CONFIG_DIR || process.env.OPENCODE_CONFIG_DIR || undefined
++
+ export function session() {
+   return Object.fromEntries(
+     Object.entries(process.env).filter(
+diff --git a/packages/cli/src/index.ts b/packages/cli/src/index.ts
+index e5a47e6c3d..0b5526d7f0 100755
+--- a/packages/cli/src/index.ts
++++ b/packages/cli/src/index.ts
+@@ -8,6 +8,7 @@ import { Commands } from "./commands/commands"
+ import { Runtime } from "./framework/runtime"
+ import { Observability } from "@opencode/util/observability"
+ import { Updater } from "./services/updater"
++import { Env } from "./env"
+ import { OPENCODE_ARTIFACT, OPENCODE_CHANNEL, OPENCODE_LOCAL, OPENCODE_VERSION } from "./version"
+ import { LayerNode } from "@opencode/util/effect/layer-node"
+ import { Global } from "@opencode/util/global"
+@@ -155,7 +156,7 @@ Effect.gen(function* () {
+     LayerNode.compile(LayerNode.group([Global.node, AppProcess.node, Npm.node, EffectFlock.node]), {
+       replacements: [
+         Global.node.replace(
+-          Global.layerWith(process.env.OPENCODE_CONFIG_DIR ? { config: process.env.OPENCODE_CONFIG_DIR } : {}),
++          Global.layerWith({ config: Env.configDirectory() ?? Global.Path.config }),
+         ),
+       ],
+     }),
+@@ -164,7 +165,7 @@ Effect.gen(function* () {
+     Observability.layer({
+       endpoint: process.env.OTEL_EXPORTER_OTLP_ENDPOINT,
+       headers: process.env.OTEL_EXPORTER_OTLP_HEADERS,
+-      client: process.env.OPENCODE_CLIENT ?? OPENCODE_ARTIFACT,
++      client: process.env.CODA_CLIENT ?? process.env.OPENCODE_CLIENT ?? OPENCODE_ARTIFACT,
+       version: OPENCODE_VERSION,
+       channel: OPENCODE_CHANNEL,
+     }),
+diff --git a/packages/cli/src/server-process.ts b/packages/cli/src/server-process.ts
+index 16b3a74d98..671c5bafc7 100644
+--- a/packages/cli/src/server-process.ts
++++ b/packages/cli/src/server-process.ts
+@@ -36,7 +36,7 @@ export const run = Effect.fnUntraced(function* (options: Options) {
+       LayerNode.compile(LayerNode.group([Global.node, AppProcess.node]), {
+         replacements: [
+           Global.node.replace(
+-            Global.layerWith(process.env.OPENCODE_CONFIG_DIR ? { config: process.env.OPENCODE_CONFIG_DIR } : {}),
++            Global.layerWith({ config: Env.configDirectory() ?? Global.Path.config }),
+           ),
+         ],
+       }),
+@@ -103,12 +103,12 @@ const processEffect = Effect.fnUntraced(function* (options: Options) {
+               : randomBytes(32).toString("base64url")
+       if (!password && !codaDesktop) return yield* Effect.fail(new Error("Missing server password"))
+       const instanceID = randomUUID()
+-      const transform = yield* WebUi.handler()
++      const transform = process.env.CODA_CLIENT === "coda" ? undefined : yield* WebUi.handler()
+       const remote = { urls: [] as ReadonlyArray<string> }
+       const launch = start(
+         {
+           app: {
+-            name: process.env.OPENCODE_CLIENT ?? OPENCODE_ARTIFACT,
++            name: process.env.CODA_CLIENT ?? process.env.OPENCODE_CLIENT ?? OPENCODE_ARTIFACT,
+             version: OPENCODE_VERSION,
+             channel: OPENCODE_CHANNEL,
+           },
+@@ -127,7 +127,7 @@ const processEffect = Effect.fnUntraced(function* (options: Options) {
+             fetch: !truthy(process.env.OPENCODE_DISABLE_MODELS_FETCH),
+           },
+           config: {
+-            directory: process.env.OPENCODE_CONFIG_DIR,
++            directory: Env.configDirectory(),
+             project: !truthy(
+               process.env.OPENCODE_CONFIG_PROJECT_DISABLE ?? process.env.OPENCODE_DISABLE_PROJECT_CONFIG,
+             ),
+@@ -136,8 +136,8 @@ const processEffect = Effect.fnUntraced(function* (options: Options) {
+               truthy(process.env.OPENCODE_DISABLE_CLAUDE_CODE) ||
+               truthy(process.env.OPENCODE_DISABLE_CLAUDE_CODE_SKILLS)
+             ),
+-            file: process.env.OPENCODE_CONFIG,
+-            content: process.env.OPENCODE_CONFIG_CONTENT,
++            file: process.env.CODA_CONFIG ?? process.env.OPENCODE_CONFIG,
++            content: process.env.CODA_CONFIG_CONTENT ?? process.env.OPENCODE_CONFIG_CONTENT,
+           },
+           instructions: {
+             claude: !(
+diff --git a/packages/cli/src/services/updater.ts b/packages/cli/src/services/updater.ts
+index 0c38bab220..68e2f86d5e 100644
+--- a/packages/cli/src/services/updater.ts
++++ b/packages/cli/src/services/updater.ts
+@@ -605,7 +605,8 @@ const make = Effect.gen(function* () {
+   })
+ 
+   const inspect = Effect.fnUntraced(function* () {
+-    if (OPENCODE_LOCAL || ["1", "true"].includes(process.env.OPENCODE_DISABLE_AUTOUPDATE?.toLowerCase() ?? "")) {
++    const disabled = process.env.CODA_DISABLE_AUTOUPDATE ?? process.env.OPENCODE_DISABLE_AUTOUPDATE
++    if (OPENCODE_LOCAL || ["1", "true"].includes(disabled?.toLowerCase() ?? "")) {
+       yield* Effect.logInfo("update check skipped", {
+         reason: OPENCODE_LOCAL ? "local-install" : "disabled",
+         version: OPENCODE_VERSION,

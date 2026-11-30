@@ -59,16 +59,18 @@ git -C backend apply ../patches/backend/<name>.patch
 
 如果上游改动了相关代码导致 apply 失败，要**手工把同等语义合并进新代码**，然后重新生成补丁文件（`git -C backend diff > patches/backend/<name>.patch`），保持补丁与子模块实际改动一致。
 
-v1 时代的补丁系列随协议切换停用。当前补丁都相对 `v2.3.0`：
+v1 时代的补丁系列随协议切换停用。当前补丁都相对 `v2.4.3`：
 
 | 补丁 | 位置 | 作用 |
 |---|---|---|
 | `coda-home.patch` | `packages/util/src/global-roots.ts`、`packages/util/src/global.ts` | `CODA_HOME` 或 `CODA_CLIENT=coda` 时，把 config/data 收到 `~/.coda`，cache/state 放在其子目录。配置目录同时接受 `CODA_CONFIG_DIR`。 |
-| `coda-directory.patch` | `packages/server/src/location.ts` | 定位目录时接受 `x-coda-directory`，并继续接受上游头。 |
+| `coda-directory.patch` | `packages/server/src/location.ts`、`packages/server/src/handlers/artifact.ts` | 定位目录（含 Artifact）时接受 `x-coda-directory`，并继续接受上游头。 |
 | `coda-env.patch` | `packages/cli/src/database-path.ts` | 数据库路径优先读 `CODA_DB`、`CODA_CHANNEL`。 |
 | `coda-config-write.patch` | 配置补丁类型与 `Config.update` | 全局配置写入可以合并 `agent`、`provider` 和 `mcp`，并按名字删除 MCP 服务器。Agent 参数、模型设置和 MCP 管理都靠这一条落盘。 |
 | `coda-local-auth.patch` | `packages/cli/src/server-process.ts`、`packages/server/src/process.ts` | `CODA_CLIENT=coda` 的桌面 sidecar 只监听本机，不再生成网页端拿不到的随机密码。显式设置 `OPENCODE_PASSWORD` 时仍然启用认证。 |
 | `coda-ticket-header.patch` | PTY / MCP ticket 协议与 server handlers | ticket 请求头改为 `x-coda-ticket`，同时兼容上游 `x-opencode-ticket`；Coda 自己只发新名。 |
+| `coda-runtime-env.patch` | CLI 启动、更新和编译 | 优先接受 `CODA_CONFIG*`、`CODA_CLIENT` 和 `CODA_DISABLE_AUTOUPDATE`，编译时使用 Coda 的 CLI 名称和 User-Agent，桌面 sidecar 跳过上游 Web UI。 |
+| `coda-api-generated.patch` | 生成的客户端与 OpenAPI | 配置写入或 ticket 协议变动后，运行 `packages/client` 和 `packages/protocol` 的 `bun run generate` 更新。 |
 
 `patches/backend/manifest.json` 记录补丁重建基准 `base`、已提交源码的 `revision`（省略时为 base）与补丁应用顺序。`bun run backend:prepare` 会在干净基准上应用这些补丁；已应用时核对内容，不覆盖未知改动。后端源码提交后保留 base 与补丁系列以验证内容，并将 revision 和父仓库 gitlink 更新到该提交；已含补丁的源码不会重复应用。启动和打包入口都执行这一检查，保证干净检出的发布源码与本地一致。升级后端时必须同步更新基准与清单。
 
@@ -88,7 +90,7 @@ bash ./scripts/install-hooks.sh
 bash ./scripts/sync-backend-mirror.sh
 ```
 
-本地同步上游仍用 `anomalyco/opencode`（可加 remote 名 `upstream`）。桌面端 sidecar 从 **2.0.0** 起跟 **`v2` 标签**（当前 `v2.3.0`），客户端走 `/api/*`。不要再同步 `upstream/v1`。流程：同步 → 打补丁 / 关键字替换 → 更新父仓库 gitlink → 推父仓库（hook 会推镜像）。未装 hook 时，推 `main` 前务必先跑一遍 `sync-backend-mirror.sh`，否则 Pack 会在 submodule 步骤以 exit 128 失败。
+本地同步上游仍用 `anomalyco/opencode`（可加 remote 名 `upstream`）。桌面端 sidecar 从 **2.0.0** 起跟 **`v2` 标签**（当前 `v2.4.3`），客户端走 `/api/*`。不要再同步 `upstream/v1`。流程：同步 → 打补丁 / 关键字替换 → 更新父仓库 gitlink → 推父仓库（hook 会推镜像）。未装 hook 时，推 `main` 前务必先跑一遍 `sync-backend-mirror.sh`，否则 Pack 会在 submodule 步骤以 exit 128 失败。
 
 ## 5. 版本号
 
