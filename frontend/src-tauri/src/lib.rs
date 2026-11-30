@@ -17,6 +17,34 @@ fn path_exists(path: String) -> bool {
 }
 
 #[tauri::command]
+async fn git_current_branch(directory: String) -> Result<Option<String>, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let mut git = std::process::Command::new("git");
+        git.arg("-C")
+            .arg(directory)
+            .args(["symbolic-ref", "--quiet", "HEAD"]);
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            git.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
+        }
+        let output = git.output().map_err(|error| error.to_string())?;
+        match output.status.code() {
+            Some(0) => Ok(String::from_utf8_lossy(&output.stdout)
+                .trim_end()
+                .strip_prefix("refs/heads/")
+                .map(str::to_owned)),
+            Some(1) => Ok(None), // Detached HEAD.
+            _ => Err(String::from_utf8_lossy(&output.stderr)
+                .trim_end()
+                .to_owned()),
+        }
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
 fn settings_read() -> Option<String> {
     std::fs::read_to_string(paths::settings_path()).ok()
 }
@@ -129,6 +157,7 @@ pub fn run() {
             macos_permissions::macos_request_screen_recording,
             macos_permissions::macos_restart,
             path_exists,
+            git_current_branch,
             settings_read,
             settings_write,
             settings_patch,

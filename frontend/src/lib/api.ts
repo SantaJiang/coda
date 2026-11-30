@@ -5,6 +5,7 @@ import type { TerminalInfo } from "./terminal-contracts"
 import { API_BASE, DEFAULT_AGENT } from "./config"
 import type { ComposerAttachment } from "./attachments"
 import type { ConfigPatch, ModelRef } from "./models"
+import { isTauri } from "./platform"
 import type { PermissionRule } from "./permissions"
 import { formToQuestion, mcpConfigFromEntries, mcpStatusFromServers, sessionStatuses, shellOutputToLog, shellStatus, shellToTerminal, todosFromMessages, toPermission, toProject, toProviderList, toSession, toTranscript, toV2Rules } from "./v2-map"
 export class ApiError extends Error {
@@ -217,7 +218,19 @@ export type VcsInfo = {
 }
 
 export async function getVcs(directory: string) {
-  const info = await request<{ branch?: { current?: string | null; default?: string | null } }>("GET", "/api/vcs", { directory })
+  if (isTauri()) {
+    try {
+      const { invoke } = await import("@tauri-apps/api/core")
+      const branch = await invoke<string | null>("git_current_branch", { directory })
+      return { branch, default_branch: null }
+    } catch {
+      // The server also supports repositories handled by a non-Git provider.
+    }
+  }
+  const info = await request<{ branch?: { current?: string | null; default?: string | null } }>("GET", "/api/vcs", {
+    directory,
+    signal: AbortSignal.timeout(5_000),
+  })
   return { branch: info?.branch?.current ?? null, default_branch: info?.branch?.default ?? null }
 }
 

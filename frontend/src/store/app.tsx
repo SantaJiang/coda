@@ -1,10 +1,11 @@
 import { createBackendBootstrap, createBackendConfigSync } from "./backend-config"
-import { createEffect, onCleanup, onMount, type ParentProps } from "solid-js"
+import { createEffect, createMemo, createSignal, onCleanup, onMount, type ParentProps } from "solid-js"
 import { createStore, produce } from "solid-js/store"
 import * as api from "../lib/api"
 import { installQuitShortcut, prepareNotifications } from "../lib/desktop"
 import { loadCloseBehavior, loadSendShortcut, loadStopBehavior, loadTaskRecovery } from "../lib/settings"
 import { subscribeEvents } from "../lib/events"
+import { isTauri } from "../lib/platform"
 import {
   loadConfiguredModels,
   loadSelectedModelKey,
@@ -77,6 +78,14 @@ export function AppProvider(props: ParentProps<{ ports?: Partial<AppPorts> }>) {
   const models = createModelSlice(handle, config)
   const runtime = createRuntimeSlice(handle, { skipQueueFlush, sendAfterIdle, flushing: {}, beforePrompt: config.sync })
   const chrome = createChromeSlice(handle)
+
+  const vcsPath = createMemo(() => {
+    const project = projects.selectedProject()
+    return project && !isLocalProject(project) ? project.path : ""
+  })
+  const vcsBranches = new Map<string, string>()
+  const [vcsRefresh, setVcsRefresh] = createSignal(0)
+  let vcsRevision = 0
 
   let lastSseConnected: boolean | null = null
   const resyncAfterReconnect = async () => {
@@ -224,6 +233,9 @@ export function AppProvider(props: ParentProps<{ ports?: Partial<AppPorts> }>) {
     window.addEventListener("coda:settings-error", settingsError)
 
     void prepareNotifications()
+    const refreshBranch = () => setVcsRefresh((previous) => previous + 1)
+    window.addEventListener("focus", refreshBranch)
+    onCleanup(() => window.removeEventListener("focus", refreshBranch))
     const stopQuitShortcut = installQuitShortcut()
     onCleanup(stopQuitShortcut)
     trackDesktopActivity(state)
@@ -231,6 +243,17 @@ export function AppProvider(props: ParentProps<{ ports?: Partial<AppPorts> }>) {
 
     const stop = subscribe(
       (parsed) => {
+        if (parsed.event.type === "vcs.branch.updated") {
+          const path = vcsPath()
+          if (path && parsed.directory && samePath(path, parsed.directory)) {
+            const value = (parsed.event.properties ?? parsed.event.data)?.branch
+            const branch = typeof value === "string" ? value : ""
+            vcsRevision += 1
+            vcsBranches.set(path, branch)
+            setState("vcsBranch", branch)
+          }
+          return
+        }
         const autoReplies: ReturnType<typeof applyClientEvent>["autoReplies"] = []
         const idleSessions: string[] = []
         setState(
@@ -307,45 +330,44 @@ export function AppProvider(props: ParentProps<{ ports?: Partial<AppPorts> }>) {
     return id
   })
 
-  // Branch only depends on the project path and the backend being reachable.
-  // Reading the whole project object made this effect re-run on unrelated churn
-  // (a transient `missing` flag, a rebuilt project record), and each re-run
-  // cancelled the pending request and blanked the chip — permanently, because
-  // nothing re-triggered it afterwards. Cache per path so switching back is instant.
-  const vcsBranches = new Map<string, string>()
   createEffect(() => {
-    const project = projects.selectedProject()
-    const path = project && !isLocalProject(project) ? project.path : ""
-    if (!path) {
-      setState("vcsBranch", "")
-      return
-    }
-    const cached = vcsBranches.get(path) ?? ""
-    if (projects.connection() !== "connected") {
-      setState("vcsBranch", cached)
-      return
-    }
+    const path = vcsPath()
+    const connected = projects.connection() === "connected"
+    vcsRefresh()
+    setState("vcsBranch", vcsBranches.get(path) ?? "")
+    if (!path || (!connected && !isTauri())) return
+
     let cancelled = false
-    const load = (attempt: number) => {
+    let retryTimer: number | undefined
+    const revision = vcsRevision
+    const isCurrent = () => !cancelled && vcsRevision === revision
+    const retry = () => {
+      retryTimer = window.setTimeout(() => {
+        if (isCurrent()) load(false)
+      }, 1200)
+    }
+    const load = (canRetry: boolean) => {
       void client
         .getVcs(path)
         .then((info) => {
+          if (!isCurrent()) return
           const branch = info?.branch ?? ""
+          // The location can return an empty branch while its VCS provider starts.
+          if (!branch && canRetry) {
+            retry()
+            return
+          }
           vcsBranches.set(path, branch)
-          if (!cancelled) setState("vcsBranch", branch)
+          setState("vcsBranch", branch)
         })
         .catch(() => {
-          // The sidecar can win the race against the first request; retry once
-          // before giving up instead of showing "—" for the rest of the session.
-          if (cancelled) return
-          if (attempt === 0) setTimeout(() => !cancelled && load(1), 1200)
-          else setState("vcsBranch", vcsBranches.get(path) ?? "")
+          if (isCurrent() && canRetry) retry()
         })
     }
-    setState("vcsBranch", cached)
-    load(0)
+    load(true)
     onCleanup(() => {
       cancelled = true
+      if (retryTimer !== undefined) window.clearTimeout(retryTimer)
     })
   })
 

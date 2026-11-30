@@ -1,7 +1,31 @@
 import { afterEach, expect, it, vi } from "vitest"
-import { listMessages, listSessions, replyQuestion } from "./api"
+import { getVcs, listMessages, listSessions, replyQuestion } from "./api"
 
 afterEach(() => vi.unstubAllGlobals())
+
+it("reads the desktop Git branch without waiting for the backend", async () => {
+  const invoke = vi.fn().mockResolvedValueOnce("feature/local").mockResolvedValueOnce(null)
+  const fetch = vi.fn()
+  vi.stubGlobal("__TAURI_INTERNALS__", { invoke })
+  vi.stubGlobal("fetch", fetch)
+
+  expect(await getVcs("/repo")).toMatchObject({ branch: "feature/local" })
+  expect(await getVcs("/repo")).toMatchObject({ branch: null })
+  expect(invoke).toHaveBeenCalledWith("git_current_branch", { directory: "/repo" }, undefined)
+  expect(fetch).not.toHaveBeenCalled()
+})
+
+it("keeps non-Git VCS available through the backend when desktop Git cannot resolve the directory", async () => {
+  vi.stubGlobal("__TAURI_INTERNALS__", { invoke: vi.fn().mockRejectedValue(new Error("not a Git repository")) })
+  vi.stubGlobal("fetch", vi.fn(async (input: string) => {
+    const url = new URL(input)
+    expect(url.pathname).toBe("/api/vcs")
+    expect(url.searchParams.get("location[directory]")).toBe("/repo")
+    return new Response(JSON.stringify({ data: { provider: "hg", branch: { current: "stable", default: "default" } } }))
+  }))
+
+  expect(await getVcs("/repo")).toEqual({ branch: "stable", default_branch: "default" })
+})
 
 it("submits option values instead of labels for a form the dock shows as a question", async () => {
   const posts: unknown[] = []

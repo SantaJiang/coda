@@ -116,7 +116,7 @@ export function translateWireEvent(raw: Wire): ParsedEvent[] {
 
   if (type === "session.created") return [emit("session.created", { info: sessionFrom(data, directory) })]
   if (type === "session.renamed") return [emit("session.updated", { sessionID, info: { ...sessionFrom(data, directory), id: sessionID, title: String(data.title ?? "") } })]
-  if (type === "session.deleted" || type === "session.status" || type === "session.idle" || type === "permission.replied") {
+  if (type === "session.deleted" || type === "session.status" || type === "session.idle" || type === "permission.replied" || type === "vcs.branch.updated") {
     return [emit(type, data)]
   }
   if (type === "session.revert.staged") {
