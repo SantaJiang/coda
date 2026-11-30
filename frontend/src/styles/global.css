@@ -183,6 +183,7 @@ button {
 .shell {
   position: relative;
   display: grid;
+  --session-border: rgb(232 232 232 / 8%);
   --navigation-width: min(var(--sidebar), max(176px, 42%));
   grid-template-columns: var(--navigation-width) minmax(0, 1fr);
   height: 100%;
@@ -191,6 +192,10 @@ button {
   background: var(--nav-solid);
   -webkit-user-select: none;
   user-select: none;
+}
+
+:root[data-theme="light"] .shell {
+  --session-border: rgb(28 28 30 / 8%);
 }
 
 :root:is([data-window-material="glass"], [data-window-material="mica"]) .shell {
@@ -899,15 +904,14 @@ button.ctx-pill:hover {
 }
 
 .session {
+  --session-radius: 12px;
   position: relative;
   display: flex;
   flex-direction: column;
   min-width: 0;
   min-height: 0;
-  margin: 4px 4px 4px 0;
   overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: 12px 0 0 12px;
+  border-radius: var(--session-radius) 0 0 var(--session-radius);
   background: var(--chat-bg);
   color: var(--chat-text);
   font-family:
@@ -919,6 +923,24 @@ button.ctx-pill:hover {
     "Hiragino Sans GB",
     "Noto Sans SC",
     sans-serif;
+}
+
+.session::before,
+:root[data-os="linux"] .shell::after {
+  content: "";
+  position: absolute;
+  z-index: 6;
+  inset: 0;
+  border: 1px solid var(--session-border);
+  pointer-events: none;
+}
+
+/* macOS and Windows draw their own perimeter. The frameless Linux window uses the shell outline above. */
+.session::before {
+  right: auto;
+  width: var(--session-radius);
+  border-right: 0;
+  border-radius: inherit;
 }
 
 .session-window-chrome {
@@ -2891,6 +2913,16 @@ button.ctx-pill:hover {
   padding-bottom: 12px;
 }
 
+.settings-close.icon-btn {
+  width: 32px;
+  height: 32px;
+}
+
+.settings-close.icon-btn > .ui-icon {
+  width: 20px;
+  height: 20px;
+}
+
 .mcp-dialog {
   width: min(480px, 100%);
 }
@@ -3107,18 +3139,6 @@ button.ctx-pill:hover {
   color: var(--text-faint);
   font-size: 11px;
   text-align: center;
-}
-
-.settings-permission-row .settings-row-label {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.settings-permission-hint {
-  color: var(--text-faint);
-  font-size: 11px;
-  font-weight: 400;
 }
 
 .settings-permission-actions {

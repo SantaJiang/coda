@@ -195,11 +195,8 @@ export function MacPermissionsSettings() {
 
   return (
     <Show when={visible()}>
-      <div class="settings-row settings-permission-row">
-        <div class="settings-row-label">
-          完整磁盘访问权限
-          <span class="settings-permission-hint">减少项目文件夹的重复授权弹窗</span>
-        </div>
+      <div class="settings-row">
+        <div class="settings-row-label">完整磁盘访问权限</div>
         <div class="settings-permission-actions">
           <StatusBadge status={status()} granted={status()?.fullDiskAccess ?? false} />
           <button
@@ -212,11 +209,8 @@ export function MacPermissionsSettings() {
         </div>
       </div>
 
-      <div class="settings-row settings-permission-row">
-        <div class="settings-row-label">
-          屏幕录制
-          <span class="settings-permission-hint">截图、录屏和查看屏幕</span>
-        </div>
+      <div class="settings-row">
+        <div class="settings-row-label">屏幕录制</div>
         <div class="settings-permission-actions">
           <StatusBadge status={status()} granted={status()?.screenRecording ?? false} />
           <button
@@ -231,9 +225,9 @@ export function MacPermissionsSettings() {
       </div>
 
       <div class="settings-row">
-        <div class="settings-row-label">权限更改后重启 Coda 生效</div>
+        <div class="settings-row-label">重启 Coda</div>
         <button type="button" class="text-btn" onClick={() => void restartCoda()}>
-          重启 Coda
+          重启
         </button>
       </div>
     </Show>

@@ -5,7 +5,7 @@ import { terminalGoalHints } from "../lib/terminal-title"
 import { For, Show, Suspense, createEffect, createMemo, createSignal, lazy, onCleanup, type JSX } from "solid-js"
 import { isLocalDraft, draftSidebarTitle } from "../lib/draft-session"
 import { formatSessionTitle } from "../lib/session-label"
-import { isWindowsPlatform, usesCustomWindowControls } from "../lib/platform"
+import { usesCustomWindowControls } from "../lib/platform"
 import { useChrome, useProjects, useRuntime } from "../store/app"
 import { Composer } from "./Composer"
 import { ContextBar } from "./ContextBar"
@@ -117,7 +117,6 @@ export function SessionPage() {
   const projects = useProjects()
   const runtime = useRuntime()
   const chrome = useChrome()
-  const separateWindowChrome = isWindowsPlatform() && usesCustomWindowControls()
   const goalHints = createMemo(() => {
     const parts = runtime.partsByMessage?.() ?? {}
     return terminalGoalHints(runtime.messages().map((info) => ({ info, parts: parts[info.id] ?? [] })))
@@ -183,7 +182,7 @@ export function SessionPage() {
 
   return (
     <section class="session">
-      <Show when={separateWindowChrome}>
+      <Show when={usesCustomWindowControls()}>
         <ChromeDrag class="session-window-chrome">
           <WindowControls />
         </ChromeDrag>
@@ -205,9 +204,6 @@ export function SessionPage() {
             >
               <Icon name="terminal" />
             </button>
-            <Show when={!separateWindowChrome && !asidePresent()}>
-              <WindowControls />
-            </Show>
           </ChromeDrag>
           <ChildSessionBar />
           <Show when={selected()?.revert && !isDraftView()}>
@@ -243,7 +239,6 @@ export function SessionPage() {
               </Show>
               <Show when={runtime.hasPlan()}><button class="session-chrome-title" classList={{ active: asidePane() === "plan" }} onClick={() => terminals.patch({ open: true, tab: "plan" })}>计划</button></Show>
               <span class="terminal-head-space" />
-              <Show when={!separateWindowChrome}><WindowControls /></Show>
               <button class="icon-btn" aria-label="收起侧栏" title="收起侧栏" onClick={() => { terminals.patch({ open: false }); chrome.closePlanPanel() }}>
                 <Icon name="chevron-right" />
               </button>

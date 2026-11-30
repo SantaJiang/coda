@@ -6,7 +6,7 @@ import type { ChromeApi, ModelApi, ProjectApi, RuntimeApi } from "../store/contr
 import type { Message, Session } from "../lib/types"
 import type { TerminalClient } from "../lib/terminal-client"
 import type { TerminalInfo } from "../lib/terminal-contracts"
-import { isWindowsPlatform, usesCustomWindowControls } from "../lib/platform"
+import { usesCustomWindowControls } from "../lib/platform"
 import { SessionPage } from "./SessionPage"
 
 vi.mock("./TerminalPanel", () => ({ default: () => <div class="terminal-panel" /> }))
@@ -23,7 +23,6 @@ vi.mock("./VariantMenu", () => ({ VariantMenu: () => null }))
 vi.mock("./PermissionMenu", () => ({ PermissionMenu: () => null }))
 vi.mock("../lib/platform", async (original) => ({
   ...(await original<typeof import("../lib/platform")>()),
-  isWindowsPlatform: vi.fn(() => false),
   usesCustomWindowControls: vi.fn(() => false),
 }))
 vi.mock("./WindowChrome", () => ({
@@ -36,7 +35,6 @@ afterEach(() => {
   document.body.replaceChildren()
   localStorage.clear()
   vi.unstubAllGlobals()
-  vi.mocked(isWindowsPlatform).mockReset()
   vi.mocked(usesCustomWindowControls).mockReset()
 })
 
@@ -154,8 +152,7 @@ it("opens and closes the terminal aside immediately when motion is reduced", asy
   expect(host.querySelector(".terminal-aside")).toBeNull()
 })
 
-it("keeps Windows controls above the terminal toolbar while the side panel opens and closes", async () => {
-  vi.mocked(isWindowsPlatform).mockReturnValue(true)
+it("keeps frameless window controls above the terminal toolbar while the side panel opens and closes", async () => {
   vi.mocked(usesCustomWindowControls).mockReturnValue(true)
   vi.stubGlobal("matchMedia", () => ({ matches: true }))
   const host = terminalSession()
