@@ -27,6 +27,10 @@ export default function ProjectTerminal(props: { directory: string; focusRequest
     const frame = requestAnimationFrame(() => terminal.focus())
     onCleanup(() => cancelAnimationFrame(frame))
   })
+  // 终端进程退出（用户 exit 或 shell 结束）就把这个终端关掉，不再留一个死面板。
+  createEffect(() => {
+    if (status() === "exited") props.onClose()
+  })
   const resize = () => {
     window.clearTimeout(resizeTimer)
     resizeTimer = window.setTimeout(async () => {

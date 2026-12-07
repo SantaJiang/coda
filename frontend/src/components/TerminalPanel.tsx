@@ -1,10 +1,8 @@
-import { For, Show, createMemo, createSignal, onCleanup } from "solid-js"
+import { Show, createSignal, onCleanup } from "solid-js"
 import type { Terminal } from "@xterm/xterm"
-import { highlightCode } from "../lib/highlight"
-import { sanitizeHtml } from "../lib/sanitize"
 import type { TerminalInfo, TerminalLog } from "../lib/terminal-contracts"
 import { defaultTerminalClient, type TerminalClient } from "../lib/terminal-client"
-import { terminalStatusLabel, type Terminals } from "../lib/terminals"
+import type { Terminals } from "../lib/terminals"
 import { TerminalScreen } from "./TerminalScreen"
 
 export default function TerminalPanel(props: { terminals: Terminals; directory: string; sessionID: string }) {
@@ -14,27 +12,18 @@ export default function TerminalPanel(props: { terminals: Terminals; directory: 
       <Show when={t.error()}>
         <div class="terminal-notice" role="alert">{t.error()}</div>
       </Show>
-      <Show when={t.selected()?.id} keyed fallback={<div class="terminal-notice">此会话暂无 Agent 命令输出</div>}>
+      <Show when={t.selected()?.id} keyed fallback={<div class="terminal-notice">此会话暂无运行中的终端</div>}>
         {(id) => {
           const info = () => t.selected()!
           return (
-            <>
-              <div class="terminal-task-picker">
-                <select aria-label="选择 Agent 命令" value={id} onChange={(event) => t.open(event.currentTarget.value)}>
-                  <For each={t.visible()}>
-                    {(item) => <option value={item.id} selected={item.id === id}>{terminalStatusLabel(item)} · {item.command}</option>}
-                  </For>
-                </select>
-              </div>
-              <TerminalOutput
-                client={t.client}
-                directory={props.directory}
-                sessionID={props.sessionID}
-                info={info()}
-                scroll={t.view().scroll[id] ?? 0}
-                onScroll={(scroll) => t.patch({ scroll: { ...t.view().scroll, [id]: scroll } })}
-              />
-            </>
+            <TerminalOutput
+              client={t.client}
+              directory={props.directory}
+              sessionID={props.sessionID}
+              info={info()}
+              scroll={t.view().scroll[id] ?? 0}
+              onScroll={(scroll) => t.patch({ scroll: { ...t.view().scroll, [id]: scroll } })}
+            />
           )
         }}
       </Show>
@@ -64,7 +53,6 @@ export function TerminalOutput(props: {
   const [hasOutput, setHasOutput] = createSignal(false)
   const [status, setStatus] = createSignal<TerminalInfo["status"]>()
   const [following, setFollowing] = createSignal(true)
-  const command = createMemo(() => sanitizeHtml(highlightCode(props.info.command, "bash")))
   const silenceMessage = () => {
     const current = status() ?? props.info.status
     return current === "running" || current === "starting" ? "运行中，暂未产生输出" : "终端已结束，暂无输出"
@@ -130,6 +118,8 @@ export function TerminalOutput(props: {
       if (disposed) return
       restoring = true
       if (older) terminal.reset()
+      // 像在终端里敲了这条命令再回车：提示行留在同一条输出流里，不额外占一行 UI。
+      else terminal.write(`$ ${props.info.command}\r\n`)
       earliest = start
       for (const frame of frames) write(frame)
       setEarlier(earliest > baseCursor)
@@ -162,10 +152,6 @@ export function TerminalOutput(props: {
 
   return (
     <div class="terminal-output">
-      <div class="terminal-command" title={props.info.cwd}>
-        <span aria-hidden="true">$</span>
-        <code innerHTML={command()} />
-      </div>
       <Show when={!error() && !hasOutput()}>
         <div class="terminal-notice" role="status">
           {ready() ? silenceMessage() : "正在加载终端输出…"}

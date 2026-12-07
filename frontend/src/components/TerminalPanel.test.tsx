@@ -74,7 +74,7 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-it("supports read-only selection and exposes the command with terminal status", async () => {
+it("renders one plain terminal without a picker or a command header", async () => {
   vi.stubGlobal(
     "ResizeObserver",
     class {
@@ -119,15 +119,14 @@ it("supports read-only selection and exposes the command with terminal status", 
   expect(terminal.options.disableStdin).toBe(true)
   expect(terminal.textarea.readOnly).toBe(true)
   expect(terminal.textarea.getAttribute("aria-label")).toBe("Agent 命令输出")
-  await vi.waitFor(() => expect(new TextDecoder().decode(terminal.write.mock.calls[0]?.[0])).toBe("你好"))
+  // 命令回显写进同一条终端流，而不是单独的标题行。
+  await vi.waitFor(() => expect(terminal.write.mock.calls[0]?.[0]).toBe("$ bun install\r\n"))
+  await vi.waitFor(() => expect(new TextDecoder().decode(terminal.write.mock.calls[1]?.[0])).toBe("你好"))
   await new Promise((resolve) => setTimeout(resolve, 0))
   expect(document.activeElement).toBe(composer)
-  expect(host.querySelector(".terminal-command code")?.textContent).toBe("bun install")
-  const picker = host.querySelector("select")!
-  expect(picker.value).toBe("first")
-  picker.value = "second"
-  picker.dispatchEvent(new Event("change", { bubbles: true }))
-  expect(host.querySelector(".terminal-command code")?.textContent).toBe("bun test")
+  expect(host.querySelector(".terminal-task-picker")).toBeNull()
+  expect(host.querySelector(".terminal-command")).toBeNull()
+  expect(host.querySelector("select")).toBeNull()
   expect(terminal.keyHandler(new KeyboardEvent("keydown", { key: "a", metaKey: true }))).toBe(false)
   expect(terminal.selectAll).toHaveBeenCalledOnce()
 })
@@ -145,7 +144,6 @@ it("shows a silent command explicitly and replaces the notice when streamed outp
   cleanup = render(() => <TerminalOutput client={client} directory="/tmp" sessionID="one" info={info} scroll={0} onScroll={() => {}} />, host)
   await vi.waitFor(() => expect(host.textContent).toContain("暂未产生输出"))
   expect(host.querySelector(".terminal-readonly-banner")).toBeNull()
-  expect(host.querySelector(".terminal-command code")?.textContent).toBe(info.command)
   emit({ data: btoa("download complete\r\n"), start: 0, cursor: 19, baseCursor: 0, endCursor: 19, truncated: false, status: "completed", ended: true })
   expect(new TextDecoder().decode(mocked.instances[0].write.mock.lastCall[0])).toBe("download complete\r\n")
   expect(host.textContent).not.toContain("暂未产生输出")
@@ -172,6 +170,6 @@ it("keeps the inspected buffer line while new ANSI output arrives", async () => 
   emit(frame(ansi))
   expect(new TextDecoder().decode(terminal.write.mock.lastCall[0])).toBe(ansi)
   expect(terminal.buffer.active.viewportY).toBe(80)
-  expect(onScroll).toHaveBeenLastCalledWith(122)
+  expect(onScroll).toHaveBeenLastCalledWith(123)
   expect(host.querySelector(".terminal-follow")).not.toBeNull()
 })

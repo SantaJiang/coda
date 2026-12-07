@@ -145,6 +145,10 @@ export function SessionPage() {
   const showTerminal = () => terminals.view().open && terminals.view().tab === "terminal"
   const showShell = () => terminals.view().open && terminals.view().tab === "shell" && !!activeShell()
   const showAside = () => showShell() || showTerminal() || (terminals.view().open && terminals.view().tab === "plan" && runtime.hasPlan()) || planAvailable()
+  // 命令一结束就收起面板：跑完的终端不再留在侧栏里占位。
+  createEffect(() => {
+    if (terminals.view().open && terminals.view().tab === "terminal" && terminals.visible().length === 0) terminals.patch({ open: false })
+  })
   const [asidePane, setAsidePane] = createSignal<"terminal" | "shell" | "plan">("terminal")
   createEffect(() => {
     if (!showAside()) return
