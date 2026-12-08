@@ -1240,6 +1240,7 @@ button.ctx-pill:hover {
   display: grid;
   place-items: center;
   flex-shrink: 0;
+  padding: 0;
   border: none;
   border-radius: 6px;
   background: transparent;

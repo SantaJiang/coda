@@ -1,6 +1,6 @@
 {
   "name": "coda",
-  "version": "2.9.10",
+  "version": "2.9.11",
   "description": "Coda — 精简桌面 Agent 客户端",
   "type": "module",
   "scripts": {
