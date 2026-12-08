@@ -1,5 +1,4 @@
 import { onCleanup, onMount, createSignal, Show, type JSX } from "solid-js"
-import { Icon } from "./Icon"
 import { usesCustomWindowControls } from "../lib/platform"
 
 async function appWindow() {
@@ -52,7 +51,9 @@ export function WindowControls() {
     <Show when={visible}>
       <div class="win-controls" onMouseDown={(event) => event.stopPropagation()}>
         <button type="button" class="win-btn" title="最小化" aria-label="最小化" onClick={() => run("minimize")}>
-          <Icon name="minus" />
+          <svg viewBox="0 0 12 12" aria-hidden="true">
+            <rect x="2" y="5.25" width="8" height="1.5" rx="0.4" fill="currentColor" />
+          </svg>
         </button>
         <button
           type="button"
@@ -61,10 +62,34 @@ export function WindowControls() {
           aria-label={maximized() ? "还原" : "最大化"}
           onClick={() => run("toggleMaximize")}
         >
-          <Icon name={maximized() ? "restore" : "maximize"} />
+          <Show
+            when={maximized()}
+            fallback={
+              <svg viewBox="0 0 12 12" aria-hidden="true">
+                <rect x="2.5" y="2.5" width="7" height="7" rx="0.6" fill="none" stroke="currentColor" stroke-width="1.2" />
+              </svg>
+            }
+          >
+            <svg viewBox="0 0 12 12" aria-hidden="true">
+              <path
+                d="M4 3.5h4.5v4.5H4zM3.2 4.8H2.5v4.7h4.7V8.8"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.2"
+              />
+            </svg>
+          </Show>
         </button>
         <button type="button" class="win-btn win-close" title="关闭" aria-label="关闭" onClick={() => run("close")}>
-          <Icon name="times" />
+          <svg viewBox="0 0 12 12" aria-hidden="true">
+            <path
+              d="M3.2 3.2l5.6 5.6M8.8 3.2L3.2 8.8"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.2"
+              stroke-linecap="round"
+            />
+          </svg>
         </button>
       </div>
     </Show>

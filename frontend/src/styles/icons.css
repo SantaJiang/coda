@@ -29,6 +29,12 @@
   height: 20px;
 }
 
+/* 齿轮是实心线条图标，留一点边距才不像被 24px 按钮裁掉。 */
+.sidebar-settings .ui-icon[data-icon="settings"] {
+  width: 18px;
+  height: 18px;
+}
+
 .sidebar .icon-btn.project-add-button:hover {
   background: transparent;
 }
@@ -74,13 +80,9 @@
     transform-origin: 11.8px 11.6px;
   }
 
-  :where(button:not(:disabled):is(:hover, :focus-visible)) .icon-slider-top {
-    animation: icon-adjust 520ms ease-in-out;
-  }
-
-  :where(button:not(:disabled):is(:hover, :focus-visible)) .icon-slider-bottom {
-    --slider-travel: -2.25px;
-    animation: icon-adjust 520ms ease-in-out;
+  :where(button:not(:disabled):is(:hover, :focus-visible)) .icon-gear {
+    animation: icon-gear-turn 620ms cubic-bezier(.32, .82, .35, 1);
+    transform-origin: 8px 8px;
   }
 
   :where(button:not(:disabled):is(:hover, :focus-visible)) .icon-add-mark {
@@ -124,8 +126,8 @@
   100% { transform: rotate(90deg); }
 }
 
-@keyframes icon-adjust {
-  44% { transform: translateX(var(--slider-travel, 2.25px)); }
+@keyframes icon-gear-turn {
+  55% { transform: rotate(72deg); }
 }
 
 @keyframes icon-add {

@@ -397,8 +397,8 @@ export function ModelSettings() {
         >
           <header class="dialog-head">
             <h2 id="model-settings-title">配置模型</h2>
-            <button type="button" class="icon-btn" onClick={() => models.closeModelSettings()} aria-label="关闭">
-              <Icon name="times" />
+            <button type="button" class="icon-btn dialog-close" onClick={() => models.closeModelSettings()} aria-label="关闭">
+              <Icon name="close" />
             </button>
           </header>
 

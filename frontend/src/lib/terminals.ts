@@ -38,9 +38,11 @@ function load(key: string): View {
   return blank()
 }
 // Short commands keep their ordinary tool step; only sustained commands get a panel entry.
+// 已经跑完的终端不再留在面板里 —— 侧栏只承载正在运行的东西。
 export function isLongTerminal(info: TerminalInfo, now = Date.now()) {
   return (info.endedAt ?? now) - info.startedAt >= LONG_TERMINAL_MS
 }
+const isLiveTerminal = (info: TerminalInfo) => isTerminalRunning(info) && info.endedAt === undefined
 export function useTerminals(
   directory: Accessor<string | undefined>,
   sessionID: Accessor<string | undefined>,
@@ -52,7 +54,7 @@ export function useTerminals(
   const [error, setError] = createSignal("")
   const [now, setNow] = createSignal(Date.now())
   const snapshots = new Map<string, TerminalInfo[]>()
-  const canView = (info: TerminalInfo) => isLongTerminal(info, now())
+  const canView = (info: TerminalInfo) => isLiveTerminal(info) && isLongTerminal(info, now())
   const key = createMemo(() => JSON.stringify([directory() ?? "", sessionID() ?? ""]))
   const storageKey = () => `${directory() ?? ""}:${sessionID() ?? ""}`
   const pendingViews = new Map<string, View>()

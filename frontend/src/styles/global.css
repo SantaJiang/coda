@@ -2913,14 +2913,21 @@ button.ctx-pill:hover {
   padding-bottom: 12px;
 }
 
-.settings-close.icon-btn {
-  width: 32px;
-  height: 32px;
+/* 关闭图标本身就是个叉，不要再叠一层圆角底框。 */
+.dialog-close.icon-btn {
+  width: 24px;
+  height: 24px;
+  color: var(--text-muted);
 }
 
-.settings-close.icon-btn > .ui-icon {
-  width: 20px;
-  height: 20px;
+.dialog-close.icon-btn:hover {
+  background: transparent;
+  color: var(--text);
+}
+
+.dialog-close.icon-btn > .ui-icon {
+  width: 15px;
+  height: 15px;
 }
 
 .mcp-dialog {
@@ -4598,7 +4605,7 @@ span.capability-pill.added {
 .terminal-head-space { flex: 1; }
 .terminal-panel, .terminal-project-view { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; background: var(--chat-bg); }
 .terminal-project-view[hidden] { display: none; }
-.terminal-task-picker, .terminal-project-bar {
+.terminal-project-bar {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -4608,16 +4615,6 @@ span.capability-pill.added {
   color: var(--text-muted);
   font-size: 11px;
 }
-.terminal-task-picker select {
-  width: 100%;
-  min-width: 0;
-  padding: 2px 5px;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  background: var(--chat-bg);
-  color: var(--text);
-  font: inherit;
-}
 .terminal-project-bar > span { flex: 1; }
 .terminal-action {
   padding: 2px 4px;
@@ -4625,22 +4622,6 @@ span.capability-pill.added {
   background: transparent;
   color: var(--chat-link);
 }
-.terminal-command {
-  display: flex;
-  align-items: baseline;
-  gap: 9px;
-  flex: 0 0 auto;
-  max-height: 28%;
-  overflow: auto;
-  padding: 8px 12px;
-  border-bottom: 1px solid var(--border);
-  color: var(--chat-text);
-  font-size: 12px;
-  -webkit-user-select: text;
-  user-select: text;
-}
-.terminal-command span { color: var(--ok); }
-.terminal-command code { white-space: pre-wrap; overflow-wrap: anywhere; }
 .terminal-small-status { flex-shrink: 0; font-size: 10px; color: var(--text-muted); white-space: nowrap; }
 .terminal-small-status[data-status="running"],
 .terminal-small-status[data-status="starting"] { color: var(--dot-busy); }

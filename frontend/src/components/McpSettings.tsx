@@ -336,8 +336,8 @@ export function McpSettings() {
         <div class="dialog mcp-dialog" role="dialog" aria-modal="true" aria-labelledby="mcp-title">
           <header class="dialog-head">
             <h2 id="mcp-title">MCP</h2>
-            <button type="button" class="icon-btn" onClick={() => chrome.closeMcpSettings()} aria-label="关闭">
-              <Icon name="times" />
+            <button type="button" class="icon-btn dialog-close" onClick={() => chrome.closeMcpSettings()} aria-label="关闭">
+              <Icon name="close" />
             </button>
           </header>
           <p class="dialog-hint">连接外部工具。添加后写入本机配置，所有项目都能用。</p>

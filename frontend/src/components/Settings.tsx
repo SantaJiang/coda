@@ -104,8 +104,8 @@ export function Settings() {
         <div class="dialog settings-dialog" role="dialog" aria-modal="true" aria-labelledby="settings-title">
           <header class="dialog-head">
             <h2 id="settings-title">设置</h2>
-            <button type="button" class="icon-btn settings-close" onClick={() => chrome.closeSettings()} aria-label="关闭">
-              <Icon name="times" />
+            <button type="button" class="icon-btn dialog-close" onClick={() => chrome.closeSettings()} aria-label="关闭">
+              <Icon name="close" />
             </button>
           </header>
 

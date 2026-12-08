@@ -18,11 +18,13 @@ const glyphs = {
     </>
   ),
   settings: () => (
-    <>
-      <path d="M2.5 6h11m-11 4h11" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
-      <rect class="icon-slider-top" x="5" y="4.4" width="2.25" height="3.2" rx="1" />
-      <rect class="icon-slider-bottom" x="8.75" y="8.4" width="2.25" height="3.2" rx="1" />
-    </>
+    // 24 格齿轮按 16 格缩放，避免在 18～20px 下显得比其它图标更扁。
+    <g class="icon-gear">
+      <g transform="scale(.66667)" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+        <circle cx="12" cy="12" r="3" />
+      </g>
+    </g>
   ),
   "ellipsis-h": () => (
     <>
@@ -101,18 +103,6 @@ const glyphs = {
       <path d="m4.4 5.8 2.2 2.1-2.2 2.1m4.2 0h2.8" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
     </>
   ),
-  maximize: () => (
-    <>
-      <rect class="icon-surface" x="2" y="2.5" width="12" height="11" rx="2.5" />
-      <path d="M5 6.5V5h1.5m3 0H11v1.5m0 3V11H9.5m-3 0H5V9.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
-    </>
-  ),
-  restore: () => (
-    <>
-      <rect class="icon-surface" x="5.5" y="2" width="8.5" height="8.5" rx="2" />
-      <rect x="2.6" y="5.5" width="7.9" height="7.9" rx="1.65" fill="none" stroke="currentColor" stroke-width="1.35" />
-    </>
-  ),
   minus: () => (
     <>
       <rect class="icon-surface" x="2" y="4" width="12" height="8" rx="3.5" />
@@ -134,6 +124,9 @@ const glyphs = {
   ),
   "browser-reload": () => (
     <path d="M12.5 6a4.8 4.8 0 1 0 .2 3.5M12.5 2.8V6h-3.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+  ),
+  close: () => (
+    <path d="m4.1 4.1 7.8 7.8m0-7.8-7.8 7.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
   ),
   "chevron-right": () => <Chevron />,
   "chevron-left": () => <Chevron left />,

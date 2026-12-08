@@ -149,7 +149,7 @@ describe("terminal output response", () => {
 
 
 describe("long terminal visibility", () => {
-  it("keeps a silent long task selected after it completes", async () => {
+  it("drops a long task from the panel as soon as it finishes", async () => {
     vi.useFakeTimers()
     const silent = { ...task("silent"), startedAt: Date.now(), cursor: 0 }
     const log = vi.fn()
@@ -167,11 +167,10 @@ describe("long terminal visibility", () => {
     expect(log).not.toHaveBeenCalled()
     vi.mocked(listTerminals).mockResolvedValue({ backendID: "backend", items: [{ ...silent, status: "completed", endedAt: Date.now() }] })
     await vi.advanceTimersByTimeAsync(1000)
-    expect(model.visible()).toHaveLength(1)
-    expect(model.selected()?.status).toBe("completed")
-    expect(model.view().open).toBe(true)
+    expect(model.visible()).toHaveLength(0)
+    expect(model.selected()).toBeUndefined()
   })
-  it("keeps both completed and running terminals available for selection", async () => {
+  it("keeps only the running terminal selectable once another one finishes", async () => {
     vi.useFakeTimers()
     const first = task("inspected"), second = task("new-task")
     vi.mocked(listTerminals).mockResolvedValue({ backendID: "backend", items: [first] })
@@ -181,8 +180,8 @@ describe("long terminal visibility", () => {
     expect(model.selected()?.id).toBe("inspected")
     vi.mocked(listTerminals).mockResolvedValue({ backendID: "backend", items: [{ ...first, status: "completed", endedAt: Date.now() }, second] })
     await vi.advanceTimersByTimeAsync(1000)
-    expect(model.visible().map((info) => info.id)).toEqual(["inspected", "new-task"])
-    expect(model.selected()?.id).toBe("inspected")
+    expect(model.visible().map((info) => info.id)).toEqual(["new-task"])
+    expect(model.selected()?.id).toBe("new-task")
     model.open("new-task")
     expect(model.selected()?.id).toBe("new-task")
   })
