@@ -8,7 +8,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
     Builder::new("navigation-guard")
         .on_navigation(|webview, url| {
             if crate::browser_preview::is_preview_label(webview.label()) {
-                return crate::browser_preview::is_preview_url(url);
+                return crate::browser_preview::preview_navigation_allowed(url);
             }
             if should_allow(url) {
                 return true;

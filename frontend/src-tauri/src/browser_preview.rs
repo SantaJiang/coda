@@ -11,20 +11,36 @@ pub(crate) fn is_preview_label(label: &str) -> bool {
     label.starts_with(PREFIX)
 }
 
+/// 地址栏和 Agent 打开的页面只接受网页地址，并且不能进入 Coda 自己的界面或本地接口。
 pub(crate) fn is_preview_url(url: &Url) -> bool {
     matches!(url.scheme(), "http" | "https")
         && url.username().is_empty()
         && url.password().is_none()
-        && url.host_str().is_some_and(|host| {
-            !host
-                .trim_end_matches('.')
-                .eq_ignore_ascii_case("tauri.localhost")
-                && !host
-                    .trim_end_matches('.')
-                    .eq_ignore_ascii_case("ipc.localhost")
-        })
-        && !matches!(url.port_or_known_default(), Some(1420 | 4096))
-        && url.port_or_known_default() != crate::backend::port().parse().ok()
+        && !preview_blocks_host(url)
+}
+
+/// 页面加载之后的跳转。内网系统会用 iframe、about:blank、blob 和新窗口打开内容，
+/// 这些地址如果被取消，主文档虽然通过校验，页面仍然是空的。
+pub(crate) fn preview_navigation_allowed(url: &Url) -> bool {
+    match url.scheme() {
+        "about" | "blob" | "data" | "javascript" => true,
+        "http" | "https" => !preview_blocks_host(url),
+        _ => false,
+    }
+}
+
+fn preview_blocks_host(url: &Url) -> bool {
+    let host_blocked = match url.host_str() {
+        Some(host) => {
+            let host = host.trim_end_matches('.');
+            host.eq_ignore_ascii_case("tauri.localhost")
+                || host.eq_ignore_ascii_case("ipc.localhost")
+        }
+        None => true,
+    };
+    host_blocked
+        || matches!(url.port_or_known_default(), Some(1420 | 4096))
+        || url.port_or_known_default() == crate::backend::port().parse().ok()
 }
 
 fn label(id: &str) -> Result<String, String> {
@@ -68,12 +84,26 @@ pub async fn browser_preview_open(app: AppHandle, id: String, url: String) -> Re
         return Err("Coda 后端未就绪或版本不支持网页预览，请重启 Coda".into());
     }
     let window = app.get_window("main").ok_or("Coda 窗口已关闭")?;
+    let popup_app = app.clone();
+    let popup_label = label.clone();
     let builder = WebviewBuilder::new(label, WebviewUrl::External(url))
         .incognito(true)
         .devtools(false)
         .disable_drag_drop_handler()
-        .on_navigation(is_preview_url)
-        .on_new_window(|_, _| NewWindowResponse::Deny)
+        .on_navigation(preview_navigation_allowed)
+        .on_new_window(move |url, _| {
+            // 没有独立窗口可放。网页地址留在当前预览里打开，about:blank 的脚本弹窗不替换当前页。
+            if is_preview_url(&url) {
+                let popup_app = popup_app.clone();
+                let popup_label = popup_label.clone();
+                tauri::async_runtime::spawn(async move {
+                    if let Some(webview) = popup_app.get_webview(&popup_label) {
+                        let _ = webview.navigate(url);
+                    }
+                });
+            }
+            NewWindowResponse::Deny
+        })
         .on_download(|_, _| false)
         .on_page_load(move |webview, page| {
             if is_preview_url(page.url()) {
@@ -177,11 +207,21 @@ pub async fn browser_preview_read(
 
 #[cfg(test)]
 mod tests {
-    use super::page_url;
+    use super::{page_url, preview_navigation_allowed};
+    use tauri::Url;
+
+    fn parse(url: &str) -> Url {
+        Url::parse(url).expect("test url")
+    }
 
     #[test]
     fn preview_accepts_http_and_keeps_app_origins_out() {
-        for address in ["https://example.org/docs", "http://127.0.0.1:5173/"] {
+        for address in [
+            "https://example.org/docs",
+            "http://127.0.0.1:5173/",
+            "https://pm.kylin.com/my.html",
+            "https://10.44.17.18/my.html",
+        ] {
             assert!(page_url(address).is_ok(), "{address}");
         }
 
@@ -196,6 +236,35 @@ mod tests {
             "https://user:password@example.org/",
         ] {
             assert!(page_url(address).is_err(), "{address}");
+        }
+    }
+
+    #[test]
+    fn preview_keeps_in_page_documents_and_blocks_app_escapes() {
+        for address in [
+            "https://pm.kylin.com/my.html",
+            "http://10.44.17.18:8080/index.php",
+            "about:blank",
+            "about:srcdoc",
+            "blob:https://pm.kylin.com/8b3c",
+            "data:text/html,hi",
+            "javascript:void(0)",
+            "https://user:password@pm.kylin.com/my.html",
+        ] {
+            assert!(preview_navigation_allowed(&parse(address)), "{address}");
+        }
+
+        for address in [
+            "file:///etc/hosts",
+            "tauri://localhost",
+            "ipc://localhost",
+            "http://tauri.localhost/",
+            "https://ipc.localhost/index.html",
+            "http://localhost:1420/",
+            "http://127.0.0.1:4096/api/info",
+            "https://pm.kylin.com:4096/",
+        ] {
+            assert!(!preview_navigation_allowed(&parse(address)), "{address}");
         }
     }
 }
