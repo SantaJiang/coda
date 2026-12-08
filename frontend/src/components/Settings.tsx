@@ -105,7 +105,7 @@ export function Settings() {
           <header class="dialog-head">
             <h2 id="settings-title">设置</h2>
             <button type="button" class="icon-btn dialog-close" onClick={() => chrome.closeSettings()} aria-label="关闭">
-              <Icon name="close" />
+              <Icon name="times" />
             </button>
           </header>
 

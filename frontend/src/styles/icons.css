@@ -29,10 +29,10 @@
   height: 20px;
 }
 
-/* 齿轮是实心线条图标，留一点边距才不像被 24px 按钮裁掉。 */
+/* 齿轮比侧栏其它 16px 图标更密，再收一档才不会显得偏大。 */
 .sidebar-settings .ui-icon[data-icon="settings"] {
-  width: 18px;
-  height: 18px;
+  width: 15px;
+  height: 15px;
 }
 
 .sidebar .icon-btn.project-add-button:hover {

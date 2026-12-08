@@ -3,7 +3,7 @@ import { render } from "solid-js/web"
 import { afterEach, expect, it, vi } from "vitest"
 import { StoreProviders } from "../store/ctx"
 import type { ChromeApi, ModelApi, ProjectApi, RuntimeApi } from "../store/contracts"
-import type { Message, Session } from "../lib/types"
+import type { Message, Part, Session } from "../lib/types"
 import type { TerminalClient } from "../lib/terminal-client"
 import type { TerminalInfo } from "../lib/terminal-contracts"
 import { usesCustomWindowControls } from "../lib/platform"
@@ -172,4 +172,76 @@ it("keeps frameless window controls above the terminal toolbar while the side pa
   toolbar.querySelector<HTMLButtonElement>('[aria-label="收起侧栏"]')!.click()
   expect(body.querySelector(".terminal-panel-head")).toBeNull()
   expect(chrome.querySelector(".win-controls")).toBe(controls)
+})
+
+function toolPart(name: string): Part {
+  return {
+    id: name,
+    sessionID: "tools",
+    messageID: "m",
+    type: "tool",
+    callID: name,
+    tool: name,
+    state: { status: "completed", input: {}, output: "ok" },
+  }
+}
+
+function renderSession(parts: () => Record<string, Part[]>, terminals?: TerminalClient) {
+  const host = document.createElement("div")
+  document.body.append(host)
+  dispose = render(() => <StoreProviders
+    projects={{ selectedSession: () => ({ id: "tools", title: "工具会话" } as Session), selectedSessionId: () => "tools", selectedProject: () => ({ path: "/tmp/tools" }), error: () => "" } as ProjectApi}
+    runtime={{
+      messages: () => [], composer: () => "", setComposer: () => {}, busy: () => false, hasPlan: () => false,
+      partsByMessage: parts, attachments: () => [], attachmentsLoading: () => false, blocked: () => false, stopping: () => false,
+      send: async () => {}, abort: async () => {},
+    } as unknown as RuntimeApi}
+    models={{ selectedModel: () => ({ name: "model" }) } as ModelApi}
+    chrome={{ planPanelDismissed: () => false, overlayOpen: () => false, planMode: () => false, sendShortcut: () => "mod-enter" } as ChromeApi}
+    terminals={terminals ?? { list: async () => ({ backendID: "test", items: [] }) } as unknown as TerminalClient}>
+    <SessionPage />
+  </StoreProviders>, host)
+  return host
+}
+
+it("hides the terminal and browser buttons until the session uses them", async () => {
+  const [parts, setParts] = createSignal<Record<string, Part[]>>({})
+  const host = renderSession(parts)
+  await flush()
+  expect(host.querySelector('[aria-label="打开项目终端"]')).toBeNull()
+  expect(host.querySelector('[aria-label="浏览器"]')).toBeNull()
+
+  setParts({ m: [toolPart("shell")] })
+  await flush()
+  expect(host.querySelector('[aria-label="打开项目终端"]')).not.toBeNull()
+  expect(host.querySelector('[aria-label="浏览器"]')).toBeNull()
+
+  Object.defineProperty(window, "__TAURI_INTERNALS__", { configurable: true, value: {} })
+  try {
+    setParts({ m: [toolPart("shell"), toolPart("browser_tabs_open")] })
+    await flush()
+    expect(host.querySelector('[aria-label="浏览器"]')).not.toBeNull()
+  } finally {
+    Reflect.deleteProperty(window, "__TAURI_INTERNALS__")
+  }
+})
+
+it("places the Windows session title in the top window chrome", async () => {
+  const platform = Object.getOwnPropertyDescriptor(navigator, "platform")
+  const agent = Object.getOwnPropertyDescriptor(navigator, "userAgent")
+  Object.defineProperty(navigator, "platform", { configurable: true, value: "Win32" })
+  Object.defineProperty(navigator, "userAgent", { configurable: true, value: "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" })
+  vi.mocked(usesCustomWindowControls).mockReturnValue(true)
+  try {
+    const host = terminalSession()
+    await flush()
+    const chrome = host.querySelector(".session-window-chrome")!
+    expect(chrome.querySelector(".session-chrome-title")?.textContent).toContain("会话")
+    expect(chrome.querySelector(".win-controls")).not.toBeNull()
+    expect(host.querySelector(".session-body .session-chrome")).toBeNull()
+    expect(chrome.querySelector('[aria-label="打开项目终端"]')).not.toBeNull()
+  } finally {
+    if (platform) Object.defineProperty(navigator, "platform", platform)
+    if (agent) Object.defineProperty(navigator, "userAgent", agent)
+  }
 })

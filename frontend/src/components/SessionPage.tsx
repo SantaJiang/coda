@@ -5,7 +5,8 @@ import { terminalGoalHints } from "../lib/terminal-title"
 import { For, Show, Suspense, createEffect, createMemo, createSignal, lazy, onCleanup, type JSX } from "solid-js"
 import { isLocalDraft, draftSidebarTitle } from "../lib/draft-session"
 import { formatSessionTitle } from "../lib/session-label"
-import { isTauri, usesCustomWindowControls } from "../lib/platform"
+import { isTauri, isWindowsPlatform, usesCustomWindowControls } from "../lib/platform"
+import type { Part } from "../lib/types"
 import { useChrome, useProjects, useRuntime } from "../store/app"
 import { Composer } from "./Composer"
 import { ContextBar } from "./ContextBar"
@@ -22,6 +23,74 @@ const BrowserPreview = lazy(() => import("./BrowserPreview"))
 const TerminalPanel = lazy(() => import("./TerminalPanel"))
 const ProjectTerminal = lazy(() => import("./ProjectTerminal"))
 const ASIDE_FALLBACK_MS = 400
+const SHELL_TOOLS = new Set(["bash", "shell", "shell_wait", "shell_status", "shell_cancel"])
+
+function sessionParts(parts: Record<string, Part[]>) {
+  return Object.values(parts)
+}
+
+function sessionUsedTerminal(parts: Record<string, Part[]>, terminalCount: number, shellOpen: boolean) {
+  if (shellOpen || terminalCount > 0) return true
+  return sessionParts(parts).some((list) => list.some((part) => {
+    if (part.type !== "tool") return false
+    if (SHELL_TOOLS.has(part.tool.toLowerCase())) return true
+    const meta = "metadata" in part.state ? part.state.metadata : undefined
+    return Boolean(meta && typeof meta === "object" && ("terminalID" in meta || "shellID" in meta))
+  }))
+}
+
+function sessionUsedBrowser(parts: Record<string, Part[]>, revealed: boolean) {
+  if (revealed) return true
+  return sessionParts(parts).some((list) => list.some((part) => {
+    if (part.type !== "tool") return false
+    const name = part.tool.toLowerCase()
+    return name === "browser" || name.startsWith("browser_") || name.startsWith("browser.")
+  }))
+}
+
+function SessionHeading(props: {
+  title: string
+  showTerminal: boolean
+  showBrowser: boolean
+  shellOpen: boolean
+  browserOpen: boolean
+  terminalDisabled: boolean
+  onShell: () => void
+  onBrowser: () => void
+}) {
+  return (
+    <>
+      <span class="session-chrome-title truncate" data-tauri-drag-region="">
+        {props.title}
+      </span>
+      <Show when={props.showTerminal}>
+        <button
+          type="button"
+          class="icon-btn session-terminal-button"
+          disabled={props.terminalDisabled}
+          title="项目终端"
+          aria-label="打开项目终端"
+          aria-expanded={props.shellOpen}
+          onClick={props.onShell}
+        >
+          <Icon name="terminal" />
+        </button>
+      </Show>
+      <Show when={props.showBrowser}>
+        <button
+          type="button"
+          class="icon-btn session-terminal-button"
+          title="浏览器"
+          aria-label="浏览器"
+          aria-expanded={props.browserOpen}
+          onClick={props.onBrowser}
+        >
+          <Icon name="browser" />
+        </button>
+      </Show>
+    </>
+  )
+}
 
 function prefersReducedMotion() {
   return typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -137,9 +206,18 @@ export function SessionPage() {
   const [shellFocus, requestShellFocus] = createSignal(0)
   const activeShell = () => shellDirectories().find((directory) => directory === projectDirectory())
   const [browserKey, setBrowserKey] = createSignal<string>()
+  const [browserSessions, setBrowserSessions] = createSignal<ReadonlySet<string>>(new Set())
   const [browserFocus, requestBrowserFocus] = createSignal(0)
   const selectedBrowserKey = () => projects.selectedSession()?.id ?? projectDirectory() ?? ""
   const browserOpen = () => browserKey() === selectedBrowserKey()
+  const markBrowser = (id: string) => {
+    setBrowserSessions((current) => {
+      if (!id || current.has(id)) return current
+      const next = new Set(current)
+      next.add(id)
+      return next
+    })
+  }
   createEffect(() => {
     if (!browserOpen()) setBrowserKey(undefined)
   })
@@ -192,50 +270,53 @@ export function SessionPage() {
     if (!session || isLocalDraft(session)) return draftSidebarTitle(runtime.composer())
     return formatSessionTitle(session.title)
   }
+  const conversationParts = () => runtime.partsByMessage?.() ?? {}
+  const showTerminalButton = () => sessionUsedTerminal(conversationParts(), terminals.items().length, Boolean(activeShell()))
+  const showBrowserButton = () => {
+    const id = selected()?.id
+    // 先读会话内容再判断桌面环境，避免按钮的显示条件漏掉后续的工具调用。
+    const used = sessionUsedBrowser(conversationParts(), Boolean(id && (browserSessions().has(id) || browserOpen())))
+    return isTauri() && used
+  }
+  const toggleBrowser = () => {
+    if (browserOpen()) {
+      setBrowserKey(undefined)
+      return
+    }
+    const key = selectedBrowserKey()
+    if (key) markBrowser(key)
+    setBrowserKey(key)
+    requestBrowserFocus((request) => request + 1)
+  }
+  const titleInWindowChrome = () => usesCustomWindowControls() && isWindowsPlatform()
+  const heading = () => (
+    <SessionHeading
+      title={chromeTitle()}
+      showTerminal={showTerminalButton()}
+      showBrowser={showBrowserButton()}
+      shellOpen={showShell()}
+      browserOpen={browserOpen()}
+      terminalDisabled={!projectDirectory()}
+      onShell={openShell}
+      onBrowser={toggleBrowser}
+    />
+  )
 
   return (
     <section class="session">
       <Show when={usesCustomWindowControls()}>
         <ChromeDrag class="session-window-chrome">
+          <Show when={titleInWindowChrome()}>{heading()}</Show>
           <WindowControls />
         </ChromeDrag>
       </Show>
       <div class="session-body">
         <div class="session-main">
-          <ChromeDrag class="session-chrome">
-            <span class="session-chrome-title truncate" data-tauri-drag-region="">
-              {chromeTitle()}
-            </span>
-            <button
-              type="button"
-              class="icon-btn session-terminal-button"
-              disabled={!projectDirectory()}
-              title="项目终端"
-              aria-label="打开项目终端"
-              aria-expanded={showShell()}
-              onClick={openShell}
-            >
-              <Icon name="terminal" />
-            </button>
-            <Show when={isTauri()}>
-              <button
-                type="button"
-                class="icon-btn session-terminal-button"
-                title="浏览器"
-                aria-label="浏览器"
-                aria-expanded={browserOpen()}
-                onClick={() => {
-                  if (browserOpen()) setBrowserKey(undefined)
-                  else {
-                    setBrowserKey(selectedBrowserKey())
-                    requestBrowserFocus((request) => request + 1)
-                  }
-                }}
-              >
-                <Icon name="browser" />
-              </button>
-            </Show>
-          </ChromeDrag>
+          <Show when={!titleInWindowChrome()}>
+            <ChromeDrag class="session-chrome">
+              {heading()}
+            </ChromeDrag>
+          </Show>
           <ChildSessionBar />
           <Show when={selected()?.revert && !isDraftView()}>
             <div class="revert-banner" role="status">
@@ -302,7 +383,10 @@ export function SessionPage() {
                 collapsed={!browserOpen()}
                 hidden={!browserOpen() || chrome.overlayOpen()}
                 focusRequest={browserFocus()}
-                onReveal={() => setBrowserKey(id)}
+                onReveal={() => {
+                  markBrowser(id)
+                  setBrowserKey(id)
+                }}
                 onClose={() => setBrowserKey(undefined)}
               />
             </Suspense>

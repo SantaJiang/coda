@@ -191,45 +191,44 @@ export function MacPermissionsSettings() {
     }
   }
 
-  const visible = () => isMacPlatform() && isTauri() && status()?.supported !== false
+  const ready = () => isMacPlatform() && isTauri() && status()?.supported === true
+  const showDisk = () => ready() && status()?.fullDiskAccess === false
+  const showScreen = () => ready() && status()?.screenRecording === false
 
   return (
-    <Show when={visible()}>
-      <div class="settings-row">
-        <div class="settings-row-label">完整磁盘访问权限</div>
-        <div class="settings-permission-actions">
-          <StatusBadge status={status()} granted={status()?.fullDiskAccess ?? false} />
-          <button
-            type="button"
-            class="text-btn"
-            onClick={() => void openMacPermissionSettings("fullDiskAccess")}
-          >
-            打开设置
-          </button>
+    <>
+      <Show when={showDisk()}>
+        <div class="settings-row">
+          <div class="settings-row-label">完整磁盘访问权限</div>
+          <div class="settings-permission-actions">
+            <StatusBadge status={status()} granted={false} />
+            <button
+              type="button"
+              class="text-btn"
+              onClick={() => void openMacPermissionSettings("fullDiskAccess")}
+            >
+              打开设置
+            </button>
+          </div>
         </div>
-      </div>
+      </Show>
 
-      <div class="settings-row">
-        <div class="settings-row-label">屏幕录制</div>
-        <div class="settings-permission-actions">
-          <StatusBadge status={status()} granted={status()?.screenRecording ?? false} />
-          <button
-            type="button"
-            class="text-btn"
-            disabled={requesting()}
-            onClick={() => void requestScreen()}
-          >
-            {requesting() ? "等待确认…" : "申请"}
-          </button>
+      <Show when={showScreen()}>
+        <div class="settings-row">
+          <div class="settings-row-label">屏幕录制</div>
+          <div class="settings-permission-actions">
+            <StatusBadge status={status()} granted={false} />
+            <button
+              type="button"
+              class="text-btn"
+              disabled={requesting()}
+              onClick={() => void requestScreen()}
+            >
+              {requesting() ? "等待确认…" : "申请"}
+            </button>
+          </div>
         </div>
-      </div>
-
-      <div class="settings-row">
-        <div class="settings-row-label">重启 Coda</div>
-        <button type="button" class="text-btn" onClick={() => void restartCoda()}>
-          重启
-        </button>
-      </div>
-    </Show>
+      </Show>
+    </>
   )
 }
