@@ -23,8 +23,8 @@ afterEach(() => {
 })
 
 describe("window chrome platform", () => {
-  it("grants the main window permissions needed to reveal the Windows shell", () => {
-    expect(windowCapabilities.windows).toContain("main")
+  it("scopes desktop permissions to the main webview and can reveal the Windows shell", () => {
+    expect(windowCapabilities.webviews).toEqual(["main"])
     expect(windowCapabilities.permissions).toEqual(expect.arrayContaining([
       "core:window:allow-show",
       "core:window:allow-set-shadow",

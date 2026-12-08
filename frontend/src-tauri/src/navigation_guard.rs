@@ -7,6 +7,9 @@ use tauri_plugin_opener::OpenerExt;
 pub fn init<R: Runtime>() -> TauriPlugin<R> {
     Builder::new("navigation-guard")
         .on_navigation(|webview, url| {
+            if crate::browser_preview::is_preview_label(webview.label()) {
+                return crate::browser_preview::is_preview_url(url);
+            }
             if should_allow(url) {
                 return true;
             }

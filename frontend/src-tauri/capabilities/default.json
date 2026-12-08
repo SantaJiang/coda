@@ -2,7 +2,7 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
   "description": "Capability for the main window",
-  "windows": [
+  "webviews": [
     "main"
   ],
   "permissions": [
@@ -45,6 +45,7 @@
     },
     "notification:default",
     "allow-desktop-activity",
+    "allow-browser-preview",
     "allow-desktop-quit",
     "allow-macos-permissions"
   ]

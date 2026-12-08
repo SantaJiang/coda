@@ -13,7 +13,7 @@ const DEFAULT_PORT: &str = "4096";
 
 static OWNED: Mutex<Option<Child>> = Mutex::new(None);
 
-fn port() -> String {
+pub(crate) fn port() -> String {
     std::env::var("CODA_PORT")
         .ok()
         .filter(|value| !value.trim().is_empty())
@@ -103,6 +103,10 @@ fn spawn(app: &AppHandle, port: &str) -> Result<(), String> {
         .env("CODA_DESKTOP_OWNER", crate::lifecycle::owner())
         .env("CODA_DISABLE_AUTOUPDATE", "1")
         .env("CODA_CLIENT", "coda")
+        .env(
+            "CODA_DESKTOP_DEV",
+            if cfg!(debug_assertions) { "1" } else { "0" },
+        )
         .env("CODA_CHANNEL", "local")
         .env("CODA_DB", paths::local_db_path())
         .stdin(Stdio::null())
@@ -158,31 +162,38 @@ fn find_sidecar_in(dir: &Path) -> Option<PathBuf> {
 }
 
 fn healthy(port: &str) -> bool {
-    let addr = format!("127.0.0.1:{port}");
-    let Ok(mut addrs) = addr.to_socket_addrs() else {
+    let Some(text) = info_response(port, "") else {
         return false;
     };
-    let Some(addr) = addrs.next() else {
-        return false;
-    };
-    let Ok(mut stream) = TcpStream::connect_timeout(&addr, Duration::from_millis(400)) else {
-        return false;
-    };
+    response_has_status(&text, 200) && text.contains("\"version\"")
+}
+
+pub(crate) fn preview_api_is_isolated() -> bool {
+    info_response(&port(), "Origin: http://localhost:5173\r\n")
+        .is_some_and(|response| response_has_status(&response, 403))
+}
+
+fn response_has_status(response: &str, status: u16) -> bool {
+    response
+        .lines()
+        .next()
+        .and_then(|line| line.split_whitespace().nth(1))
+        .and_then(|value| value.parse().ok())
+        == Some(status)
+}
+
+fn info_response(port: &str, headers: &str) -> Option<String> {
+    let addr = format!("127.0.0.1:{port}").to_socket_addrs().ok()?.next()?;
+    let mut stream = TcpStream::connect_timeout(&addr, Duration::from_millis(400)).ok()?;
     let _ = stream.set_read_timeout(Some(Duration::from_millis(800)));
     let _ = stream.set_write_timeout(Some(Duration::from_millis(400)));
-    if stream
-        .write_all(b"GET /api/info HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n")
-        .is_err()
-    {
-        return false;
-    }
+    let request = format!(
+        "GET /api/info HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nConnection: close\r\n{headers}\r\n"
+    );
+    stream.write_all(request.as_bytes()).ok()?;
     let mut buf = Vec::new();
-    if stream.take(8192).read_to_end(&mut buf).is_err() {
-        return false;
-    }
-    let text = String::from_utf8_lossy(&buf);
-    let ok = text.starts_with("HTTP/1.1 200") || text.starts_with("HTTP/1.0 200");
-    ok && text.contains("\"version\"")
+    stream.take(8192).read_to_end(&mut buf).ok()?;
+    Some(String::from_utf8_lossy(&buf).into_owned())
 }
 
 #[cfg(unix)]

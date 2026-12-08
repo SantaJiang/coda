@@ -125,6 +125,16 @@ const glyphs = {
       <path d="m5.7 5.7 4.6 4.6m0-4.6-4.6 4.6" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" />
     </>
   ),
+  browser: () => (
+    <>
+      <rect class="icon-surface" x="1.8" y="2.8" width="12.4" height="10.4" rx="2" />
+      <path d="M2 6h12M4.2 4.4h.1m2 0h.1" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" />
+      <rect x="1.8" y="2.8" width="12.4" height="10.4" rx="2" fill="none" stroke="currentColor" />
+    </>
+  ),
+  "browser-reload": () => (
+    <path d="M12.5 6a4.8 4.8 0 1 0 .2 3.5M12.5 2.8V6h-3.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+  ),
   "chevron-right": () => <Chevron />,
   "chevron-left": () => <Chevron left />,
 }

@@ -63,6 +63,27 @@ if [[ -z "$BUNDLES" ]]; then
   BUNDLES="$(detect_bundles)"
 fi
 
+if [[ "$(uname -s)" == "Darwin" && "${CI:-}" != "true" &&
+      -z "${APPLE_CERTIFICATE:-}" && -z "${APPLE_SIGNING_IDENTITY:-}" ]]; then
+  # Ad-hoc signatures identify a single build, so macOS privacy grants
+  # can stop matching after an update.
+  signing_identities="$(security find-identity -v -p codesigning 2>/dev/null || true)"
+  local_signing_identity="$(awk '
+    /"Developer ID Application: / { distribution = $2; distributions++ }
+    /"Apple Development: / { development = $2; developments++ }
+    END {
+      if (distributions == 1) print distribution
+      else if (!distributions && developments == 1) print development
+    }
+  ' <<< "$signing_identities")"
+  if [[ -n "$local_signing_identity" ]]; then
+    export APPLE_SIGNING_IDENTITY="$local_signing_identity"
+    echo "==> 使用钥匙串中的 macOS 签名证书"
+  else
+    echo "==> 未能自动选定 macOS 签名证书，将使用临时签名。要在更新后保留授权，请用 APPLE_SIGNING_IDENTITY 指定证书。" >&2
+  fi
+fi
+
 echo "==> 平台：$(uname -s 2>/dev/null || echo Windows)  产物：$BUNDLES"
 echo "==> 清理旧构建并重新编译"
 

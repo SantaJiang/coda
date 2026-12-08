@@ -3,6 +3,7 @@ use std::time::Duration;
 
 mod attachments;
 mod backend;
+mod browser_preview;
 mod lifecycle;
 mod macos_permissions;
 mod navigation_guard;
@@ -145,6 +146,10 @@ pub fn run() {
         .plugin(tauri_plugin_http::init())
         .plugin(navigation_guard::init())
         .invoke_handler(tauri::generate_handler![
+            browser_preview::browser_preview_open,
+            browser_preview::browser_preview_layout,
+            browser_preview::browser_preview_action,
+            browser_preview::browser_preview_read,
             attachments::attachment_inspect,
             attachments::attachment_save,
             attachments::attachment_clipboard,

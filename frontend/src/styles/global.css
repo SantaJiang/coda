@@ -4682,3 +4682,88 @@ span.capability-pill.added {
 .terminal-earlier { align-self: center; margin: 4px 0; flex: 0 0 auto; }
 
 .plan-unfinished { color: var(--text-muted); font-size: 12px; padding: 10px 14px 0; }
+
+.browser-preview {
+  flex: 0 0 clamp(320px, 48cqi, 860px);
+  min-width: 0;
+}
+
+.browser-preview[hidden] {
+  display: none;
+}
+
+.browser-preview-header,
+.browser-preview-address,
+.browser-preview-connection,
+.browser-preview-tabs,
+.browser-preview-tab {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.browser-preview-header,
+.browser-preview-address,
+.browser-preview-connection {
+  gap: 4px;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.browser-preview-tabs {
+  flex: 1;
+  gap: 4px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+
+.browser-preview-tab {
+  flex: 0 0 auto;
+  max-width: 150px;
+  border-radius: 5px;
+}
+
+.browser-preview-tab.active {
+  background: var(--bg-hover);
+}
+
+.browser-preview-tab > button:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border: 0;
+  background: none;
+  color: var(--text);
+  padding-inline: 8px;
+  cursor: pointer;
+}
+
+.browser-preview-address input {
+  min-width: 0;
+  flex: 1;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 5px 8px;
+  font: inherit;
+}
+
+.browser-preview-connection span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.browser-preview-viewport {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  color: var(--text-muted);
+  font-size: 13px;
+}

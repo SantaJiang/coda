@@ -5,7 +5,7 @@ import { terminalGoalHints } from "../lib/terminal-title"
 import { For, Show, Suspense, createEffect, createMemo, createSignal, lazy, onCleanup, type JSX } from "solid-js"
 import { isLocalDraft, draftSidebarTitle } from "../lib/draft-session"
 import { formatSessionTitle } from "../lib/session-label"
-import { usesCustomWindowControls } from "../lib/platform"
+import { isTauri, usesCustomWindowControls } from "../lib/platform"
 import { useChrome, useProjects, useRuntime } from "../store/app"
 import { Composer } from "./Composer"
 import { ContextBar } from "./ContextBar"
@@ -18,6 +18,7 @@ import { TodoDock } from "./TodoDock"
 import { ChromeDrag, WindowControls } from "./WindowChrome"
 import { Icon } from "./Icon"
 
+const BrowserPreview = lazy(() => import("./BrowserPreview"))
 const TerminalPanel = lazy(() => import("./TerminalPanel"))
 const ProjectTerminal = lazy(() => import("./ProjectTerminal"))
 const ASIDE_FALLBACK_MS = 400
@@ -135,7 +136,15 @@ export function SessionPage() {
   const [shellDirectories, setShellDirectories] = createSignal<string[]>([])
   const [shellFocus, requestShellFocus] = createSignal(0)
   const activeShell = () => shellDirectories().find((directory) => directory === projectDirectory())
+  const [browserKey, setBrowserKey] = createSignal<string>()
+  const [browserFocus, requestBrowserFocus] = createSignal(0)
+  const selectedBrowserKey = () => projects.selectedSession()?.id ?? projectDirectory() ?? ""
+  const browserOpen = () => browserKey() === selectedBrowserKey()
+  createEffect(() => {
+    if (!browserOpen()) setBrowserKey(undefined)
+  })
   const openShell = () => {
+    setBrowserKey(undefined)
     const directory = projectDirectory()
     if (!directory) return
     if (!activeShell()) setShellDirectories((directories) => [...directories, directory])
@@ -144,7 +153,7 @@ export function SessionPage() {
   }
   const showTerminal = () => terminals.view().open && terminals.view().tab === "terminal"
   const showShell = () => terminals.view().open && terminals.view().tab === "shell" && !!activeShell()
-  const showAside = () => showShell() || showTerminal() || (terminals.view().open && terminals.view().tab === "plan" && runtime.hasPlan()) || planAvailable()
+  const showAside = () => !browserOpen() && (showShell() || showTerminal() || (terminals.view().open && terminals.view().tab === "plan" && runtime.hasPlan()) || planAvailable())
   const [asidePane, setAsidePane] = createSignal<"terminal" | "shell" | "plan">("terminal")
   createEffect(() => {
     if (!showAside()) return
@@ -204,6 +213,24 @@ export function SessionPage() {
             >
               <Icon name="terminal" />
             </button>
+            <Show when={isTauri()}>
+              <button
+                type="button"
+                class="icon-btn session-terminal-button"
+                title="浏览器"
+                aria-label="浏览器"
+                aria-expanded={browserOpen()}
+                onClick={() => {
+                  if (browserOpen()) setBrowserKey(undefined)
+                  else {
+                    setBrowserKey(selectedBrowserKey())
+                    requestBrowserFocus((request) => request + 1)
+                  }
+                }}
+              >
+                <Icon name="browser" />
+              </button>
+            </Show>
           </ChromeDrag>
           <ChildSessionBar />
           <Show when={selected()?.revert && !isDraftView()}>
@@ -216,7 +243,7 @@ export function SessionPage() {
           <Show when={projects.error()}>
             <div class="session-error">{projects.error()}</div>
           </Show>
-          <Show when={!isDraftView()}><MessageTimeline asideOpen={asidePresent()} /></Show>
+          <Show when={!isDraftView()}><MessageTimeline asideOpen={asidePresent() || browserOpen()} /></Show>
           <div class="composer-region" classList={{ "draft-composer-region": isDraftView() }}>
             <SubagentDock />
             <QuestionDock />
@@ -263,6 +290,20 @@ export function SessionPage() {
             </For>
           </div>
         </TerminalAside>
+        <Show when={isTauri() && selected() && !isLocalDraft(selected()) ? selected()!.id : undefined} keyed>
+          {(id) => (
+            <Suspense>
+              <BrowserPreview
+                session={{ id, directory: selected()?.directory ?? "" }}
+                collapsed={!browserOpen()}
+                hidden={!browserOpen() || chrome.overlayOpen()}
+                focusRequest={browserFocus()}
+                onReveal={() => setBrowserKey(id)}
+                onClose={() => setBrowserKey(undefined)}
+              />
+            </Suspense>
+          )}
+        </Show>
       </div>
     </section>
   )

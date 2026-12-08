@@ -71,6 +71,8 @@ v1 时代的补丁系列随协议切换停用。当前补丁都相对 `v2.4.3`�
 | `coda-ticket-header.patch` | PTY / MCP ticket 协议与 server handlers | ticket 请求头改为 `x-coda-ticket`，同时兼容上游 `x-opencode-ticket`；Coda 自己只发新名。 |
 | `coda-runtime-env.patch` | CLI 启动、更新和编译 | 优先接受 `CODA_CONFIG*`、`CODA_CLIENT` 和 `CODA_DISABLE_AUTOUPDATE`，编译时使用 Coda 的 CLI 名称和 User-Agent，桌面 sidecar 跳过上游 Web UI。 |
 | `coda-api-generated.patch` | 生成的客户端与 OpenAPI | 配置写入或 ticket 协议变动后，运行 `packages/client` 和 `packages/protocol` 的 `bun run generate` 更新。 |
+| `coda-browser-origin.patch` | `packages/server/src/cors.ts`、`request-site.ts` | 限定桌面后端的网页来源。预览页和其他站点无法调用 Coda 本地 API，桌面壳和本地命令行仍可访问。 |
+| `coda-browser-tools.patch` | `packages/plugin-browser/src/skill.ts`、`tools.ts`、`machine.ts` | Coda 会话仅公布桌面侧栏支持的网页导航和文本读取工具。未连接时提示打开 Coda 桌面里的这个会话。 |
 
 `patches/backend/manifest.json` 记录补丁重建基准 `base`、已提交源码的 `revision`（省略时为 base）与补丁应用顺序。`bun run backend:prepare` 会在干净基准上应用这些补丁；已应用时核对内容，不覆盖未知改动。后端源码提交后保留 base 与补丁系列以验证内容，并将 revision 和父仓库 gitlink 更新到该提交；已含补丁的源码不会重复应用。启动和打包入口都执行这一检查，保证干净检出的发布源码与本地一致。升级后端时必须同步更新基准与清单。
 

@@ -1,0 +1,4 @@
+[[permission]]
+identifier = "allow-browser-preview"
+description = "Manage the isolated browser preview from the main Coda webview"
+commands.allow = ["browser_preview_open", "browser_preview_layout", "browser_preview_action", "browser_preview_read"]

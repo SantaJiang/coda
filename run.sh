@@ -208,7 +208,7 @@ echo "==> 启动 Coda 后端  http://127.0.0.1:$PORT  (${BACKEND_VERSION})"
 (
   cd "$BACKEND_ROOT"
   CODA_PORT="$PORT" CODA_HOME="$CODA_HOME" CODA_CLIENT="${CODA_CLIENT}" \
-    CODA_DB="$CODA_HOME/data/opencode-local.db" CODA_DISABLE_AUTOUPDATE=1 \
+    CODA_DB="$CODA_HOME/data/opencode-local.db" CODA_DISABLE_AUTOUPDATE=1 CODA_DESKTOP_DEV=1 \
     bun --cwd "$PKG_DIR" --conditions=browser \
       --define OPENCODE_VERSION="'${BACKEND_VERSION}'" \
       --define OPENCODE_CHANNEL="'local'" \

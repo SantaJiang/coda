@@ -1,6 +1,6 @@
 {
   "base": "4e517ca4987fd57daffef1b47dd16c31c165b114",
-  "revision": "107d99c048fa3a64b6c3e7c5d88683696adcdddb",
+  "revision": "268d0ebb6ed31d20830c81eeadc1e3008ed84d81",
   "patches": [
     "coda-home.patch",
     "coda-directory.patch",
@@ -9,6 +9,8 @@
     "coda-local-auth.patch",
     "coda-ticket-header.patch",
     "coda-runtime-env.patch",
-    "coda-api-generated.patch"
+    "coda-api-generated.patch",
+    "coda-browser-origin.patch",
+    "coda-browser-tools.patch"
   ]
 }
