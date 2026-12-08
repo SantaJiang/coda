@@ -20,7 +20,7 @@ index 92296a3b7d..7c1ceeb0b8 100644
    if (input.startsWith("http://127.0.0.1:")) return true
    if (input.startsWith("oc://renderer")) return true
 diff --git a/packages/server/src/request-site.ts b/packages/server/src/request-site.ts
-index a88f056246..b7f8d12486 100644
+index d0ed3b7af5..f51f7e81fc 100644
 --- a/packages/server/src/request-site.ts
 +++ b/packages/server/src/request-site.ts
 @@ -2,7 +2,7 @@ export * as RequestSite from "./request-site"
@@ -37,7 +37,7 @@ index a88f056246..b7f8d12486 100644
  export function rejected(request: HttpServerRequest.HttpServerRequest, options?: CorsOptions) {
    const site = request.headers["sec-fetch-site"]
 -  if (site !== "cross-site" && site !== "same-site") return false
-   const pathname = new URL(request.url, "http://localhost").pathname
+   const pathname = requestPathname(request.url).toLowerCase()
    if (pathname !== "/api" && !pathname.startsWith("/api/")) return false
 +  const desktop = process.env.CODA_CLIENT === "coda"
 +  // A public hostname can resolve to the sidecar after a DNS change. Require a loopback Host as well as an allowed Origin.
@@ -56,13 +56,13 @@ index a88f056246..b7f8d12486 100644
  }
  
 diff --git a/packages/server/test/request-site.test.ts b/packages/server/test/request-site.test.ts
-index f81abdb983..33d6fbdfee 100644
+index 119f692f1d..e7c23c6508 100644
 --- a/packages/server/test/request-site.test.ts
 +++ b/packages/server/test/request-site.test.ts
-@@ -69,3 +69,36 @@ it.live("rejects API navigations and calls from other sites while other clients
-     expect(opened.message).not.toBe("Cross-site requests to the API are not allowed")
-   }),
- )
+@@ -90,3 +90,36 @@ test("RequestSite rejects duplicate slashes, case/percent-encoding variants, and
+   expect(check("//a:b/api/info")).toBe(false)
+   expect(check("/api/experimental/artifacts/art_1/view/")).toBe(false)
+ })
 +
 +it.live("isolates the Coda API from web previews while retaining the desktop and native clients", () =>
 +  Effect.gen(function* () {

@@ -1,8 +1,17 @@
 diff --git a/packages/cli/src/server-process.ts b/packages/cli/src/server-process.ts
-index 131b23fd3c..16b3a74d98 100644
+index b372851230..4af30786ba 100644
 --- a/packages/cli/src/server-process.ts
 +++ b/packages/cli/src/server-process.ts
-@@ -88,13 +88,20 @@ const processEffect = Effect.fnUntraced(function* (options: Options) {
+@@ -36,7 +36,7 @@ export const run = Effect.fnUntraced(function* (options: Options) {
+       LayerNode.compile(LayerNode.group([Global.node, AppProcess.node]), {
+         replacements: [
+           Global.node.replace(
+-            Global.layerWith(process.env.OPENCODE_CONFIG_DIR ? { config: process.env.OPENCODE_CONFIG_DIR } : {}),
++            Global.layerWith({ config: Env.configDirectory() ?? Global.Path.config }),
+           ),
+         ],
+       }),
+@@ -88,20 +88,27 @@ const processEffect = Effect.fnUntraced(function* (options: Options) {
          delete process.env.OPENCODE_PASSWORD
          delete process.env.OPENCODE_SERVER_PASSWORD
        }
@@ -23,8 +32,37 @@ index 131b23fd3c..16b3a74d98 100644
 +              : randomBytes(32).toString("base64url")
 +      if (!password && !codaDesktop) return yield* Effect.fail(new Error("Missing server password"))
        const instanceID = randomUUID()
-       const transform = yield* WebUi.handler()
+-      const transform = yield* WebUi.handler()
++      const transform = process.env.CODA_CLIENT === "coda" ? undefined : yield* WebUi.handler()
        const remote = { urls: [] as ReadonlyArray<string> }
+       const launch = start(
+         {
+           app: {
+-            name: process.env.OPENCODE_CLIENT ?? OPENCODE_ARTIFACT,
++            name: process.env.CODA_CLIENT ?? process.env.OPENCODE_CLIENT ?? OPENCODE_ARTIFACT,
+             version: OPENCODE_VERSION,
+             channel: OPENCODE_CHANNEL,
+           },
+@@ -120,7 +127,7 @@ const processEffect = Effect.fnUntraced(function* (options: Options) {
+             fetch: !truthy(process.env.OPENCODE_DISABLE_MODELS_FETCH),
+           },
+           config: {
+-            directory: process.env.OPENCODE_CONFIG_DIR,
++            directory: Env.configDirectory(),
+             project: !truthy(
+               process.env.OPENCODE_CONFIG_PROJECT_DISABLE ?? process.env.OPENCODE_DISABLE_PROJECT_CONFIG,
+             ),
+@@ -129,8 +136,8 @@ const processEffect = Effect.fnUntraced(function* (options: Options) {
+               truthy(process.env.OPENCODE_DISABLE_CLAUDE_CODE) ||
+               truthy(process.env.OPENCODE_DISABLE_CLAUDE_CODE_SKILLS)
+             ),
+-            file: process.env.OPENCODE_CONFIG,
+-            content: process.env.OPENCODE_CONFIG_CONTENT,
++            file: process.env.CODA_CONFIG ?? process.env.OPENCODE_CONFIG,
++            content: process.env.CODA_CONFIG_CONTENT ?? process.env.OPENCODE_CONFIG_CONTENT,
+           },
+           instructions: {
+             claude: !(
 @@ -154,6 +161,9 @@ const processEffect = Effect.fnUntraced(function* (options: Options) {
            : {
                onListen: (address, shutdown) =>
@@ -33,9 +71,9 @@ index 131b23fd3c..16b3a74d98 100644
 +                  // default can never reach the service registry.
 +                  if (!password) return yield* Effect.fail(new Error("Missing server password"))
                    if (!config.password) yield* ServiceConfig.password(password)
-                   return yield* ServiceRegistration.register({
-                     address,
-@@ -212,7 +222,7 @@ const processEffect = Effect.fnUntraced(function* (options: Options) {
+                   const registrationInterval = process.env.OPENCODE_TEST_HOME
+                     ? Number(process.env.OPENCODE_SERVICE_REGISTRATION_INTERVAL_MS)
+@@ -225,7 +235,7 @@ const processEffect = Effect.fnUntraced(function* (options: Options) {
        }
        const url = HttpServer.formatAddress(server.address)
        console.log(options.mode === "stdio" ? JSON.stringify({ url }) : `server listening on ${url}`)
@@ -45,10 +83,10 @@ index 131b23fd3c..16b3a74d98 100644
          ? server.shutdown
          : options.mode === "stdio"
 diff --git a/packages/server/src/process.ts b/packages/server/src/process.ts
-index 43b5197f41..2fe0d90b5c 100644
+index b99406221e..89b79011c8 100644
 --- a/packages/server/src/process.ts
 +++ b/packages/server/src/process.ts
-@@ -58,9 +58,10 @@ export const start = Effect.fn("ServerProcess.start")(function* <E, R>(
+@@ -59,9 +59,10 @@ export const start = Effect.fn("ServerProcess.start")(function* <E, R>(
    transform?: Transform,
    remoteURLs?: () => ReadonlyArray<string>,
  ) {
@@ -61,7 +99,7 @@ index 43b5197f41..2fe0d90b5c 100644
    const port = Option.fromNullishOr(options.port)
    const shutdown = yield* Latch.make()
    const status = yield* Status.make()
-@@ -204,7 +205,7 @@ function addressInUse(error: unknown) {
+@@ -211,7 +212,7 @@ function addressInUse(error: unknown) {
  }
  
  function dispatch(
@@ -70,7 +108,7 @@ index 43b5197f41..2fe0d90b5c 100644
    status: Status.Interface,
    application: Ref.Ref<Option.Option<App>>,
    machinesFlag: Ref.Ref<Effect.Effect<boolean>>,
-@@ -212,7 +213,11 @@ function dispatch(
+@@ -219,7 +220,11 @@ function dispatch(
    urls: () => ReadonlyArray<string>,
    tmp: string,
  ): App {
@@ -82,17 +120,21 @@ index 43b5197f41..2fe0d90b5c 100644
 +  const open = !ServerAuth.required(auth)
    return Effect.gen(function* () {
      const request = yield* HttpServerRequest.HttpServerRequest
-     const url = new URL(request.url, "http://localhost")
-@@ -221,10 +226,11 @@ function dispatch(
+     const url = rawRequestURL(request.url)
+@@ -228,7 +233,7 @@ function dispatch(
      const machines = yield* Ref.get(machinesFlag)
      const ready = state.type === "ready" && Option.isSome(app)
-     if (request.method === "GET" && url.pathname === "/api/info" && !ready) {
+     if (request.method === "GET" && url?.pathname === "/api/info" && !ready) {
 -      if (!(yield* authorizedRequest(request, auth))) return unauthorizedResponse(request)
 +      if (!open && !(yield* authorizedRequest(request, auth))) return unauthorizedResponse(request)
        return yield* infoResponse(status, version, urls, tmp)
      }
+     const ticket =
+@@ -239,6 +244,7 @@ function dispatch(
+           hasMcpClientTicketURL(url))) ||
+         ((request.method === "GET" || request.method === "HEAD") && hasMachineFileTicketURL(url)))
      if (
 +      !open &&
-       !isPairingConnectURL(url) &&
+       !(url !== undefined && isPairingConnectURL(url)) &&
        (!ready ||
-         (!hasPtyConnectTicketURL(url) &&
+         (!ticket &&

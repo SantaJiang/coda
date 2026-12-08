@@ -107,7 +107,7 @@ index c4aebfb466..11d0e71cf4 100644
          error: [ForbiddenError, PtyNotFoundError],
        })
 diff --git a/packages/server/src/handlers/mcp.ts b/packages/server/src/handlers/mcp.ts
-index f2c062a835..d88503199d 100644
+index c068870755..0e1c557390 100644
 --- a/packages/server/src/handlers/mcp.ts
 +++ b/packages/server/src/handlers/mcp.ts
 @@ -3,7 +3,7 @@ import { LocationServiceMap } from "@opencode/core/location-service-map"
@@ -119,8 +119,8 @@ index f2c062a835..d88503199d 100644
  import { Effect, Queue } from "effect"
  import { HttpServerResponse } from "effect/http"
  import { HttpApiBuilder, HttpApiSchema } from "effect/http-api"
-@@ -74,7 +74,7 @@ export const McpHandler = HttpApiBuilder.group(Api, "server.mcp", (handlers) =>
-         Effect.fn(function* (ctx) {
+@@ -77,7 +77,7 @@ export const McpHandler = HttpApiBuilder.group(Api, "server.mcp", (handlers) =>
+         Effect.fnUntraced(function* (ctx) {
            // The custom header forces a CORS preflight, so cross-origin pages cannot mint tickets.
            if (
 -            ctx.headers[PTY_CONNECT_TOKEN_HEADER] !== PTY_CONNECT_TOKEN_HEADER_VALUE ||
@@ -129,10 +129,10 @@ index f2c062a835..d88503199d 100644
            )
              return yield* new ForbiddenError({ message: "Invalid client MCP connect token request" })
 diff --git a/packages/server/src/handlers/persistent-pty.ts b/packages/server/src/handlers/persistent-pty.ts
-index 185af99d6b..23b917f24f 100644
+index 0571692f01..0bc4e660a7 100644
 --- a/packages/server/src/handlers/persistent-pty.ts
 +++ b/packages/server/src/handlers/persistent-pty.ts
-@@ -6,11 +6,7 @@ import {
+@@ -7,11 +7,7 @@ import {
    PtyNotFoundError,
    ServiceUnavailableError,
  } from "@opencode/protocol/errors"
@@ -145,8 +145,8 @@ index 185af99d6b..23b917f24f 100644
  import { Effect, Queue } from "effect"
  import { HttpServerRequest, HttpServerResponse } from "effect/http"
  import { HttpApiBuilder, HttpApiSchema } from "effect/http-api"
-@@ -165,7 +161,7 @@ export const PersistentPtyHandler = HttpApiBuilder.group(Api, "server.experiment
-         Effect.fn(function* (ctx) {
+@@ -185,7 +181,7 @@ export const PersistentPtyHandler = HttpApiBuilder.group(Api, "server.experiment
+         Effect.fnUntraced(function* (ctx) {
            const request = yield* HttpServerRequest.HttpServerRequest
            if (
 -            request.headers[PTY_CONNECT_TOKEN_HEADER] !== PTY_CONNECT_TOKEN_HEADER_VALUE ||
@@ -155,12 +155,12 @@ index 185af99d6b..23b917f24f 100644
            )
              return yield* new ForbiddenError({ message: "Invalid persistent PTY connect token request" })
 diff --git a/packages/server/src/handlers/pty.ts b/packages/server/src/handlers/pty.ts
-index 5092e73545..50ab20aa24 100644
+index d00ac5072b..cb61a8935f 100644
 --- a/packages/server/src/handlers/pty.ts
 +++ b/packages/server/src/handlers/pty.ts
-@@ -10,11 +10,7 @@ import { Socket } from "effect/socket"
- import { Api } from "../api"
+@@ -12,11 +12,7 @@ import { ServerAuth } from "../auth"
  import { CorsConfig, isAllowedRequestOrigin } from "../cors"
+ import { authorizedRequest, singleSearchParam } from "../middleware/authorization"
  import { ForbiddenError, PtyNotFoundError, ServiceUnavailableError } from "@opencode/protocol/errors"
 -import {
 -  PTY_CONNECT_TICKET_QUERY,
@@ -171,7 +171,7 @@ index 5092e73545..50ab20aa24 100644
  import { locationErrors, requestRef, response } from "../location"
  import { holdLocation, type Outbound, runPtySocket } from "./pty-socket"
  
-@@ -88,7 +84,7 @@ export const PtyHandler = HttpApiBuilder.group(Api, "server.pty", (handlers) =>
+@@ -91,7 +87,7 @@ export const PtyHandler = HttpApiBuilder.group(Api, "server.pty", (handlers) =>
            // The custom header forces a CORS preflight, so cross-origin browser pages cannot
            // mint tickets without passing the server's origin policy.
            if (

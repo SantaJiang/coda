@@ -1,6 +1,6 @@
 [package]
 name = "coda"
-version = "2.9.11"
+version = "2.9.12"
 description = "Coda — a streamlined desktop agent client"
 authors = ["coda"]
 edition = "2021"

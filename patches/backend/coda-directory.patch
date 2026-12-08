@@ -1,16 +1,19 @@
 diff --git a/packages/server/src/handlers/artifact.ts b/packages/server/src/handlers/artifact.ts
-index 60841d58fe..9b1c55c37f 100644
+index 5472b147ff..923eff6b4f 100644
 --- a/packages/server/src/handlers/artifact.ts
 +++ b/packages/server/src/handlers/artifact.ts
-@@ -16,5 +16,5 @@ import { Effect } from "effect"
+@@ -15,7 +15,7 @@ import {
+ import { Effect } from "effect"
  import { type HttpServerRequest, HttpServerResponse } from "effect/http"
  import { HttpApiSchema } from "effect/http-api"
 -import { locationErrors, requestRef, response } from "../location"
 +import { locationErrors, requestedDirectory, requestRef, response } from "../location"
  import { missingSession } from "./session-error"
  
-@@ -25,20 +25,4 @@ export const makeArtifact = Effect.gen(function* () {
-   const kv = yield* KV.Service
+ /** `artifacts.*` in the `server.experimental` group. Every route needs experimental.artifacts in the resolved Location. */
+@@ -24,22 +24,6 @@ export const makeArtifact = Effect.gen(function* () {
+   const sessions = yield* Session.Service
+   const database = yield* Database.Service
  
 -  const explicitDirectory = (
 -    request: HttpServerRequest.HttpServerRequest,
@@ -30,18 +33,22 @@ index 60841d58fe..9b1c55c37f 100644
 -
    const resolveLocation = (
      request: HttpServerRequest.HttpServerRequest,
-@@ -50,5 +34,5 @@ export const makeArtifact = Effect.gen(function* () {
+     options: {
+@@ -49,7 +33,7 @@ export const makeArtifact = Effect.gen(function* () {
+     },
    ) =>
      Effect.gen(function* () {
 -      const requestedDir = explicitDirectory(request, options.location)
 +      const requestedDir = options.location?.directory ?? requestedDirectory(request)
        if (requestedDir !== undefined) {
          return Location.Ref.make({ directory: AbsolutePath.make(requestedDir) })
+       }
 diff --git a/packages/server/src/location.ts b/packages/server/src/location.ts
-index c37979e941..fae2f44c98 100644
+index 7b09c0e485..0e1a05dd02 100644
 --- a/packages/server/src/location.ts
 +++ b/packages/server/src/location.ts
-@@ -55,11 +55,13 @@ export const sessionInfo = Effect.fnUntraced(function* (sessions: Session.Interf
+@@ -54,13 +54,15 @@ export const sessionInfo = Effect.fnUntraced(function* (sessions: Session.Interf
+   return yield* sessions.get(id).pipe(Effect.catchTag("Session.NotFoundError", missingSession))
  })
  
 -export function requestRef(request: HttpServerRequest.HttpServerRequest): Location.Ref {
@@ -60,3 +67,4 @@ index c37979e941..fae2f44c98 100644
 +    directory: AbsolutePath.make(requestedDirectory(request) ?? process.cwd()),
    })
  }
+ 

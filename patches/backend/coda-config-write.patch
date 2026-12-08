@@ -1,15 +1,43 @@
 diff --git a/packages/core/src/config.ts b/packages/core/src/config.ts
-index 48d6e054e9..4253ab42a5 100644
+index d262e902a6..77f0697bec 100644
 --- a/packages/core/src/config.ts
 +++ b/packages/core/src/config.ts
-@@ -25,6 +25,52 @@ import { WellKnown } from "./wellknown.js"
- import { AppProcess } from "@opencode/util/process"
- import { ChildProcess } from "effect/process"
+@@ -615,8 +615,45 @@ export const node = configured()
  
-+const configFormat = { formattingOptions: { tabSize: 2, insertSpaces: true } }
+ function applyPatch(text: string, patch: Patch) {
+   const withShell = patch.shell !== undefined ? editConfigJson(text, ["shell"], patch.shell ?? undefined) : text
+-  if (patch.agents?.title?.model === undefined) return withShell
+-  return applyTitleModelPatch(withShell, patch.agents.title.model)
++  const withTitle =
++    patch.agents?.title?.model === undefined ? withShell : applyTitleModelPatch(withShell, patch.agents.title.model)
++  return applyCodaConfigPatch(withTitle, patch)
++}
 +
-+function isRecord(value: unknown): value is Record<string, unknown> {
-+  return Boolean(value) && typeof value === "object" && !Array.isArray(value)
++/** Writes the fields Coda edits. Agent, provider and mcp merge by name. */
++function applyCodaConfigPatch(text: string, patch: Patch) {
++  let current = text
++  const root = () => {
++    const parsed = parse(current)
++    return isRecord(parsed) ? parsed : {}
++  }
++  if (patch.agent) {
++    const agent = root().agent
++    current = editConfigJson(current, ["agent"], mergeRecords(isRecord(agent) ? agent : {}, patch.agent))
++  }
++  if (patch.provider) {
++    const provider = root().provider
++    current = editConfigJson(current, ["provider"], mergeRecords(isRecord(provider) ? provider : {}, patch.provider))
++  }
++  if (patch.mcp || patch.mcpRemove?.length) {
++    const mcp = root().mcp
++    const existing = isRecord(mcp) ? { ...mcp } : {}
++    const servers = isRecord(existing.servers) ? existing.servers : undefined
++    const target: Record<string, unknown> = servers ?? existing
++    const merged = patch.mcp ? mergeRecords(target, patch.mcp) : { ...target }
++    for (const name of patch.mcpRemove ?? []) delete merged[name]
++    current = editConfigJson(current, ["mcp"], servers ? { ...existing, servers: merged } : merged)
++  }
++  return current
 +}
 +
 +function mergeRecords(base: Record<string, unknown>, patch: Record<string, unknown>) {
@@ -19,72 +47,22 @@ index 48d6e054e9..4253ab42a5 100644
 +    next[key] = isRecord(current) && isRecord(value) ? { ...current, ...value } : value
 +  }
 +  return next
-+}
-+
-+/** Writes the fields Coda edits. Shell clears on null; agent, provider and mcp merge by name. */
-+export function applyConfigPatch(text: string, patch: Patch) {
-+  let current = text
-+  const write = (segments: string[], value: unknown) => {
-+    current = applyEdits(current, modify(current, segments, value, configFormat))
-+  }
-+  if (patch.shell !== undefined) write(["shell"], patch.shell ?? undefined)
-+  const root = () => {
-+    const parsed = parse(current)
-+    return isRecord(parsed) ? parsed : {}
-+  }
-+  if (patch.agent) {
-+    const agent = root().agent
-+    write(["agent"], mergeRecords(isRecord(agent) ? agent : {}, patch.agent))
-+  }
-+  if (patch.provider) {
-+    const provider = root().provider
-+    write(["provider"], mergeRecords(isRecord(provider) ? provider : {}, patch.provider))
-+  }
-+  if (patch.mcp || patch.mcpRemove?.length) {
-+    const mcp = root().mcp
-+    const existing = isRecord(mcp) ? { ...mcp } : {}
-+    const servers = isRecord(existing.servers) ? existing.servers : undefined
-+    const target: Record<string, unknown> = servers ?? existing
-+    const merged = patch.mcp ? mergeRecords(target, patch.mcp) : { ...target }
-+    for (const name of patch.mcpRemove ?? []) delete merged[name]
-+    write(["mcp"], servers ? { ...existing, servers: merged } : merged)
-+  }
-+  return current
-+}
-+
- export function latest<K extends keyof Info>(entries: readonly Entry[], key: K): Info[K] | undefined {
-   return entries.findLast((entry): entry is Document => entry.type === "document" && entry.info[key] !== undefined)
-     ?.info[key]
-@@ -474,13 +520,7 @@ export const layer = (options?: Options) =>
-             (yield* Effect.filter(candidates, fs.isFile)).at(-1) ?? path.join(directory, "opencode.jsonc")
-           const text = (yield* fs.readFileStringSafe(filepath)) ?? "{}\n"
-           const updated = yield* Effect.try({
--            try: () =>
--              applyEdits(
--                text,
--                modify(text, ["shell"], patch.shell ?? undefined, {
--                  formattingOptions: { tabSize: 2, insertSpaces: true },
--                }),
--              ),
-+            try: () => applyConfigPatch(text, patch),
-             catch: (cause) => new FSUtil.FileSystemError({ method: "config.update", cause }),
-           })
-           yield* fs.writeWithDirs(filepath, updated.endsWith("\n") ? updated : `${updated}\n`)
+ }
+ 
+ function applyTitleModelPatch(text: string, model: string | null) {
 diff --git a/packages/schema/src/config.ts b/packages/schema/src/config.ts
-index e78cbae0f8..61f55f2289 100644
+index aa81aa12dc..8bab63166a 100644
 --- a/packages/schema/src/config.ts
 +++ b/packages/schema/src/config.ts
-@@ -117,7 +117,12 @@ export class Info extends Schema.Class<Info>("Config.Info")({
- }) {}
- 
- export const Patch = Schema.Struct({
--  shell: Schema.NullOr(Schema.String),
-+  shell: optional(Schema.NullOr(Schema.String)),
+@@ -127,6 +127,11 @@ export const Patch = Schema.Struct({
+       model: Schema.NullOr(ConfigModel.Short).pipe(optional),
+     }).pipe(optional),
+   }).pipe(optional),
 +  // Coda still writes the v1 agent, provider and mcp maps. Config normalization accepts both on read.
-+  agent: optional(Schema.Record(Schema.String, Schema.Unknown)),
-+  provider: optional(Schema.Record(Schema.String, Schema.Unknown)),
-+  mcp: optional(Schema.Record(Schema.String, Schema.Unknown)),
-+  mcpRemove: optional(Schema.Array(Schema.String)),
++  agent: Schema.Record(Schema.String, Schema.Unknown).pipe(optional),
++  provider: Schema.Record(Schema.String, Schema.Unknown).pipe(optional),
++  mcp: Schema.Record(Schema.String, Schema.Unknown).pipe(optional),
++  mcpRemove: Schema.Array(Schema.String).pipe(optional),
  }).annotate({ identifier: "Config.Patch" })
  export interface Patch extends Schema.Schema.Type<typeof Patch> {}
  
