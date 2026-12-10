@@ -19,12 +19,15 @@ const CATALOG_URL = "https://models.opencode.ai/experimental/v2.0/api.json?type=
 const COMPATIBLE_SDK = "@ai-sdk/openai-compatible"
 // The free catalog provider already surfaces through the model menu.
 const MENU_PROVIDER_ID = "opencode"
+// Uncompressed the catalog is about 12 MB and takes longer than 20s. The desktop
+// client decompresses gzip; this still has to cover a slow link and reading the body.
+const CATALOG_TIMEOUT_MS = 60_000
 
 // The desktop CSP only allows same-origin connections, and the catalog host does
 // not send CORS headers. Route the request through the Tauri HTTP plugin (Rust
 // side, no CORS) or the dev proxy instead of calling fetch on the page directly.
 async function requestCatalog() {
-  const signal = AbortSignal.timeout(20_000)
+  const signal = AbortSignal.timeout(CATALOG_TIMEOUT_MS)
   if (isTauri()) {
     const http = await import("@tauri-apps/plugin-http")
     return http.fetch(CATALOG_URL, { method: "GET", signal })
@@ -33,10 +36,25 @@ async function requestCatalog() {
   return fetch(CATALOG_URL, { signal })
 }
 
+function catalogFailure(err: unknown): Error {
+  const message = err instanceof Error ? err.message : typeof err === "string" ? err : ""
+  const timedOut =
+    (err instanceof Error && (err.name === "TimeoutError" || err.name === "AbortError")) ||
+    message === "Request cancelled" ||
+    /aborted|timed out|timeout/i.test(message)
+  if (timedOut) return new Error("目录加载超时，请重试")
+  if (err instanceof Error) return err
+  return new Error(message || "目录加载失败")
+}
+
 export async function fetchModelCatalog(): Promise<CatalogProvider[]> {
-  const response = await requestCatalog()
-  if (!response.ok) throw new Error(`目录加载失败（HTTP ${response.status}）`)
-  return parseCatalog(await response.json())
+  try {
+    const response = await requestCatalog()
+    if (!response.ok) throw new Error(`目录加载失败（HTTP ${response.status}）`)
+    return parseCatalog(await response.json())
+  } catch (err) {
+    throw catalogFailure(err)
+  }
 }
 
 export function parseCatalog(data: unknown): CatalogProvider[] {
