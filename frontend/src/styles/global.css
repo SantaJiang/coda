@@ -3464,6 +3464,9 @@ span.capability-pill.added {
 }
 
 .catalog-provider {
+  /* 列表是定高 flex 列。overflow 非 visible 时自动最小高度为 0，
+     几百个供应商会被压成细线；搜索命中少时文字也会挤在一起。 */
+  flex: none;
   border: 1px solid var(--border);
   border-radius: 10px;
   overflow: hidden;
@@ -3488,6 +3491,7 @@ span.capability-pill.added {
 }
 
 .catalog-provider-name {
+  flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -3496,7 +3500,12 @@ span.capability-pill.added {
 
 .catalog-provider-meta {
   margin-left: auto;
-  flex: none;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 58%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   color: var(--text-faint);
   font-size: 11px;
 }
