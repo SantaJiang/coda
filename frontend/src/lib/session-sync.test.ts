@@ -163,6 +163,17 @@ describe("applyDerivedStatus", () => {
     ).toEqual({ type: "busy" })
   })
 
+  it("releases busy left behind by a turn whose last step failed", () => {
+    // The process died mid-turn, so `time.busy` outlived the turn and the transcript ends in the
+    // aborted step. Treating it as live work would park every new message in the queue forever.
+    expect(
+      resolveSessionStatus("s1", { s1: { type: "busy" } }, { type: "busy" }, { type: "idle" }, true, "assistant", true),
+    ).toEqual({ type: "idle" })
+    expect(
+      resolveSessionStatus("s1", { s1: { type: "busy" } }, { type: "idle" }, { type: "busy" }, true, "assistant", true),
+    ).toEqual({ type: "busy" })
+  })
+
   it("still trusts live busy when a new user turn is waiting", () => {
     expect(
       resolveSessionStatus("s1", { s1: { type: "busy" } }, { type: "idle" }, { type: "idle" }, true, "user"),

@@ -184,7 +184,11 @@ export function applySessionSnapshot(
   // a newer run. Only a newer lifecycle transition should protect old busy state.
   const statusUnchanged = (draft.statusRevision[sessionID] ?? 0) === before.statusRevisionBefore
     && statusKey(draft.status[sessionID]) === before.statusBefore
-  const lastRole = nextMessages[nextMessages.length - 1]?.role
+  const last = nextMessages[nextMessages.length - 1]
+  const lastRole = last?.role
+  // A step that ended in an error is terminal for its turn; the server's busy stamp may still
+  // be the one written when the turn started, e.g. after the process died mid-turn.
+  const lastStepFailed = last?.role === "assistant" && Boolean(last.error)
   const derived =
     opts.mode === "idle"
       ? statusUnchanged && statuses.ok
@@ -198,6 +202,7 @@ export function applySessionSnapshot(
             fromMessages,
             Boolean(opts.merge),
             lastRole,
+            lastStepFailed,
           )
         : resolveRacingSessionStatus(draft.status[sessionID], fromMessages, lastRole)
   if (derived) draft.status[sessionID] = derived

@@ -73,6 +73,7 @@ v1 时代的补丁系列随协议切换停用。当前补丁都相对 `v2.4.6`�
 | `coda-api-generated.patch` | 生成的客户端与 OpenAPI | 配置写入或 ticket 协议变动后，运行 `packages/client` 和 `packages/protocol` 的 `bun run generate` 更新。 |
 | `coda-browser-origin.patch` | `packages/server/src/cors.ts`、`request-site.ts` | 限定桌面后端的网页来源。预览页和其他站点无法调用 Coda 本地 API，桌面壳和本地命令行仍可访问。 |
 | `coda-browser-tools.patch` | `packages/plugin-browser/src/skill.ts`、`tools.ts`、`machine.ts` | Coda 会话仅公布桌面侧栏支持的网页导航和文本读取工具。未连接时提示打开 Coda 桌面里的这个会话。 |
+| `coda-restart-recovery.patch` | `packages/server/src/options.ts`、`process.ts`、`packages/cli/src/server-process.ts` | 桌面 sidecar 启动时执行重启恢复扫描（`recovery` 选项）。上层只有「service / 嵌入 host」会在启动时扫，桌面 sidecar 从来没扫过：应用被系统杀掉或崩溃后，回合的执行占位（`time_suspended`）留着、`time_busy` 永远大于 `time_idle`，会话就一直是「忙」，输入只进本地队列、不会发出，AI 也不再继续。 |
 
 `patches/backend/manifest.json` 记录补丁重建基准 `base`、已提交源码的 `revision`（省略时为 base）与补丁应用顺序。`bun run backend:prepare` 会在干净基准上应用这些补丁；已应用时核对内容，不覆盖未知改动。后端源码提交后保留 base 与补丁系列以验证内容，并将 revision 和父仓库 gitlink 更新到该提交；已含补丁的源码不会重复应用。启动和打包入口都执行这一检查，保证干净检出的发布源码与本地一致。升级后端时必须同步更新基准与清单。
 

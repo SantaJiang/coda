@@ -118,6 +118,7 @@ export function resolveSessionStatus(
   derived: SessionStatus | null,
   merge = false,
   lastRole?: Message["role"],
+  lastStepFailed = false,
 ) {
   if (live) {
     const fromLive = live[sessionID] ?? { type: "idle" as const }
@@ -125,6 +126,10 @@ export function resolveSessionStatus(
     // A lagging list idle must not wipe that optimistic busy while the latest
     // transcript row is still the just-sent user message.
     if (current?.type === "busy" && fromLive.type === "idle" && lastRole === "user") return current
+    // A failed assistant step ends its turn, so `time.busy` left behind by a process that died
+    // mid-turn is stale rather than live work. Without this the composer stays in queue mode
+    // forever and every message is parked instead of sent.
+    if (fromLive.type === "busy" && derived?.type === "idle" && lastStepFailed) return derived
     return fromLive
   }
   // Message completion only closes an individual model step, never an active run.

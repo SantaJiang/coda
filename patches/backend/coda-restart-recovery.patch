@@ -1,0 +1,46 @@
+diff --git a/packages/cli/src/server-process.ts b/packages/cli/src/server-process.ts
+index 4af30786ba..fa7c10ff0e 100644
+--- a/packages/cli/src/server-process.ts
++++ b/packages/cli/src/server-process.ts
+@@ -118,6 +118,9 @@ const processEffect = Effect.fnUntraced(function* (options: Options) {
+           password,
+           pty: { handoff },
+           simulation: truthy(process.env.OPENCODE_SIMULATE),
++          // The desktop sidecar passes no listener lifecycle, so it asks for restart continuity itself:
++          // without it a turn interrupted by an app crash keeps its claim and the session stays busy forever.
++          recovery: codaDesktop,
+           database: {
+             path: databasePath(global.data),
+           },
+diff --git a/packages/server/src/options.ts b/packages/server/src/options.ts
+index 57e39b9ea9..5fbbec2301 100644
+--- a/packages/server/src/options.ts
++++ b/packages/server/src/options.ts
+@@ -69,6 +69,12 @@ export const ServerOptions = Schema.Struct({
+   ...HttpListenerOptions.fields,
+   // Swaps the service graph for the simulation backend (`OPENCODE_SIMULATE`).
+   simulation: Schema.optional(Schema.Boolean),
++  /**
++   * Opts an unmanaged server into restart continuity. The managed service already owns it through its
++   * listener lifecycle; a desktop sidecar has no lifecycle yet is the only backend on its database, so it
++   * asks for the sweep that resumes turns a previous process left claimed.
++   */
++  recovery: Schema.optional(Schema.Boolean),
+ })
+ export type ServerOptions = typeof ServerOptions.Type
+ 
+diff --git a/packages/server/src/process.ts b/packages/server/src/process.ts
+index 89b79011c8..72e3fa3ca9 100644
+--- a/packages/server/src/process.ts
++++ b/packages/server/src/process.ts
+@@ -131,7 +131,9 @@ export const start = Effect.fn("ServerProcess.start")(function* <E, R>(
+       ).pipe(Layer.provideMerge(NodeHttpServer.layerHttpServices)),
+       applicationScope,
+     )
+-    if (lifecycle) {
++    // The desktop sidecar has no listener lifecycle but is still the only backend on its database,
++    // so it opts into restart continuity explicitly (`recovery`).
++    if (lifecycle || options.recovery) {
+       yield* installRestartContinuity(Context.get(context, SessionRestart.Service)).pipe(
+         Effect.provideService(Scope.Scope, applicationScope),
+       )
