@@ -60,6 +60,7 @@ export function toSession(row: Rec): Session {
       ? { model: { id: model.id, providerID: model.providerID, variant: typeof model.variant === "string" ? model.variant : undefined } }
       : {}),
     ...revertFrom(row.revert),
+    ...(rec(row.metadata) ? { metadata: rec(row.metadata) } : {}),
     time: {
       created: num(time?.created, now),
       updated: num(time?.updated, now),

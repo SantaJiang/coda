@@ -52,6 +52,7 @@ function sessionFrom(data: Record<string, unknown>, directory?: string): Session
       ? { model: { id: model.id, providerID: model.providerID, variant: typeof model.variant === "string" ? model.variant : undefined } }
       : {}),
     ...revertFrom(data.revert),
+    ...(record(data.metadata) ? { metadata: record(data.metadata) } : {}),
     time: {
       created: typeof time?.created === "number" ? time.created : now,
       updated: typeof time?.updated === "number" ? time.updated : now,

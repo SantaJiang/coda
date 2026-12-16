@@ -66,3 +66,14 @@ it("keeps permission and question waits active even when the backend status is i
   state.questions.q1 = { sessionID: "s1" } as typeof state.questions[string]
   expect(hasDesktopActivity(state)).toBe(true)
 })
+
+it("ignores hidden background sessions such as daily memory maintenance", () => {
+  const state = structuredClone(initialState)
+  state.status.maintenance = { type: "busy" }
+  state.backgroundSessions.maintenance = true
+  expect(hasDesktopActivity(state)).toBe(false)
+  state.permissions.p1 = { sessionID: "maintenance" } as typeof state.permissions[string]
+  expect(hasDesktopActivity(state)).toBe(false)
+  state.status.visible = { type: "busy" }
+  expect(hasDesktopActivity(state)).toBe(true)
+})

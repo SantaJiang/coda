@@ -98,3 +98,17 @@ it("keeps an older active session visible when selection changes or the preview 
     expect(group.querySelectorAll(".tree-session")).toHaveLength(5)
   } finally { cleanup() }
 })
+
+it("renders the project actions menu outside the scrolling tree so it is not clipped", () => {
+  const { host, cleanup } = renderSessionPreview()
+  try {
+    const group = host.querySelector(".tree-project")!
+    group.querySelector<HTMLButtonElement>(".tree-more .tree-action")!.click()
+    const menu = host.querySelector<HTMLElement>(".tree-more-menu")!
+    expect(menu).toBeTruthy()
+    expect(menu.closest(".tree")).toBeNull()
+    expect(menu.style.position).toBe("fixed")
+    expect(menu.textContent).toContain("重新定位")
+    expect(menu.textContent).toContain("移除项目")
+  } finally { cleanup() }
+})

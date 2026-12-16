@@ -1,6 +1,7 @@
 import { applySessionSnapshot, captureSessionSnapshot, readSessionSnapshot } from "./session-snapshot"
 import { produce } from "solid-js/store"
 import { isUnreachableError } from "../lib/api"
+import { isBackgroundSession } from "../lib/session-status"
 import { isLocalDraft, mergeSessionLists } from "../lib/draft-session"
 import {
   createProject,
@@ -84,6 +85,16 @@ export function createProjectSlice(handle: StoreHandle): ProjectSlice {
       const localAfter = state.sessionsByProject[project.path] ?? []
       const localById = new Map(localAfter.map((session) => [session.id, session]))
       const removedDuring = new Set([...known].filter((id) => !localById.has(id)))
+      // Hidden sessions (archived or internal maintenance) can still emit status events;
+      // keep them out of the quit confirmation once they are known.
+      const background = (sessions ?? []).filter(isBackgroundSession).map((session) => session.id)
+      if (background.length) {
+        setState(
+          produce((draft) => {
+            for (const id of background) draft.backgroundSessions[id] = true
+          }),
+        )
+      }
       // Keep subagent children in the store so Task cards can open them; the sidebar
       // filters to roots only (`!parentID`).
       const listed = filterProjectSessions(sessions ?? [], project.path)

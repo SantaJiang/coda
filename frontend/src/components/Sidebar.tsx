@@ -104,22 +104,40 @@ type CtxMenuState = {
   y: number
 }
 
+type ProjectMenuState = {
+  project: Project
+  x: number
+  y: number
+}
+
 type ConfirmTarget = { kind: "project"; project: Project } | { kind: "session"; session: Session }
 
 export function Sidebar() {
   const projects = useProjects()
   const runtime = useRuntime()
   const chrome = useChrome()
-  const [moreMenuId, setMoreMenuId] = createSignal<string | null>(null)
+  const [projectMenu, setProjectMenu] = createSignal<ProjectMenuState | null>(null)
   const [ctxMenu, setCtxMenu] = createSignal<CtxMenuState | null>(null)
   const [editingId, setEditingId] = createSignal<string | null>(null)
   const [editingValue, setEditingValue] = createSignal("")
   const [confirmTarget, setConfirmTarget] = createSignal<ConfirmTarget | null>(null)
   let ctxMenuRoot: HTMLDivElement | undefined
+  let projectMenuRoot: HTMLDivElement | undefined
+  const moreMenuId = () => projectMenu()?.project.id ?? null
 
-  const toggleMoreMenu = (id: string) => {
-    setMoreMenuId((current) => (current === id ? null : id))
+  const toggleMoreMenu = (project: Project, anchor: HTMLElement) => {
     setCtxMenu(null)
+    setProjectMenu((current) => {
+      if (current?.project.id === project.id) return null
+      const rect = anchor.getBoundingClientRect()
+      const width = 140
+      const height = 80
+      const x = Math.max(8, Math.min(rect.right - width, window.innerWidth - width - 8))
+      const y = rect.bottom + 4 + height > window.innerHeight - 8
+        ? Math.max(8, rect.top - height - 4)
+        : rect.bottom + 4
+      return { project, x, y }
+    })
   }
 
   const runConfirm = () => {
@@ -127,7 +145,7 @@ export function Sidebar() {
     if (!target) return
     if (target.kind === "project") {
       projects.removeProject(target.project.id)
-      setMoreMenuId(null)
+      setProjectMenu(null)
     } else {
       void projects.deleteSession(target.session)
       setCtxMenu(null)
@@ -139,7 +157,7 @@ export function Sidebar() {
     event.preventDefault()
     event.stopPropagation()
     setEditingId(null)
-    setMoreMenuId(null)
+    setProjectMenu(null)
     setCtxMenu({ session, x: event.clientX, y: event.clientY })
   }
 
@@ -160,14 +178,15 @@ export function Sidebar() {
     const onPointer = (event: PointerEvent) => {
       const target = event.target as Node | null
       if (ctxMenuRoot && target && ctxMenuRoot.contains(target)) return
+      if (projectMenuRoot && target && projectMenuRoot.contains(target)) return
       if (target instanceof Element && target.closest(".tree-more")) return
       setCtxMenu(null)
-      setMoreMenuId(null)
+      setProjectMenu(null)
     }
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setCtxMenu(null)
-        setMoreMenuId(null)
+        setProjectMenu(null)
         setEditingId(null)
         setConfirmTarget(null)
       }
@@ -208,6 +227,8 @@ export function Sidebar() {
         onScroll={(event) => {
           const tree = event.currentTarget
           tree.style.setProperty("--tree-fade-size", `${Math.min(12, Math.max(0, tree.scrollTop))}px`)
+          setProjectMenu(null)
+          setCtxMenu(null)
         }}
       >
         <Show
@@ -278,36 +299,10 @@ export function Sidebar() {
                             classList={{ open: moreMenuId() === project().id }}
                             title="更多"
                             aria-label="更多"
-                            onClick={() => toggleMoreMenu(project().id)}
+                            onClick={(event) => toggleMoreMenu(project(), event.currentTarget)}
                           >
                             <Icon name="ellipsis-h" class="sidebar-icon" />
                           </button>
-                          <Show when={moreMenuId() === project().id}>
-                            <div class="context-menu tree-more-menu" role="menu">
-                              <button
-                                type="button"
-                                class="context-menu-item"
-                                role="menuitem"
-                                onClick={() => {
-                                  setMoreMenuId(null)
-                                  void projects.relocateProject(project().id)
-                                }}
-                              >
-                                重新定位
-                              </button>
-                              <button
-                                type="button"
-                                class="context-menu-item danger"
-                                role="menuitem"
-                                onClick={() => {
-                                  setMoreMenuId(null)
-                                  setConfirmTarget({ kind: "project", project: project() })
-                                }}
-                              >
-                                移除项目
-                              </button>
-                            </div>
-                          </Show>
                         </div>
                       </Show>
                       <button
@@ -437,6 +432,42 @@ export function Sidebar() {
           <Icon name="settings" class="sidebar-icon" />
         </button>
       </div>
+
+      <Show when={projectMenu()}>
+        {(menu) => (
+          <div
+            ref={projectMenuRoot}
+            class="context-menu tree-more-menu"
+            style={{ position: "fixed", left: `${menu().x}px`, top: `${menu().y}px` }}
+            role="menu"
+          >
+            <button
+              type="button"
+              class="context-menu-item"
+              role="menuitem"
+              onClick={() => {
+                const project = menu().project
+                setProjectMenu(null)
+                void projects.relocateProject(project.id)
+              }}
+            >
+              重新定位
+            </button>
+            <button
+              type="button"
+              class="context-menu-item danger"
+              role="menuitem"
+              onClick={() => {
+                const project = menu().project
+                setProjectMenu(null)
+                setConfirmTarget({ kind: "project", project })
+              }}
+            >
+              移除项目
+            </button>
+          </div>
+        )}
+      </Show>
 
       <Show when={ctxMenu()}>
         {(menu) => (

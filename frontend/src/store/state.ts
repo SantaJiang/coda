@@ -79,6 +79,7 @@ export type AppState = {
   seenEventIDs: string[]
   sessionEpoch: Record<string, number>
   removedSessions: Record<string, boolean>
+  backgroundSessions: Record<string, boolean>
   removedMessages: Record<string, string>
   removedParts: Record<string, { messageID: string; sessionID: string }>
   outgoing: Record<string, OutgoingPrompt>
@@ -142,6 +143,7 @@ export const initialState: AppState = {
   seenEventIDs: [],
   sessionEpoch: {},
   removedSessions: {},
+  backgroundSessions: {},
   removedMessages: {},
   removedParts: {},
   outgoing: {},

@@ -1,5 +1,5 @@
 import { autoReplyForMode } from "../lib/permissions"
-import { formatSessionErrorMessage, hasFailingAssistant, isAbortError } from "../lib/session-status"
+import { formatSessionErrorMessage, hasFailingAssistant, isAbortError, isBackgroundSession } from "../lib/session-status"
 import { mergeParts, preferMessage } from "../lib/session-sync"
 import { todosFromInput } from "../lib/v2-map"
 import { isLocalProject, missingDirectoryMessage, parseMissingDirectory } from "../lib/persist"
@@ -115,6 +115,10 @@ const upsertSession: EventHandler = (draft, { props, directory }) => {
   const info = props.info as Session | undefined
   const sessionID = (props.sessionID as string) ?? info?.id
   if (!info || !sessionID) return
+  if (isBackgroundSession(info)) {
+    draft.backgroundSessions[sessionID] = true
+    return
+  }
   // Child (subagent) sessions stay in the store for open/back navigation, but the
   // sidebar only lists roots (`!parentID`).
   const path = ownerPath(draft, sessionID, directory || info.directory) ||

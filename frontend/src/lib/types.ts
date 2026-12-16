@@ -42,6 +42,7 @@ export type Session = {
     archived?: number
   }
   revert?: SessionRevertState | null
+  metadata?: Record<string, unknown>
   /** Frontend-only unsent draft. Never returned by the backend. */
   localDraft?: boolean
 }

@@ -1,8 +1,8 @@
 diff --git a/packages/client/src/effect/api/api.ts b/packages/client/src/effect/api/api.ts
-index f8b20e858a..ce6ef9eafe 100644
+index 3ce550cc6d..fe4d580825 100644
 --- a/packages/client/src/effect/api/api.ts
 +++ b/packages/client/src/effect/api/api.ts
-@@ -1890,6 +1890,7 @@ export type ExperimentalMcpDisconnectOperation<E = never> = (
+@@ -1917,6 +1917,7 @@ export type ExperimentalMcpAppCallOperation<E = never> = (
  export type ExperimentalMcpClientTokenInput = {
    readonly location?: { readonly directory?: string | undefined } | undefined
    readonly name: string
@@ -10,7 +10,7 @@ index f8b20e858a..ce6ef9eafe 100644
    readonly "x-opencode-ticket"?: string | undefined
  }
  export type ExperimentalMcpClientTokenOutput = {
-@@ -2289,6 +2290,7 @@ export type PtyRemoveOperation<E = never> = (input: PtyRemoveInput) => Effect.Ef
+@@ -2321,6 +2322,7 @@ export type PtyRemoveOperation<E = never> = (input: PtyRemoveInput) => Effect.Ef
  export type PtyConnectTokenInput = {
    readonly ptyID: Pty.ID
    readonly location?: { readonly directory?: string | undefined } | undefined
@@ -18,7 +18,7 @@ index f8b20e858a..ce6ef9eafe 100644
    readonly "x-opencode-ticket"?: string | undefined
  }
  export type PtyConnectTokenOutput = { readonly location: Location.PublicRef; readonly data: PtyTicket.ConnectToken }
-@@ -2467,6 +2469,7 @@ export type ExperimentalPersistentPtyRemoveOperation<E = never> = (
+@@ -2499,6 +2501,7 @@ export type ExperimentalPersistentPtyRemoveOperation<E = never> = (
  
  export type ExperimentalPersistentPtyConnectTokenInput = {
    readonly ptyID: Pty.ID
@@ -26,10 +26,10 @@ index f8b20e858a..ce6ef9eafe 100644
    readonly "x-opencode-ticket"?: string | undefined
  }
  export type ExperimentalPersistentPtyConnectTokenOutput = PtyTicket.ConnectToken
-@@ -3228,6 +3231,10 @@ export interface ConfigApi<E = never> {
- export type ExperimentalConfigUpdateInput = {
-   readonly shell?: string | null | undefined
-   readonly agents?: { readonly title?: { readonly model?: string | null | undefined } | undefined } | undefined
+@@ -3298,6 +3301,10 @@ export type ExperimentalConfigUpdateInput = {
+   readonly experimental?:
+     | { readonly mcp_apps?: boolean | null | undefined; readonly env_secrets?: boolean | null | undefined }
+     | undefined
 +  readonly agent?: { readonly [x: string]: unknown } | undefined
 +  readonly provider?: { readonly [x: string]: unknown } | undefined
 +  readonly mcp?: { readonly [x: string]: unknown } | undefined
@@ -38,10 +38,10 @@ index f8b20e858a..ce6ef9eafe 100644
  export type ExperimentalConfigUpdateOutput = void
  export type ExperimentalConfigUpdateOperation<E = never> = (
 diff --git a/packages/client/src/effect/generated/client.ts b/packages/client/src/effect/generated/client.ts
-index 09b256d01d..6c8384e708 100644
+index 29989c6e39..4b5bb607d1 100644
 --- a/packages/client/src/effect/generated/client.ts
 +++ b/packages/client/src/effect/generated/client.ts
-@@ -1304,7 +1304,7 @@ const EndpointExperimentalMcpClientToken = (raw: RawClient["server.mcp"]) => (in
+@@ -1332,7 +1332,7 @@ const EndpointExperimentalMcpClientToken = (raw: RawClient["server.mcp"]) => (in
    preserveEffect<ExperimentalMcpClientTokenOutput>()(
      raw["mcp.clientToken"]({
        query: { location: input["location"], name: input["name"] },
@@ -50,7 +50,7 @@ index 09b256d01d..6c8384e708 100644
      }).pipe(Effect.mapError(mapClientError)),
    )
  
-@@ -1597,7 +1597,7 @@ const EndpointPtyConnectToken = (raw: RawClient["server.pty"]) => (input: PtyCon
+@@ -1626,7 +1626,7 @@ const EndpointPtyConnectToken = (raw: RawClient["server.pty"]) => (input: PtyCon
      raw["pty.connectToken"]({
        params: { ptyID: input["ptyID"] },
        query: { location: input["location"] },
@@ -59,7 +59,7 @@ index 09b256d01d..6c8384e708 100644
      }).pipe(Effect.mapError(mapClientError)),
    )
  
-@@ -1698,7 +1698,7 @@ const EndpointExperimentalPersistentPtyConnectToken =
+@@ -1727,7 +1727,7 @@ const EndpointExperimentalPersistentPtyConnectToken =
      preserveEffect<ExperimentalPersistentPtyConnectTokenOutput>()(
        raw["persistentPty.connectToken"]({
          params: { ptyID: input["ptyID"] },
@@ -68,31 +68,28 @@ index 09b256d01d..6c8384e708 100644
        }).pipe(
          Effect.mapError(mapClientError),
          Effect.map((value) => value.data),
-@@ -2387,9 +2387,16 @@ const adaptGroupConfig = (raw: RawClient["server.config"]) => ({
- 
+@@ -2449,7 +2449,15 @@ const adaptGroupConfig = (raw: RawClient["server.config"]) => ({
  const EndpointExperimentalConfigUpdate = (raw: RawClient["server.config"]) => (input?: ExperimentalConfigUpdateInput) =>
    preserveEffect<ExperimentalConfigUpdateOutput>()(
--    raw["config.update"]({ payload: { shell: input?.["shell"], agents: input?.["agents"] } }).pipe(
--      Effect.mapError(mapClientError),
--    ),
-+    raw["config.update"]({
+     raw["config.update"]({
+-      payload: { shell: input?.["shell"], agents: input?.["agents"], experimental: input?.["experimental"] },
 +      payload: {
 +        shell: input?.["shell"],
 +        agents: input?.["agents"],
++        experimental: input?.["experimental"],
 +        agent: input?.["agent"],
 +        provider: input?.["provider"],
 +        mcp: input?.["mcp"],
 +        mcpRemove: input?.["mcpRemove"],
 +      },
-+    }).pipe(Effect.mapError(mapClientError)),
+     }).pipe(Effect.mapError(mapClientError)),
    )
  
- const adaptGroupExperimentalConfig = (raw: RawClient["server.config"]) => ({
 diff --git a/packages/client/src/promise/generated/client.ts b/packages/client/src/promise/generated/client.ts
-index dc1d0dc960..fb2a2048a0 100644
+index 5c2057c2a1..6ef9416af6 100644
 --- a/packages/client/src/promise/generated/client.ts
 +++ b/packages/client/src/promise/generated/client.ts
-@@ -1444,7 +1444,7 @@ export function make(options: ClientOptions) {
+@@ -1482,7 +1482,7 @@ export function make(options: ClientOptions) {
                  method: "POST",
                  path: `/api/experimental/client-mcp/token`,
                  query: { location: input["location"], name: input["name"] },
@@ -101,7 +98,7 @@ index dc1d0dc960..fb2a2048a0 100644
                  successStatus: 200,
                  declaredStatuses: [400, 401, 403, 404],
                  empty: false,
-@@ -1625,7 +1625,7 @@ export function make(options: ClientOptions) {
+@@ -1663,7 +1663,7 @@ export function make(options: ClientOptions) {
              {
                method: "POST",
                path: `/api/experimental/persistent-pty/${encodeURIComponent(input.ptyID)}/connect-token`,
@@ -110,14 +107,15 @@ index dc1d0dc960..fb2a2048a0 100644
                successStatus: 200,
                declaredStatuses: [400, 401, 403, 404, 503],
                empty: false,
-@@ -2276,7 +2276,14 @@ export function make(options: ClientOptions) {
+@@ -2357,7 +2357,15 @@ export function make(options: ClientOptions) {
              {
                method: "PATCH",
                path: `/api/experimental/config`,
--              body: { shell: input?.["shell"], agents: input?.["agents"] },
+-              body: { shell: input?.["shell"], agents: input?.["agents"], experimental: input?.["experimental"] },
 +              body: {
 +                shell: input?.["shell"],
 +                agents: input?.["agents"],
++                experimental: input?.["experimental"],
 +                agent: input?.["agent"],
 +                provider: input?.["provider"],
 +                mcp: input?.["mcp"],
@@ -126,7 +124,7 @@ index dc1d0dc960..fb2a2048a0 100644
                successStatus: 204,
                declaredStatuses: [400, 401, 404],
                empty: true,
-@@ -2907,7 +2914,7 @@ export function make(options: ClientOptions) {
+@@ -2988,7 +2996,7 @@ export function make(options: ClientOptions) {
                method: "POST",
                path: `/api/pty/${encodeURIComponent(input.ptyID)}/connect-token`,
                query: { location: input["location"] },
@@ -136,10 +134,10 @@ index dc1d0dc960..fb2a2048a0 100644
                declaredStatuses: [400, 401, 403, 404],
                empty: false,
 diff --git a/packages/client/src/promise/generated/types.ts b/packages/client/src/promise/generated/types.ts
-index a80766644d..9382bc4734 100644
+index 30794cd9e8..e1ede77bf3 100644
 --- a/packages/client/src/promise/generated/types.ts
 +++ b/packages/client/src/promise/generated/types.ts
-@@ -4780,6 +4780,7 @@ export type ExperimentalMcpDisconnectOutput = void
+@@ -4869,6 +4869,7 @@ export type ExperimentalMcpAppCallOutput = { location: LocationPublicRef; data:
  export type ExperimentalMcpClientTokenInput = {
    readonly location?: { readonly directory?: string | undefined } | undefined
    readonly name: string
@@ -147,7 +145,7 @@ index a80766644d..9382bc4734 100644
    readonly "x-opencode-ticket"?: string | undefined
  }
  
-@@ -5109,6 +5110,7 @@ export type PtyRemoveOutput = void
+@@ -5199,6 +5200,7 @@ export type PtyRemoveOutput = void
  export type PtyConnectTokenInput = {
    readonly ptyID: string
    readonly location?: { readonly directory?: string | undefined } | undefined
@@ -155,7 +153,7 @@ index a80766644d..9382bc4734 100644
    readonly "x-opencode-ticket"?: string | undefined
  }
  
-@@ -5161,6 +5163,7 @@ export type ExperimentalPersistentPtyRemoveOutput = void
+@@ -5251,6 +5253,7 @@ export type ExperimentalPersistentPtyRemoveOutput = void
  
  export type ExperimentalPersistentPtyConnectTokenInput = {
    readonly ptyID: string
@@ -163,10 +161,10 @@ index a80766644d..9382bc4734 100644
    readonly "x-opencode-ticket"?: string | undefined
  }
  
-@@ -5609,6 +5612,10 @@ export type ConfigShellsOutput = Array<ConfigShellOption>
- export type ExperimentalConfigUpdateInput = {
+@@ -5724,6 +5727,10 @@ export type ExperimentalConfigUpdateInput = {
    readonly shell?: string | null | undefined
-   readonly agents?: { readonly title?: { readonly model?: string | null } } | undefined
+   readonly agents?: { readonly [x: string]: { readonly model?: string | null } } | undefined
+   readonly experimental?: { readonly mcp_apps?: boolean | null; readonly env_secrets?: boolean | null } | undefined
 +  readonly agent?: { readonly [x: string]: JsonValue } | undefined
 +  readonly provider?: { readonly [x: string]: JsonValue } | undefined
 +  readonly mcp?: { readonly [x: string]: JsonValue } | undefined
@@ -175,10 +173,10 @@ index a80766644d..9382bc4734 100644
  
  export type ExperimentalConfigUpdateOutput = void
 diff --git a/packages/protocol/openapi.json b/packages/protocol/openapi.json
-index 468ab840e9..7c7642daf5 100644
+index ac9bd7d8bb..15180825c8 100644
 --- a/packages/protocol/openapi.json
 +++ b/packages/protocol/openapi.json
-@@ -8263,6 +8263,15 @@
+@@ -8561,6 +8561,15 @@
          "tags": ["mcp"],
          "operationId": "experimental.mcp.client.token",
          "parameters": [
@@ -194,7 +192,7 @@ index 468ab840e9..7c7642daf5 100644
            {
              "name": "x-opencode-ticket",
              "in": "header",
-@@ -8270,7 +8279,7 @@
+@@ -8568,7 +8577,7 @@
                "type": "string"
              },
              "required": false,
@@ -203,7 +201,7 @@ index 468ab840e9..7c7642daf5 100644
            },
            {
              "name": "location",
-@@ -11683,6 +11692,15 @@
+@@ -11983,6 +11992,15 @@
              },
              "required": true
            },
@@ -219,7 +217,7 @@ index 468ab840e9..7c7642daf5 100644
            {
              "name": "x-opencode-ticket",
              "in": "header",
-@@ -11690,7 +11708,7 @@
+@@ -11990,7 +12008,7 @@
                "type": "string"
              },
              "required": false,
@@ -228,7 +226,7 @@ index 468ab840e9..7c7642daf5 100644
            },
            {
              "name": "location",
-@@ -12549,6 +12567,15 @@
+@@ -12849,6 +12867,15 @@
              },
              "required": true
            },
@@ -244,7 +242,7 @@ index 468ab840e9..7c7642daf5 100644
            {
              "name": "x-opencode-ticket",
              "in": "header",
-@@ -12556,7 +12583,7 @@
+@@ -12856,7 +12883,7 @@
                "type": "string"
              },
              "required": false,
@@ -253,7 +251,7 @@ index 468ab840e9..7c7642daf5 100644
            }
          ],
          "security": [],
-@@ -21184,6 +21211,21 @@
+@@ -21830,6 +21857,21 @@
                }
              },
              "additionalProperties": false

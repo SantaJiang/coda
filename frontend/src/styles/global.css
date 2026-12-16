@@ -560,10 +560,6 @@ a,
 }
 
 .tree-more-menu {
-  position: absolute;
-  top: calc(100% + 2px);
-  right: 0;
-  min-width: 128px;
   z-index: 30;
 }
 

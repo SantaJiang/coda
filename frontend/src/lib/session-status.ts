@@ -1,4 +1,9 @@
-import type { AssistantError, Message, PermissionRequest, QuestionRequest, SessionStatus } from "./types"
+import type { AssistantError, Message, PermissionRequest, QuestionRequest, Session, SessionStatus } from "./types"
+
+/** Sessions the user cannot see or act on must not block quitting. */
+export function isBackgroundSession(session: Pick<Session, "time" | "metadata">) {
+  return session.time.archived !== undefined || session.metadata?.homeMemoryMaintenance === true
+}
 
 export function isActiveStatus(status?: SessionStatus) {
   return status?.type === "busy" || status?.type === "retry"
