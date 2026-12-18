@@ -44,27 +44,32 @@ index 5472b147ff..923eff6b4f 100644
          return Location.Ref.make({ directory: AbsolutePath.make(requestedDir) })
        }
 diff --git a/packages/server/src/location.ts b/packages/server/src/location.ts
-index 7b09c0e485..0e1a05dd02 100644
+index 73cc290a28..fd06be0c11 100644
 --- a/packages/server/src/location.ts
 +++ b/packages/server/src/location.ts
-@@ -54,13 +54,15 @@ export const sessionInfo = Effect.fnUntraced(function* (sessions: Session.Interf
-   return yield* sessions.get(id).pipe(Effect.catchTag("Session.NotFoundError", missingSession))
- })
+@@ -70,18 +70,18 @@ export const sessionInfo = Effect.fnUntraced(function* (
+     .pipe(Effect.catchTag("Session.NotFoundError", missingSession));
+ });
  
--export function requestRef(request: HttpServerRequest.HttpServerRequest): Location.Ref {
 +export function requestedDirectory(request: HttpServerRequest.HttpServerRequest) {
-   const query = new URL(request.url, "http://localhost").searchParams
--  const directory =
--    query.get("location[directory]") ||
--    (request.headers["x-opencode-directory"] ? decode(request.headers["x-opencode-directory"]) : process.cwd())
-+  const header = request.headers["x-coda-directory"] || request.headers["x-opencode-directory"]
-+  return query.get("location[directory]") || (header ? decode(header) : undefined)
++  const query = new URL(request.url, "http://localhost").searchParams;
++  const header = request.headers["x-coda-directory"] || request.headers["x-opencode-directory"];
++  return query.get("location[directory]") || (header ? decode(header) : undefined);
 +}
 +
-+export function requestRef(request: HttpServerRequest.HttpServerRequest): Location.Ref {
+ export function requestRef(
+   request: HttpServerRequest.HttpServerRequest,
+   fallback = process.cwd(),
+ ): Location.Ref {
+-  const query = new URL(request.url, "http://localhost").searchParams;
+-  const directory =
+-    query.get("location[directory]") ||
+-    (request.headers["x-opencode-directory"]
+-      ? decode(request.headers["x-opencode-directory"])
+-      : fallback);
    return Location.Ref.make({
 -    directory: AbsolutePath.make(directory),
-+    directory: AbsolutePath.make(requestedDirectory(request) ?? process.cwd()),
-   })
++    directory: AbsolutePath.make(requestedDirectory(request) ?? fallback),
+   });
  }
  

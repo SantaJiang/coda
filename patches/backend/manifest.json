@@ -1,6 +1,6 @@
 {
-  "base": "d98c6c183c72d0f9aa66108721b2a27c04936df2",
-  "revision": "0477bce1bfb56826ee11958febe31bbda724a47a",
+  "base": "af61279cc079a90a911258eea4d20790a4ad2ac7",
+  "revision": "35a2e92c0436ebea35b19c823b28f74919277304",
   "patches": [
     "coda-home.patch",
     "coda-directory.patch",

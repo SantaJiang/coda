@@ -1,8 +1,8 @@
 diff --git a/packages/cli/src/server-process.ts b/packages/cli/src/server-process.ts
-index 4af30786ba..fa7c10ff0e 100644
+index 881e93e4ff..3542bb6b3f 100644
 --- a/packages/cli/src/server-process.ts
 +++ b/packages/cli/src/server-process.ts
-@@ -118,6 +118,9 @@ const processEffect = Effect.fnUntraced(function* (options: Options) {
+@@ -112,6 +119,9 @@ const processEffect = Effect.fnUntraced(function* (options: Options) {
            password,
            pty: { handoff },
            simulation: truthy(process.env.OPENCODE_SIMULATE),
@@ -30,10 +30,10 @@ index 57e39b9ea9..5fbbec2301 100644
  export type ServerOptions = typeof ServerOptions.Type
  
 diff --git a/packages/server/src/process.ts b/packages/server/src/process.ts
-index 89b79011c8..72e3fa3ca9 100644
+index ef04414147..6bc737a134 100644
 --- a/packages/server/src/process.ts
 +++ b/packages/server/src/process.ts
-@@ -131,7 +131,9 @@ export const start = Effect.fn("ServerProcess.start")(function* <E, R>(
+@@ -130,7 +131,9 @@ export const start = Effect.fn("ServerProcess.start")(function* <E, R>(
        ).pipe(Layer.provideMerge(NodeHttpServer.layerHttpServices)),
        applicationScope,
      )
@@ -41,6 +41,6 @@ index 89b79011c8..72e3fa3ca9 100644
 +    // The desktop sidecar has no listener lifecycle but is still the only backend on its database,
 +    // so it opts into restart continuity explicitly (`recovery`).
 +    if (lifecycle || options.recovery) {
-       yield* installRestartContinuity(Context.get(context, SessionRestart.Service)).pipe(
-         Effect.provideService(Scope.Scope, applicationScope),
-       )
+       yield* installRestartContinuity(context).pipe(Effect.provideService(Scope.Scope, applicationScope))
+     }
+     // Automations run from any server process (`service`, `opencode serve`, or `--standalone`); the table holds all their state.

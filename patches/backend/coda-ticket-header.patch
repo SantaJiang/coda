@@ -129,10 +129,10 @@ index 489184120e..db6c9a2e90 100644
            )
              return yield* new ForbiddenError({ message: "Invalid client MCP connect token request" })
 diff --git a/packages/server/src/handlers/persistent-pty.ts b/packages/server/src/handlers/persistent-pty.ts
-index 915c58af1b..645253eba1 100644
+index 12ed9bd391..90bab7602c 100644
 --- a/packages/server/src/handlers/persistent-pty.ts
 +++ b/packages/server/src/handlers/persistent-pty.ts
-@@ -7,11 +7,7 @@ import {
+@@ -12,11 +12,7 @@ import {
    PtyNotFoundError,
    ServiceUnavailableError,
  } from "@opencode/protocol/errors"
@@ -142,10 +142,10 @@ index 915c58af1b..645253eba1 100644
 -  PTY_CONNECT_TOKEN_HEADER_VALUE,
 -} from "@opencode/protocol/groups/persistent-pty"
 +import { hasConnectToken, PTY_CONNECT_TICKET_QUERY } from "@opencode/protocol/groups/pty"
- import { Effect, Queue } from "effect"
+ import { Cause, Effect, Queue } from "effect"
  import { HttpServerRequest, HttpServerResponse } from "effect/http"
  import { HttpApiBuilder, HttpApiSchema } from "effect/http-api"
-@@ -190,7 +186,7 @@ export const PersistentPtyHandler = HttpApiBuilder.group(Api, "server.experiment
+@@ -220,7 +216,7 @@ export const PersistentPtyHandler = HttpApiBuilder.group(Api, "server.experiment
          Effect.fnUntraced(function* (ctx) {
            const request = yield* HttpServerRequest.HttpServerRequest
            if (
