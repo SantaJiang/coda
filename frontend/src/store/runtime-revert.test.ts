@@ -44,6 +44,7 @@ function setup(revertSession: AgentClient["revertSession"], extra: Partial<Agent
   const session: Session = { id: "s1", directory: "/tmp/app", title: "会话", time: { created: 1, updated: 1 } }
   const [state, setState] = createStore<AppState>({
     ...structuredClone(initialState),
+    connection: "connected",
     selectedProjectId: "p1",
     selectedSessionId: "s1",
     draft: false,

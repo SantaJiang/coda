@@ -56,6 +56,7 @@ const queued = (directory: string, text = "background"): QueuedMessage => ({
 function setup(overrides: Partial<AgentClient> = {}, listed = true) {
   const [state, setState] = createStore<AppState>({
     ...structuredClone(initialState),
+    connection: "connected",
     selectedProjectId: "p2",
     selectedSessionId: "s2",
     draft: false,

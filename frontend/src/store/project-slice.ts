@@ -1,11 +1,12 @@
 import { applySessionSnapshot, captureSessionSnapshot, readSessionSnapshot } from "./session-snapshot"
 import { produce } from "solid-js/store"
-import { isUnreachableError } from "../lib/api"
+import { ApiError, isUnreachableError } from "../lib/api"
 import { isBackgroundSession } from "../lib/session-status"
 import { isLocalDraft, mergeSessionLists } from "../lib/draft-session"
 import {
   createProject,
   clearProjectSessions,
+  clearLastSession,
   directoryExists,
   filterProjectSessions,
   forgetRemovedProject,
@@ -28,6 +29,7 @@ import type { BackendProject, Project, Session } from "../lib/types"
 import type { ProjectApi } from "./contracts"
 import { persistDraftSessions, rekeyDraftSessions, removeDraftSessions, startDraftSession } from "./draft-session-state"
 import { sessionLifetime, purgeSession } from "./gc"
+import { cancelTranscriptPersist, dropTranscriptSnapshot, loadTranscriptSnapshot } from "../lib/transcript-cache"
 import { markProjectMissing, reportError, selectedProjectOf, selectedSessionOf, type StoreHandle } from "./handle"
 import { directoryFor, projectForSession } from "./lookup"
 
@@ -56,7 +58,7 @@ export function createProjectSlice(handle: StoreHandle): ProjectSlice {
   }
 
   function rememberSessions(project: Project, sessions: Session[]) {
-    if (isLocalProject(project)) return
+    // 本机项目也要缓存：启动时侧栏先显示上次的会话列表，后端连上后再对账。
     saveProjectSessions(project.id, sessions)
   }
 
@@ -181,6 +183,18 @@ export function createProjectSlice(handle: StoreHandle): ProjectSlice {
         ),
       )
     } catch (error) {
+      // 启动竞态：后端还没起来时静默，连接提示由 connection 状态负责。
+      if (isUnreachableError(error)) return
+      // 缓存恢复的会话可能已在别处删除：清掉快照，退回新草稿。
+      if (error instanceof ApiError && error.status === 404) {
+        cancelTranscriptPersist(session.id)
+        dropTranscriptSnapshot(session.id)
+        if (state.selectedSessionId === session.id) {
+          clearLastSession()
+          setState(newDraftPatch)
+        }
+        return
+      }
       if (current()) reportError(handle, error, "加载会话失败", directory)
     }
   }
@@ -351,6 +365,10 @@ export function createProjectSlice(handle: StoreHandle): ProjectSlice {
       sessionListGen.set(removed.path, (sessionListGen.get(removed.path) ?? 0) + 1)
       const projects = state.projects.filter((project) => project.id !== id)
       setState("projects", projects)
+      const purgedIds = [
+        ...(state.sessionsByProject[removed.path] ?? []),
+        ...(state.draftSessionsByProject[removed.path] ?? []),
+      ].map((session) => session.id)
       setState(
         produce((draft) => {
           for (const session of draft.sessionsByProject[removed.path] ?? []) purgeSession(draft, session.id, false)
@@ -359,6 +377,10 @@ export function createProjectSlice(handle: StoreHandle): ProjectSlice {
           delete draft.draftSessionsByProject[removed.path]
         }),
       )
+      for (const sessionID of purgedIds) {
+        cancelTranscriptPersist(sessionID)
+        dropTranscriptSnapshot(sessionID)
+      }
       clearProjectSessions(id)
       persistDraftSessions(handle, true)
       if (state.selectedProjectId === id) {
@@ -411,6 +433,8 @@ export function createProjectSlice(handle: StoreHandle): ProjectSlice {
       }
       try {
         await client.deleteSession(directory, session.id)
+        cancelTranscriptPersist(session.id)
+        dropTranscriptSnapshot(session.id)
         setState(
           produce((draft) => {
             const list = draft.sessionsByProject[directory] ?? []
@@ -462,6 +486,16 @@ export function createProjectSlice(handle: StoreHandle): ProjectSlice {
       setState("attention", session.id, false)
       if (project) saveLastProject(project.id)
       if (local) return
+      // 先用启动快照填 timeline，后端数据到达后由 detail 快照整体替换。
+      const snapshot = loadTranscriptSnapshot(session.id)
+      if (snapshot && !(state.messages[session.id]?.length)) {
+        setState("messages", session.id, snapshot.messages)
+        setState(
+          produce((draft) => {
+            for (const [id, parts] of Object.entries(snapshot.parts)) draft.parts[id] = parts
+          }),
+        )
+      }
       await loadSessionDetail(session)
     },
   }

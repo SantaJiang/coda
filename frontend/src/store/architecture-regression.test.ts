@@ -27,6 +27,7 @@ const session = {
 function setup(client: Partial<AgentClient>) {
   const [state, setState] = createStore<AppState>({
     ...structuredClone(initialState),
+    connection: "connected",
     projects: [{ id: "p1", name: "fixture", path: session.directory, expanded: true }],
     sessionsByProject: { [session.directory]: [session] },
     selectedProjectId: "p1",

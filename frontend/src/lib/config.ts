@@ -13,4 +13,7 @@ export const STORAGE_KEYS = {
   sendShortcut: "coda.sendShortcut",
   theme: "coda.theme",
   attention: "coda.attention",
+  transcripts: "coda.transcripts.v1",
+  outbox: "coda.outbox.v1",
+  lastSession: "coda.lastSession",
 } as const

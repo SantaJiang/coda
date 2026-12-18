@@ -16,21 +16,34 @@ import {
 import { onSharedChange, sharedWriteError, type SharedSettings } from "../lib/shared"
 import { newestDraft } from "../lib/draft-session"
 import {
+  clearLastSession,
   createLocalProject,
   ensureLocalProject,
+  filterProjectSessions,
   hydrateProjects,
   isLocalProject,
   loadDraftSessions,
   loadLastProject,
+  loadLastSession,
+  loadProjectSessions,
   loadProjects,
   pickSelectedProjectId,
   resolveHomeDir,
   samePath,
   saveAttention,
   saveLastProject,
+  saveLastSession,
   saveProjects,
   saveProjectSessions,
 } from "../lib/persist"
+import { loadOutbox, saveOutbox } from "../lib/outbox"
+import {
+  dropTranscriptSnapshot,
+  flushPendingTranscriptPersist,
+  loadTranscriptSnapshot,
+  scheduleTranscriptPersist,
+} from "../lib/transcript-cache"
+import type { Part } from "../lib/types"
 import { applyClientEvent } from "./apply-event"
 import { sessionLifetime } from "./gc"
 import { resolveRequest } from "./requests"
@@ -91,6 +104,18 @@ export function AppProvider(props: ParentProps<{ ports?: Partial<AppPorts> }>) {
   const resyncAfterReconnect = async () => {
     const project = projects.selectedProject()
     if (project) await projects.refreshProjectSessions(project).catch(() => undefined)
+    // 启动快照恢复的会话可能已在别处删除：列表对账后找不到就退回新草稿。
+    const selectedId = state.selectedSessionId
+    if (project && selectedId && !state.draft) {
+      const listed = (state.sessionsByProject[project.path] ?? []).some((session) => session.id === selectedId)
+      if (!listed) {
+        dropTranscriptSnapshot(selectedId)
+        clearLastSession()
+        setState({ selectedSessionId: null, draft: true, draftPlanMode: false })
+      }
+    }
+    // 停在本地草稿上的离线消息要先变成后端会话，才能进入下面的对账与投递。
+    await runtime.flushDraftQueues()
     const session = projects.selectedSession()
     if (session) await projects.resyncSession(session).catch(() => undefined)
     const pending = new Set<string>([
@@ -129,7 +154,8 @@ export function AppProvider(props: ParentProps<{ ports?: Partial<AppPorts> }>) {
       config.invalidate()
       bootstrap.invalidate()
     }
-    if (ok && lastSseConnected === false) void resyncAfterReconnect()
+    // 首次连上也要对账：启动快照恢复的会话需要拉取真实 transcript。
+    if (ok && lastSseConnected !== true) void resyncAfterReconnect()
     lastSseConnected = ok
     if (ok) void bootstrap.ensure()
   }
@@ -158,6 +184,37 @@ export function AppProvider(props: ParentProps<{ ports?: Partial<AppPorts> }>) {
       ? newestDraft(hydratedDrafts.draftSessionsByProject[selectedProject.path] ?? [])
       : undefined
     if (restoredDraft) setState({ selectedSessionId: restoredDraft.id, draft: true })
+
+    // 启动缓存：侧栏和上次的对话先渲染出来，后端在后台连接，连上后对账替换。
+    for (const project of initial) {
+      const cached = filterProjectSessions(loadProjectSessions(project.id), project.path).map((session) => ({
+        ...session,
+        directory: project.path,
+      }))
+      if (cached.length) setState("sessionsByProject", project.path, cached)
+    }
+    const outbox = loadOutbox()
+    if (Object.keys(outbox).length) setState("queuedBySession", outbox)
+    if (!restoredDraft) {
+      const last = loadLastSession()
+      const project = last && last.projectId === selectedId ? initial.find((item) => item.id === selectedId) : undefined
+      const session = project
+        ? (state.sessionsByProject[project.path] ?? []).find((item) => item.id === last!.sessionId)
+        : undefined
+      if (project && session) {
+        setState({ selectedSessionId: session.id, draft: false })
+        setState("attention", session.id, false)
+        const snapshot = loadTranscriptSnapshot(session.id)
+        if (snapshot) {
+          setState("messages", session.id, snapshot.messages)
+          setState(
+            produce((draft) => {
+              for (const [id, parts] of Object.entries(snapshot.parts)) draft.parts[id] = parts
+            }),
+          )
+        }
+      }
+    }
 
     for (const project of initial) {
       void projects.hydrateProjectPath(project)
@@ -288,17 +345,21 @@ export function AppProvider(props: ParentProps<{ ports?: Partial<AppPorts> }>) {
       },
     )
 
-    onCleanup(() => {
+    const flushBootCaches = () => {
       flushPendingDraftPersist()
+      flushPendingTranscriptPersist()
+    }
+    onCleanup(() => {
+      flushBootCaches()
       stop()
       unsubscribeShared()
       window.removeEventListener("coda:settings-error", settingsError)
       window.clearInterval(ping)
-      window.removeEventListener("pagehide", flushPendingDraftPersist)
-      window.removeEventListener("beforeunload", flushPendingDraftPersist)
+      window.removeEventListener("pagehide", flushBootCaches)
+      window.removeEventListener("beforeunload", flushBootCaches)
     })
-    window.addEventListener("pagehide", flushPendingDraftPersist)
-    window.addEventListener("beforeunload", flushPendingDraftPersist)
+    window.addEventListener("pagehide", flushBootCaches)
+    window.addEventListener("beforeunload", flushBootCaches)
   })
 
   createEffect(() => {
@@ -311,11 +372,32 @@ export function AppProvider(props: ParentProps<{ ports?: Partial<AppPorts> }>) {
 
   createEffect(() => {
     for (const project of state.projects) {
-      if (isLocalProject(project)) continue
       const list = state.sessionsByProject[project.path]
       if (!list) continue
       saveProjectSessions(project.id, list)
     }
+  })
+
+  // 选中会话的 transcript 写回缓存（防抖），下次启动先渲染这份快照。
+  createEffect(() => {
+    const id = state.selectedSessionId
+    if (!id || state.draft) return
+    const messages = state.messages[id]
+    if (!messages?.length) return
+    const parts: Record<string, Part[]> = {}
+    for (const message of messages) parts[message.id] = state.parts[message.id] ?? []
+    scheduleTranscriptPersist(id, messages, parts)
+  })
+
+  // 离线发件箱随队列变化即时落盘，重启后继续投递。
+  createEffect(() => {
+    saveOutbox(state.queuedBySession)
+  })
+
+  createEffect(() => {
+    const id = state.selectedSessionId
+    const projectId = state.selectedProjectId
+    if (id && projectId && !state.draft) saveLastSession(projectId, id)
   })
 
   createEffect(() => {

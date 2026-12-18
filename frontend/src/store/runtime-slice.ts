@@ -53,6 +53,7 @@ export type QueueRefs = {
 
 export type RuntimeSlice = RuntimeApi & {
   flushQueue: (sessionID: string) => Promise<void>
+  flushDraftQueues: () => Promise<void>
   settleSession: (sessionID: string) => Promise<void>
 }
 
@@ -346,7 +347,7 @@ export function createRuntimeSlice(handle: StoreHandle, refs: QueueRefs): Runtim
     !state.settlingBySession[sessionID] &&
     !state.stoppingBySession[sessionID] &&
     !state.syncErrors[sessionID] &&
-    state.connection !== "disconnected" &&
+    state.connection === "connected" &&
     shouldFlushQueue({
       sending: Boolean(state.sendingBySession[sessionID]),
       status: state.status[sessionID],
@@ -380,6 +381,51 @@ export function createRuntimeSlice(handle: StoreHandle, refs: QueueRefs): Runtim
     if (again) await flushQueue(sessionID)
   }
 
+  // 停在本地草稿上的离线消息：重连后先创建后端会话，再按队列顺序投递。
+  const flushDraftQueue = async (draftID: string) => {
+    const items = queuedFor(draftID)
+    if (!items.length || state.connection !== "connected") return
+    const project = projectOwningSession(state, draftID)
+    if (!project) return
+    if (!(state.draftSessionsByProject[project.path] ?? []).some((session) => session.id === draftID)) return
+    const usable = ensureProjectDirectory(project)
+    if (!usable) return
+    const first = items[0]
+    const plan = state.planModeBySession[draftID] ?? false
+    const bundle = state.drafts[`session:${draftID}`] ?? emptySessionDraft()
+    try {
+      const session = await client.createSession(usable.path, first.model, first.agent, rulesetForProject(usable, state.permissionMode))
+      const current = sessionLifetime(state, session.id)
+      if (!current()) return
+      moveOutgoingSession(handle, draftID, session.id)
+      // adoption 会清掉草稿名下的队列，先用上面捕获的 items 重建到新会话。
+      adoptDraftIntoBackendSession(handle, draftID)
+      setState("sessionsByProject", usable.path, (list = []) => upsertById(list, session))
+      setState("planModeBySession", session.id, plan)
+      setState("drafts", `session:${session.id}`, bundle)
+      setState(
+        produce((draft) => {
+          delete draft.queuedBySession[draftID]
+          draft.queuedBySession[session.id] = [...(draft.queuedBySession[session.id] ?? []), ...items]
+        }),
+      )
+      if (state.selectedSessionId === draftID) setState({ selectedSessionId: session.id, draft: false, draftPlanMode: false })
+      persistDraftSessions(handle, true)
+      await flushQueue(session.id)
+    } catch (error) {
+      reportError(handle, error, "发送离线消息失败")
+    }
+  }
+
+  const flushDraftQueues = async () => {
+    for (const id of Object.keys(state.queuedBySession)) {
+      const owner = projectOwningSession(state, id)
+      if (!owner) continue
+      if (!(state.draftSessionsByProject[owner.path] ?? []).some((session) => session.id === id)) continue
+      await flushDraftQueue(id)
+    }
+  }
+
   const settling = new Map<string, Promise<void>>()
   const settleSession = (sessionID: string): Promise<void> => {
     if (state.removedSessions[sessionID]) return Promise.resolve()
@@ -389,6 +435,8 @@ export function createRuntimeSlice(handle: StoreHandle, refs: QueueRefs): Runtim
       projectOwningSession(state, sessionID) ??
       (queuedFor(sessionID)[0] ? queuedProject(sessionID, queuedFor(sessionID)[0]) : undefined)
     if (!project) return Promise.resolve()
+    // 本地草稿没有后端 transcript，对账只会换来 404；离线队列由 flushDraftQueues 负责。
+    if ((state.draftSessionsByProject[project.path] ?? []).some((session) => session.id === sessionID)) return Promise.resolve()
     setState("settlingBySession", sessionID, true)
     setState("syncErrors", sessionID, "")
     const current = sessionLifetime(state, sessionID)
@@ -449,6 +497,26 @@ export function createRuntimeSlice(handle: StoreHandle, refs: QueueRefs): Runtim
 
     const usable = ensureProjectDirectory(project)
     if (!usable) return
+
+    // 离线发件箱：后端未连上（启动中或断线）时新消息先入本地队列（随 queuedBySession
+    // 落盘），连上后自动投递。重试（previous）保留原有 uncertain 语义，不入箱避免重复发送。
+    if (!previous && state.connection !== "connected") {
+      const session = selectedSession() ?? reuseOrCreateEmptyDraft(handle, usable, true)
+      setState("queuedBySession", session.id, [
+        ...queuedFor(session.id),
+        {
+          id: uid("q"),
+          text: content,
+          attachments: files,
+          agent: currentAgent(),
+          model: { providerID: model.providerID, modelID: model.modelID },
+          variant: state.selectedVariant,
+          directory: usable.path,
+        },
+      ])
+      clearSentDraft()
+      return
+    }
 
     if (busy()) {
       const session = selectedSession()
@@ -567,6 +635,7 @@ export function createRuntimeSlice(handle: StoreHandle, refs: QueueRefs): Runtim
       if (id) setState("timelineViews", id, { ...(state.timelineViews[id] ?? emptyTimelineView()), ...patch })
     },
     settleSession,
+    flushDraftQueues,
     blocked,
     composer,
     attachments,
@@ -730,6 +799,8 @@ export function createRuntimeSlice(handle: StoreHandle, refs: QueueRefs): Runtim
       }
     },
     sendQueuedNow: async (id) => {
+      // 离线时「立即发送」没有可插队的运行中回合，消息留在发件箱等重连。
+      if (state.connection !== "connected") return
       const session = selectedSession()
       const project = selectedProject()
       if (!session || !project || isLocalDraft(session)) return

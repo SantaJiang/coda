@@ -221,7 +221,7 @@ export type HydratedDraftSessions = {
   planModeBySession: Record<string, boolean>
 }
 
-function asAttachment(value: unknown): ComposerAttachment | null {
+export function asAttachment(value: unknown): ComposerAttachment | null {
   if (!value || typeof value !== "object") return null
   const item = value as Partial<ComposerAttachment>
   if (!item.id || !item.filename || !item.url) return null
@@ -373,6 +373,38 @@ export function loadLastProject() {
 export function saveLastProject(id: string) {
   localStorage.setItem(STORAGE_KEYS.lastProject, id)
   setSharedValue({ lastProject: id })
+}
+
+export type LastSessionRef = { projectId: string; sessionId: string }
+
+// 启动时恢复上次打开的会话，配合 transcript 快照做到「开机即上次画面」。
+export function loadLastSession(): LastSessionRef | null {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.lastSession)
+    if (!raw) return null
+    const parsed = JSON.parse(raw) as Partial<LastSessionRef>
+    if (typeof parsed?.projectId !== "string" || !parsed.projectId) return null
+    if (typeof parsed?.sessionId !== "string" || !parsed.sessionId) return null
+    return { projectId: parsed.projectId, sessionId: parsed.sessionId }
+  } catch {
+    return null
+  }
+}
+
+export function saveLastSession(projectId: string, sessionId: string) {
+  try {
+    localStorage.setItem(STORAGE_KEYS.lastSession, JSON.stringify({ projectId, sessionId }))
+  } catch {
+    // ignore quota / private mode
+  }
+}
+
+export function clearLastSession() {
+  try {
+    localStorage.removeItem(STORAGE_KEYS.lastSession)
+  } catch {
+    // ignore quota / private mode
+  }
 }
 
 // 未读标记只属于当前客户端的界面状态，重启后仍要保留，所以单独存在本地。

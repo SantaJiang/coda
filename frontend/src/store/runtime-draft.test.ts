@@ -50,6 +50,7 @@ describe("runtime draft conversion", () => {
     const client = stubClient({ createSession, promptAsync, updateSessionPermission: vi.fn() })
     const [state, setState] = createStore<AppState>({
       ...structuredClone(initialState),
+      connection: "connected",
       selectedProjectId: "p1",
       selectedSessionId: "draft_1",
       draft: true,
@@ -113,6 +114,7 @@ describe("runtime draft conversion", () => {
     })
     const [state, setState] = createStore<AppState>({
       ...structuredClone(initialState),
+      connection: "connected",
       selectedProjectId: "p1",
       selectedSessionId: "draft_1",
       draft: true,
@@ -160,6 +162,7 @@ describe("runtime draft conversion", () => {
   it("materializes a phantom composer into a tree draft", () => {
     const [state, setState] = createStore<AppState>({
       ...structuredClone(initialState),
+      connection: "connected",
       selectedProjectId: "p1",
       selectedSessionId: null,
       draft: true,
@@ -181,6 +184,7 @@ describe("runtime draft conversion", () => {
   it("does not delete a sibling empty draft while editing a filled one", async () => {
     const [state, setState] = createStore<AppState>({
       ...structuredClone(initialState),
+      connection: "connected",
       selectedProjectId: "p1",
       draft: true,
       projects: [{ id: "p1", name: "app", path: "/tmp/app", expanded: true }],
