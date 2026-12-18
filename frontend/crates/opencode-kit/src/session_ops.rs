@@ -268,7 +268,7 @@ impl Server {
         let header_buf;
         let headers: &[(&str, &str)] = match encoded_dir.as_deref() {
             Some(dir) => {
-                header_buf = [("x-opencode-directory", dir)];
+                header_buf = [("x-coda-directory", dir)];
                 &header_buf
             }
             None => &[],

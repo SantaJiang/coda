@@ -66,7 +66,12 @@ fn candidate_paths(var: impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf> {
     let xdg = |k: &str, fallback: &[&str]| set(k).or_else(|| Some(fallback.iter().fold(home.clone()?, |p, part| p.join(part))));
     let local = var("OPENCODE_DESKTOP_SERVER_CHANNEL").is_some_and(|c| c == "local");
     let registration = if local { "service-local.json" } else { "service.json" };
+    // Coda sidecar registers under CODA_HOME/state (channel=local writes service-local.json).
+    let coda_home = set("CODA_HOME").or_else(|| home.clone().map(|h| h.join(".coda")));
     [
+        coda_home.clone().map(|d| d.join("state").join("service-local.json")),
+        coda_home.map(|d| d.join("state").join("service.json")),
+        set("CODA_CONFIG_DIR").map(|d| d.join("service.json")),
         xdg("XDG_STATE_HOME", &[".local", "state"]).map(|d| d.join("opencode").join(registration)),
         set("OPENCODE_CONFIG_DIR").map(|d| d.join("service.json")),
         xdg("XDG_CONFIG_HOME", &[".config"]).map(|d| d.join("opencode").join("service.json")),
@@ -234,14 +239,17 @@ pub fn discover_local_reach(default: &Server, registered_up: Option<bool>) -> (S
     }
 }
 
-/// Whether a non-empty `OPENCODE_SERVER_URL` names the server, read once at launch: every launch
-/// and health discovery pass asks. A value that isn't Unicode names none (as `env::var` read it).
+/// Whether a non-empty `CODA_SERVER_URL` (or upstream `OPENCODE_SERVER_URL`) names the server,
+/// read once at launch: every launch and health discovery pass asks. A value that isn't Unicode
+/// names none (as `env::var` read it).
 #[cfg(not(target_arch = "wasm32"))]
 fn explicit_env_url() -> bool {
     static EXPLICIT: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *EXPLICIT.get_or_init(|| {
-        std::env::var_os("OPENCODE_SERVER_URL")
-            .is_some_and(|v| v.to_str().is_some_and(|v| !v.trim().is_empty()))
+        ["CODA_SERVER_URL", "OPENCODE_SERVER_URL"].iter().any(|key| {
+            std::env::var_os(key)
+                .is_some_and(|v| v.to_str().is_some_and(|v| !v.trim().is_empty()))
+        })
     })
 }
 

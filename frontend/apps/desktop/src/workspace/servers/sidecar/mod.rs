@@ -198,9 +198,9 @@ pub fn reconnect_with_tokens() -> Result<(Server, (u64, u64)), String> {
     request(true)
 }
 
-/// Resolves the OpenCode CLI command and service environment identically to [`ensure_service`]:
-/// bundled/staged `opencode-cli` first, then login-shell `PATH`, standard install locations, and
-/// official Desktop's CLI (mirroring official Desktop's `ctx.cli` in
+/// Resolves the Coda backend command and service environment identically to [`ensure_service`]:
+/// the bundled/staged `coda-backend`, or the `CODA_DESKTOP_CLI_DEV` checkout in development.
+/// Coda never adopts a system opencode CLI (upstream: `ctx.cli` in
 /// `packages/gui-plugins/src/pairing/main.ts:76-81`).
 pub fn resolve_cli_command() -> (Option<Vec<String>>, BTreeMap<String, String>) {
     let (_, isolated) = server_flags();
@@ -219,7 +219,7 @@ pub fn cached_cli_command() -> Option<Vec<String>> {
 
 /// Non-blocking CLI version lookup for `Server.Version()` when the local sidecar's `/api/info`
 /// probe has not settled yet: uses the cached resolved CLI version or a cached read of the
-/// bundled `opencode-cli.version` without spawning `--version` on the UI thread.
+/// bundled `coda-backend.version` without spawning `--version` on the UI thread.
 pub fn cached_cli_version() -> Option<String> {
     let (reuse, isolated) = server_flags();
     if reuse {
@@ -676,16 +676,22 @@ fn lookup_env(env: Option<&BTreeMap<String, String>>, key: &str) -> Option<std::
 
 fn registration_file(reuse: bool, isolated: bool, env: Option<&BTreeMap<String, String>>) -> Option<PathBuf> {
     let var = |k: &str| lookup_env(env, k);
-    if reuse {
-        if let Some(custom) = var("OPENCODE_DESKTOP_REUSE_SERVICE_FILE").filter(|v| !v.is_empty()) {
-            return Some(PathBuf::from(custom));
-        }
-        return service::state_dir_with(var).map(|d| d.join("opencode").join("service.json"));
+    let custom = var("CODA_DESKTOP_REUSE_SERVICE_FILE").or_else(|| var("OPENCODE_DESKTOP_REUSE_SERVICE_FILE"));
+    if reuse && let Some(custom) = custom.filter(|v| !v.is_empty()) {
+        return Some(PathBuf::from(custom));
     }
-    let state = if isolated { crate::dirs::data()? } else { service::state_dir_with(var)? };
-    let local = var("OPENCODE_DESKTOP_SERVER_CHANNEL").is_some_and(|v| v == "local");
-    let name = if local { "service-local.json" } else { "service.json" };
-    Some(state.join("opencode").join(name))
+    // Coda registers under CODA_HOME/state; the bundled backend is built on the local channel
+    // (service-local.json) unless an explicit channel says otherwise.
+    let state = if isolated { crate::dirs::data()? } else {
+        var("CODA_HOME").filter(|v| !v.is_empty()).map(PathBuf::from)
+            .or_else(|| rune::dirs::home_from(&var).map(|h| h.join(".coda")))?
+    };
+    let channel = var("CODA_DESKTOP_SERVER_CHANNEL").or_else(|| var("OPENCODE_DESKTOP_SERVER_CHANNEL"));
+    let name = match channel.as_deref().and_then(|c| c.to_str()) {
+        Some(c) if !c.is_empty() && c != "local" => "service.json",
+        _ => "service-local.json",
+    };
+    Some(state.join("state").join(name))
 }
 
 /// BackgroundService.ensure (packages/desktop/src/main/service/background-service.ts:52-156).
@@ -700,7 +706,7 @@ fn ensure_service(mode: ConnectMode, policy: VersionPolicy, disposed: &AtomicBoo
     {
         let keys: Vec<&str> = saved.keys().map(String::as_str).collect();
         eprintln!(
-            "opencode-rune: applying saved background service env keys: {}",
+            "coda: applying saved background service env keys: {}",
             keys.join(", ")
         );
         shell_env::apply_saved_service_env(&mut env, saved);
@@ -776,7 +782,7 @@ fn ensure_service(mode: ConnectMode, policy: VersionPolicy, disposed: &AtomicBoo
     {
         let keep = cli::kept_stages(&bundled_ver, Some(running_ver));
         let _ = std::thread::Builder::new()
-            .name("opencode-cli-clean".into())
+            .name("coda-backend-clean".into())
             .spawn(move || cli::clean_stages(&staged, &keep));
     }
 

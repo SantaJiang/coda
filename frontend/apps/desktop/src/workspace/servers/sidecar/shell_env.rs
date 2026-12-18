@@ -79,10 +79,14 @@ fn apply_unix_shell_env(env: &mut BTreeMap<String, String>, shell_env: &BTreeMap
 fn apply_service_overrides(env: &mut BTreeMap<String, String>, isolated: bool) {
     env.insert("OPENCODE_EXPERIMENTAL_ICON_DISCOVERY".into(), "true".into());
     env.insert("OPENCODE_EXPERIMENTAL_FILEWATCHER".into(), "true".into());
-    env.insert("OPENCODE_CLIENT".into(), "desktop".into());
+    // Coda sidecar: CODA_CLIENT=coda routes config/data to ~/.coda (coda-home patch).
+    env.remove("OPENCODE_CLIENT");
+    env.insert("CODA_CLIENT".into(), "coda".into());
 
     if isolated && let Some(data) = crate::dirs::data() {
         env.insert("XDG_STATE_HOME".into(), data.to_string_lossy().into_owned());
+        // The Coda backend roots config/data/state at CODA_HOME (coda-home patch).
+        env.insert("CODA_HOME".into(), data.to_string_lossy().into_owned());
     }
 
     apply_loopback_no_proxy(env);
@@ -135,6 +139,17 @@ fn apply_loopback_no_proxy(env: &mut BTreeMap<String, String>) {
 /// Resolves the CLI's config directory (`packages/desktop/src/main/service/service-options.ts:50-52`,
 /// `opencode#70010`): `OPENCODE_CONFIG_DIR`, else `<XDG_CONFIG_HOME || <home>/.config>/opencode`.
 fn config_dir_with(var: impl Fn(&str) -> Option<OsString>) -> Option<PathBuf> {
+    // Coda keeps config at CODA_CONFIG_DIR, else CODA_HOME, else ~/.coda (coda-home patch);
+    // upstream locations stay as compatibility fallbacks.
+    if let Some(custom) = var("CODA_CONFIG_DIR").filter(|v| !v.is_empty()) {
+        return Some(PathBuf::from(custom));
+    }
+    if let Some(custom) = var("CODA_HOME").filter(|v| !v.is_empty()) {
+        return Some(PathBuf::from(custom));
+    }
+    if let Some(home) = rune::dirs::home_from(&var) {
+        return Some(home.join(".coda"));
+    }
     if let Some(custom) = var("OPENCODE_CONFIG_DIR").filter(|v| !v.is_empty()) {
         return Some(PathBuf::from(custom));
     }

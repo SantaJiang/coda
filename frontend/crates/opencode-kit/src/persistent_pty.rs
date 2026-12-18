@@ -178,7 +178,7 @@ impl Server {
     pub fn terminal_connect_url(&self, pty_id: &str, cursor: i64, attachment_id: &str, observer: bool) -> Result<String, WireError> {
         let id = encode_component(pty_id);
         let path = format!("/api/experimental/persistent-pty/{id}/connect-token");
-        let (v, ..) = self.exchange("POST", &path, Some(&b"{}"[..]), Some(Duration::from_secs(15)), &[("x-opencode-ticket", "1")])?.json("POST", &path)?;
+        let (v, ..) = self.exchange("POST", &path, Some(&b"{}"[..]), Some(Duration::from_secs(15)), &[("x-coda-ticket", "1")])?.json("POST", &path)?;
         let ticket = v["data"]["ticket"]
             .as_str()
             .or_else(|| v["ticket"].as_str())

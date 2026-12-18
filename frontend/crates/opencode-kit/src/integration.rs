@@ -369,7 +369,7 @@ impl Server {
         let encoded_dir = directory.filter(|d| !d.is_empty()).map(encode_component);
         let mut extra: Vec<(&str, &str)> = Vec::with_capacity(headers.len() + usize::from(encoded_dir.is_some()));
         if let Some(dir) = encoded_dir.as_deref() {
-            extra.push(("x-opencode-directory", dir));
+            extra.push(("x-coda-directory", dir));
         }
         for (k, v) in headers {
             let name = k.trim();
@@ -380,9 +380,10 @@ impl Server {
                 continue;
             }
             // Never let plugins overwrite auth, cookies, host, hop-by-hop framing, internal
-            // x-opencode-* headers, or content-type on JSON-sending methods (avoiding duplicates).
+            // x-coda-* / x-opencode-* headers, or content-type on JSON-sending methods (avoiding duplicates).
             let lower = name.to_ascii_lowercase();
-            if lower.starts_with("x-opencode-")
+            if lower.starts_with("x-coda-")
+                || lower.starts_with("x-opencode-")
                 || matches!(
                     lower.as_str(),
                     "authorization"

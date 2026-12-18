@@ -70,13 +70,19 @@ pub use worker::{SESSION_INDEX_LIMIT, SESSION_INDEX_PATH, connect, connect_with_
 
 pub const DEFAULT_SERVER: &str = "http://127.0.0.1:4096";
 
-/// The server to use when no `--server` was passed: `OPENCODE_SERVER_URL` when set (a Mac that
+/// The server to use when no `--server` was passed: `CODA_SERVER_URL` when set (a Mac that
 /// reaches another Mac's server through a tunnel sets it with `launchctl setenv`, so opening the
-/// app from Spotlight or a launcher still finds it), else [`DEFAULT_SERVER`].
+/// app from Spotlight or a launcher still finds it), else the upstream `OPENCODE_SERVER_URL`,
+/// else [`DEFAULT_SERVER`].
 pub fn default_server() -> String {
     // Public standalone client API; opencode-kit has no app config.rs layer.
     #[allow(clippy::disallowed_methods)]
-    server_or_default(std::env::var("OPENCODE_SERVER_URL").ok())
+    server_or_default(
+        std::env::var("CODA_SERVER_URL")
+            .ok()
+            .filter(|v| !v.trim().is_empty())
+            .or_else(|| std::env::var("OPENCODE_SERVER_URL").ok()),
+    )
 }
 
 fn server_or_default(env: Option<String>) -> String {

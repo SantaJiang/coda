@@ -4,7 +4,7 @@
 //!
 //! Windows 10 and 11 Task Manager groups background processes under an application row by walking
 //! live parent-child process ancestry (`TaskManagerDataLayer.dll!BaseAggregationManager::GroupByAncestry`).
-//! When `opencode-desktop.exe` spawns `opencode-cli.exe serve --service` directly, `opencode-cli.exe`
+//! When `opencode-desktop.exe` spawns `coda-backend.exe serve --service` directly, `coda-backend.exe`
 //! and every MCP server it spawns (`python.exe`, `uv.exe`, `bun.exe`, browser helpers, etc.) remain
 //! live descendants of `opencode-desktop.exe` and are rolled into the `OpenCode (Rune)` app row
 //! (~2+ GB attributed to the UI process).
@@ -216,7 +216,7 @@ mod win_pipe {
     }
 
     /// Clears `HANDLE_FLAG_INHERIT` on `stdin` and `stdout` before spawning the server so
-    /// Rust's `bInheritHandles = TRUE` spawn passes only `stderr` to `opencode-cli.exe`.
+    /// Rust's `bInheritHandles = TRUE` spawn passes only `stderr` to `coda-backend.exe`.
     /// Fails if either standard handle is missing/invalid or `SetHandleInformation` fails.
     pub(super) fn clear_control_pipe_inheritance() -> io::Result<()> {
         for which in [STD_INPUT_HANDLE, STD_OUTPUT_HANDLE] {

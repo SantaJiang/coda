@@ -709,7 +709,7 @@ async fn fetch_ticket(server: &Server, options: &ClientMcpOptions, control: &Rc<
     init.set_credentials(web_sys::RequestCredentials::Omit);
     init.set_signal(Some(&guard.abort.signal()));
     let headers = web_sys::Headers::new().map_err(|_| Ticket::Failed)?;
-    headers.set("x-opencode-ticket", "1").ok();
+    headers.set("x-coda-ticket", "1").ok();
     if let Some(auth) = &server.auth {
         headers.set("Authorization", auth).ok();
     }

@@ -10,7 +10,7 @@ use std::process::{Child, ChildStderr, Command, ExitStatus, Stdio};
 /// A spawned detached background service process.
 ///
 /// On Unix (and Windows fallback), holds the direct [`Child`]. On Windows via the self-trampoline
-/// (`trampoline.rs`), holds an `OwnedHandle` to the grandchild (`opencode-cli.exe`) acquired
+/// (`trampoline.rs`), holds an `OwnedHandle` to the grandchild (`coda-backend.exe`) acquired
 /// before the trampoline exited, plus the stderr pipe inherited through the trampoline.
 pub(super) struct DetachedChild {
     pid: u32,
@@ -68,7 +68,7 @@ impl DetachedChild {
 /// stdin/stdout ignored and stderr piped so startup failures can be reported.
 ///
 /// On Windows, spawns through a short-lived self-trampoline (`trampoline.rs`) so Task Manager
-/// does not group `opencode-cli.exe` and its MCP children under the `OpenCode (Rune)` app row;
+/// does not group `coda-backend.exe` and its MCP children under the `Coda` app row;
 /// falls back to direct spawning if the trampoline helper itself fails.
 pub(super) fn spawn_detached(
     program: &str,
@@ -550,7 +550,7 @@ mod win {
     static CONSOLE_LOCK: Mutex<()> = Mutex::new(());
     static IGNORING_CTRL_BREAK: AtomicBool = AtomicBool::new(false);
 
-    /// Upper bound on process count for a private hidden sidecar console (e.g., `opencode-cli.exe`
+    /// Upper bound on process count for a private hidden sidecar console (e.g., `coda-backend.exe`
     /// or `cmd.exe /c opencode.cmd` plus our attached process) before falling back to group `0`.
     const MAX_PRIVATE_CONSOLE_PROCS: usize = 4;
     /// Short drain after the rare hidden-console group-0 fallback so any asynchronously queued

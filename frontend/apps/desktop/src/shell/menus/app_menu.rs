@@ -64,7 +64,7 @@ pub(crate) enum Act {
     Minimize,
     Maximize,
     ExportLogs,
-    /// macOS's App › Install CLI…, linking the bundled `opencode-cli` onto `PATH`.
+    /// macOS's App › Install CLI…, linking the bundled `coda-backend` onto `PATH`.
     InstallCli,
     /// Check for Updates…, which macOS keeps in its app menu (`updater`'s menubar item).
     CheckForUpdates,
