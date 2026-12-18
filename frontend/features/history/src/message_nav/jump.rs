@@ -8,12 +8,12 @@ pub mod machine;
 
 use std::time::Duration;
 
-use opencode_kit::client::Server;
-use opencode_kit::model::Message;
-use opencode_kit::servers::ServerKey;
-use opencode_search::query::{cycle, percent_encode};
-use opencode_ui::dialog as dlg;
-use opencode_ui::widgets::{DialogSize, button, dialog_window};
+use coda_kit::client::Server;
+use coda_kit::model::Message;
+use coda_kit::servers::ServerKey;
+use coda_search::query::{cycle, percent_encode};
+use coda_ui::dialog as dlg;
+use coda_ui::widgets::{DialogSize, button, dialog_window};
 use rune::{Cx, El, Key, KeyEvent, LocalTime, TextEdit, Tx, text};
 use rune_kit::ButtonVariant;
 use rune_theme_opencode::icons as ic;
@@ -26,7 +26,7 @@ use machine::{Effect, Event, State};
 
 pub use machine::Prompt;
 
-/// Overlay stack identifier for the Jump to message dialog (`opencode_kernel::OverlayStack`).
+/// Overlay stack identifier for the Jump to message dialog (`coda_kernel::OverlayStack`).
 pub const JUMP_OVERLAY_ID: &str = "dialog.jump";
 
 /// Off-thread request to page through all older user prompts for a session on `server`.
@@ -199,7 +199,7 @@ fn load_history(host: &mut dyn MessageNavHost, attempt: u32, tx: &mut Tx) {
 
 /// Executes [`HistoryRequest`] off the UI thread against the live [`Server`].
 pub fn fetch_history(server: &Server, request: &HistoryRequest) -> HistoryReply {
-    let attachment = opencode_i18n::t!("common.attachment");
+    let attachment = coda_i18n::t!("common.attachment");
     HistoryReply {
         server: request.server.clone(),
         session: request.session.clone(),
@@ -418,8 +418,8 @@ pub fn key(host: &mut dyn MessageNavHost, ev: &KeyEvent, tx: &mut Tx) -> bool {
 
 /// When prompt `id` was sent: as read with it, else from its id's time.
 fn created(id: &str) -> i64 {
-    opencode_kit::model::user_created(id)
-        .or_else(|| opencode_kit::mention::user_created(id))
+    coda_kit::model::user_created(id)
+        .or_else(|| coda_kit::mention::user_created(id))
         .or_else(|| {
             let hex = id.strip_prefix("msg_")?.get(..12)?;
             u64::from_str_radix(hex, 16).ok().map(|v| (v >> 12) as i64).filter(|&v| v > 1_500_000_000_000)
@@ -585,26 +585,26 @@ fn relative_time(now: i64, then: i64) -> String {
     let h = s.div_euclid(3600);
     let d = s.div_euclid(86_400);
     if s < 60 {
-        return opencode_i18n::t!("common.time.justNow").into();
+        return coda_i18n::t!("common.time.justNow").into();
     }
     if m < 60 {
-        return opencode_i18n::t!("common.time.minutesAgo.short", count = m);
+        return coda_i18n::t!("common.time.minutesAgo.short", count = m);
     }
     if h < 24 {
-        return opencode_i18n::t!("common.time.hoursAgo.short", count = h);
+        return coda_i18n::t!("common.time.hoursAgo.short", count = h);
     }
     if d < 7 {
-        return opencode_i18n::t!("common.time.daysAgo.short", count = d);
+        return coda_i18n::t!("common.time.daysAgo.short", count = d);
     }
     let (at, today) = (LocalTime::at(then), LocalTime::at(now));
-    let style = if at.year == today.year { opencode_i18n::date::Style::MonthDay } else { opencode_i18n::date::Style::MonthDayYear };
-    opencode_i18n::date::format(style, session_view::turn_errors::moment(at))
+    let style = if at.year == today.year { coda_i18n::date::Style::MonthDay } else { coda_i18n::date::Style::MonthDayYear };
+    coda_i18n::date::format(style, session_view::turn_errors::moment(at))
 }
 
 fn row_shell(p: &Pal, r: &Row, query: &str, is_active: bool, now_ms: i64) -> El {
     let at = r.prompt.created;
     let time = (at > 0).then(|| {
-        let full = opencode_i18n::date::format(opencode_i18n::date::Style::MonthDayYearTime, session_view::turn_errors::moment(LocalTime::at(at)));
+        let full = coda_i18n::date::format(coda_i18n::date::Style::MonthDayYearTime, session_view::turn_errors::moment(LocalTime::at(at)));
         text(relative_time(now_ms, at)).key("time").font(dlg::COMPACT_TIME_STYLE).color(p.muted).help(full)
     });
     let line = dlg::highlight_match(&r.snippet, query, UI, p.text, p.accent).key("text").grow(1.0).shrink().min_w(0.0);
@@ -621,14 +621,14 @@ pub fn view<H: MessageNavHost + 'static>(s: &H, p: &Pal, cx: &Cx<H>) -> [El; 2] 
     let list_rows = rows(host);
     let any = !prompts(host).is_empty();
     let opening = host.jump().machine.opening();
-    let status = host.jump().machine.status().map(|k| opencode_i18n::I18N.text(k));
+    let status = host.jump().machine.status().map(|k| coda_i18n::I18N.text(k));
     let active = host.jump().active().filter(|id| list_rows.iter().any(|r| r.prompt.id == *id));
     let query = host.jump().search.text.trim().to_owned();
     let typed = !host.jump().search.text.is_empty();
     let now_ms = host.now_ms();
 
-    let search_input = dlg::compact_search_field(&host.jump().search, p, "jump-input", opencode_i18n::t!("common.search.placeholder"))
-        .label_static(opencode_i18n::t!("dialog.jump.title"))
+    let search_input = dlg::compact_search_field(&host.jump().search, p, "jump-input", coda_i18n::t!("common.search.placeholder"))
+        .label_static(coda_i18n::t!("dialog.jump.title"))
         .spellcheck(host.spellcheck())
         .on_edit(|s: &mut H| &mut s.jump_mut().search)
         .on_input_change(|s: &mut H, tx: &mut Tx| on_query_change(s, tx))
@@ -637,7 +637,7 @@ pub fn view<H: MessageNavHost + 'static>(s: &H, p: &Pal, cx: &Cx<H>) -> [El; 2] 
     let search = dlg::compact_search_row("jump-field", dlg::COMPACT_SEARCH_ROW_WIDE, dlg::compact_search_icon(p), search_input, clear);
 
     let (list, content_h) = if list_rows.is_empty() {
-        let empty = status.unwrap_or(if any { opencode_i18n::t!("dialog.jump.noMatches") } else { opencode_i18n::t!("dialog.jump.empty") });
+        let empty = status.unwrap_or(if any { coda_i18n::t!("dialog.jump.noMatches") } else { coda_i18n::t!("dialog.jump.empty") });
         (dlg::compact_empty_results(p, "jump-results", "jump-empty", empty), dlg::COMPACT_EMPTY_H)
     } else {
         let mut el = dlg::compact_results_col("jump-results");
@@ -657,17 +657,17 @@ pub fn view<H: MessageNavHost + 'static>(s: &H, p: &Pal, cx: &Cx<H>) -> [El; 2] 
     // a history that didn't load.
     let note = match status {
         Some(note) if !list_rows.is_empty() => note,
-        _ => opencode_i18n::t!("dialog.jump.description"),
+        _ => coda_i18n::t!("dialog.jump.description"),
     };
     let retry = matches!(host.jump().machine, State::Failed { .. }).then(|| {
-        button(opencode_i18n::t!("common.retry"), ButtonVariant::Neutral)
+        button(coda_i18n::t!("common.retry"), ButtonVariant::Neutral)
             .on_press(|s: &mut H, tx: &mut Tx| on_retry(s, tx))
             .build(&kit(p))
             .key("jump-retry")
     });
     let scroll = dlg::compact_listbox_scroll::<H>("jump-scroll", p, scroll_h, list);
     let section = dlg::compact_section_bar(p, "jump-desc", note, retry);
-    let card = dlg::CompactCard { dialog: "jump-dialog", label: opencode_i18n::t!("dialog.jump.title"), search: "jump-search", divider: "jump-divider" };
+    let card = dlg::CompactCard { dialog: "jump-dialog", label: coda_i18n::t!("dialog.jump.title"), search: "jump-search", divider: "jump-divider" };
     let dialog = dlg::compact_dialog_card(p, card, [w, dlg::COMPACT_HEAD_H + dlg::COMPACT_SECTION_H + scroll_h], search, Some(section), scroll)
         .modal(true, |s: &mut H| close(s, true));
     let [scrim, card] = dlg::compact_modal_layer("jump-scrim", p, size, win, dialog);

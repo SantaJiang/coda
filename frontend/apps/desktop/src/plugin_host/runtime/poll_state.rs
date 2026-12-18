@@ -500,13 +500,13 @@ impl PluginPollSlot {
 }
 
 /// Registered in `PluginHostFeature::register`.
-pub(crate) static PLUGIN_POLL_STATE: opencode_kernel::Slot<PluginPollSlot> = opencode_kernel::Slot::new();
+pub(crate) static PLUGIN_POLL_STATE: coda_kernel::Slot<PluginPollSlot> = coda_kernel::Slot::new();
 
 /// Polls `images`, `videos`, and `audio` only when `media_wake_seq` advanced or a store has
 /// pending work, skipping 3 `RefCell::borrow_mut()` polls on idle frames.
 pub(super) fn poll_media(
     plugins: &PluginHost,
-) -> (bool, bool, Vec<opencode_plugin_runtime::audio::CaptureLevel>, Vec<(String, u32)>) {
+) -> (bool, bool, Vec<coda_plugin_runtime::audio::CaptureLevel>, Vec<(String, u32)>) {
     let seq = plugins.media_wake_seq.load(Ordering::Acquire);
     let woke = plugins.last_media_wake_seq.replace(seq) != seq;
     let img_due = woke || plugins.shared.images.borrow().has_pending();

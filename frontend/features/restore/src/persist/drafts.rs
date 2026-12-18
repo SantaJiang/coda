@@ -2,8 +2,8 @@
 
 use std::collections::HashMap;
 
-use opencode_kit::servers::TabKey;
-use opencode_runtime::composer_mode::Mode;
+use coda_kit::servers::TabKey;
+use coda_runtime::composer_mode::Mode;
 
 use crate::draft_stamp::drafts_stamp;
 use crate::state::{ActiveDraftKey, DraftPersistDebounce, digest_str};
@@ -65,7 +65,7 @@ pub fn draft_documents(host: &dyn RestoreHost) -> HashMap<String, String> { draf
 /// no drafts): the outbox clears it in the same transaction as the prompt's first row.
 pub fn draft_document_of(host: &dyn RestoreHost, key: &str) -> Option<String> {
     let id = host.window_id();
-    (!id.is_empty()).then(|| opencode_storage::draft_document(id, &draft_tab_key(host, key).encode()))
+    (!id.is_empty()).then(|| coda_storage::draft_document(id, &draft_tab_key(host, key).encode()))
 }
 
 /// The tab key draft `key` is kept under: a draft tab's, or its session's on its server.
@@ -192,7 +192,7 @@ pub fn prepare_shown_draft_for_handoff(host: &dyn RestoreHost) -> Option<(String
         encode_shown_draft(host, k).and_then(|draft| {
             let digest = digest_str(&draft);
             (r.written.borrow().drafts.get(&encoded) != Some(&digest))
-                .then(|| (opencode_storage::draft_document(window_id, &encoded), draft))
+                .then(|| (coda_storage::draft_document(window_id, &encoded), draft))
         })
     } else {
         None

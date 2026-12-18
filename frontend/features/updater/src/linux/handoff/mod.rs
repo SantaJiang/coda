@@ -1,4 +1,4 @@
-//! Native Linux `opencode-desktop --apply-update …` overlapped update supervisor.
+//! Native Linux `coda-desktop --apply-update …` overlapped update supervisor.
 //!
 //! Spawned from `/proc/self/exe` (already-mounted ELF in warm page cache -> ~1.2 ms startup,
 //! zero double FUSE mount) and intercepted at the top of `run_native()` before storage,
@@ -56,7 +56,7 @@ const MAIN_TIMEOUT_FUSE: Duration = Duration::from_secs(8);
 const MAIN_TIMEOUT_EXTRACT: Duration = Duration::from_secs(15);
 const FIRST_FRAME_TIMEOUT: Duration = Duration::from_secs(5);
 
-/// Intercepts `opencode-desktop --apply-update …` before storage/display initialization and exits
+/// Intercepts `coda-desktop --apply-update …` before storage/display initialization and exits
 /// directly with the supervisor's exit code.
 pub fn run_if_asked(data_dir: impl FnOnce() -> Option<PathBuf>) {
     if std::env::args().nth(1).as_deref() == Some("--apply-update") {

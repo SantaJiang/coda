@@ -1,7 +1,7 @@
 //! Bounded undo/redo history and ⇧⌘T closed-tab membership restoration for Experimental › Tab
 //! groups (`tabs::groups`).
 
-use opencode_kernel::Slot;
+use coda_kernel::Slot;
 use rune::Tx;
 use rustc_hash::FxHashMap;
 
@@ -226,9 +226,9 @@ pub fn run_undo(s: &mut App, redo: bool, tx: &mut Tx) -> bool {
             tx.animated();
         }
         let title = if snap.created && !redo {
-            opencode_i18n::t!("rune.undo.groupUndone")
+            coda_i18n::t!("rune.undo.groupUndone")
         } else {
-            opencode_i18n::t!("rune.undo.groupRestored")
+            coda_i18n::t!("rune.undo.groupRestored")
         };
         crate::status_toast::say(s, title, "");
         return true;

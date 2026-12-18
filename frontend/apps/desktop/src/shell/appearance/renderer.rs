@@ -3,7 +3,7 @@
 
 use std::sync::OnceLock;
 
-use opencode_feature_settings::{Renderer, RendererOverride};
+use coda_feature_settings::{Renderer, RendererOverride};
 
 /// Explicit `--renderer auto|gpu|cpu` (or `--renderer=...`) CLI override, last flag wins.
 pub fn explicit_renderer_arg() -> Option<Renderer> {
@@ -86,7 +86,7 @@ pub fn launch_renderer() -> Renderer {
 
 /// Reconciles hydrated `Settings::renderer` with any pending GPU startup recovery and the
 /// 1-byte launch renderer marker (`renderer-boot`).
-pub fn reconcile_settings_renderer(settings: &mut opencode_feature_settings::Settings, persists: bool) {
+pub fn reconcile_settings_renderer(settings: &mut coda_feature_settings::Settings, persists: bool) {
     #[cfg(not(target_arch = "wasm32"))]
     if gpu_probe::recovery_pending() {
         settings.renderer = Renderer::Auto;
@@ -177,7 +177,7 @@ mod boot_marker {
     use std::path::PathBuf;
     use std::sync::atomic::{AtomicU8, Ordering};
 
-    use opencode_feature_settings::Renderer;
+    use coda_feature_settings::Renderer;
 
     const MARKER: &str = "renderer-boot";
     const UNKNOWN: u8 = 0;
@@ -274,7 +274,7 @@ mod boot_marker {
             PENDING_SYNC.store(UNKNOWN, Ordering::Release);
             return;
         }
-        if crate::storage::flush_confirmed(opencode_storage::FlushReason::Close) {
+        if crate::storage::flush_confirmed(coda_storage::FlushReason::Close) {
             PENDING_SYNC.store(UNKNOWN, Ordering::Release);
             sync(renderer, true);
         } else {
@@ -289,7 +289,7 @@ mod boot_marker {
         if !crate::storage::on_disk() || !crate::storage::boot_writes_drained() {
             return;
         }
-        if crate::storage::flush_confirmed(opencode_storage::FlushReason::Close) {
+        if crate::storage::flush_confirmed(coda_storage::FlushReason::Close) {
             let byte = encode(renderer);
             if PENDING_SYNC.compare_exchange(byte, UNKNOWN, Ordering::AcqRel, Ordering::Acquire).is_ok() {
                 sync(renderer, true);
@@ -303,7 +303,7 @@ mod gpu_probe {
     use std::path::PathBuf;
     use std::sync::atomic::{AtomicU8, Ordering};
 
-    use opencode_feature_settings::Renderer;
+    use coda_feature_settings::Renderer;
 
     /// Tiny marker file in `dirs::data()` armed before opening a saved `Renderer::Gpu` window and
     /// removed once a settled GPU (or final `RenderTier::SoftwareCpu` fallback) frame draws
@@ -571,7 +571,7 @@ mod gpu_probe {
             crate::settings::save(&saved);
             crate::appearance::invalidate_settings_cache();
         }
-        let confirmed = crate::storage::flush_confirmed(opencode_storage::FlushReason::Close);
+        let confirmed = crate::storage::flush_confirmed(coda_storage::FlushReason::Close);
         let mut next = flushing;
         let finish_effect = step(
             &mut next,

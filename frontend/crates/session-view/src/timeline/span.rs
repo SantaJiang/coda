@@ -9,7 +9,7 @@ use std::num::NonZeroU32;
 use std::ops::Range;
 use std::rc::Rc;
 
-use opencode_kit::model::{self, InboxItem, Message, Transcript};
+use coda_kit::model::{self, InboxItem, Message, Transcript};
 
 use super::{
     RowContent, RowSpec, TurnMeta, delivery, dividers, echoes_user_shell_in, entries_for,
@@ -663,7 +663,7 @@ pub(super) fn project<S: TimelineHost>(s: &S, t: &Transcript, inp: &Inputs, rang
         Some(i) if inp.revert.is_none() => i.waiting_notices()
             .filter(|n| !echoes_user_shell_in(t, shown, n) && notice_placement(n, detail) != Placement::Hidden)
             .map(|n| {
-                let subagent = matches!(n.kind, opencode_kit::model::NoticeKind::Finished(ref f) if f.subagent);
+                let subagent = matches!(n.kind, coda_kit::model::NoticeKind::Finished(ref f) if f.subagent);
                 RowSpec { key: turns::notice_row_key(n, detail), content: RowContent::PendingNotice(Box::from(n.id.as_str()), subagent, rhythm::NOTICE_PT), streaming: false }
             })
             .collect(),

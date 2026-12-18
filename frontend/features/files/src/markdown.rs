@@ -15,9 +15,9 @@ use std::num::NonZeroU64;
 use std::ops::Range;
 use std::rc::Rc;
 
-use opencode_code_view::CodeDocState;
-use opencode_ui::palette::{Pal, kit};
-use opencode_ui::style::{markdown_mark, markdown_style};
+use coda_code_view::CodeDocState;
+use coda_ui::palette::{Pal, kit};
+use coda_ui::style::{markdown_mark, markdown_style};
 use rune::{Direction, El, Icon, Tx, col, memo};
 use rune_kit::Markdown;
 use rustc_hash::FxHashSet;
@@ -42,7 +42,7 @@ pub const READ_W: f32 = 720.0;
 
 /// Bigger Markdown files open as source by default (`PreviewMode::Auto`), while explicit
 /// `Preview` renders documents of any size with cost-based block virtualization.
-pub use opencode_code_view::data::RENDER_LIMIT;
+pub use coda_code_view::data::RENDER_LIMIT;
 
 /// Storage namespace for persisted per-kind line wrap preferences.
 pub const WRAP_STORAGE_NS: &str = "plugin.file";
@@ -196,7 +196,7 @@ pub fn estimated_bytes(pane: &FilesPane) -> usize {
 }
 
 fn ext(path: &str) -> Option<String> {
-    let name = opencode_kit::path::basename(path);
+    let name = coda_kit::path::basename(path);
     match name.rsplit_once('.') {
         Some((stem, ext)) if !stem.is_empty() => Some(ext.to_ascii_lowercase()),
         _ => None,
@@ -221,7 +221,7 @@ pub fn is_prose(path: &str) -> bool {
         "CONTRIBUTORS",
         "PATENTS",
     ];
-    let name = opencode_kit::path::basename(path);
+    let name = coda_kit::path::basename(path);
     match ext(path) {
         Some(e) => matches!(
             e.as_str(),
@@ -291,7 +291,7 @@ pub fn shows_rendered(ws: &SessionFiles, path: &str) -> bool {
     let Some(d) = ws.docs.get(path) else {
         return false;
     };
-    let opencode_code_view::Content::Text { size } = *d.content() else {
+    let coda_code_view::Content::Text { size } = *d.content() else {
         return false;
     };
     let svg = super::image::is_svg(path);
@@ -363,7 +363,7 @@ pub(super) fn configure_markdown_slice<H: FilesHost + 'static>(
         .link_help_key((
             &**base,
             crate::link_tip::version(),
-            opencode_i18n::locale().id(),
+            coda_i18n::locale().id(),
         ))
         .link_help({
             let base = Rc::clone(base);
@@ -451,8 +451,8 @@ pub fn rendered<H: FilesHost + 'static>(
                     doc.keys_rev,
                     doc.rev,
                     pal_ver,
-                    opencode_ui::readability::stamp(),
-                    opencode_i18n::locale().id(),
+                    coda_ui::readability::stamp(),
+                    coda_i18n::locale().id(),
                     crate::link_tip::version(),
                     (rune_kit::syntax::web_ready_generation(), rune_kit::mermaid::web_ready_generation()),
                     find_ver,
@@ -461,7 +461,7 @@ pub fn rendered<H: FilesHost + 'static>(
                 ),
                 || {
                     let split = crate::frontmatter::split(doc.text());
-                    let base: Rc<str> = Rc::from(opencode_kit::path::parent(path));
+                    let base: Rc<str> = Rc::from(coda_kit::path::parent(path));
                     let found: Rc<FxHashSet<String>> = Rc::new(
                         paths
                             .map(|c| c.found().map(str::to_owned).collect())

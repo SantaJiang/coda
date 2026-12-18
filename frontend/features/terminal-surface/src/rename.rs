@@ -10,12 +10,12 @@
 
 use std::hash::{Hash, Hasher};
 
-use opencode_i18n::t;
-use opencode_kit::persistent_pty::PersistentPtyInfo;
+use coda_i18n::t;
+use coda_kit::persistent_pty::PersistentPtyInfo;
 use rune::machine::{Attempt, Effects, Seq};
 use rune::{El, Key, KeyEvent, PointerPress, TextEdit, Tx};
-use opencode_ui::palette::Pal;
-use opencode_ui::style::UI;
+use coda_ui::palette::Pal;
+use coda_ui::style::UI;
 use rustc_hash::FxHashMap;
 
 use crate::{ContextMenuEntry, ContextMenuSpec, TerminalJob, TerminalSurfaceHost, ops, panel_key, persist};
@@ -223,7 +223,7 @@ pub fn field<H: TerminalSurfaceHost + 'static>(s: &H, p: &Pal, id: &str) -> Opti
 }
 
 fn field_shell(p: &Pal, edit: &TextEdit, spellcheck: bool) -> El {
-    opencode_ui::style::field(edit, UI)
+    coda_ui::style::field(edit, UI)
         .key("terminal-rename")
         .label_static(t!("common.rename"))
         .spellcheck(spellcheck)

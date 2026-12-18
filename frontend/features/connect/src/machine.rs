@@ -6,7 +6,7 @@
 
 use std::rc::Rc;
 
-use opencode_kit::integration::{Authorization, Integration, Method, MethodKind};
+use coda_kit::integration::{Authorization, Integration, Method, MethodKind};
 
 use crate::form::{self, Answer};
 

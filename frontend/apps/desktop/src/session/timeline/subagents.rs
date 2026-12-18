@@ -1,12 +1,12 @@
-//! Desktop host adapter for `opencode-feature-subagents` (`features/subagents`).
+//! Desktop host adapter for `coda-feature-subagents` (`features/subagents`).
 
-pub use opencode_feature_subagents::*;
+pub use coda_feature_subagents::*;
 
 use std::collections::HashSet;
 
-use opencode_kernel::{CommandEntry, EscapeLayer, Feature, KernelBuilder, Slot};
-use opencode_kit::client::{Prompt, Write};
-use opencode_kit::model::{SessionInfo, Transcript};
+use coda_kernel::{CommandEntry, EscapeLayer, Feature, KernelBuilder, Slot};
+use coda_kit::client::{Prompt, Write};
+use coda_kit::model::{SessionInfo, Transcript};
 use rune::Tx;
 use rune_knobs::Knobs;
 
@@ -252,7 +252,7 @@ impl SubagentsHost for App {
             // Fall back to the last assistant message's model (`region.tsx:565-568`).
             let t = rune::Tracked::untracked(&self.transcripts).get(id)?;
             t.messages.iter().rev().find_map(|msg| match msg {
-                opencode_kit::model::Message::Assistant(a) => a.model.as_deref().filter(|m| !m.id.is_empty()).cloned(),
+                coda_kit::model::Message::Assistant(a) => a.model.as_deref().filter(|m| !m.id.is_empty()).cloned(),
                 _ => None,
             })?
         };
@@ -305,12 +305,12 @@ impl SubagentsHost for App {
         } else if self.session(child).is_none() {
             let from = self.session(parent).cloned().unwrap_or_default();
             self.sessions.push(SessionInfo {
-                id: opencode_kit::model::SharedStr::new(child),
-                parent: opencode_kit::model::intern_parent(parent),
+                id: coda_kit::model::SharedStr::new(child),
+                parent: coda_kit::model::intern_parent(parent),
                 project: from.project,
                 directory: from.directory,
                 title: Box::from(title),
-                agent: opencode_kit::model::intern_agent_opt(agent),
+                agent: coda_kit::model::intern_agent_opt(agent),
                 ..Default::default()
             });
             self.fetch_info(child);
@@ -373,9 +373,9 @@ impl SubagentsHost for App {
 
 impl App {
     /// Timeline memos stamp only the jobs referenced by the displayed session.
-    pub(crate) fn running_jobs_untracked(&self) -> impl Iterator<Item = &opencode_kit::model::JobInfo> {
+    pub(crate) fn running_jobs_untracked(&self) -> impl Iterator<Item = &coda_kit::model::JobInfo> {
         self.kernel.slots.untracked(&SHELLS).jobs.get(SubagentsHost::server_scope(self))
-            .into_iter().flat_map(opencode_kit::model::JobTracker::running)
+            .into_iter().flat_map(coda_kit::model::JobTracker::running)
     }
 
     /// Whether `id` is `ancestor` or a session below it.
@@ -432,7 +432,7 @@ impl Feature<App> for SubagentsFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "background",
-                opencode_i18n::key!("command.session.background"),
+                coda_i18n::key!("command.session.background"),
                 crate::commands::order::BACKGROUND,
                 |s, tx| {
                     s.move_to_background(tx);
@@ -459,7 +459,7 @@ impl Feature<App> for SubagentsFeature {
         builder.register_slot(&SUBAGENT_FAILURES);
         builder.register_slot(&POLL_STAMP);
         builder.register_overlay(
-            opencode_kernel::OverlayRegistration::<App>::new("overlay.subagents")
+            coda_kernel::OverlayRegistration::<App>::new("overlay.subagents")
                 .with_render(crate::overlays::layer::SURFACE_POPOVER, |s, cx| {
                     let p = &crate::palette::pal(s.dark(cx));
                     if let crate::Route::Session { id, .. } = &*s.route

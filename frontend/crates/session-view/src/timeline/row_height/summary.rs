@@ -294,7 +294,7 @@ thread_local! {
 
 pub(super) fn cached_markdown_estimate(
     part_gen: Option<NonZeroU64>,
-    body: &opencode_kit::model::ProseText,
+    body: &coda_kit::model::ProseText,
     col_w_tenths: usize,
     wrap_code: bool,
 ) -> Option<f32> {
@@ -407,7 +407,7 @@ thread_local! {
     static USER_EST_CACHE: RefCell<UserEstCache> = const { RefCell::new(UserEstCache::new()) };
 }
 
-fn user_content_sig(text: &opencode_kit::model::ProseText) -> u64 {
+fn user_content_sig(text: &coda_kit::model::ProseText) -> u64 {
     if text.is_settled() {
         return text.content_hash();
     }
@@ -417,7 +417,7 @@ fn user_content_sig(text: &opencode_kit::model::ProseText) -> u64 {
     h.finish()
 }
 
-fn user_mentions_sig(mentions: &[opencode_kit::mention::UserMention]) -> u64 {
+fn user_mentions_sig(mentions: &[coda_kit::mention::UserMention]) -> u64 {
     if mentions.is_empty() {
         return 0;
     }
@@ -434,7 +434,7 @@ fn user_mentions_sig(mentions: &[opencode_kit::mention::UserMention]) -> u64 {
 /// so unmeasured prompts are neither decompressed nor char-wrap re-scanned on row appends.
 pub(super) fn cached_user_estimate(
     id: &str,
-    text: &opencode_kit::model::ProseText,
+    text: &coda_kit::model::ProseText,
     col_w: f32,
     fold_user: bool,
 ) -> Option<f32> {
@@ -442,7 +442,7 @@ pub(super) fn cached_user_estimate(
     if len == 0 {
         return None;
     }
-    let mentions = opencode_kit::mention::user_mentions(id);
+    let mentions = coda_kit::mention::user_mentions(id);
     if !mentions.is_empty() {
         return None;
     }
@@ -452,7 +452,7 @@ pub(super) fn cached_user_estimate(
         mentions_sig: user_mentions_sig(&mentions),
         width_px: col_w.to_bits(),
         bubble_max_px: crate::style::bubble_max().to_bits(),
-        extras_gen: opencode_kit::model::prompt_extras_generation(),
+        extras_gen: coda_kit::model::prompt_extras_generation(),
         flags: u8::from(fold_user) | (u8::from(crate::user_markdown::enabled()) << 1),
     };
     let mut h = FxHasher::default();

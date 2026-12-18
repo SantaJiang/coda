@@ -1,7 +1,7 @@
 //! The session's review as the plugin host reads it: its source, status, files and the saved
 //! change mode of the bundled Review.
 
-use opencode_plugin_spec as spec;
+use coda_plugin_spec as spec;
 use rune_kit::diff::FileStatus;
 
 use crate::App;
@@ -48,7 +48,7 @@ fn saved_review_mode(app: &App, sid: &str) -> ChangeMode {
 /// The source the bundled Review keeps for session `sid` in its store, when it kept one.
 fn stored_mode(app: &App, sid: &str) -> Option<ChangeMode> {
     use crate::plugin_host::{services::store, stores};
-    let ns = opencode_storage::plugin_namespace("review");
+    let ns = coda_storage::plugin_namespace("review");
     let key = stores::key("session", &store::scope_session(app, sid));
     store::session_text("review", &ns, "session", sid, &key)
         .and_then(|text| serde_json::from_str::<serde_json::Value>(&text).ok())

@@ -2,10 +2,10 @@
 //! more), the UI, Code and Terminal fonts as 220 pt fields in their own faces, Zoom, Reduce
 //! motion, Smooth timeline, Text rendering, and Renderer.
 
-use opencode_i18n::{key, t};
-use opencode_ui::palette::Pal;
-use opencode_ui::popup::PopupHost;
-use opencode_ui::terminal_font::{
+use coda_i18n::{key, t};
+use coda_ui::palette::Pal;
+use coda_ui::popup::PopupHost;
+use coda_ui::terminal_font::{
     ResolveMode, TERMINAL_FALLBACK, is_live_resolvable, resolve_custom,
 };
 use rune::{El, Family, Link, LinkPaint, Span, TextEdit, TextStyle, Tx, col, el, text};
@@ -252,7 +252,7 @@ fn restart_to_apply(s: &mut dyn SettingsHost, tx: &mut Tx) {
 pub fn view<H: SettingsHost + PopupHost + 'static>(s: &H, p: &Pal) -> El {
     let st = s.settings();
     let f = &s.settings_pages().fonts;
-    let themes = opencode_ui::themes::all();
+    let themes = coda_ui::themes::all();
     let desc = t!("settings.general.row.theme.description");
     let more = t!("common.learnMore");
     let theme_text = format!("{desc} {more}");
@@ -269,15 +269,15 @@ pub fn view<H: SettingsHost + PopupHost + 'static>(s: &H, p: &Pal) -> El {
     let zoom_pct = st.zoom_percent(current_zoom);
     let mut levels: Vec<(String, String)> = ZOOM_LEVELS
         .iter()
-        .map(|l| (format!("{}", (l * 100.0).round() as i32), opencode_i18n::percent(f64::from(*l))))
+        .map(|l| (format!("{}", (l * 100.0).round() as i32), coda_i18n::percent(f64::from(*l))))
         .collect();
     if !levels.iter().any(|(id, _)| *id == zoom_pct) {
-        levels.push((zoom_pct.clone(), opencode_i18n::percent(f64::from(current_zoom))));
+        levels.push((zoom_pct.clone(), coda_i18n::percent(f64::from(current_zoom))));
         levels.sort_by_key(|(id, _)| id.parse::<i32>().unwrap_or(0));
     }
     let (current_theme, current_theme_name) = themes
-        .get(opencode_ui::themes::index(&st.theme))
-        .map_or((opencode_ui::themes::DEFAULT, "OpenCode"), |t| (t.id.as_str(), t.name.as_str()));
+        .get(coda_ui::themes::index(&st.theme))
+        .map_or((coda_ui::themes::DEFAULT, "OpenCode"), |t| (t.id.as_str(), t.name.as_str()));
     let face = |family: Family| {
         let mut t = TextStyle::new(13.0, 440.0).lh(16.0).tracking(-0.04);
         t.family = family;
@@ -443,9 +443,9 @@ fn renderer_restart_button<H: SettingsHost + 'static>(s: &H, p: &Pal) -> Option<
         return None;
     }
     Some(
-        opencode_ui::widgets::button(t!("rune.renderer.restart"), rune_kit::ButtonVariant::Neutral)
+        coda_ui::widgets::button(t!("rune.renderer.restart"), rune_kit::ButtonVariant::Neutral)
             .on_press(|s: &mut H, tx: &mut Tx| restart_to_apply(s, tx))
-            .build(&opencode_ui::palette::kit(p))
+            .build(&coda_ui::palette::kit(p))
             .key("settings-renderer-restart"),
     )
 }

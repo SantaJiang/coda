@@ -7,8 +7,8 @@ use std::collections::HashSet;
 use std::rc::Rc;
 use std::sync::Arc;
 
-use opencode_kit::client::{EventLocation, Incoming, PreparedToolEvent};
-use opencode_kit::model::PreparedToolProgress;
+use coda_kit::client::{EventLocation, Incoming, PreparedToolEvent};
+use coda_kit::model::PreparedToolProgress;
 use serde_json::{Map, Value};
 
 use super::{Done, Heard, StreamEvent};
@@ -33,7 +33,7 @@ impl RawToolProgress {
     /// Returns `None` instead of fabricating `"metadata": null` if `raw_metadata` cannot parse.
     pub(super) fn materialize_data(&self, session_id: &str) -> Option<Value> {
         let raw_metadata = self.raw_metadata.as_deref()?;
-        let meta_val = opencode_kit::json::from_str::<Value>(raw_metadata).ok()?;
+        let meta_val = coda_kit::json::from_str::<Value>(raw_metadata).ok()?;
         let mut map = Map::with_capacity(4 + usize::from(self.location.is_some()));
         map.insert("sessionID".to_owned(), Value::String(session_id.to_owned()));
         map.insert(
@@ -77,7 +77,7 @@ impl Drop for RawToolProgress {
         if let Some(raw) = self.raw_metadata.take()
             && raw.len() >= LARGE_RAW_META_DROP_BYTES
         {
-            opencode_ui::drop_off_ui(raw);
+            coda_ui::drop_off_ui(raw);
         }
     }
 }
@@ -113,7 +113,7 @@ impl Drop for RawPreparedTool {
                 .as_ref()
                 .is_some_and(|r| r.len() >= LARGE_RAW_META_DROP_BYTES)
         {
-            opencode_ui::drop_off_ui(ev);
+            coda_ui::drop_off_ui(ev);
         }
     }
 }
@@ -144,7 +144,7 @@ struct ToolWantsCache {
     entry: Cell<Option<(ToolWantsKey, bool, bool)>>,
 }
 
-static TOOL_WANTS_CACHE: opencode_kernel::Slot<ToolWantsCache> = opencode_kernel::Slot::new();
+static TOOL_WANTS_CACHE: coda_kernel::Slot<ToolWantsCache> = coda_kernel::Slot::new();
 
 impl ToolWantsKey {
     #[inline]
@@ -305,7 +305,7 @@ impl App {
         if let Some(leftover) = prepared
             && raw_metadata.len() >= LARGE_RAW_META_DROP_BYTES
         {
-            opencode_ui::drop_off_ui(leftover);
+            coda_ui::drop_off_ui(leftover);
         }
         let done = Done {
             transcript,
@@ -323,7 +323,7 @@ impl App {
             }))
         } else {
             if raw_metadata.len() >= LARGE_RAW_META_DROP_BYTES {
-                opencode_ui::drop_off_ui(raw_metadata);
+                coda_ui::drop_off_ui(raw_metadata);
             }
             None
         };
@@ -385,7 +385,7 @@ impl App {
                 .as_ref()
                 .is_some_and(|r| r.len() >= LARGE_RAW_META_DROP_BYTES)
             {
-                opencode_ui::drop_off_ui(ev);
+                coda_ui::drop_off_ui(ev);
             }
             None
         };
@@ -412,7 +412,7 @@ pub(super) fn strip_tool_progress_metadata(data: &mut Value, keep_meta: bool) {
         && let Some(old_meta) = map.remove("metadata")
         && !old_meta.is_null()
     {
-        opencode_ui::drop_off_ui(old_meta);
+        coda_ui::drop_off_ui(old_meta);
     }
 }
 
@@ -423,7 +423,7 @@ impl Heard {
             Self::Event(e) => {
                 let data_bytes = if seen.insert(Arc::as_ptr(&e.data) as usize) {
                     std::mem::size_of::<Value>()
-                        .saturating_add(opencode_kit::json::value_heap_bytes_capped(&e.data, 65_536))
+                        .saturating_add(coda_kit::json::value_heap_bytes_capped(&e.data, 65_536))
                 } else {
                     0
                 };

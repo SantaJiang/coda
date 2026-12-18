@@ -5,9 +5,9 @@ use std::collections::{BTreeMap, HashMap};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
-use opencode_kit::client::{AutomationEndpoint, Server};
-use opencode_kit::model::{AutomationInfo, AutomationStatus};
-use opencode_kit::servers::ServerKey;
+use coda_kit::client::{AutomationEndpoint, Server};
+use coda_kit::model::{AutomationInfo, AutomationStatus};
+use coda_kit::servers::ServerKey;
 use rune::Tx;
 
 use crate::{App, Route};
@@ -465,7 +465,7 @@ pub fn poll(s: &mut App, now: f64, tx: &mut Tx) -> bool {
                     }
                     Err(err) => crate::status_toast::fail(
                         s,
-                        opencode_i18n::t!("common.requestFailed"),
+                        coda_i18n::t!("common.requestFailed"),
                         &err,
                     ),
                 }
@@ -493,7 +493,7 @@ pub fn poll(s: &mut App, now: f64, tx: &mut Tx) -> bool {
         },
         checkout: s.checkout.version(),
         default_dir: rune::Tracked::version(&s.default_dir),
-        locale: opencode_i18n::I18N.locale(),
+        locale: coda_i18n::I18N.locale(),
         slot: s.kernel.slots.version(&AUTOMATIONS),
     };
     let stamp = stamp_now(s);

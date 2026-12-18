@@ -1,6 +1,6 @@
-//! Desktop host adapter for `opencode-feature-files` (`features/files`).
+//! Desktop host adapter for `coda-feature-files` (`features/files`).
 
-pub use opencode_feature_files::*;
+pub use coda_feature_files::*;
 
 pub(crate) mod pdf;
 mod pose;
@@ -18,8 +18,8 @@ mod markdown_stories;
 mod stories;
 mod workspace;
 
-use opencode_kernel::{Feature, KernelBuilder, Slot};
-use opencode_ui::popup::Menu;
+use coda_kernel::{Feature, KernelBuilder, Slot};
+use coda_ui::popup::Menu;
 use rune::{DragItem, El, KeyEvent, PopupAnchor, Tx};
 use rune_kit::diff::FileStatus;
 use serde_json::Value;
@@ -82,7 +82,7 @@ impl FilesHost for App {
 
     fn project_title(&self, project_id: &str) -> Option<String> {
         self.project(project_id)
-            .map(|pr| opencode_kit::path::basename(&pr.directory).to_owned())
+            .map(|pr| coda_kit::path::basename(&pr.directory).to_owned())
     }
 
     fn draft_physical_directory(&self) -> Option<String> {
@@ -456,7 +456,7 @@ impl Feature<App> for FilesFeature {
         builder.register_slot(&FILES);
         builder.register_slot(&pdf::PDF_PREVIEWS);
         builder.register_overlay(
-            opencode_kernel::OverlayRegistration::<App>::new("overlay.files.video")
+            coda_kernel::OverlayRegistration::<App>::new("overlay.files.video")
                 .with_render(crate::overlays::layer::MEDIA_LIGHTBOX, |s, cx| {
                     let p = crate::palette::pal(s.dark(cx));
                     video::fullscreen_overlay(s, &p, cx)

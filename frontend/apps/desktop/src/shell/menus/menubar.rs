@@ -10,7 +10,7 @@
 
 use std::sync::Mutex;
 
-use opencode_i18n::t;
+use coda_i18n::t;
 use rune::{AppHandle, MenuError, MenuItem, Tx};
 
 use crate::App;

@@ -294,7 +294,7 @@ pub(crate) fn failed_clip_button<S: TimelineHost>(
     focus_ring: bool,
     is_failed: impl Fn() -> bool + 'static,
 ) -> El {
-    let label = opencode_i18n::t!("common.open");
+    let label = coda_i18n::t!("common.open");
     let btn = el()
         .key(key)
         .role("button")

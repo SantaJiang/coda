@@ -7,7 +7,7 @@
 use rune::{Key, KeyEvent, Mods, Tx};
 use serde_json::Value;
 
-use opencode_kit::model::{SessionInfo, Transcript};
+use coda_kit::model::{SessionInfo, Transcript};
 
 use crate::stories::demo_script::{self, Ids};
 use crate::tabs::Tab;
@@ -46,7 +46,7 @@ pub fn start(s: &mut App) {
         directory: from.directory.share(),
         title: "New session".into(),
         model: from.model,
-        agent: opencode_kit::model::intern_agent_opt("build"),
+        agent: coda_kit::model::intern_agent_opt("build"),
         created: *s.now_ms,
         updated: *s.now_ms,
         ..Default::default()
@@ -89,12 +89,12 @@ pub fn apply(s: &mut App, ty: &str, data: &Value, tx: &mut Tx) {
             let from = s.session(&parent).cloned().unwrap_or_default();
             s.sessions.push(SessionInfo {
                 id: id.as_str().into(),
-                parent: opencode_kit::model::intern_parent(&parent),
+                parent: coda_kit::model::intern_parent(&parent),
                 project: from.project,
                 directory: from.directory,
                 title: data["title"].as_str().unwrap_or("").into(),
                 model: from.model,
-                agent: opencode_kit::model::intern_agent_opt("general"),
+                agent: coda_kit::model::intern_agent_opt("general"),
                 created: *s.now_ms,
                 updated: *s.now_ms,
                 ..Default::default()

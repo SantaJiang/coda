@@ -4,7 +4,7 @@ use std::any::TypeId;
 use std::hash::{Hash, Hasher};
 use std::ops::Range;
 
-use opencode_kit::model::effort_label;
+use coda_kit::model::effort_label;
 use rune::{Color, El, Span, TextStyle, Tx, col, el, icon, rich, row, text};
 use rune_theme_opencode::icons as ic;
 use rustc_hash::FxHasher;
@@ -43,7 +43,7 @@ pub(super) fn memo_preset_row<S: PickerHost>(
     };
     let mut h = FxHasher::default();
     (TypeId::of::<S>(), p.theme, p.generation, p.dark, p.forced, p.readable).hash(&mut h);
-    (opencode_i18n::locale().id(), opencode_i18n::direction() as u8).hash(&mut h);
+    (coda_i18n::locale().id(), coda_i18n::direction() as u8).hash(&mut h);
     (r.id.as_str(), kind_tag, r.model.key.as_ref(), r.model.name.as_ref(), pk.catalog.models.family(&r.model.key)).hash(&mut h);
     (&r.preset, number, host, view as u8, single, is_active, is_cur, show_effort).hash(&mut h);
     drag.map(|(index, placement)| {
@@ -112,7 +112,7 @@ fn preset_row<S: PickerHost>(
     if show_effort {
         let eff = match r.preset.variant.as_deref() {
             Some(v) => effort_label(v),
-            None => opencode_i18n::t!("common.default").to_owned(),
+            None => coda_i18n::t!("common.default").to_owned(),
         };
         name_group = name_group.child(text(eff).font(ROW_TEXT).color(p.faint));
     }
@@ -135,9 +135,9 @@ fn preset_row<S: PickerHost>(
     });
 
     let fav_label = if is_preset {
-        opencode_i18n::t!("model.presets.unfavorite")
+        coda_i18n::t!("model.presets.unfavorite")
     } else {
-        opencode_i18n::t!("model.presets.favorite")
+        coda_i18n::t!("model.presets.favorite")
     };
     let star_visible = is_active || single || (view == PresetView::All && is_preset);
     let star_id = r.id.clone();

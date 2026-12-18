@@ -109,7 +109,7 @@ fn fold_bracket(text: &str, def: f32, wrap_code: bool) -> Option<(f32, f32)> {
         crate::style::sides().to_bits(),
         crate::style::bubble_max().to_bits(),
     ];
-    let key = (h.finish(), text.len(), geom, opencode_ui::readability::stamp(), rune::text::font_epoch(), wrap_code);
+    let key = (h.finish(), text.len(), geom, coda_ui::readability::stamp(), rune::text::font_epoch(), wrap_code);
     FOLD_THRESHOLDS.with_borrow_mut(|cache| {
         *cache.get_or_insert_with(key, || {
             if lines_with(text, text_width(def, false), wrap_code) > OVER {
@@ -552,8 +552,8 @@ fn veil(surface: Color) -> El {
 
 fn toggle<S: TimelineHost>(p: &Pal, id: &str, open: bool, past: bool) -> El {
     let id = id.to_owned();
-    let more = opencode_i18n::t!("ui.message.readMore");
-    let less = opencode_i18n::t!("ui.message.showLess");
+    let more = coda_i18n::t!("ui.message.readMore");
+    let less = coda_i18n::t!("ui.message.showLess");
     let label = if open { less } else { more };
     // Keep the instant flip from packages/session-ui/src/components/message-part.css,
     // but reserve both translations' advances so the chevron rotates in place.

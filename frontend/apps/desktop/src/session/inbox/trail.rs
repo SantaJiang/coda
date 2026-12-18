@@ -5,7 +5,7 @@
 //! of them back. ⌘Z takes the newest batch made in the last [`KEEP_SECS`], up to [`DEPTH`] back;
 //! ⇧⌘Z archives the last one undone again, until a new archive starts a new line.
 
-use opencode_kit::servers::ServerKey;
+use coda_kit::servers::ServerKey;
 
 pub use super::moves::TabWas;
 

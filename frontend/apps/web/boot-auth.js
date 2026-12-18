@@ -841,7 +841,7 @@ export function createAuthRuntime({ params, say, messagesReady, setStatus, stage
     activeSession = srv ? { server: serverKey(srv), authHeader: authOf(tok) } : null;
   }
 
-  // Runtime auth refusal hook invoked by `opencode-kit` on confirmed 401 (or /api/info-confirmed
+  // Runtime auth refusal hook invoked by `coda-kit` on confirmed 401 (or /api/info-confirmed
   // 403) refusals after `app.start()`. Uses compare-before-delete for the active page server only
   // and notifies the boot state machine so any outstanding verification probe is invalidated.
   window.opencodeAuthRejected = (rejectedBase, rejectedAuth) => {

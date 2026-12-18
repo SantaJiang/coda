@@ -4,11 +4,11 @@
 //! available free models (if any) above a card grid of popular providers (OpenCode, OpenAI,
 //! Anthropic, Google, GitHub Copilot) and a link to view all providers in the Connect dialog.
 
-use opencode_ui::focus::FocusExt;
-use opencode_i18n::t;
-use opencode_kit::model::Model;
-use opencode_ui::dialog::DialogSize;
-use opencode_ui::palette::{Elevate as _, Pal};
+use coda_ui::focus::FocusExt;
+use coda_i18n::t;
+use coda_kit::model::Model;
+use coda_ui::dialog::DialogSize;
+use coda_ui::palette::{Elevate as _, Pal};
 use rune::{Color, Cx, El, Key, KeyEvent, Spring, TextStyle, Transition, Tx, col, el, icon, row, spacer, text};
 use rune_theme_opencode::icons as ic;
 
@@ -353,7 +353,7 @@ pub fn dialog<H: ConnectHost + 'static>(s: &H, p: &Pal, win: [f32; 2]) -> Vec<El
         .child(grid.child(more_btn));
 
     let body_content = col().w_full().px(8.0).pb(8.0).children(free_section).child(add_more);
-    let body = opencode_ui::scroller::scroller("unpaid-models-scroll").build::<H>(
+    let body = coda_ui::scroller::scroller("unpaid-models-scroll").build::<H>(
         p,
         col().w_full().shrink().min_h(0.0),
         body_content,

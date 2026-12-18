@@ -121,7 +121,7 @@ if (-not $NoBuild) {
   if ($Check) {
     Push-Location $root
     try {
-      $checkArgs = @('check', '-p', 'opencode-web', '--lib', '--target', 'wasm32-unknown-unknown')
+      $checkArgs = @('check', '-p', 'coda-web', '--lib', '--target', 'wasm32-unknown-unknown')
       if ($Playground) { $checkArgs += @('--features', 'playground') }
       Invoke-WebCargo -CargoArgs $checkArgs
       if ($script:webCargoExit) { exit $script:webCargoExit }
@@ -140,7 +140,7 @@ if (-not $NoBuild) {
   }
   if (-not $js) { throw 'scripts/web.ps1 needs Bun or Node.js 18 or newer on PATH for its build steps (scripts/web-*.mjs); neither is there.' }
   Write-Host "Build steps run with $js"
-  $cargoArgs = @('build', '-p', 'opencode-web', '--lib', '--target', 'wasm32-unknown-unknown')
+  $cargoArgs = @('build', '-p', 'coda-web', '--lib', '--target', 'wasm32-unknown-unknown')
   if ($Playground) { $cargoArgs += @('--features', 'playground') }
   if (-not $Dev) {
     # Smallest Wasm bundle: opt-level = "z" + fat LTO + single codegen unit, while keeping hot
@@ -171,7 +171,7 @@ if (-not $NoBuild) {
 
   $meta = & $runCargo @wrap metadata --locked --format-version 1 --filter-platform wasm32-unknown-unknown --manifest-path (Join-Path $root 'Cargo.toml') | ConvertFrom-Json
   if ($LASTEXITCODE) { throw "cargo metadata failed ($LASTEXITCODE)" }
-  $wasm = Join-Path $meta.target_directory "wasm32-unknown-unknown/$buildProfile/opencode_web.wasm"
+  $wasm = Join-Path $meta.target_directory "wasm32-unknown-unknown/$buildProfile/coda_web.wasm"
   $want = (Select-String (Join-Path $root 'Cargo.lock') -Pattern '^name = "wasm-bindgen"$' -Context 0, 1).Context.PostContext[0] -replace '.*"(.*)".*', '$1'
   $have = (& wasm-bindgen --version) -replace 'wasm-bindgen ', ''
   if ($have -ne $want) { throw "wasm-bindgen $have doesn't match Cargo.lock's ${want}: cargo install wasm-bindgen-cli --version $want --locked" }
@@ -434,7 +434,7 @@ if (-not $NoBuild) {
   Copy-Item -Recurse (Join-Path $root 'apps/desktop/assets/sounds') (Join-Path $next 'sounds')
   # What a phone's Home Screen reads: the web app manifest and the app's icons (`apps/web/pwa`).
   Copy-Item -Recurse (Join-Path $root 'apps/web/pwa/*') $next
-  # Extended provider marks and file-type badges omitted from `opencode-web` under
+  # Extended provider marks and file-type badges omitted from `coda-web` under
   # `rune-theme-opencode/slim-web-icons`, fetched lazily after Frame 0 (`apps/web/src/icons.rs`).
   # Staged after `apps/web/pwa/*` so `Copy-Item -Recurse` does not collide on an existing `icons/` folder.
   $runeThemePkg = $meta.packages | Where-Object { $_.name -eq 'rune-theme-opencode' } | Select-Object -First 1

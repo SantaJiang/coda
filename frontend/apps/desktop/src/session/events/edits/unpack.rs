@@ -2,7 +2,7 @@
 
 use std::collections::HashMap;
 
-use opencode_kit::model::Transcript;
+use coda_kit::model::Transcript;
 use rune::time::Instant;
 
 use super::ring::SessionEditLog;

@@ -4,9 +4,9 @@
 use std::collections::{HashMap, HashSet};
 use std::rc::{Rc, Weak};
 
-use opencode_kit::model::{Inbox, Pending, Project, SessionInfo};
-use opencode_kit::path;
-use opencode_kit::servers::ServerKey;
+use coda_kit::model::{Inbox, Pending, Project, SessionInfo};
+use coda_kit::path;
+use coda_kit::servers::ServerKey;
 use rustc_hash::{FxHashMap, FxHashSet};
 
 use super::groups::nav_key;
@@ -131,7 +131,7 @@ struct ServerSnapshot<'a> {
 fn has_worktree_at(new_worktree: &crate::new_worktree::NewWorktree, project: &Project, dir: &str) -> bool {
     !path::same(dir, path::trim(&project.directory))
         && (new_worktree.has_listed_worktree(&project.id, dir)
-            || opencode_kit::project::project_has_sandbox(&project.id, dir))
+            || coda_kit::project::project_has_sandbox(&project.id, dir))
 }
 
 fn resolve_project_in<'a>(
@@ -502,7 +502,7 @@ pub fn collect_input(s: &App) -> ViewInput {
     }
 
     let show_subagents = s.settings.new_navigation.subagents;
-    let sandboxes_ver = opencode_kit::model::project_sandboxes_version();
+    let sandboxes_ver = coda_kit::model::project_sandboxes_version();
     let archives = &s.sidebar_inbox.state_untracked().archives;
 
     // Visit servers in deterministic registry order (plus any unlisted checkout halves sorted by
@@ -576,7 +576,7 @@ pub fn collect_input(s: &App) -> ViewInput {
                     is_active: false,
                 };
                 let sc = cache.servers.entry(key.clone()).or_default();
-                opencode_kit::project::with_project_scope(key.as_str(), || {
+                coda_kit::project::with_project_scope(key.as_str(), || {
                     collect_server(s, &snap, show_subagents, sc, &mut sessions);
                 });
                 projects_stamp
@@ -704,8 +704,8 @@ pub fn collect_input(s: &App) -> ViewInput {
 /// so `inbox_model::poll` still calls `sync_branches` to drain landed results and retries without
 /// re-cloning every row directory.
 pub(crate) fn branch_dirs(s: &App) -> Vec<String> {
-    use opencode_feature_settings::new_navigation::NavMode;
-    use opencode_feature_settings::row_layout::RowItem;
+    use coda_feature_settings::new_navigation::NavMode;
+    use coda_feature_settings::row_layout::RowItem;
     if !s.settings.new_navigation_enabled()
         || s.settings.new_navigation.mode != NavMode::Sessions
         || s.tab_layout() == crate::layout_state::TabLayout::Inbox

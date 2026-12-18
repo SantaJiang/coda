@@ -4,8 +4,8 @@
 //! its agent, and its task, which opens its session. Marks only (t1582): each status is a bare
 //! glyph whose word is its tooltip and accessible name, with no chip around it.
 
-use opencode_ui::inline::InlineSwap;
-use opencode_ui::roll::SLIDE;
+use coda_ui::inline::InlineSwap;
+use coda_ui::roll::SLIDE;
 use rune::{Color, El, Icon, Spring, Transition, Tx, col, el, icon, row, text};
 
 use super::events::{self, Event, Verb};
@@ -47,7 +47,7 @@ fn counted_detail(odo_key: String, phrase: &str, count: usize, color: Color, ani
             .truncate_fade()
             .transition(Transition::none())
     };
-    if !animate || opencode_i18n::direction() == opencode_i18n::Direction::Rtl || has_bidi(phrase) {
+    if !animate || coda_i18n::direction() == coda_i18n::Direction::Rtl || has_bidi(phrase) {
         return plain();
     }
     let digits = count.to_string();
@@ -160,7 +160,7 @@ fn build_grouped_words<'a>(
             counted_detail(format!("odo-ev-{session}-{id_key}-failed"), &words_failed, failed, p.danger, animate)
         };
         let failed_row = row().key("failed").gap(5.0).ml(4.0).center_y()
-            .child(mark_with(p, Mark::Failed, opencode_i18n::t!("ui.toolErrorCard.failed"), animate))
+            .child(mark_with(p, Mark::Failed, coda_i18n::t!("ui.toolErrorCard.failed"), animate))
             .child(count_el);
         words = words.child(failed_row);
     }
@@ -179,13 +179,13 @@ fn bucket_phrases(buckets: &[events::Bucket], failed: usize, total: usize) -> Bu
     let mut parts = Vec::with_capacity(buckets.len());
     let mut label = Vec::with_capacity(buckets.len() + usize::from(failed > 0));
     for b in buckets {
-        let (verb, detail) = (events::verb_word(b.verb), opencode_i18n::plural!("ui.timeline.event.shells", b.count));
+        let (verb, detail) = (events::verb_word(b.verb), coda_i18n::plural!("ui.timeline.event.shells", b.count));
         label.push(format!("{verb} {detail}"));
         parts.push((verb, detail));
     }
     let fail = (failed > 0).then(|| {
         let all = failed == total;
-        let words = if all { opencode_i18n::t!("ui.timeline.event.allFailed").to_owned() } else { opencode_i18n::t!("ui.timeline.event.failed", count = failed) };
+        let words = if all { coda_i18n::t!("ui.timeline.event.allFailed").to_owned() } else { coda_i18n::t!("ui.timeline.event.failed", count = failed) };
         label.push(words.clone());
         (words, all)
     });
@@ -215,9 +215,9 @@ fn append_event_items<'a, S: TimelineHost>(
 /// Shell call's row shows it, and a cross when it failed. A command over several lines keeps
 /// all of them in its tooltip and accessible name.
 fn item(p: &Pal, k: usize, e: &Event) -> El {
-    let shell = opencode_i18n::t!("ui.tool.shell");
+    let shell = coda_i18n::t!("ui.tool.shell");
     let command = e.title.clone().unwrap_or_default();
-    let failed = opencode_i18n::t!("ui.toolErrorCard.failed");
+    let failed = coda_i18n::t!("ui.toolErrorCard.failed");
     let said = if e.failed { format!("{shell} {command}, {failed}") } else { format!("{shell} {command}") };
     let line = shell_command_line(p, &command, TOOL_CODE);
     row().key(format!("item-{k}")).h(28.0).w_full().gap(6.0).center_y().shrink().min_w(0.0).role("group").label(said).help(command)
@@ -374,9 +374,9 @@ fn shell_activity<S: TimelineHost>(s: &S, session: &str, e: &Event) -> crate::to
 fn shell_tile_state<S: TimelineHost>(s: &S, p: &Pal, session: &str, e: &Event) -> (TileState, Option<RightWord>) {
     let activity = shell_activity(s, session, e);
     if e.failed {
-        (TileState::Failed, Some(RightWord::Alert(opencode_i18n::t!("ui.toolErrorCard.failed"), p.danger)))
+        (TileState::Failed, Some(RightWord::Alert(coda_i18n::t!("ui.toolErrorCard.failed"), p.danger)))
     } else if e.verb == Verb::Stopped || activity == crate::tools::CallActivity::Orphan {
-        (TileState::Stopped, Some(RightWord::Status(opencode_i18n::t!("ui.timeline.event.stopped"), p.muted)))
+        (TileState::Stopped, Some(RightWord::Status(coda_i18n::t!("ui.timeline.event.stopped"), p.muted)))
     } else if activity.live() {
         (TileState::Running, None)
     } else if e.verb == Verb::Started {
@@ -404,7 +404,7 @@ fn view_tiles<S: TimelineHost>(
     let opts = TileOpts::from_knobs(s.knobs(), 0, s.reduced_motion() || s.software_decorative_reduced());
     if let [e] = events && e.kind == events::Kind::Shell && let Some(command) = &e.title {
         let (st, word) = shell_tile_state(s, p, session, e);
-        let (shell, verb) = (opencode_i18n::t!("ui.tool.shell"), events::verb_word(e.verb));
+        let (shell, verb) = (coda_i18n::t!("ui.tool.shell"), events::verb_word(e.verb));
         let said = match word { Some(w) => format!("{verb} {shell} {command}, {}", w.text()), None => format!("{verb} {shell} {command}") };
         let left = row().key("left").gap(6.0).center_y().shrink().min_w(0.0)
             .child(shell_command_line(p, command, tiles::CODE_LINE))
@@ -444,12 +444,12 @@ fn view_tiles<S: TimelineHost>(
 }
 
 fn item_tile(p: &Pal, k: usize, e: &Event) -> El {
-    let shell = opencode_i18n::t!("ui.tool.shell");
+    let shell = coda_i18n::t!("ui.tool.shell");
     let command = e.title.clone().unwrap_or_default();
     let word = if e.failed {
-        Some((opencode_i18n::t!("ui.toolErrorCard.failed"), p.danger))
+        Some((coda_i18n::t!("ui.toolErrorCard.failed"), p.danger))
     } else if e.verb == Verb::Stopped {
-        Some((opencode_i18n::t!("ui.timeline.event.stopped"), p.muted))
+        Some((coda_i18n::t!("ui.timeline.event.stopped"), p.muted))
     } else {
         None
     };
@@ -482,7 +482,7 @@ pub fn subagent_with<S: TimelineHost>(
     p: &Pal,
     session: &str,
     e: &Event,
-    call: Option<(&str, &opencode_kit::model::ToolStatus)>,
+    call: Option<(&str, &coda_kit::model::ToolStatus)>,
     stagger: usize,
 ) -> El {
     if s.timeline_tiles() {
@@ -521,7 +521,7 @@ fn subagent_tile<S: TimelineHost>(
     p: &Pal,
     session: &str,
     e: &Event,
-    call: Option<(&str, &opencode_kit::model::ToolStatus)>,
+    call: Option<(&str, &coda_kit::model::ToolStatus)>,
     stagger: usize,
 ) -> El {
     let name = events::agent_name(e.agent.as_deref()).unwrap_or_default();
@@ -555,7 +555,7 @@ fn subagent_tile<S: TimelineHost>(
             else if e.verb == Verb::Updated { SubagentStage::Updated }
             else { SubagentStage::Done };
         let time = resolved.as_deref()
-            .map(|c| s.subagent_run(session, "", Some(c), &opencode_kit::model::ToolStatus::Completed))
+            .map(|c| s.subagent_run(session, "", Some(c), &coda_kit::model::ToolStatus::Completed))
             .filter(|run| run.state != crate::subagent_card::State::Running)
             .and_then(|run| run.ms)
             .filter(|&ms| ms > 0)
@@ -568,7 +568,7 @@ fn subagent_tile<S: TimelineHost>(
     let (title_el, rhs_agent) = if !shown_title.is_empty() {
         (subagent_title_el(shown_title, p.text), (!name.is_empty()).then_some(name.as_str()))
     } else {
-        let fallback = if !name.is_empty() { name.clone() } else { opencode_i18n::t!("ui.tool.agent.default").to_owned() };
+        let fallback = if !name.is_empty() { name.clone() } else { coda_i18n::t!("ui.tool.agent.default").to_owned() };
         (text(fallback).key("title").font(UI).color(p.muted).truncate_fade().shrink().min_w(0.0), None)
     };
     let left = row().key("left").gap(6.0).center_y().shrink().min_w(0.0)
@@ -627,7 +627,7 @@ fn subagent_classic<S: TimelineHost>(
     p: &Pal,
     session: &str,
     e: &Event,
-    call: Option<(&str, &opencode_kit::model::ToolStatus)>,
+    call: Option<(&str, &coda_kit::model::ToolStatus)>,
 ) -> El {
     let animate = s.smooth_timeline() && !s.reduced_motion();
     let m = Mark::of(e);

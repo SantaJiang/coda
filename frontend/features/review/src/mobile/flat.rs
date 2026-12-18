@@ -8,14 +8,14 @@ use std::collections::HashMap;
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::rc::Rc;
 
-use opencode_code_view::diff::view::{
+use coda_code_view::diff::view::{
     DiffRowRenderer, MAX_WHOLE_ROWS, row_base_height, row_count, row_key_into,
 };
-use opencode_code_view::notes::{LineNotes, LineRange};
-use opencode_code_view::{CodeLook, DiffDocState, DiffViewer, EDGE_FADE, LINE_H};
-use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::Pal;
-use opencode_ui::style::{INSTANT, UI_MED, UI_SMALL};
+use coda_code_view::notes::{LineNotes, LineRange};
+use coda_code_view::{CodeLook, DiffDocState, DiffViewer, EDGE_FADE, LINE_H};
+use coda_ui::focus::FocusExt;
+use coda_ui::palette::Pal;
+use coda_ui::style::{INSTANT, UI_MED, UI_SMALL};
 use rune::{Color, El, GrowthSpec, SelectedText, Tx, col, el, memo, row, text};
 use rune_kit::diff::Side;
 
@@ -279,7 +279,7 @@ fn list_virtual<H: ReviewHost + 'static>(
     notes: Option<Rc<dyn LineNotes<H>>>,
 ) -> El {
     let scroll_key = format!("narrow-review-scroll-{id}");
-    let touch = opencode_ui::style::touch_controls();
+    let touch = coda_ui::style::touch_controls();
     let plan = Rc::new(NarrowPlan::build(sr, touch));
     let look = Rc::new(CodeLook::new(p));
     let pal = *p;
@@ -336,7 +336,7 @@ fn list_virtual<H: ReviewHost + 'static>(
                 let row_key = format_row_key('s', &build_plan.slots[file_pos].encoded, Some(density));
                 memo(
                     &row_key,
-                    (build_sid.as_str(), look.version, opencode_i18n::locale().id(), m.path.as_str(), m.status, m.additions, m.deletions, touch),
+                    (build_sid.as_str(), look.version, coda_i18n::locale().id(), m.path.as_str(), m.status, m.additions, m.deletions, touch),
                     || summary::<H>(&pal, m, touch),
                 )
             }
@@ -357,7 +357,7 @@ fn list_virtual<H: ReviewHost + 'static>(
         .growth(GrowthSpec::default())
         .selection_group(true)
         .role("list")
-        .label_static(opencode_i18n::t!("rune.diff.label"));
+        .label_static(coda_i18n::t!("rune.diff.label"));
     let list = match notes.clone() {
         Some(n) => observe_narrow_selection(list, scroll_key.clone(), n),
         None => list,
@@ -526,7 +526,7 @@ fn list_unwrapped<H: ReviewHost + 'static>(
     prune_unwrapped_limits(id, sr);
     let scroll_key = format!("narrow-review-scroll-{id}");
     let look = Rc::new(CodeLook::new(p));
-    let touch = opencode_ui::style::touch_controls();
+    let touch = coda_ui::style::touch_controls();
     let n = sr.meta.len();
     let mut order: Vec<usize> = (0..n).collect();
     order.sort_unstable_by_key(|&i| (sr.meta[i].listed, i));
@@ -587,7 +587,7 @@ fn unwrapped_diff<H: ReviewHost + 'static>(
             .w_full()
             .selection_group(true)
             .role("list")
-            .label_static(opencode_i18n::t!("rune.diff.label"))
+            .label_static(coda_i18n::t!("rune.diff.label"))
             .children((0..shown).map(|i| renderer.row(s, i)));
         let rows = match notes {
             Some(n) => observe_narrow_selection(rows, format!("narrow-review-scroll-{id}"), n),
@@ -611,8 +611,8 @@ fn unwrapped_diff<H: ReviewHost + 'static>(
         let step = remaining.min(MAX_WHOLE_ROWS);
         let (sid_more, path_more, path_open) = (id.to_owned(), path.to_owned(), path.to_owned());
         let btn_h = if touch { 44.0 } else { 26.0 };
-        let more_label = opencode_i18n::t!("rune.diff.showBelow", count = step);
-        let open_label = opencode_i18n::t!("ui.sessionReview.openFile");
+        let more_label = coda_i18n::t!("rune.diff.showBelow", count = step);
+        let open_label = coda_i18n::t!("ui.sessionReview.openFile");
         let more_btn = row()
             .key("show-more")
             .role("button")
@@ -662,7 +662,7 @@ fn unwrapped_diff<H: ReviewHost + 'static>(
             .fill(p.bg_base)
             .border_sides([0.5, 0.0, 0.0, 0.0], p.border)
             .border_layout()
-            .child(text(opencode_i18n::t!("rune.terminal.paste.more", count = remaining)).font(UI_SMALL).color(p.muted))
+            .child(text(coda_i18n::t!("rune.terminal.paste.more", count = remaining)).font(UI_SMALL).color(p.muted))
             .child(el().grow(1.0))
             .child(more_btn)
             .child(open_btn);

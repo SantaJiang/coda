@@ -1,6 +1,6 @@
-//! Desktop host adapter for `opencode-feature-restore` (`features/restore`).
+//! Desktop host adapter for `coda-feature-restore` (`features/restore`).
 
-pub use opencode_feature_restore::*;
+pub use coda_feature_restore::*;
 
 use std::cell::Cell;
 use std::cmp::Reverse;
@@ -9,15 +9,15 @@ use std::hash::{DefaultHasher, Hash, Hasher};
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use opencode_feature_panels::persist::SideSnapshot;
-use opencode_kernel::{Feature, KernelBuilder, Slot};
-use opencode_kit::client::PathAttachment;
-use opencode_kit::model::{Attachment, PromptComment, Transcript};
-use opencode_kit::servers::{ServerKey, TabKey};
-use opencode_runtime::composer_mode::Mode;
-use opencode_servers::tabs::{ClosedTab, WindowDoc};
-use opencode_storage::{FlushReason, Lookup, Storage};
-use opencode_ui::scroller::Place;
+use coda_feature_panels::persist::SideSnapshot;
+use coda_kernel::{Feature, KernelBuilder, Slot};
+use coda_kit::client::PathAttachment;
+use coda_kit::model::{Attachment, PromptComment, Transcript};
+use coda_kit::servers::{ServerKey, TabKey};
+use coda_runtime::composer_mode::Mode;
+use coda_servers::tabs::{ClosedTab, WindowDoc};
+use coda_storage::{FlushReason, Lookup, Storage};
+use coda_ui::scroller::Place;
 use rune::Tx;
 use serde_json::{Map, Value};
 
@@ -225,7 +225,7 @@ impl RestoreHost for App {
         fn park_queue_edit(&mut self, session: &str);
         fn resume_queue_edit(&mut self, session: &str);
         fn leave_queue_edits(&mut self);
-        fn active_queue_edit_stash(&self, session: &str) -> Option<(opencode_runtime::SavedDraft, Vec<ContextFile>, Mode)>;
+        fn active_queue_edit_stash(&self, session: &str) -> Option<(coda_runtime::SavedDraft, Vec<ContextFile>, Mode)>;
         fn suggest_drop(&mut self);
         fn read_toward_place(&mut self, id: &str, tx: &mut Tx) -> bool;
         fn restore_browser_tabs(&mut self, value: &Value) -> bool;
@@ -517,7 +517,7 @@ impl persist::RestoreSideHost for App {
         if !sync && !track.is_aborted() && track.stamp.get() == Some(stamp) {
             return false;
         }
-        let ns = opencode_storage::window_namespace(&self.window.id);
+        let ns = coda_storage::window_namespace(&self.window.id);
         // Browser builds have no OS worker threads and `pagehide` cannot drain JSPI fibers, so
         // keep dirty writes synchronous on `wasm32` while unchanged ticks still short-circuit above.
         if sync || cfg!(target_arch = "wasm32") {
@@ -549,7 +549,7 @@ impl persist::RestoreSideHost for App {
         if !sync && !track.is_aborted() && track.stamp.get() == Some(stamp) {
             return (Some(stamp), false);
         }
-        let ns = opencode_storage::window_namespace(&self.window.id);
+        let ns = coda_storage::window_namespace(&self.window.id);
         if sync || cfg!(target_arch = "wasm32") {
             let value = side.to_json_sorted_keys(&selected);
             track.write_sync(&ns, "side.rest", &value);
@@ -584,7 +584,7 @@ impl App {
     /// the exact ranking tiers of `bound_side_rest`, with zero `serde_json::Value` DOM builds.
     fn select_side_rest_keys<'a>(
         &self,
-        side: &'a opencode_feature_panels::SideState,
+        side: &'a coda_feature_panels::SideState,
         is_rest: &dyn Fn(&str) -> bool,
     ) -> Vec<&'a str> {
         let max = persist::SIDE_REST_MAX_SESSIONS;

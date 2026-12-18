@@ -1,4 +1,4 @@
-use opencode_kit::integration::{Authorization, McpStatus};
+use coda_kit::integration::{Authorization, McpStatus};
 
 use super::{Detail, Dialog, Mcp, Toggle};
 

@@ -5,11 +5,11 @@
 
 use std::cell::Cell;
 
-use opencode_kit::model::project_git;
-use opencode_kit::path;
+use coda_kit::model::project_git;
+use coda_kit::path;
 
 use super::*;
-use opencode_i18n::t;
+use coda_i18n::t;
 
 /// The worktree onboarding's flag (Desktop's `workspace-onboarding`): once a worktree is
 /// picked, the dot after `Local` goes for good.

@@ -31,10 +31,10 @@ pub fn shell<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, c: &Call) -> El {
     let inline = out_len <= log::INLINE;
     let writing = command.is_empty() && d.phase == Phase::Pending;
     let subtitle = (!(d.open() && inline)).then(|| {
-        if writing { opencode_i18n::t!("ui.tool.shell.writingCommand").to_owned() } else { one_line(command) }
+        if writing { coda_i18n::t!("ui.tool.shell.writingCommand").to_owned() } else { one_line(command) }
     });
     let t = Trigger {
-        title: opencode_i18n::t!("ui.tool.shell").into(), compact: true, subtitle, code: !writing,
+        title: coda_i18n::t!("ui.tool.shell").into(), compact: true, subtitle, code: !writing,
         console_command: !command.is_empty() && inline, tag: outcome(c), ..Default::default()
     };
     if out_len > log::INLINE {
@@ -42,9 +42,9 @@ pub fn shell<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, c: &Call) -> El {
         // only its two actual excerpts, never mounts another scrolling console or its chrome.
         let truncated = sum.truncated;
         let partial = truncated || d.phase != Phase::Completed;
-        let measure = format!("{}{} B", if partial { "≥ " } else { "" }, opencode_i18n::integer(out_len as i64));
-        let label = opencode_i18n::t!("rune.scale.tooLarge", size = measure);
-        let save = if partial {format!("{} · {}",opencode_i18n::t!("ui.message.copy"),opencode_i18n::t!("plugin.file.view.preview"))} else {opencode_i18n::t!("rune.scale.save").into()};
+        let measure = format!("{}{} B", if partial { "≥ " } else { "" }, coda_i18n::integer(out_len as i64));
+        let label = coda_i18n::t!("rune.scale.tooLarge", size = measure);
+        let save = if partial {format!("{} · {}",coda_i18n::t!("ui.message.copy"),coda_i18n::t!("plugin.file.view.preview"))} else {coda_i18n::t!("rune.scale.save").into()};
         let (session,id)=(cx.session.to_owned(),c.id.to_owned());
         let action=row().key(if partial {"copy-preview"} else {"save-raw"}).role("button").label(save.clone()).focusable(true).focus_default(p).px(8.0).min_h(28.0).center().radius(6.0).fill(p.layer2).hover(p.hover)
             .on_press(move |s:&mut S,tx:&mut Tx| if partial {if let Some(value)=super::raw_output(s,&session,&id){tx.copy(value);}} else {s.save_tool_output(&session,&id,tx)})
@@ -84,18 +84,18 @@ pub(super) fn command_ink<S: TimelineHost>(s: &S, el: El, shown: bool) -> El {
 /// exit code.
 fn outcome(c: &Call) -> Option<(String, bool)> {
     if c.is_stopped() {
-        return Some((opencode_i18n::t!("ui.timeline.shell.stopped").to_owned(), false));
+        return Some((coda_i18n::t!("ui.timeline.shell.stopped").to_owned(), false));
     }
     let sum = c.summary();
     if sum.interrupted || sum.meta_status() == Some("killed") {
-        return Some((opencode_i18n::t!("ui.timeline.shell.stopped").to_owned(), false));
+        return Some((coda_i18n::t!("ui.timeline.shell.stopped").to_owned(), false));
     }
     if sum.timeout || sum.meta_status() == Some("timeout") {
-        return Some((opencode_i18n::t!("ui.timeline.shell.timedOut").to_owned(), true));
+        return Some((coda_i18n::t!("ui.timeline.shell.timedOut").to_owned(), true));
     }
     sum.exit()
         .filter(|e| *e != 0)
-        .map(|e| (opencode_i18n::t!("ui.timeline.shell.exit", code = e), true))
+        .map(|e| (coda_i18n::t!("ui.timeline.shell.exit", code = e), true))
 }
 
 /// The shell a shell call's console reads its output from, and whether it reads it again each
@@ -107,7 +107,7 @@ pub fn follow<'a>(c: &Call<'a>, running: impl Fn(&str) -> bool) -> Option<(&'a s
     let sum = c.summary();
     let (id, st) = (sum.shell_id().filter(|s| !s.is_empty())?, sum.meta_status());
     let saved = st.is_some_and(|s| matches!(s, "completed" | "exited" | "timeout" | "killed"));
-    if saved || *c.status == opencode_kit::model::ToolStatus::Pending {
+    if saved || *c.status == coda_kit::model::ToolStatus::Pending {
         return None;
     }
     Some((id, running(id)))
@@ -157,7 +157,7 @@ fn console_shell(p: &Pal, stack: El) -> El {
             .tab_index(-1)
             .no_focus_ring()
             .role("region")
-            .label_static(opencode_i18n::t!("ui.scrollView.ariaLabel")),
+            .label_static(coda_i18n::t!("ui.scrollView.ariaLabel")),
         stack,
     );
     col()
@@ -427,14 +427,14 @@ pub fn console<S: TimelineHost>(s: &S, p: &Pal, session: &str, id: &str, command
         let words = command_ink(s, words, open);
         let (sess, cid) = (session.to_owned(), id.to_owned());
         let copy = move |s: &mut S| with_call(s, &sess, &cid, |c| c.summary().command().unwrap_or("").to_owned());
-        stack = stack.child(section(s, p, id, Part { name: "command", fill: p.bg_base, label: opencode_i18n::t!("ui.message.copy"), rule: false }, words, copy));
+        stack = stack.child(section(s, p, id, Part { name: "command", fill: p.bg_base, label: coda_i18n::t!("ui.message.copy"), rule: false }, words, copy));
     }
     if !out.is_empty() {
         // A line break that ends the output opens no empty line, as in a `pre`.
         let words = output_view::<S>(p, session, id, out, true);
         let (sess, cid) = (session.to_owned(), id.to_owned());
         let copy = move |s: &mut S| with_call(s, &sess, &cid, |c| super::plain::clean(&current_output(s, &c)).into_owned());
-        stack = stack.child(section(s, p, id, Part { name: "result", fill: p.layer1, label: opencode_i18n::t!("ui.message.copyOutput"), rule: command.is_some() }, words, copy));
+        stack = stack.child(section(s, p, id, Part { name: "result", fill: p.layer1, label: coda_i18n::t!("ui.message.copyOutput"), rule: command.is_some() }, words, copy));
     }
     console_shell(p, stack)
 }
@@ -457,13 +457,13 @@ pub(crate) fn script_console<S: TimelineHost>(
     let mut stack = col().key("bash-body").w_full();
     if let Some(src) = code {
         let words = highlighted_code::<S>(p, src, "js", src.len());
-        stack = stack.child(section(s, p, notice_id, Part { name: "code", fill: p.bg_base, label: opencode_i18n::t!("ui.tool.execute.copyCode"), rule: false }, words, copy_code));
+        stack = stack.child(section(s, p, notice_id, Part { name: "code", fill: p.bg_base, label: coda_i18n::t!("ui.tool.execute.copyCode"), rule: false }, words, copy_code));
     }
     if let Some((raw, is_error)) = result {
         let (fill, label, words) = if is_error {
-            let tint = opencode_ui::palette::over(p.layer1, p.danger, if p.dark { 0.08 } else { 0.05 });
+            let tint = coda_ui::palette::over(p.layer1, p.danger, if p.dark { 0.08 } else { 0.05 });
             let w = log::visible::<S>(p, raw, TOOL_CODE, p.danger, true, 20.0);
-            (tint, opencode_i18n::t!("ui.toolErrorCard.copyError"), w)
+            (tint, coda_i18n::t!("ui.toolErrorCard.copyError"), w)
         } else {
             let (formatted, json_len) = if raw.len() <= MAX_JSON_FORMAT_BYTES {
                 super::details::format_execute_output(raw)
@@ -475,7 +475,7 @@ pub(crate) fn script_console<S: TimelineHost>(
                 Some(n) if shown.len() <= MAX_SYNTAX_BYTES => highlighted_code::<S>(p, shown, "json", n),
                 _ => output_view_opt::<S>(p, session, call_id, shown, true),
             };
-            (p.layer1, opencode_i18n::t!("ui.tool.execute.copyOutput"), w)
+            (p.layer1, coda_i18n::t!("ui.tool.execute.copyOutput"), w)
         };
         stack = stack.child(section(s, p, notice_id, Part { name: "result", fill, label, rule: code.is_some() }, words, copy_result));
     }
@@ -484,7 +484,7 @@ pub(crate) fn script_console<S: TimelineHost>(
 
 /// Resolve by identity on a user action; mounting the card never clones a whole raw output.
 pub fn with_call<S: TimelineHost, R>(s: &S, session: &str, id: &str, f: impl FnOnce(Call<'_>) -> R) -> Option<R> {
-    use opencode_kit::model::{Message, Part};
+    use coda_kit::model::{Message, Part};
     s.with_transcript(session, |t| {
         for m in t.messages.iter().rev() {
             let a = match m { Message::Assistant(a) => a, Message::Note { step, .. } => step, _ => continue };
@@ -523,11 +523,11 @@ fn output_view_opt<S: TimelineHost>(p: &Pal, session: &str, id: Option<&str>, ra
     match Excerpt::new(raw) {
         Excerpt::Whole(t) => view(t),
         Excerpt::Ends { first, last, bytes } => {
-            let notice = opencode_i18n::t!("rune.scale.tooLarge", size = format!("{} B", opencode_i18n::integer(bytes as i64)));
+            let notice = coda_i18n::t!("rune.scale.tooLarge", size = format!("{} B", coda_i18n::integer(bytes as i64)));
             let mut head = row().w_full().gap(8.0).center_y().child(text(notice).font(crate::style::UI).color(p.muted).wrap());
             if let Some(id) = id {
                 let (session, id) = (session.to_owned(), id.to_owned());
-                let save = opencode_i18n::t!("rune.scale.save");
+                let save = coda_i18n::t!("rune.scale.save");
                 head = head.child(
                     row().key("save-raw").role("button").focusable(true).focus_default(p).label_static(save).px(8.0).min_h(28.0).center().radius(6.0).fill(p.layer2).hover(p.hover)
                         .on_press(move |s: &mut S, tx: &mut Tx| s.save_tool_output(&session, &id, tx))
@@ -554,7 +554,7 @@ pub fn capped(content: El) -> El {
             .tab_index(-1)
             .no_focus_ring()
             .role("region")
-            .label_static(opencode_i18n::t!("ui.scrollView.ariaLabel")),
+            .label_static(coda_i18n::t!("ui.scrollView.ariaLabel")),
         content,
     )
 }

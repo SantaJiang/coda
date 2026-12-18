@@ -142,7 +142,7 @@ impl ModelItemsStamp {
             providers_ptr: Arc::as_ptr(&cat.providers.0).addr(),
             prefs_hash: h.finish(),
             prefs_lens: (prefs.favorites.len(), prefs.recent.len(), prefs.user.len()),
-            locale_id: opencode_i18n::locale().id(),
+            locale_id: coda_i18n::locale().id(),
         }
     }
 }

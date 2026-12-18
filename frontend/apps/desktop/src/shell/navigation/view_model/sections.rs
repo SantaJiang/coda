@@ -1,6 +1,6 @@
 //! Apply a section's collapse state and time window to its rows.
 
-use opencode_feature_settings::new_navigation::{NavigationSettings, ShowWindow};
+use coda_feature_settings::new_navigation::{NavigationSettings, ShowWindow};
 use rustc_hash::FxHashMap;
 
 use super::{

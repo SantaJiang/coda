@@ -44,7 +44,7 @@ pub(super) fn collect(app: &App, push: &mut impl FnMut(&'static str, usize)) {
             .map_or(0, |p| p.estimated_bytes()),
     );
     push("app.files.tree_tls", crate::files::tree_scroll_tls_bytes());
-    push("app.code_view.band_keys", opencode_code_view::band_keys_bytes());
+    push("app.code_view.band_keys", coda_code_view::band_keys_bytes());
     push(
         "app.prompts.history",
         slots

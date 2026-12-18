@@ -59,7 +59,7 @@ pub struct InstallReceipt {
 }
 
 fn now_unix_secs() -> u64 {
-    (opencode_platform::wall_ms() / 1000).max(0) as u64
+    (coda_platform::wall_ms() / 1000).max(0) as u64
 }
 
 /// Reads and validates `<root>/install.json`, requiring a user-owned regular non-symlink file
@@ -674,7 +674,7 @@ fn parse_prefix_args(allow_no_xdg: bool) -> Result<(Option<PathBuf>, bool), Stri
     Ok((prefix, register_xdg))
 }
 
-/// CLI entrypoint for `opencode-desktop --install-linux [--prefix <dir>] [--no-xdg]`.
+/// CLI entrypoint for `coda-desktop --install-linux [--prefix <dir>] [--no-xdg]`.
 pub fn run_install_cli() -> i32 {
     let (prefix, register_xdg) = match parse_prefix_args(true) {
         Ok(parsed) => parsed,
@@ -695,7 +695,7 @@ pub fn run_install_cli() -> i32 {
     }
 }
 
-/// CLI entrypoint for `opencode-desktop --uninstall-linux [--prefix <dir>]`.
+/// CLI entrypoint for `coda-desktop --uninstall-linux [--prefix <dir>]`.
 pub fn run_uninstall_cli() -> i32 {
     let (prefix, _) = match parse_prefix_args(false) {
         Ok(parsed) => parsed,

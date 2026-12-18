@@ -13,13 +13,13 @@ use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 use std::sync::mpsc::{Receiver, Sender, channel};
 
-use opencode_kit::client::{PathAttachment, Server};
-use opencode_kit::model::{Attachment, Transcript};
-use opencode_kit::servers::ServerKey;
+use coda_kit::client::{PathAttachment, Server};
+use coda_kit::model::{Attachment, Transcript};
+use coda_kit::servers::ServerKey;
 use rune::machine::{Attempt, Seq};
 use rune::{Tracked, Tx, Waker};
 
-pub use opencode_runtime::ContextFile;
+pub use coda_runtime::ContextFile;
 pub use reply_image::add_reply_image;
 pub use session_view::composer::attachments::{
     MAX_BYTES, from_path, head, inputs, mime_for, name_of, native_mime, native_mime_for,
@@ -96,8 +96,8 @@ impl<C> Default for AttachQueue<C> {
 /// Composer attachment queue and per-server [`MediaStore`], split into two [`Tracked`] cells so
 /// per-server checkout swaps trade [`Self::store`] with `std::mem::swap` without bumping queue state.
 ///
-/// Defaults `C` to the canonical [`ContextFile`] (`opencode_runtime::ContextFile`) shared with
-/// `opencode-feature-restore`.
+/// Defaults `C` to the canonical [`ContextFile`] (`coda_runtime::ContextFile`) shared with
+/// `coda-feature-restore`.
 pub struct Attach<C = ContextFile> {
     state: Tracked<AttachQueue<C>>,
     /// Shared image cache, `media:` ref fetcher, and active viewer state.
@@ -272,7 +272,7 @@ pub struct Failed {
 
 /// Object-safe host boundary for attaching files from disk, running/polling/cancelling remote
 /// uploads, the upload progress toast, and the system file picker.
-pub trait AttachmentsHost: opencode_kernel::AppFeedback {
+pub trait AttachmentsHost: coda_kernel::AppFeedback {
     /// Read-only projection of the window's [`Attach`] state (must not dirty `Tracked` cells).
     fn attach_ref(&self) -> AttachRef<'_>;
     /// Mutable projection of the window's [`Attach`] state.
@@ -317,7 +317,7 @@ pub trait AttachmentsHost: opencode_kernel::AppFeedback {
             return;
         }
         if !self.attach_mut().add_path(attachment) {
-            self.toast_say(opencode_i18n::t!("prompt.toast.attachmentDuplicate.title").into(), String::new());
+            self.toast_say(coda_i18n::t!("prompt.toast.attachmentDuplicate.title").into(), String::new());
         }
     }
 
@@ -360,7 +360,7 @@ pub fn picker_start_dir(host: &dyn AttachmentsHost) -> Option<PathBuf> {
 /// Builds the system file picker options for attaching files to the composer.
 pub fn pick_attachment_options(host: &dyn AttachmentsHost) -> rune::FileDialogOptions {
     rune::FileDialogOptions {
-        title: opencode_i18n::t!("rune.attach.pickerTitle").into(),
+        title: coda_i18n::t!("rune.attach.pickerTitle").into(),
         directory: picker_start_dir(host),
         ..Default::default()
     }
@@ -389,7 +389,7 @@ pub fn handle_picked_attachments(
                 host.focus_composer();
             }
         }
-        Err(e) => host.toast_fail(opencode_i18n::t!("rune.status.filePickerFailed").into(), e),
+        Err(e) => host.toast_fail(coda_i18n::t!("rune.status.filePickerFailed").into(), e),
     }
 }
 

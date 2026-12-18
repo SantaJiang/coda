@@ -1,9 +1,9 @@
 //! Project avatars, color swatches, and custom icon selection.
 
-use opencode_i18n::t;
-use opencode_kit::model::Project;
-use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::Pal;
+use coda_i18n::t;
+use coda_kit::model::Project;
+use coda_ui::focus::FocusExt;
+use coda_ui::palette::Pal;
 use rune::{Color, El, TextStyle, Tx, col, el, icon, row, text};
 use rune_theme_opencode::icons as ic;
 use serde_json::{Value, json};
@@ -100,7 +100,7 @@ pub(super) fn icon_button<H: SettingsHost + 'static>(s: &H, p: &Pal, x: &Project
         .radius(6.0)
         .focus_default(p)
         .hover_group_focus()
-        .hover_motion(opencode_ui::style::HOVER_FADE, opencode_ui::style::HOVER_FADE)
+        .hover_motion(coda_ui::style::HOVER_FADE, coda_ui::style::HOVER_FADE)
         .on_press(move |s: &mut H, tx: &mut Tx| {
             tx.instant();
             if custom {
@@ -146,7 +146,7 @@ pub(super) fn colors<H: SettingsHost + 'static>(p: &Pal, x: &Project) -> El {
                 el().key("hover-ring").pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0)).radius(6.0).group_opacity(0.0, 1.0),
                 El::box_shadow,
             );
-            swatch.hover_group().hover_motion(opencode_ui::style::HOVER_FADE, opencode_ui::style::HOVER_FADE).child(hover_ring)
+            swatch.hover_group().hover_motion(coda_ui::style::HOVER_FADE, coda_ui::style::HOVER_FADE).child(hover_ring)
         };
         let swatch = swatch
             .child(tile(p, "", i, 20.0, 11.0))

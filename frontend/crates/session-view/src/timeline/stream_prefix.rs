@@ -77,7 +77,7 @@ pub(super) struct StreamSplit<'a> {
 
 #[inline]
 fn table_margin() -> [f32; 2] {
-    if opencode_ui::readability::table_look() == opencode_ui::readability::TableLook::LegacyTray {
+    if coda_ui::readability::table_look() == coda_ui::readability::TableLook::LegacyTray {
         [12.0, 16.0]
     } else {
         [16.0, 16.0]
@@ -85,7 +85,7 @@ fn table_margin() -> [f32; 2] {
 }
 
 /// Top/bottom margins matching `rune-kit-core/src/markdown/style.rs:244-249` and
-/// `crates/opencode-ui/src/style.rs:438, 525`.
+/// `crates/coda-ui/src/style.rs:438, 525`.
 #[inline]
 fn block_margins(kind: BlockKind, tbl: [f32; 2]) -> (f32, f32) {
     match kind {
@@ -747,8 +747,8 @@ pub(super) fn try_render_split<S: TimelineHost>(
     let prefix_ver = {
         let mut h = DefaultHasher::new();
         (
-            (p.theme, p.generation, p.dark, p.forced, p.readable, opencode_ui::readability::stamp()),
-            opencode_i18n::locale().id(), crate::scroller::device_scale().to_bits(),
+            (p.theme, p.generation, p.dark, p.forced, p.readable, coda_ui::readability::stamp()),
+            coda_i18n::locale().id(), crate::scroller::device_scale().to_bits(),
             (crate::style::hover_none(), animate),
             (row_max_w.to_bits(), row_pl.to_bits(), bool_code_ov, crate::style::content_w().to_bits(), overflow_frame.as_deref()),
             (prompt, message, session, row_key, tips, S::reply_link_help_version()),

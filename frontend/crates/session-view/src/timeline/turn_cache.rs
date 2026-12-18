@@ -8,7 +8,7 @@ use std::cell::RefCell;
 use std::collections::BTreeSet;
 use std::rc::Rc;
 
-use opencode_kit::model::{self, Message, NoticeKind, Part, Transcript};
+use coda_kit::model::{self, Message, NoticeKind, Part, Transcript};
 
 use super::lru::SessionLru;
 use super::span::SpanBuilder;

@@ -12,7 +12,7 @@
 //! - The side panel on the page is the routed session's family's (`App::panel_shows`): a subagent
 //!   draws on its root's strip, so the person acts there on the root's tabs and its subagents'.
 
-use opencode_plugin_runtime::js::HostCtx;
+use coda_plugin_runtime::js::HostCtx;
 
 use super::super::super::commands::{current_tool_caller, current_tool_scope};
 use super::super::vmx_of;

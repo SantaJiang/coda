@@ -5,8 +5,8 @@ use std::ops::ControlFlow;
 use std::sync::mpsc::Sender;
 use std::sync::{Arc, Mutex, Weak};
 
-use opencode_kit::client::Server;
-use opencode_kit::client_mcp::{ClientMcp, McpCall, McpResult};
+use coda_kit::client::Server;
+use coda_kit::client_mcp::{ClientMcp, McpCall, McpResult};
 use rune::Waker;
 use rune::task::Queue;
 use rustc_hash::FxHashMap;
@@ -214,7 +214,7 @@ fn should_probe_ancestors(hub: &RuneMcpHub, server: &Server, sid: &str, cache: &
 }
 
 /// Closes connections and frees retired large parent maps off the UI thread via the shared
-/// `opencode_ui::drop_off_ui` background drop queue so cross-folder swaps do not block
+/// `coda_ui::drop_off_ui` background drop queue so cross-folder swaps do not block
 /// interactive frames or spawn a fresh task per switch.
 pub(super) fn close_later(
     conns: Vec<ClientMcp>,
@@ -228,7 +228,7 @@ pub(super) fn close_later(
         return;
     }
     #[cfg(not(target_arch = "wasm32"))]
-    opencode_ui::drop_off_ui((conns, retired));
+    coda_ui::drop_off_ui((conns, retired));
     #[cfg(target_arch = "wasm32")]
     drop((conns, retired));
 }

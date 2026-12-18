@@ -40,7 +40,7 @@ fn draft_text_borrowed<'a>(s: &'a App, r: &'a crate::restore::Restore, id: &str)
 
 fn hash_draft_title(raw: Option<&str>, h: &mut std::hash::DefaultHasher) {
     use std::hash::Hash;
-    let first = raw.and_then(|text| text.split(opencode_ui::style::is_line_break).map(str::trim).find(|l| !l.is_empty()));
+    let first = raw.and_then(|text| text.split(coda_ui::style::is_line_break).map(str::trim).find(|l| !l.is_empty()));
     first.is_some().hash(h);
     if let Some(line) = first {
         for word in line.split_whitespace() { word.hash(h); }

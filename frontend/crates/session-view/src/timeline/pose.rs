@@ -6,7 +6,7 @@ use std::hash::{Hash, Hasher};
 
 use rune::present::RetainedLayerId;
 
-use opencode_kit::model::{Message, Part};
+use coda_kit::model::{Message, Part};
 
 use crate::TimelineHost;
 use crate::detail::Category;
@@ -31,8 +31,8 @@ pub fn pose_layer_id(window_id: u32, session: &str, p: &Pal, scale: f32) -> Reta
         "timeline",
         session,
         (p.theme, p.generation, p.dark, p.forced),
-        opencode_i18n::locale().id(),
-        opencode_i18n::direction() == opencode_i18n::Direction::Rtl,
+        coda_i18n::locale().id(),
+        coda_i18n::direction() == coda_i18n::Direction::Rtl,
         scale.to_bits(),
     )
         .hash(&mut h);

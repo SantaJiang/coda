@@ -5,8 +5,8 @@
 
 use std::time::Duration;
 
-use opencode_kit::client::Server;
-use opencode_kit::integration::{AttemptStatus, Method, MethodKind};
+use coda_kit::client::Server;
+use coda_kit::integration::{AttemptStatus, Method, MethodKind};
 use rune::Tx;
 use rune::machine::Attempt;
 use serde_json::Value;
@@ -199,7 +199,7 @@ const _: () = {
 };
 
 pub(crate) fn read_only() -> String {
-    opencode_i18n::t!("rune.jobs.readOnly").to_owned()
+    coda_i18n::t!("rune.jobs.readOnly").to_owned()
 }
 
 fn dialog_result(session: u32, provider: String, event: Answer) -> ConnectReply {
@@ -335,10 +335,10 @@ pub fn apply_reply(host: &mut dyn ConnectHost, reply: ConnectReply, tx: &mut Tx)
             let AccountOpReply { session, attempt, provider_name, account_label, result, .. } = *reply;
             match result {
                 Ok(()) => host.toast_succeed(
-                    opencode_i18n::t!("settings.providers.account.switched.title", provider = provider_name),
-                    opencode_i18n::t!("settings.providers.account.switched.description", account = account_label),
+                    coda_i18n::t!("settings.providers.account.switched.title", provider = provider_name),
+                    coda_i18n::t!("settings.providers.account.switched.description", account = account_label),
                 ),
-                Err(e) => host.toast_fail(opencode_i18n::t!("common.requestFailed").to_owned(), e),
+                Err(e) => host.toast_fail(coda_i18n::t!("common.requestFailed").to_owned(), e),
             }
             settle_account(host, session, attempt);
         }
@@ -346,20 +346,20 @@ pub fn apply_reply(host: &mut dyn ConnectHost, reply: ConnectReply, tx: &mut Tx)
             let AccountOpReply { session, attempt, provider_name, account_label, last, result } = *reply;
             match result {
                 Ok(()) if last => host.toast_succeed(
-                    opencode_i18n::t!("provider.disconnect.toast.disconnected.title", provider = provider_name),
-                    opencode_i18n::t!("provider.disconnect.toast.disconnected.description", provider = provider_name),
+                    coda_i18n::t!("provider.disconnect.toast.disconnected.title", provider = provider_name),
+                    coda_i18n::t!("provider.disconnect.toast.disconnected.description", provider = provider_name),
                 ),
                 Ok(()) => host.toast_succeed(
-                    opencode_i18n::t!("settings.providers.account.removed.title", account = account_label),
-                    opencode_i18n::t!("settings.providers.account.removed.description", provider = provider_name),
+                    coda_i18n::t!("settings.providers.account.removed.title", account = account_label),
+                    coda_i18n::t!("settings.providers.account.removed.description", provider = provider_name),
                 ),
-                Err(e) => host.toast_fail(opencode_i18n::t!("common.requestFailed").to_owned(), e),
+                Err(e) => host.toast_fail(coda_i18n::t!("common.requestFailed").to_owned(), e),
             }
             settle_account(host, session, attempt);
         }
         ConnectReply::AccountRenamed { dir, result } => {
             if let Err(e) = result {
-                host.toast_fail(opencode_i18n::t!("common.requestFailed").to_owned(), e);
+                host.toast_fail(coda_i18n::t!("common.requestFailed").to_owned(), e);
             }
             catalog::sync_catalogs(host, dir);
         }
@@ -410,10 +410,10 @@ pub(crate) fn run_effect(host: &mut dyn ConnectHost, effect: Effect, scope: Opti
             let description = if crate::connection_models(host, &provider).is_empty() {
                 String::new()
             } else {
-                opencode_i18n::t!("provider.connect.toast.connected.description", provider = name)
+                coda_i18n::t!("provider.connect.toast.connected.description", provider = name)
             };
             host.toast_succeed(
-                opencode_i18n::t!("provider.connect.toast.connected.title", provider = name),
+                coda_i18n::t!("provider.connect.toast.connected.title", provider = name),
                 description,
             );
         }
@@ -442,7 +442,7 @@ fn run_account_op(host: &mut dyn ConnectHost, session: u32, attempt: u32, provid
 /// Activates a stored credential outside an open Connect dialog (`opencode#66848`).
 pub(crate) fn activate_account(host: &mut dyn ConnectHost, provider_name: &str, account_id: &str, account_label: &str) {
     if !host.can_write() {
-        host.toast_fail(opencode_i18n::t!("common.requestFailed").to_owned(), read_only());
+        host.toast_fail(coda_i18n::t!("common.requestFailed").to_owned(), read_only());
         return;
     }
     spawn_server(
@@ -555,7 +555,7 @@ fn finish_refresh_connection(
     tx: &mut Tx,
 ) {
     if provider == CONSOLE && !ok {
-        let error = opencode_i18n::t!("provider.connect.console.refreshFailed").into();
+        let error = coda_i18n::t!("provider.connect.console.refreshFailed").into();
         crate::connect_event(
             host,
             Event::Result { session, provider, event: Answer::RefreshFailed { attempt, error }, catalog: None },
@@ -621,7 +621,7 @@ fn start_failed_event(attempt: u32, console: bool, kind: MethodKind, error: Stri
     Answer::StartFailed {
         attempt,
         error: if console && kind == MethodKind::Oauth {
-            opencode_i18n::t!("provider.connect.console.startFailed").into()
+            coda_i18n::t!("provider.connect.console.startFailed").into()
         } else {
             error
         },
@@ -631,7 +631,7 @@ fn start_failed_event(attempt: u32, console: bool, kind: MethodKind, error: Stri
 fn submit_result_event(attempt: u32, code: bool, result: Result<(), String>) -> Answer {
     match result {
         Ok(()) => Answer::SubmitSucceeded { attempt },
-        Err(e) if e.is_empty() && code => Answer::SubmitFailed { attempt, error: opencode_i18n::t!("provider.connect.oauth.code.invalid").into() },
+        Err(e) if e.is_empty() && code => Answer::SubmitFailed { attempt, error: coda_i18n::t!("provider.connect.oauth.code.invalid").into() },
         Err(error) => Answer::SubmitFailed { attempt, error },
     }
 }
@@ -640,12 +640,12 @@ fn key_method() -> Method {
     Method {
         kind: MethodKind::Key,
         id: None,
-        label: Some(opencode_i18n::t!("provider.connect.method.apiKey").into()),
+        label: Some(coda_i18n::t!("provider.connect.method.apiKey").into()),
         form: vec![],
     }
 }
 
-/// Sets `client_id=opencode-desktop` (and `return_window` when set) on `url`, replacing any
+/// Sets `client_id=coda-desktop` (and `return_window` when set) on `url`, replacing any
 /// existing `client_id` / `return_window` parameter (such as the sidecar's `client_id=opencode-cli`)
 /// and inserting before any `#fragment`.
 fn append_console_desktop_params(url: &mut String, window_id: &str) {
@@ -667,7 +667,7 @@ fn append_console_desktop_params(url: &mut String, window_id: &str) {
         })
         .map(str::to_owned)
         .collect();
-    params.push("client_id=opencode-desktop".to_owned());
+    params.push("client_id=coda-desktop".to_owned());
     if !window_id.is_empty() {
         params.push(format!("return_window={}", encode_query(window_id)));
     }
@@ -730,7 +730,7 @@ fn poll(srv: &Server, provider: &str, dir: Option<&str>, signin: &Signin, consol
             Ok(AttemptStatus::Pending(output)) => Outcome::Pending(output),
             Ok(AttemptStatus::Complete) => Outcome::Complete,
             Ok(AttemptStatus::Failed(message)) => Outcome::Failed(message),
-            Ok(AttemptStatus::Expired) => Outcome::Failed(opencode_i18n::t!("provider.connect.command.expired").into()),
+            Ok(AttemptStatus::Expired) => Outcome::Failed(coda_i18n::t!("provider.connect.command.expired").into()),
             Err(e) => Outcome::Failed(e),
         };
     }
@@ -739,9 +739,9 @@ fn poll(srv: &Server, provider: &str, dir: Option<&str>, signin: &Signin, consol
         _ => return Outcome::Failed(String::new()),
     };
     let expired = if console {
-        opencode_i18n::t!("provider.connect.console.expired")
+        coda_i18n::t!("provider.connect.console.expired")
     } else {
-        opencode_i18n::t!("provider.connect.oauth.expired")
+        coda_i18n::t!("provider.connect.oauth.expired")
     };
     match srv.oauth_status(provider, &attempt, dir) {
         Ok(AttemptStatus::Pending(_)) => Outcome::Pending(String::new()),
@@ -749,10 +749,10 @@ fn poll(srv: &Server, provider: &str, dir: Option<&str>, signin: &Signin, consol
         Ok(AttemptStatus::Expired) => Outcome::Failed(expired.into()),
         Ok(AttemptStatus::Failed(m)) if console && m.contains("expired_token") => Outcome::Failed(expired.into()),
         Ok(AttemptStatus::Failed(m)) if console && m.contains("access_denied") => {
-            Outcome::Failed(opencode_i18n::t!("provider.connect.console.denied").into())
+            Outcome::Failed(coda_i18n::t!("provider.connect.console.denied").into())
         }
         Ok(AttemptStatus::Failed(m)) => Outcome::Failed(m),
-        Err(_) if console => Outcome::Unreachable(opencode_i18n::t!("provider.connect.console.statusFailed").into()),
+        Err(_) if console => Outcome::Unreachable(coda_i18n::t!("provider.connect.console.statusFailed").into()),
         Err(e) => Outcome::Unreachable(e),
     }
 }

@@ -1,5 +1,5 @@
 //! Process-global controller and RAII slot-lease manager for the optional cross-process GPU frame
-//! lane between `opencode-feature-office` and `opencode-office-engine`.
+//! lane between `coda-feature-office` and `coda-office-engine`.
 //!
 //! - Windows: D3D12 named shared textures + per-slot `ID3D12Fence` release fences via Rune's safe
 //!   `rune::native_surface::windows` API (zero `unsafe`).

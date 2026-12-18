@@ -54,7 +54,7 @@ fn tile_ink(p: &Pal) -> Color {
 /// The provider's own glyph: by the model's vendor prefix or downstream maker, the provider's id,
 /// or its id less `console-` (`provider_mark::icon_for`).
 fn named(provider: &str, model: &str) -> Option<&'static rune::Icon> {
-    opencode_ui::provider_mark::icon_for(provider, None, Some(model))
+    coda_ui::provider_mark::icon_for(provider, None, Some(model))
 }
 
 /// Whether [`glyph`] draws anything for `look`: a box always does, a bare look only with a glyph.

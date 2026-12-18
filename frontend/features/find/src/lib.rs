@@ -20,8 +20,8 @@ pub mod view;
 use std::borrow::Cow;
 use std::sync::Arc;
 
-use opencode_kit::model::Transcript;
-use opencode_ui::keymap::Bind;
+use coda_kit::model::Transcript;
+use coda_ui::keymap::Bind;
 use rune::{Key, KeyEvent, Latest, TextEdit, Tx, Waker};
 use session_view::disclosure::Disclosures;
 
@@ -33,7 +33,7 @@ pub use transcript_index::{Index, KEY_BUDGET, Kind, Results, RowHit, Source, Tra
 pub use view::{bar, menu_items};
 
 /// Object-safe host boundary for session timeline Find (`⌘F` / `Ctrl+F`).
-pub trait FindHost: opencode_kernel::AppEnv {
+pub trait FindHost: coda_kernel::AppEnv {
     fn find(&self) -> &Find;
     fn find_mut(&mut self) -> &mut Find;
 
@@ -128,7 +128,7 @@ pub trait FindHost: opencode_kernel::AppEnv {
 
     /// BCP-47 language tag used for locale-aware search folding (e.g. Turkish/Azerbaijani `I`).
     fn search_fold_language(&self) -> &str {
-        opencode_i18n::locale().tag()
+        coda_i18n::locale().tag()
     }
 }
 

@@ -12,8 +12,8 @@ use std::{
     time::Duration,
 };
 use rune::time::Instant;
-use opencode_kit::client::Server;
-use opencode_kit::model::Transcript;
+use coda_kit::client::Server;
+use coda_kit::model::Transcript;
 use rune::{Env, Runtime};
 use session_view::{fixture::SESSION_ID, story::{Host, view}, timeline};
 
@@ -113,7 +113,7 @@ fn run() -> Result<(), String> {
             let model = 0.0_f64;
             let count = messages.len();
             let markdown_parts = messages.iter().filter_map(|m| match m {
-                opencode_kit::model::Message::Assistant(a) => Some(a.parts.iter().filter(|p| matches!(p, opencode_kit::model::Part::Text { .. })).count()),
+                coda_kit::model::Message::Assistant(a) => Some(a.parts.iter().filter(|p| matches!(p, coda_kit::model::Part::Text { .. })).count()),
                 _ => None,
             }).sum::<usize>();
             let h = Host { talk: RefCell::new(Some(Transcript::new(SESSION_ID.into(), messages))), ..Host::default() };

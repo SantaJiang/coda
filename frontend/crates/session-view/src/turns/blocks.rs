@@ -329,8 +329,8 @@ pub fn calls<S: TimelineHost>(
                 let named = if cfg.dedupe == crate::media::Dedupe::Reply {
                     s.with_transcript(session, |t| {
                         let idx = t.messages.iter().position(|m| match m {
-                            opencode_kit::model::Message::Assistant(a) => a.parts.iter().any(|part| matches!(part, opencode_kit::model::Part::Tool(tp) if &*tp.id == first.id)),
-                            opencode_kit::model::Message::Note { step, .. } => step.parts.iter().any(|part| matches!(part, opencode_kit::model::Part::Tool(tp) if &*tp.id == first.id)),
+                            coda_kit::model::Message::Assistant(a) => a.parts.iter().any(|part| matches!(part, coda_kit::model::Part::Tool(tp) if &*tp.id == first.id)),
+                            coda_kit::model::Message::Note { step, .. } => step.parts.iter().any(|part| matches!(part, coda_kit::model::Part::Tool(tp) if &*tp.id == first.id)),
                             _ => false,
                         })?;
                         let range = crate::media::turn::turn_range(t, idx);
@@ -395,8 +395,8 @@ type ScriptChangeItem<'a> = (
     &'a str,
     &'a str,
     usize,
-    &'a opencode_kit::model::ToolFileSummary,
-    &'a opencode_kit::model::ToolPayload,
+    &'a coda_kit::model::ToolFileSummary,
+    &'a coda_kit::model::ToolPayload,
 );
 
 /// Edits and a script's changes in one row, as runs in the order they happened

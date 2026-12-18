@@ -5,8 +5,8 @@
 #   -Component Combined (default): 5-file PE allowlist -> OpenCode-Browser-Engine-<Version>-windows-<Arch>.tar.zst
 #   -Component Cef:                2-file PE allowlist (libcef.dll, dxcompiler.dll) + resources/locales
 #                                  -> OpenCode-Browser-CEF-<Version>-windows-<Arch>.tar.zst
-#   -Component Wrapper:            3-file PE allowlist (opencode-browser-engine.exe [>=8 MiB stack],
-#                                  chrome_elf.dll, opencode-browser-engine.dll) signed with the same
+#   -Component Wrapper:            3-file PE allowlist (coda-browser-engine.exe [>=8 MiB stack],
+#                                  chrome_elf.dll, coda-browser-engine.dll) signed with the same
 #                                  leaf certificate for CEF CheckDllCodeSigning
 #                                  -> OpenCode-Browser-Engine-Wrapper-<Version>-windows-<Arch>.tar.zst
 [CmdletBinding()]
@@ -23,9 +23,9 @@ $ErrorActionPreference = 'Stop'
 
 $Bundle = 'OpenCode Browser Engine'
 $ExpectedPE = switch ($Component) {
-  'Combined' { @('chrome_elf.dll', 'dxcompiler.dll', 'libcef.dll', 'opencode-browser-engine.dll', 'opencode-browser-engine.exe') }
+  'Combined' { @('chrome_elf.dll', 'dxcompiler.dll', 'libcef.dll', 'coda-browser-engine.dll', 'coda-browser-engine.exe') }
   'Cef'      { @('dxcompiler.dll', 'libcef.dll') }
-  'Wrapper'  { @('chrome_elf.dll', 'opencode-browser-engine.dll', 'opencode-browser-engine.exe') }
+  'Wrapper'  { @('chrome_elf.dll', 'coda-browser-engine.dll', 'coda-browser-engine.exe') }
 }
 $AllowedNonPE = if ($Component -eq 'Wrapper') {
   @()
@@ -41,9 +41,9 @@ $AllowedNonPE = if ($Component -eq 'Wrapper') {
   )
 }
 $ArchiveOrder = switch ($Component) {
-  'Combined' { @('libcef.dll', 'dxcompiler.dll', 'resources.pak', 'icudtl.dat', 'chrome_elf.dll', 'chrome_200_percent.pak', 'v8_context_snapshot.bin', 'chrome_100_percent.pak', 'CREDITS.html', 'LICENSE.txt', 'opencode-browser-engine.exe', 'opencode-browser-engine.dll') }
+  'Combined' { @('libcef.dll', 'dxcompiler.dll', 'resources.pak', 'icudtl.dat', 'chrome_elf.dll', 'chrome_200_percent.pak', 'v8_context_snapshot.bin', 'chrome_100_percent.pak', 'CREDITS.html', 'LICENSE.txt', 'coda-browser-engine.exe', 'coda-browser-engine.dll') }
   'Cef'      { @('libcef.dll', 'dxcompiler.dll', 'resources.pak', 'icudtl.dat', 'chrome_200_percent.pak', 'v8_context_snapshot.bin', 'chrome_100_percent.pak', 'CREDITS.html', 'LICENSE.txt') }
-  'Wrapper'  { @('opencode-browser-engine.exe', 'chrome_elf.dll', 'opencode-browser-engine.dll') }
+  'Wrapper'  { @('coda-browser-engine.exe', 'chrome_elf.dll', 'coda-browser-engine.dll') }
 }
 
 function Assert-CleanBundle([string]$StageRoot) {
@@ -83,7 +83,7 @@ function Assert-CleanBundle([string]$StageRoot) {
     throw "PE allowlist mismatch in ${app} ($Component). Expected: [$($expectedSorted -join ', ')]. Found: [$($sortedPE -join ', ')]."
   }
   if ($Component -ne 'Cef') {
-    $exePath = Join-Path $app 'opencode-browser-engine.exe'
+    $exePath = Join-Path $app 'coda-browser-engine.exe'
     $peBytes = [IO.File]::ReadAllBytes($exePath)
     $peOff = [BitConverter]::ToInt32($peBytes, 0x3C)
     $optMagic = [BitConverter]::ToUInt16($peBytes, $peOff + 24)

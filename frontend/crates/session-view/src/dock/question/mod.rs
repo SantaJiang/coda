@@ -6,7 +6,7 @@
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 
-use opencode_kit::model::{Field, FieldKind, Pending};
+use coda_kit::model::{Field, FieldKind, Pending};
 use rune::{Key, KeyEvent, TextEdit, Tx};
 use serde_json::Value;
 
@@ -249,15 +249,15 @@ pub(super) fn submit_keys(submit: SubmitKey) -> Vec<String> {
     match submit {
         SubmitKey::Enter => vec!["⏎".to_owned()],
         SubmitKey::ModEnter if MAC => vec!["⌘".to_owned(), "⏎".to_owned()],
-        SubmitKey::ModEnter => vec![opencode_i18n::t!("common.key.ctrl").to_owned(), "⏎".to_owned()],
+        SubmitKey::ModEnter => vec![coda_i18n::t!("common.key.ctrl").to_owned(), "⏎".to_owned()],
     }
 }
 
 pub fn rows(f: &Field) -> Vec<(String, String, String)> {
     if f.kind == FieldKind::Boolean {
         return vec![
-            ("true".into(), opencode_i18n::t!("provider.connect.form.yes").into(), String::new()),
-            ("false".into(), opencode_i18n::t!("provider.connect.form.no").into(), String::new()),
+            ("true".into(), coda_i18n::t!("provider.connect.form.yes").into(), String::new()),
+            ("false".into(), coda_i18n::t!("provider.connect.form.no").into(), String::new()),
         ];
     }
     f.options.iter().map(|o| (o.value.clone(), if o.label.is_empty() { o.value.clone() } else { o.label.clone() }, o.description.clone())).collect()

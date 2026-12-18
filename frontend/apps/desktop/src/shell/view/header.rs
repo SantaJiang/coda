@@ -7,7 +7,7 @@ use super::header_fit::{HeaderFit, Measured};
 use super::narrow::text_w;
 use super::*;
 use crate::session_menu::{Spot, Target};
-use opencode_i18n::t;
+use coda_i18n::t;
 
 /// A crumb's `/` (`Slash`): the neighbouring 13 pt text's size. Its `font-weight:
 /// var(--font-weight-normal)` names a variable Desktop never sets, so it inherits the page's 440.
@@ -96,7 +96,7 @@ impl FitLru {
     }
 }
 
-pub(crate) static HEADER_FIT: opencode_kernel::Slot<Cell<FitLru>> = opencode_kernel::Slot::new();
+pub(crate) static HEADER_FIT: coda_kernel::Slot<Cell<FitLru>> = coda_kernel::Slot::new();
 
 fn ancestors<'a>(s: &'a App, info: &'a SessionInfo) -> Vec<&'a SessionInfo> {
     let mut trail = Vec::new();
@@ -197,11 +197,11 @@ pub(super) fn header_with_context(
     let launch = info.is_some_and(|i| launching(s, i));
     let inputs = (
         (p.theme, p.generation, p.dark),
-        opencode_i18n::locale().id(),
+        coda_i18n::locale().id(),
         rune::text::font_epoch(),
         (c.sidebar_header(), c.lights_end.to_bits(), s.narrow()),
         (session_view::style::touch_controls(), session_view::style::settled_software(), launch),
-        opencode_kit::model::project_sandboxes_version(),
+        coda_kit::model::project_sandboxes_version(),
         s.kernel.slots.version(&crate::new_worktree::NEW_WORKTREE),
         crate::servers::version(),
         info.map(|i| header_info_hash(s, i)),
@@ -398,7 +398,7 @@ fn header_actions_ctx(s: &App, reserve_side: bool, inset_end: f32, has_status: b
     let c = super::chrome::chrome();
     let mut h = rustc_hash::FxHasher::default();
     (
-        opencode_i18n::locale().id(),
+        coda_i18n::locale().id(),
         session_view::scroller::device_scale().to_bits(),
         rune::text::font_epoch(),
         c.sidebar_header(),
@@ -447,7 +447,7 @@ fn fit(
             subagent_running,
             proj,
             worktree,
-            opencode_ui::readability::stamp(),
+            coda_ui::readability::stamp(),
             rune::text::font_epoch(),
         )
             .hash(&mut h);
@@ -516,7 +516,7 @@ fn fit(
 /// and its 4 padding each side, the ⋯ button, a subagent's working ring, and the section's gaps
 /// (the header gap after them counts as one).
 fn title_width(info: &SessionInfo, subagent_running: bool) -> f32 {
-    let title_cow = opencode_ui::style::single_line_title(&info.title, t!("rune.session.untitled"));
+    let title_cow = coda_ui::style::single_line_title(&info.title, t!("rune.session.untitled"));
     let title = text_w(title_cow.as_ref(), CRUMB) + 8.0;
     let root = info.parent.is_none();
     // A root session's `•••` button, 28 wide.

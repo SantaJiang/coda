@@ -7,8 +7,8 @@
 
 use std::collections::HashSet;
 
-use opencode_kit::model::SessionInfo;
-use opencode_kit::servers::ServerKey;
+use coda_kit::model::SessionInfo;
+use coda_kit::servers::ServerKey;
 
 use crate::{Mentions, Reference, ServerMentions, Skill, search};
 

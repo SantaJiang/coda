@@ -3,7 +3,7 @@
 //! draws (`event_row::notice_mark`), so the same notice never changes icon or loses its failure
 //! state when it groups (Hex annotation `1796927034837`).
 
-use opencode_kit::model::{Notice, NoticeKind};
+use coda_kit::model::{Notice, NoticeKind};
 use rune::{El, Icon, Transition, col, row, text};
 
 use super::event_row;
@@ -92,7 +92,7 @@ pub(crate) fn tile<S: TimelineHost>(s: &S, p: &Pal, session: &str, n: &Notice, r
     };
     match &n.kind {
         NoticeKind::Instructions { sources } => {
-            let label = opencode_i18n::t!("ui.sessionTimeline.notice.instructionsUpdated");
+            let label = coda_i18n::t!("ui.sessionTimeline.notice.instructionsUpdated");
             let mut left = row()
                 .key("left")
                 .gap(6.0)
@@ -106,13 +106,13 @@ pub(crate) fn tile<S: TimelineHost>(s: &S, p: &Pal, session: &str, n: &Notice, r
             notice_row(TileState::Done, left, None, label.to_owned())
         }
         NoticeKind::Restart => {
-            let label = opencode_i18n::t!("ui.sessionTimeline.notice.restart");
+            let label = coda_i18n::t!("ui.sessionTimeline.notice.restart");
             let left = text(label).key("label").font(UI).color(p.muted).truncate_fade().shrink().min_w(0.0);
             notice_row(TileState::Done, left, None, label.to_owned())
         }
         NoticeKind::Job { description: t, script: None, required, .. } => {
             let (st, word, ink, said) = if *required {
-                let failed = opencode_i18n::t!("ui.toolErrorCard.failed");
+                let failed = coda_i18n::t!("ui.toolErrorCard.failed");
                 (TileState::Failed, Some(RightWord::Alert(failed, p.danger)), p.text, format!("{t}, {failed}"))
             } else {
                 (TileState::Done, None, p.muted, t.clone())
@@ -160,7 +160,7 @@ pub(crate) fn classic<S: TimelineHost>(s: &S, p: &Pal, session: &str, n: &Notice
     };
     match &n.kind {
         NoticeKind::Instructions { sources } => {
-            let label = opencode_i18n::t!("ui.sessionTimeline.notice.instructionsUpdated");
+            let label = coda_i18n::t!("ui.sessionTimeline.notice.instructionsUpdated");
             let mut kids = vec![faint_med("label", label.into())];
             if !sources.is_empty() {
                 kids.push(faint("sources", sources.join(", ")));
@@ -168,11 +168,11 @@ pub(crate) fn classic<S: TimelineHost>(s: &S, p: &Pal, session: &str, n: &Notice
             line(false, label.to_owned(), kids)
         }
         NoticeKind::Restart => {
-            let label = opencode_i18n::t!("ui.sessionTimeline.notice.restart");
+            let label = coda_i18n::t!("ui.sessionTimeline.notice.restart");
             line(false, label.to_owned(), vec![faint_med("label", label.into())])
         }
         NoticeKind::Job { description: t, script: None, required: true, .. } => {
-            let failed = opencode_i18n::t!("ui.toolErrorCard.failed");
+            let failed = coda_i18n::t!("ui.toolErrorCard.failed");
             let kids = vec![
                 text(t.clone()).key("label").font(UI_MED).color(p.text).truncate_fade().shrink().min_w(0.0),
                 text(failed).key("failed").font(UI_MED).color(p.danger),

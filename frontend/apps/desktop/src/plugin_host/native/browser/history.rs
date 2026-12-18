@@ -12,7 +12,7 @@ use browser_pane::cookies::sources::source_history_database;
 use browser_pane::history::{
     HistoryStore, ImportEngine, PageVisit, read_profile_history_in, sweep_stale_import_dirs,
 };
-use opencode_plugin_runtime::js::{
+use coda_plugin_runtime::js::{
     Completer, Data, DirectArgs, HostCtx, JsResult, Val, arg_opt_bool, arg_opt_str, arg_opt_u64,
     arg_str, arg_u64, arg_val, data_to_val, make_bytes, map, method,
 };
@@ -53,7 +53,7 @@ fn err_data(msg: impl Into<String>) -> Data {
 fn with_store<R>(app: &App, f: impl FnOnce(&mut HistoryStore) -> R) -> Option<R> {
     let mut cell = app.workspace_panes.browser.history.borrow_mut();
     if cell.is_none() {
-        let can_persist = crate::attended() && opencode_storage::holds_profile() == Some(true);
+        let can_persist = crate::attended() && coda_storage::holds_profile() == Some(true);
         let store = if can_persist {
             crate::dirs::data()
                 .map(|d| d.join("browser"))
@@ -275,12 +275,12 @@ pub(super) fn service_methods(ctx: &mut HostCtx<'_>, obj: Val) -> JsResult<()> {
         apply_imported_pages(ctx, "Browser.HistoryImportProfileAsync", &pages)
     });
 
-    let raw_import = opencode_plugin_runtime::js::tracked_async_fn(
+    let raw_import = coda_plugin_runtime::js::tracked_async_fn(
         ctx,
         "Browser.HistoryImportProfileAsync",
         import_profile_async,
     )?;
-    let wrapped = opencode_plugin_runtime::chunk::eval_call(
+    let wrapped = coda_plugin_runtime::chunk::eval_call(
         ctx,
         "=Browser.HistoryImportProfileAsync",
         HISTORY_IMPORT_ASYNC_WRAPPER,

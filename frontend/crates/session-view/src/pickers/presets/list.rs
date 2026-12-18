@@ -108,8 +108,8 @@ pub(super) fn entries<'a, S: PickerHost>(s: &'a S, valid: &[ValidPreset<'a>]) ->
             out.push(Entry::Row { row, number: None, host: host.clone() });
         }
     };
-    section(opencode_i18n::t!("model.presets.view.presets"), favorites, favorite_hosts);
-    section(opencode_i18n::t!("dialog.model.recent"), recent, recent_hosts);
+    section(coda_i18n::t!("model.presets.view.presets"), favorites, favorite_hosts);
+    section(coda_i18n::t!("dialog.model.recent"), recent, recent_hosts);
 
     if catalog_offers_speeds(pk) && !pk.presets_store.speeds_noted() {
         out.push(Entry::Moved);

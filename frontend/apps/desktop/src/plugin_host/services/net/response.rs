@@ -1,8 +1,8 @@
 //! `Server.RequestAsync` dispatch: routes a request to the target server and settles the
 //! promise with the normalized response.
 
-use opencode_plugin_runtime::bindings::EncodeData as _;
-use opencode_plugin_spec as spec;
+use coda_plugin_runtime::bindings::EncodeData as _;
+use coda_plugin_spec as spec;
 
 use std::sync::Arc;
 
@@ -140,7 +140,7 @@ fn goal_response_is_empty(json: Option<&serde_json::Value>) -> Option<bool> {
 }
 
 fn finish_server_request(
-    srv: &opencode_kit::client::Server,
+    srv: &coda_kit::client::Server,
     method: &str,
     path: &str,
     body: Option<serde_json::Value>,
@@ -154,7 +154,7 @@ fn finish_server_request(
     if m == "GET" && !custom {
         let answer = srv
             .get_text_ready(path)
-            .map(|text| (opencode_kit::json::from_str::<serde_json::Value>(&text).ok(), text))
+            .map(|text| (coda_kit::json::from_str::<serde_json::Value>(&text).ok(), text))
             .map_err(|e| e.to_string());
         done.complete(match answer {
             Ok((json, text)) => map([

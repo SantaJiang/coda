@@ -1,4 +1,4 @@
-//! Native macOS `opencode-desktop --apply-update …` Mach-O handoff helper.
+//! Native macOS `coda-desktop --apply-update …` Mach-O handoff helper.
 //!
 //! Spawned detached from the staged `.app`'s own pre-warmed executable (`--stage-warm` already
 //! cleared AMFI/syspolicyd and compiled Metal PSOs during staging) and intercepted at the top of
@@ -39,7 +39,7 @@ use self::warm::WarmDone;
 const EXIT_WAIT_TIMEOUT: Duration = Duration::from_secs(30);
 const FALLBACK_SURVIVAL_WINDOW: Duration = Duration::from_millis(500);
 
-/// Intercepts `opencode-desktop --apply-update …` before `NSApplication` initializes and exits
+/// Intercepts `coda-desktop --apply-update …` before `NSApplication` initializes and exits
 /// directly with the helper's status code. `data_dir` resolves the profile's data directory for
 /// best-effort `F_RDADVISE` page-cache prefetching beside `wait_for_exit`.
 pub fn run_if_asked(data_dir: impl FnOnce() -> Option<PathBuf>) {

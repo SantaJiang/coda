@@ -243,9 +243,9 @@ pub(crate) fn step(d: &mut Dictation, event: Event) -> (bool, Option<Effect>) {
                 None => String::new(),
             };
             let says = if words.trim().is_empty() {
-                opencode_i18n::t!("rune.dictation.timedOutEmpty")
+                coda_i18n::t!("rune.dictation.timedOutEmpty")
             } else {
-                opencode_i18n::t!("rune.dictation.timedOut")
+                coda_i18n::t!("rune.dictation.timedOut")
             };
             d.phase = Phase::Failed { problem: Problem { says: says.to_owned(), fix: None }, until: None };
             (true, Some(Effect::TimedOut { words, cancel: rec.into_cmd() }))

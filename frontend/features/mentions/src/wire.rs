@@ -4,9 +4,9 @@
 use std::collections::HashMap;
 use std::ops::Range;
 
-use opencode_kit::client::{AgentInput, FileInput, Mention, SkillInput};
-use opencode_kit::mention::{MentionKind, UserMention};
-pub use opencode_kit::path::{absolute, encode_path};
+use coda_kit::client::{AgentInput, FileInput, Mention, SkillInput};
+use coda_kit::mention::{MentionKind, UserMention};
+pub use coda_kit::path::{absolute, encode_path};
 
 /// `parseSessionMention`: an id the server turns back into a session.
 pub fn session_id_ok(id: &str) -> bool {
@@ -15,7 +15,7 @@ pub fn session_id_ok(id: &str) -> bool {
 
 /// `getFilename`: the last segment, ignoring trailing separators.
 pub fn filename(path: &str) -> &str {
-    opencode_kit::path::basename(path)
+    coda_kit::path::basename(path)
 }
 
 /// A file's lines sent as context without a mention (`request.ts:187-196`):

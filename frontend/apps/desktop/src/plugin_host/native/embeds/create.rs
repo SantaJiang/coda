@@ -3,7 +3,7 @@
 use std::collections::VecDeque;
 use std::rc::Rc;
 
-use opencode_plugin_runtime::js::{Completer, Data, DirectArgs, HostCtx, JsResult, arg_opt_decode};
+use coda_plugin_runtime::js::{Completer, Data, DirectArgs, HostCtx, JsResult, arg_opt_decode};
 use rune::Tx;
 
 use super::machine::{MAX_EMBEDS_PER_PLUGIN, validate_embed_url, validate_inline_html};
@@ -16,7 +16,7 @@ use crate::App;
 use crate::plugin_host::services::with_app;
 
 pub(super) fn create_async(ctx: &mut HostCtx<'_>, args: DirectArgs<'_>, done: Completer) -> JsResult<()> {
-    let opts: opencode_plugin_spec::EmbedCreateOptions =
+    let opts: coda_plugin_spec::EmbedCreateOptions =
         arg_opt_decode(ctx, args, 0, "Embeds.CreateAsync")?;
     let (plugin_id, vm_id) = caller_identity(ctx)?;
     let target = if let Some(html) = opts.html.as_deref() {
@@ -65,7 +65,7 @@ fn insert_unavailable(
     vm_id: Option<u64>,
     target: &EmbedTarget,
     title: String,
-    background_color: Option<opencode_plugin_spec::ColorSpec>,
+    background_color: Option<coda_plugin_spec::ColorSpec>,
     initial_css: Option<String>,
 ) -> String {
     let embeds = s.kernel.slots.get_mut(&EMBEDS);
@@ -88,7 +88,7 @@ fn create_in_app(
     title: String,
     width: f32,
     height: f32,
-    background_color: Option<opencode_plugin_spec::ColorSpec>,
+    background_color: Option<coda_plugin_spec::ColorSpec>,
     initial_css: Option<String>,
 ) -> Result<String, String> {
     // Reject if the plugin was stopped or reloaded while CreateAsync was queued.
@@ -164,7 +164,7 @@ fn new_entry(
     plugin_id: Rc<str>,
     vm_id: Option<u64>,
     phase: EmbedPhase,
-    background_color: Option<opencode_plugin_spec::ColorSpec>,
+    background_color: Option<coda_plugin_spec::ColorSpec>,
     initial_css: Option<String>,
 ) -> EmbedEntry {
     let mut injected_css = std::collections::BTreeMap::new();

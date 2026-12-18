@@ -2,7 +2,7 @@
 //! (packages/desktop/src/main/service/background-service.ts,
 //! background-service-machine.ts, sidecar-probe.ts).
 //!
-//! Driven by the explicit opencode_servers::sidecar state machine:
+//! Driven by the explicit coda_servers::sidecar state machine:
 //! - On launch, probes service.json for an already-running compatible service; if found, adopts
 //!   it immediately and verifies/upgrades it in the background.
 //! - If none is running (or the registered service is dead/incompatible), spawns
@@ -28,9 +28,9 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, Once, OnceLock, mpsc};
 
-use opencode_kit::client::Server;
-use opencode_kit::servers::HttpBase;
-use opencode_servers::sidecar::{self as machine, ConnectMode, Effect, Event, ReplyId};
+use coda_kit::client::Server;
+use coda_kit::servers::HttpBase;
+use coda_servers::sidecar::{self as machine, ConnectMode, Effect, Event, ReplyId};
 use rune::machine::Attempt;
 
 pub(crate) use version_notice::VERSION_NOTICE;

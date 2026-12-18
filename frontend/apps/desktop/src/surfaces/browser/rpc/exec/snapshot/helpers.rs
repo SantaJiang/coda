@@ -1,6 +1,6 @@
 //! Shared tab, ref and CDP-cancel combinators for the `rpc/exec/*` executors.
 
-use opencode_kit::browser_rpc::{Command, Outcome, Tab, failure_code};
+use coda_kit::browser_rpc::{Command, Outcome, Tab, failure_code};
 use serde_json::Value;
 
 use super::super::super::session::SessionAttachment;

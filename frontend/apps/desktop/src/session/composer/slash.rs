@@ -1,9 +1,9 @@
-//! Desktop host adapter for `opencode-feature-composer-input::slash`
+//! Desktop host adapter for `coda-feature-composer-input::slash`
 //! (`features/composer-input`).
 
-pub use opencode_feature_composer_input::slash::*;
+pub use coda_feature_composer_input::slash::*;
 
-use opencode_kit::client::Server;
+use coda_kit::client::Server;
 use rune::{Cx, El, TextEdit, Tx};
 use session_view::palette::Pal;
 
@@ -27,7 +27,7 @@ impl SlashHost for App {
         &mut self.composer
     }
 
-    fn slash_server_key(&self) -> opencode_kit::servers::ServerKey {
+    fn slash_server_key(&self) -> coda_kit::servers::ServerKey {
         crate::servers::runtime::active(self).clone()
     }
 
@@ -108,39 +108,39 @@ impl SlashHost for App {
 
 impl App {
     pub fn slash_query(&self) -> Option<String> {
-        opencode_feature_composer_input::slash::slash_query(self)
+        coda_feature_composer_input::slash::slash_query(self)
     }
 
     pub fn slash_list(&self) -> Vec<Item> {
-        opencode_feature_composer_input::slash::slash_list(self)
+        coda_feature_composer_input::slash::slash_list(self)
     }
 
     pub fn slash_items(&self) -> Vec<Item> {
-        opencode_feature_composer_input::slash::slash_items(self)
+        coda_feature_composer_input::slash::slash_items(self)
     }
 
     pub fn slash_active(&self) -> Option<String> {
-        opencode_feature_composer_input::slash::slash_active(self)
+        coda_feature_composer_input::slash::slash_active(self)
     }
 
     pub fn pick_command(&mut self, id: &str, menu: bool, tx: &mut Tx) {
-        opencode_feature_composer_input::slash::pick_command(self, id, menu, tx);
+        coda_feature_composer_input::slash::pick_command(self, id, menu, tx);
     }
 
     pub fn run_slash(&mut self, text: &str, tx: &mut Tx) -> bool {
-        opencode_feature_composer_input::slash::run_slash(self, text, tx)
+        coda_feature_composer_input::slash::run_slash(self, text, tx)
     }
 
     pub fn poll_commands(&mut self, tx: &mut Tx) -> bool {
-        opencode_feature_composer_input::slash::poll_commands(self, tx)
+        coda_feature_composer_input::slash::poll_commands(self, tx)
     }
 
     pub fn slash_command(&self, text: &str) -> Option<(String, String)> {
-        opencode_feature_composer_input::slash::slash_command(self, text)
+        coda_feature_composer_input::slash::slash_command(self, text)
     }
 }
 
 /// The `/` popover over the composer.
 pub fn commands_view(s: &App, p: &Pal, cx: &Cx<App>) -> Option<El> {
-    opencode_feature_composer_input::slash::commands_view::<App>(s, p, cx)
+    coda_feature_composer_input::slash::commands_view::<App>(s, p, cx)
 }

@@ -12,7 +12,7 @@
 
 use std::cell::Cell;
 
-use opencode_i18n::t;
+use coda_i18n::t;
 use rune::{Align, Cursor, Drag, El, KeyEvent, Phase, PointerPress, PopupAnchor, Tx, col, el, row};
 use rune_kit::headless::split_drag::{
     self, DragDirection, SplitDragConfig, SplitDragEffect, SplitDragEffects, SplitDragEvent,
@@ -204,7 +204,7 @@ impl PanelSidebar {
     }
 
     fn drag_config(at: Side) -> SplitDragConfig {
-        let rtl = opencode_i18n::direction() == opencode_i18n::Direction::Rtl;
+        let rtl = coda_i18n::direction() == coda_i18n::Direction::Rtl;
         SplitDragConfig::points()
             .direction(DragDirection::from_reversed((at == Side::End) ^ rtl))
             .bucket_step(Some(DRAG_STEP_PX))
@@ -288,7 +288,7 @@ fn open_side_menu(s: &mut App, at: PointerPress, tx: &mut Tx) {
 }
 
 fn open_side_menu_at(s: &mut App, anchor: PopupAnchor, tx: &mut Tx) {
-    let rtl = opencode_i18n::direction() == opencode_i18n::Direction::Rtl;
+    let rtl = coda_i18n::direction() == coda_i18n::Direction::Rtl;
     let right = (s.workspace_panes.panel_sidebar.side == Side::End) != rtl;
     let edges = Menu::new(t!("ui.sessionReviewV2.sidebarPosition"))
         .item(Item::new("left", t!("ui.sessionReviewV2.sidebarPosition.left")).radio(!right))

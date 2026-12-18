@@ -9,7 +9,7 @@ mod soak;
 mod sweep;
 mod trim;
 
-use opencode_kit::servers::ServerKey;
+use coda_kit::servers::ServerKey;
 use rune::Tracked;
 
 use self::keep::{
@@ -63,7 +63,7 @@ pub(crate) struct SweepSlot {
     heavy_surfaces: std::cell::Cell<u8>,
 }
 
-pub(crate) static SWEEP: opencode_kernel::Slot<SweepSlot> = opencode_kernel::Slot::new();
+pub(crate) static SWEEP: coda_kernel::Slot<SweepSlot> = coda_kernel::Slot::new();
 
 fn record_input_activity(s: &mut App, event: InputEvent) -> InputActivity {
     if let Some(sl) = s.kernel.slots.try_untracked(&SWEEP) {
@@ -251,9 +251,9 @@ pub(crate) fn rest_all(s: &mut App, tx: &mut rune::Tx) -> bool {
     #[cfg(not(target_arch = "wasm32"))]
     let mode = SweepMode::FullRest;
     sweep_all(s, mode, tx.clock(), false);
-    opencode_storage::trim_cold();
+    coda_storage::trim_cold();
     #[cfg(target_arch = "wasm32")]
-    opencode_platform::web_fetch::clear();
+    coda_platform::web_fetch::clear();
     #[cfg(all(not(target_arch = "wasm32"), not(any(target_os = "windows", target_os = "macos"))))]
     {
         crate::purge_free_pages();
@@ -299,12 +299,12 @@ pub(crate) fn on_tab_switched(s: &mut App, incoming_session: Option<&str>) {
     session_view::trim_diff_caches();
 }
 
-pub(crate) fn drop_transcripts_off_ui(transcripts: Vec<opencode_kit::model::Transcript>) {
+pub(crate) fn drop_transcripts_off_ui(transcripts: Vec<coda_kit::model::Transcript>) {
     offload_transcripts(transcripts);
 }
 
 #[cfg(target_arch = "wasm32")]
-pub(crate) fn drop_transcripts_now(transcripts: Vec<opencode_kit::model::Transcript>) {
+pub(crate) fn drop_transcripts_now(transcripts: Vec<coda_kit::model::Transcript>) {
     drop_transcripts_sync(transcripts);
 }
 
@@ -345,13 +345,13 @@ fn sweep_code_view_after_close(s: &App, files_vis: bool, review_vis: bool) {
         .try_untracked(&crate::review::REVIEW)
         .is_some_and(crate::review::ReviewPane::has_heavy_diffs);
     if single_window && !files_has_docs && !review_has_heavy && !files_vis && !review_vis {
-        opencode_code_view::sweep_syntax_pool(true);
+        coda_code_view::sweep_syntax_pool(true);
     } else {
         // Closed file/diff docs already cancelled and removed their exact syntax sessions; only
         // compact scratch off the UI thread so mounted docs across tabs/windows are never evicted.
-        opencode_code_view::compact_syntax_pool();
+        coda_code_view::compact_syntax_pool();
     }
-    opencode_code_view::prepared::rest_band_keys();
+    coda_code_view::prepared::rest_band_keys();
 }
 
 fn reclaim_heap_on_close() {
@@ -624,7 +624,7 @@ fn sweep_all(s: &mut App, mode: SweepMode, now: f64, input_waiting: bool) {
             let _ = s.timeline_fx.expanded.prune_maintenance(&|id| acc.kept_ids.contains(id));
         }
         soak::prune_maintenance_maps(s, &initial_active, single_window, &acc.keep_servers, &acc.kept_ids, &mut acc.live_flag_dirs);
-        if !ran_user_retain { opencode_kit::model::prune_interners(); }
-        opencode_kit::model::release_tls_zstd_contexts();
+        if !ran_user_retain { coda_kit::model::prune_interners(); }
+        coda_kit::model::release_tls_zstd_contexts();
     }
 }

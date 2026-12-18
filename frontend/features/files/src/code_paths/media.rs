@@ -7,7 +7,7 @@
 //! refuses a network path before touching it (the click's own check follows local symlinks, so a
 //! clip behind one gets no tile). An agent that only announces where a file will go gets no tile.
 
-use opencode_kit::client::Server;
+use coda_kit::client::Server;
 
 use super::{ReplyMatch, execute_check_code_path};
 use crate::FilesHost;
@@ -33,7 +33,7 @@ impl MediaProbe {
             Self::Listed { directory, path } => server.is_some_and(|srv| execute_check_code_path(srv, directory, path)),
             Self::Within { root, path } => {
                 let within = |root: &str| {
-                    browser_policy::verify_within_root(&opencode_kit::path::absolute(root, path), root, true).is_some()
+                    browser_policy::verify_within_root(&coda_kit::path::absolute(root, path), root, true).is_some()
                 };
                 // A root nothing has pinned yet may be an alias (a workspace under macOS's `/tmp`):
                 // the file is then looked for in the folder the alias names.

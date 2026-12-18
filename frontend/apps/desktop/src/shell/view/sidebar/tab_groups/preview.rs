@@ -36,7 +36,7 @@ pub(crate) fn overlay(s: &App, cx: &mut Cx<App>) -> Vec<El> {
     let p = &pal(s.dark(cx));
     let shortcuts = crate::tabs::strip_motion::without_closing(s, tg::visible_uids_from(s, &groups));
     let show_hints = crate::tab_hints::shown(s);
-    let rtl = opencode_i18n::direction() == opencode_i18n::Direction::Rtl;
+    let rtl = coda_i18n::direction() == coda_i18n::Direction::Rtl;
 
     let ghost = match &active.source {
         drag::Source::Tab { tab_key, .. } => {

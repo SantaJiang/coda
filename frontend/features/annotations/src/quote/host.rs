@@ -1,6 +1,6 @@
 //! The host boundary quoting and comment cards reach the app through.
 
-use opencode_kit::client::Server;
+use coda_kit::client::Server;
 use rune::Tx;
 use rune_knobs::Knobs;
 
@@ -12,7 +12,7 @@ use super::{FollowUp, Quotes, SendResult};
 /// Every state transition, polling entrypoint, and action operates on `&dyn QuoteHost` /
 /// `&mut dyn QuoteHost`. Generic `H: QuoteHost + 'static` bounds appear only at `rune::El`
 /// view/callback boundaries, delegating 1-line to non-generic handlers.
-pub trait QuoteHost: opencode_kernel::AppEnv {
+pub trait QuoteHost: coda_kernel::AppEnv {
     /// Quote state (tracked read).
     fn quotes(&self) -> &Quotes;
     /// Quote state (tracked write — callers only invoke when mutating).

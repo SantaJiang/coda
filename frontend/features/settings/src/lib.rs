@@ -73,7 +73,7 @@ pub struct Settings {
     pub auto_accept: bool,
     /// Projects whose own Auto-accept permissions overrides that default, by project id.
     pub project_auto_accept: BTreeMap<String, bool>,
-    /// Desktop's colour theme id (`opencode_ui::themes`); `oc-2` is OpenCode's own.
+    /// Desktop's colour theme id (`coda_ui::themes`); `oc-2` is OpenCode's own.
     pub theme: String,
     pub reduce_motion: ReduceMotion,
     /// Appearance › Text rendering: how Rune rasterises text ([`TextRenderer`]).
@@ -147,7 +147,7 @@ pub struct Settings {
     /// pass straight to the terminal and pressing the leader key first dispatches OpenCode
     /// shortcuts; pressing it twice sends the leader keystroke to the terminal.
     pub terminal_leader_key: Option<String>,
-    /// The display language Settings picked (Desktop's `language` store), an `opencode_i18n`
+    /// The display language Settings picked (Desktop's `language` store), an `coda_i18n`
     /// locale id; `None` follows the system's languages.
     pub language: Option<String>,
     /// Where a new session starts (`workspaces.startIn`).
@@ -192,7 +192,7 @@ pub struct Settings {
     /// Preferences › Timeline: what of a turn's work shows (`general.timelineDetail`), the
     /// column (`timelineWidth`), where background work shows (`backgroundActivity`) and
     /// whether a finished turn lists its changed files (`showTurnDiffs`).
-    pub timeline_detail: opencode_runtime::detail::Detail,
+    pub timeline_detail: coda_runtime::detail::Detail,
     pub timeline_width: TimelineWidth,
     pub background_activity: BackgroundActivity,
     pub turn_diffs: bool,
@@ -217,7 +217,7 @@ impl Default for Settings {
             notify: NotifyKinds::default(),
             auto_accept: false,
             project_auto_accept: BTreeMap::new(),
-            theme: opencode_ui::themes::DEFAULT.into(),
+            theme: coda_ui::themes::DEFAULT.into(),
             reduce_motion: ReduceMotion::default(),
             text_renderer: TextRenderer::default(),
             renderer: Renderer::default(),
@@ -269,7 +269,7 @@ impl Default for Settings {
             sounds: Sounds::default(),
             keybinds: BTreeMap::new(),
             keep_screen_active: false,
-            timeline_detail: opencode_runtime::detail::Detail::default(),
+            timeline_detail: coda_runtime::detail::Detail::default(),
             timeline_width: TimelineWidth::default(),
             background_activity: BackgroundActivity::default(),
             turn_diffs: false,
@@ -419,7 +419,7 @@ impl Settings {
             terminal_option_meta: v["terminal"]["optionAsMeta"].as_bool().unwrap_or(false),
             terminal_marks: strings(&v["terminal"]["marks"]),
             terminal_leader_key: parse_leader_key(v["terminal"]["leaderKey"].as_str()),
-            language: v["language"].as_str().filter(|l| opencode_i18n::locales().iter().any(|locale| locale.id() == *l)).map(str::to_owned),
+            language: v["language"].as_str().filter(|l| coda_i18n::locales().iter().any(|locale| locale.id() == *l)).map(str::to_owned),
             start_in: StartIn::parse(v["workspaces"]["startIn"].as_str()),
             worktree: match v["workspaces"]["worktree"].as_str() {
                 Some(name) => Worktree::parse(Some(name)),
@@ -453,7 +453,7 @@ impl Settings {
             sounds: if v["sounds"].is_object() { Sounds::from_json(&v["sounds"]) } else { Sounds::default() },
             keybinds: v["keybinds"].as_object().map(|m| m.iter().filter_map(|(k, v)| Some((k.clone(), v.as_str()?.to_owned()))).collect()).unwrap_or_default(),
             keep_screen_active: v["keepScreenActive"].as_bool().unwrap_or(false),
-            timeline_detail: opencode_runtime::detail::Detail::from_json(&v["timelineDetail"]),
+            timeline_detail: coda_runtime::detail::Detail::from_json(&v["timelineDetail"]),
             timeline_width: TimelineWidth::parse(v["timelineWidth"].as_str()),
             background_activity: BackgroundActivity::parse(v["backgroundActivity"].as_str()),
             turn_diffs: v["showTurnDiffs"].as_bool().unwrap_or(false),
@@ -610,8 +610,8 @@ fn parse_leader_key(raw: Option<&str>) -> Option<String> {
 /// plugins register their themes after the settings load.
 fn theme_id(id: &str) -> String {
     if id.contains(':') { return id.to_owned(); }
-    let all = opencode_ui::themes::all();
-    all.get(opencode_ui::themes::index(id)).map_or_else(|| opencode_ui::themes::DEFAULT.to_owned(), |t| t.id.clone())
+    let all = coda_ui::themes::all();
+    all.get(coda_ui::themes::index(id)).map_or_else(|| coda_ui::themes::DEFAULT.to_owned(), |t| t.id.clone())
 }
 
 /// The preferences, from memory (the boot packet before the first frame): Desktop's
@@ -637,7 +637,7 @@ pub fn open_settings_tx(host: &mut dyn SettingsHost, page: pages::Page, tx: &mut
 /// from another server's sidebar heading) never snap back to Settings' previous server key.
 pub fn open_settings_on_server_tx(
     host: &mut dyn SettingsHost,
-    server: opencode_kit::servers::ServerKey,
+    server: coda_kit::servers::ServerKey,
     page: pages::Page,
     tx: &mut Tx,
 ) {
@@ -648,7 +648,7 @@ pub fn open_settings_on_server_tx(
 fn open_settings_inner(
     host: &mut dyn SettingsHost,
     page: pages::Page,
-    server: Option<opencode_kit::servers::ServerKey>,
+    server: Option<coda_kit::servers::ServerKey>,
     return_focus: Option<String>,
 ) {
     host.before_settings_open();

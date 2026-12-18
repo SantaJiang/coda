@@ -16,7 +16,7 @@
 
 use std::collections::{HashMap, HashSet};
 
-use opencode_kit::model::{
+use coda_kit::model::{
     Assistant, AssistantCold, Attachment, ColdChunk, Compaction, Message, Part, TextPhase,
     ToolPart, ToolStatus, Transcript,
 };

@@ -1,6 +1,6 @@
-//! Desktop host adapter for `opencode_ui::keymap` (`crates/opencode-ui`).
+//! Desktop host adapter for `coda_ui::keymap` (`crates/coda-ui`).
 
-pub use opencode_ui::keymap::*;
+pub use coda_ui::keymap::*;
 
 impl KeymapHost for crate::App {
     fn default_command_chord(&self, id: &str) -> Option<Chord> {

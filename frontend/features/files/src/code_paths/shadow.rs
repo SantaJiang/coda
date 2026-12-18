@@ -52,7 +52,7 @@ fn normalize_outside_candidate(
         return None;
     }
     let path_part = path_line_suffix(trimmed).0;
-    if let Some(mp) = opencode_kit::machine_path::parse(path_part) {
+    if let Some(mp) = coda_kit::machine_path::parse(path_part) {
         let norm = mp.path.replace('\\', "/");
         let norm = norm.trim_end_matches('/');
         return norm.contains('/').then(|| norm.to_owned());
@@ -62,7 +62,7 @@ fn normalize_outside_candidate(
     }
     let inferred;
     let effective_home = if home.is_empty() && (path_part.starts_with("~/") || path_part.starts_with("~\\")) {
-        inferred = opencode_kit::path::infer_home(dir);
+        inferred = coda_kit::path::infer_home(dir);
         inferred.as_str()
     } else {
         home
@@ -77,7 +77,7 @@ fn normalize_outside_candidate(
         return None;
     }
     let norm = path.trim_end_matches('/');
-    (!opencode_kit::path::basename(norm).is_empty()).then(|| norm.to_owned())
+    (!coda_kit::path::basename(norm).is_empty()).then(|| norm.to_owned())
 }
 
 /// Collects normalized outside-workspace paths referenced anywhere in `body` (inline code,
@@ -147,9 +147,9 @@ pub(super) fn shadowed_by_outside(query: &str, outside: &[String], dir: &str) ->
     if query.is_empty() || outside.is_empty() {
         return false;
     }
-    let dir_win = opencode_kit::path::windows(dir);
+    let dir_win = coda_kit::path::windows(dir);
     outside.iter().any(|ext| {
-        let fold = dir_win || opencode_kit::path::windows(ext);
+        let fold = dir_win || coda_kit::path::windows(ext);
         let Some(prefix_len) = ext.len().checked_sub(query.len()) else {
             return false;
         };

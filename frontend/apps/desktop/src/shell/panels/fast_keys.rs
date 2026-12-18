@@ -5,7 +5,7 @@ use std::cell::Cell;
 use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
 
-use opencode_kernel::Slot;
+use coda_kernel::Slot;
 use rune::Tracked;
 
 use super::structural_version;
@@ -125,7 +125,7 @@ pub(super) fn fast_key_covers_dep(dep: &crate::plugin_host::cx::Dep, browser_cac
 /// checks depend on provider registration/lifecycle, stored tabs, and their owner, not
 /// script execution or the generation of the last resolved (possibly different) region.
 pub(super) fn static_strip_key(app: &App) -> u64 {
-    use opencode_feature_panels::PanelsHost;
+    use coda_feature_panels::PanelsHost;
     let active = app.active_session_id();
     let mut hash = DefaultHasher::new();
     (
@@ -185,7 +185,7 @@ pub(super) fn capture_panels_poll_fast_key(app: &App) -> PanelsPollFastKey {
         console_ver: crate::plugin_host::console::version(),
         updater_rev: crate::updater::revision_untracked(app),
         half_fp,
-        locale: opencode_i18n::I18N.locale_untracked(),
+        locale: coda_i18n::I18N.locale_untracked(),
         browser_dep: crate::plugin_host::native::browser::dep_fast_stamp(app),
         flags,
     }
@@ -531,14 +531,14 @@ pub(super) fn capture_watched_fast_key(app: &App, signal_mask: u32) -> WatchedFa
         },
         theme_active: if watch_theme { crate::themes::active() } else { 0 },
         theme_gen: if watch_theme { crate::themes::generation() } else { 0 },
-        locale: if signal_mask & WATCH_LOCALE != 0 { opencode_i18n::I18N.locale_untracked() } else { 0 },
+        locale: if signal_mask & WATCH_LOCALE != 0 { coda_i18n::I18N.locale_untracked() } else { 0 },
         updater_rev: if signal_mask & WATCH_UPDATER != 0 { crate::updater::revision_untracked(app) } else { 0 },
         store_gen: if signal_mask & WATCH_STORES != 0 {
             crate::plugin_host::services::store::generation()
         } else {
             0
         },
-        sandboxes_ver: if watch_sessions { opencode_kit::model::project_sandboxes_version() } else { 0 },
+        sandboxes_ver: if watch_sessions { coda_kit::model::project_sandboxes_version() } else { 0 },
         timeline_anchor: if signal_mask & WATCH_TIMELINE_ACTIVE != 0 {
             crate::plugin_host::services::timeline::active_anchor_stamp(app)
         } else {
@@ -602,7 +602,7 @@ pub(super) fn plugin_watched_stamp(app: &App) -> (u64, u32) {
             tracked_stamp(&app.settings),
             slot_stamp(app, &crate::permission::PERMISSION_SENT),
             slot_stamp(app, &crate::new_worktree::NEW_WORKTREE),
-            opencode_kit::model::project_sandboxes_version(),
+            coda_kit::model::project_sandboxes_version(),
         )
             .hash(&mut h);
     }
@@ -655,7 +655,7 @@ pub(super) fn plugin_watched_stamp(app: &App) -> (u64, u32) {
         (crate::themes::active(), crate::themes::generation(), plugins.dark.get()).hash(&mut h);
     }
     if mask & WATCH_LOCALE != 0 {
-        opencode_i18n::I18N.locale_untracked().hash(&mut h);
+        coda_i18n::I18N.locale_untracked().hash(&mut h);
     }
     if mask & WATCH_REDUCED_MOTION != 0 {
         tracked_stamp(&app.appearance_state.reduced_motion).hash(&mut h);

@@ -166,7 +166,7 @@ pub const TIMELINE: &[Knob] = &[
 
 pub const TIMELINE_GROUP: Group = Group::new("Timeline", "timeline", TIMELINE);
 
-/// Markdown table card surface in assistant replies (`opencode_ui::style::markdown_style`).
+/// Markdown table card surface in assistant replies (`coda_ui::style::markdown_style`).
 /// Defaults to `Console Tray v2` (`1`), matching current `dev` (`#2695`).
 pub const TABLE_SURFACE: Knob = Knob::choice(
     "Surface",
@@ -226,10 +226,10 @@ pub const TABLES: Group = Group::new(
 )
 .under("Timeline");
 
-/// Pushes the 5 `Tables` knobs into [`opencode_ui::readability`] for this frame's Markdown builds
+/// Pushes the 5 `Tables` knobs into [`coda_ui::readability`] for this frame's Markdown builds
 /// and row memo stamps.
 pub fn sync_tables(k: &Knobs) {
-    use opencode_ui::readability::{
+    use coda_ui::readability::{
         TableColumns, TableFade, TableLook, TableWidth, sync_table_knobs,
     };
     let look = match k.get(&TABLE_SURFACE).round() as usize {
@@ -254,7 +254,7 @@ pub fn sync_tables(k: &Knobs) {
         _ => TableFade::Pt56,
     };
     sync_table_knobs(look, width, hug, fade, columns);
-    opencode_ui::readability::set_user_markdown(k.get(&USER_MARKDOWN) > 0.5);
+    coda_ui::readability::set_user_markdown(k.get(&USER_MARKDOWN) > 0.5);
 }
 
 /// Composer chrome (`rune-chrome-live`): the model button's provider glyph and how it names the

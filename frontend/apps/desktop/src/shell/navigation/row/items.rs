@@ -1,9 +1,9 @@
 //! The items a detailed session row lays out on its lines: title, age, project, branch, worktree,
 //! server and running subagents, and the status mark beside them.
 
-use opencode_feature_settings::row_layout::{FormItem, ItemForm, RowItem, RowLayout};
-use opencode_i18n::{plural, t};
-use opencode_ui::palette::Pal;
+use coda_feature_settings::row_layout::{FormItem, ItemForm, RowItem, RowLayout};
+use coda_i18n::{plural, t};
+use coda_ui::palette::Pal;
 use rune::{El, TextStyle, el, icon, row, text};
 use rune_theme_opencode::icons as ic;
 
@@ -26,7 +26,7 @@ pub(super) fn status_mark(p: &Pal, st: Status) -> Option<El> {
     }
 }
 
-pub(super) fn session_project<'a>(s: &'a App, sr: &SessionRow) -> Option<std::borrow::Cow<'a, opencode_kit::model::Project>> {
+pub(super) fn session_project<'a>(s: &'a App, sr: &SessionRow) -> Option<std::borrow::Cow<'a, coda_kit::model::Project>> {
     if sr.session.server != *crate::servers::runtime::active(s) {
         return s
             .checkout
@@ -67,7 +67,7 @@ pub(super) struct LayoutCtx<'a> {
 /// Resolves a session's server display label from the collected `NavServer` list, falling back to
 /// `servers::registry::label_of` (which yields display name or stripped address;
 /// `packages/app/src/shell/navigation/row.tsx:463`).
-pub(super) fn server_name(s: &App, servers: &[NavServer], key: &opencode_kit::servers::ServerKey) -> String {
+pub(super) fn server_name(s: &App, servers: &[NavServer], key: &coda_kit::servers::ServerKey) -> String {
     servers
         .iter()
         .find(|srv| srv.key == *key && !srv.name.is_empty())
@@ -179,7 +179,7 @@ impl LayoutCtx<'_> {
             }
             RowItem::Worktree => {
                 if let Some(wt) = info.worktree.as_deref() {
-                    let short = opencode_kit::path::basename(wt);
+                    let short = coda_kit::path::basename(wt);
                     let show_name = self.layout.form(FormItem::Worktree) == ItemForm::Name;
                     // In the branch run a long worktree name truncates rather than squeezing project and branch (`opencode#69404`).
                     let help = (!show_name || short != wt).then(|| wt.to_owned());

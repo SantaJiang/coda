@@ -207,11 +207,11 @@ assemble_app() {
   cef_dir="$(prepare_cef)"
   local target_dir="${CARGO_TARGET_DIR:-$(cd "$ENGINE_DIR/../.." && pwd)/target/browser-engine}"
 
-  echo "Building opencode-browser-engine $ENGINE_VERSION (--release, $RUST_TARGET)..."
+  echo "Building coda-browser-engine $ENGINE_VERSION (--release, $RUST_TARGET)..."
   cargo build -j 4 --locked --release --target "$RUST_TARGET" --manifest-path "$MANIFEST" --target-dir "$target_dir" --bins
 
-  local main_bin="$target_dir/$RUST_TARGET/release/opencode-browser-engine"
-  local helper_bin="$target_dir/$RUST_TARGET/release/opencode-browser-engine-helper"
+  local main_bin="$target_dir/$RUST_TARGET/release/coda-browser-engine"
+  local helper_bin="$target_dir/$RUST_TARGET/release/coda-browser-engine-helper"
   local host_arch
   host_arch="$(uname -m)"
   if { [ "$ARCH" = "arm64" ] && [ "$host_arch" = "arm64" ]; } ||
@@ -224,16 +224,16 @@ assemble_app() {
   fi
 
   mkdir -p "$app/Contents/MacOS" "$app/Contents/Frameworks" "$app/Contents/Resources"
-  cp "$main_bin" "$app/Contents/MacOS/opencode-browser-engine"
+  cp "$main_bin" "$app/Contents/MacOS/coda-browser-engine"
 
   cat > "$app/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-  <key>CFBundleName</key><string>opencode-browser-engine</string>
+  <key>CFBundleName</key><string>coda-browser-engine</string>
   <key>CFBundleDisplayName</key><string>OpenCode Browser Engine</string>
   <key>CFBundleIdentifier</key><string>co.anomaly.opencode.browser-engine</string>
-  <key>CFBundleExecutable</key><string>opencode-browser-engine</string>
+  <key>CFBundleExecutable</key><string>coda-browser-engine</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleVersion</key><string>$ENGINE_VERSION</string>
   <key>CFBundleShortVersionString</key><string>$ENGINE_VERSION</string>
@@ -254,7 +254,7 @@ PLIST
   fi
 
   for suffix in "Helper" "Helper (GPU)" "Helper (Renderer)" "Helper (Plugin)" "Helper (Alerts)"; do
-    local hname="opencode-browser-engine $suffix"
+    local hname="coda-browser-engine $suffix"
     local happ="$app/Contents/Frameworks/$hname.app"
     mkdir -p "$happ/Contents/MacOS"
     cp "$helper_bin" "$happ/Contents/MacOS/$hname"
@@ -389,7 +389,7 @@ sign_and_notarize() {
   fi
 
   for suffix in "Helper" "Helper (GPU)" "Helper (Renderer)" "Helper (Plugin)" "Helper (Alerts)"; do
-    sign_macho --entitlements "$ENTITLEMENTS" "$app/Contents/Frameworks/opencode-browser-engine $suffix.app"
+    sign_macho --entitlements "$ENTITLEMENTS" "$app/Contents/Frameworks/coda-browser-engine $suffix.app"
   done
 
   sign_macho --entitlements "$ENTITLEMENTS" "$app"

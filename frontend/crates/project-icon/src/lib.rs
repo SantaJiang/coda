@@ -86,8 +86,8 @@ impl<'a> Project<'a> {
     }
 }
 
-impl<'a> From<&'a opencode_kit::model::Project> for Project<'a> {
-    fn from(p: &'a opencode_kit::model::Project) -> Project<'a> {
+impl<'a> From<&'a coda_kit::model::Project> for Project<'a> {
+    fn from(p: &'a coda_kit::model::Project) -> Project<'a> {
         Project { id: &p.id, name: &p.name, directory: &p.directory, image: p.icon.source(&p.id), color: &p.icon.color }
     }
 }
@@ -635,7 +635,7 @@ fn swap(pal: &Palette, tile: El, content: Vec<El>, held: Option<&str>, label_bg:
 fn initial_letter(first: Option<char>) -> String { first.map_or_else(|| "?".to_owned(), |c| c.to_uppercase().to_string()) }
 
 fn desktop_first_char(project: &Project, seed: &str) -> Option<char> {
-    let source = if project.name.is_empty() { opencode_kit::path::basename(project.directory) } else { project.name };
+    let source = if project.name.is_empty() { coda_kit::path::basename(project.directory) } else { project.name };
     source.chars().next().or_else(|| seed.chars().next())
 }
 

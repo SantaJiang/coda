@@ -9,8 +9,8 @@ use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::Duration;
 
-use opencode_kit::model::{Project, SessionInfo};
-use opencode_kit::servers::ServerKey;
+use coda_kit::model::{Project, SessionInfo};
+use coda_kit::servers::ServerKey;
 use rune::Tx;
 
 use crate::layout_state::TabLayout;
@@ -523,16 +523,16 @@ pub fn poll_branches(s: &mut App, now: f64, tx: &mut Tx) -> bool {
 pub fn age(status: InboxStatus, since: Option<i64>, now_ms: i64) -> Option<String> {
     let seconds = ((now_ms - since?) / 1000).max(0);
     Some(match seconds {
-        s if s < 60 && status == InboxStatus::Working => opencode_i18n::plural!("sidebar.inbox.elapsed.seconds", s),
-        s if s < 60 => opencode_i18n::t!("sidebar.inbox.time.now").into(),
-        s if s < 3600 => opencode_i18n::plural!("sidebar.inbox.elapsed.minutes", s / 60),
-        s if s < 86_400 => opencode_i18n::plural!("sidebar.inbox.elapsed.hours", s / 3600),
-        s => opencode_i18n::plural!("sidebar.inbox.elapsed.days", s / 86_400),
+        s if s < 60 && status == InboxStatus::Working => coda_i18n::plural!("sidebar.inbox.elapsed.seconds", s),
+        s if s < 60 => coda_i18n::t!("sidebar.inbox.time.now").into(),
+        s if s < 3600 => coda_i18n::plural!("sidebar.inbox.elapsed.minutes", s / 60),
+        s if s < 86_400 => coda_i18n::plural!("sidebar.inbox.elapsed.hours", s / 3600),
+        s => coda_i18n::plural!("sidebar.inbox.elapsed.days", s / 86_400),
     })
 }
 
 pub(super) fn is_worktree(project: Option<&Project>, dir: &str) -> bool {
-    project.is_some_and(|p| !opencode_kit::path::same(opencode_kit::path::trim(&p.directory), opencode_kit::path::trim(dir)))
+    project.is_some_and(|p| !coda_kit::path::same(coda_kit::path::trim(&p.directory), coda_kit::path::trim(dir)))
 }
 
 /// The layout's test scene: Home with the fixture's sessions in the Inbox, one in each state. The
@@ -545,7 +545,7 @@ fn scene(s: &mut App) {
     let now = *s.now_ms;
     s.requests.insert(("ses_fx0003aaaaaaaaaaaaaaaaaa".into(), "que_fx0001".into()));
     for (id, busy) in [("ses_fx0006aaaaaaaaaaaaaaaaaa", 95_000), ("ses_fx0018aaaaaaaaaaaaaaaaaa", 12_000)] {
-        if let Some(info) = s.sessions.iter_mut().find(|i| i.id == id) { info.busy = opencode_kit::model::OptTimestamp::some(now - busy); }
+        if let Some(info) = s.sessions.iter_mut().find(|i| i.id == id) { info.busy = coda_kit::model::OptTimestamp::some(now - busy); }
     }
     if let Some(info) = s.sessions.iter_mut().find(|i| i.id == "ses_fx0007aaaaaaaaaaaaaaaaaa") { info.set_outcome(Some("failed")); }
 }

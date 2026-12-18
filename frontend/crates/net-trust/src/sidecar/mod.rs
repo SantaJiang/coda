@@ -1,5 +1,5 @@
 //! Shared release-source, trust-policy, URL resolution, staging/trash cleanup, and stall-watched
-//! HTTP download helpers for on-demand sidecar engines (`browser-pane` and `opencode-feature-office`).
+//! HTTP download helpers for on-demand sidecar engines (`browser-pane` and `coda-feature-office`).
 
 use std::ffi::OsString;
 use std::io::{ErrorKind, Read};

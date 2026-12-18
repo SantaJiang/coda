@@ -1,7 +1,7 @@
 //! OpenCode Go usage meter in the model picker's OpenCode header (`packages/app/src/usage/go-meter.tsx`,
-//! `opencode#66849`), backed by the shared [`opencode_ui::go_meter`] primitives.
+//! `opencode#66849`), backed by the shared [`coda_ui::go_meter`] primitives.
 
-pub use opencode_ui::go_meter::{
+pub use coda_ui::go_meter::{
     GoMeterStatus, GoRow, GoUsage, GoWindow, GoWindowKind, format_clock, format_duration, go_meter, go_rows,
 };
 use rune::{El, Tx};
@@ -18,7 +18,7 @@ pub(super) fn trigger<S: PickerHost>(
     open: bool,
     first_row_key: Option<String>,
 ) -> El {
-    let mut btn = opencode_ui::go_meter::trigger::<S>(p, "go-meter-trigger", go, now_ms, open, |s: &mut S, tx: &mut Tx| {
+    let mut btn = coda_ui::go_meter::trigger::<S>(p, "go-meter-trigger", go, now_ms, open, |s: &mut S, tx: &mut Tx| {
         tx.instant();
         dispatch_header_menu(s, HeaderMenuEvent::ToggleGo, tx);
     });
@@ -35,7 +35,7 @@ pub(super) fn trigger<S: PickerHost>(
 
 /// The Go usage popover menu (`go-meter.tsx:54-81`, `go-meter.css:51-60`).
 pub(super) fn popover<S: PickerHost>(p: &Pal, go: &GoUsage, now_ms: i64, view_all_active: bool) -> El {
-    opencode_ui::go_meter::popover::<S>(
+    coda_ui::go_meter::popover::<S>(
         p,
         "go-meter-popover",
         go,

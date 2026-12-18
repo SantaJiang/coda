@@ -20,7 +20,7 @@ use super::pairing;
 use crate::App;
 use crate::jobs::Apply;
 use crate::palette::{Pal, kit};
-use opencode_i18n::t;
+use coda_i18n::t;
 
 /// The dialog's open session: `state` and any redeemed pairing token live only while open, so
 /// closing drops both and any late link-redeem completion is ignored.
@@ -148,7 +148,7 @@ impl Drop for Dialog {
 
 pub const OVERLAY_ID: &str = "dialog.servers";
 
-pub(crate) static DIALOG: opencode_kernel::Slot<Dialog> = opencode_kernel::Slot::new();
+pub(crate) static DIALOG: coda_kernel::Slot<Dialog> = coda_kernel::Slot::new();
 
 /// Whether the Add/Edit server dialog is currently open.
 pub fn is_open(s: &App) -> bool {
@@ -179,7 +179,7 @@ pub fn open(s: &mut App, edit: Option<&str>, tx: &mut Tx) {
     }
     focus_primary(d, state.method);
     d.session.step(SessionEvent::Open(state));
-    opencode_kernel::AppOverlays::on_overlay_opened(s, OVERLAY_ID, None);
+    coda_kernel::AppOverlays::on_overlay_opened(s, OVERLAY_ID, None);
 }
 
 fn original(server: &super::Server) -> Original {
@@ -384,14 +384,14 @@ fn run(s: &mut App, effect: Effect, tx: &mut Tx) {
         }
         Effect::Close { .. } => {
             s.kernel.slots.get_mut(&DIALOG).close_session();
-            opencode_kernel::AppOverlays::on_overlay_closed(s, OVERLAY_ID);
+            coda_kernel::AppOverlays::on_overlay_closed(s, OVERLAY_ID);
         }
     }
 }
 
 /// Settings' own server becomes the one saved at `url`.
 fn follow(s: &mut App, url: &str) {
-    if let Some(key) = pairing::normalize(url).and_then(|u| opencode_servers::ServerConn::http_server(&u)).map(|c| c.key()) {
+    if let Some(key) = pairing::normalize(url).and_then(|u| coda_servers::ServerConn::http_server(&u)).map(|c| c.key()) {
         s.kernel.slots.get_mut(&crate::settings::SETTINGS_PAGES).server.key = key;
     }
 }
@@ -412,7 +412,7 @@ fn pair(attempt: u64, value: &str, preferred: Option<String>, last: Option<(Stri
         None => match pairing::redeem(&link) {
             pairing::Redeemed::Paired(p) => p,
             pairing::Redeemed::Expired => return failed(Error::Redeem(t!("server.connect.link.expired").to_owned())),
-            pairing::Redeemed::Unreachable => return failed(Error::Redeem(opencode_i18n::t!("server.connect.link.unreachable", url = link.urls.join(", ")))),
+            pairing::Redeemed::Unreachable => return failed(Error::Redeem(coda_i18n::t!("server.connect.link.unreachable", url = link.urls.join(", ")))),
         },
     };
     if let Some(url) = preferred.filter(|u| *u != paired.url)
@@ -446,7 +446,7 @@ fn check_paired(url: &str, password: &SecretString) -> super::Health {
 pub(crate) fn close(s: &mut App, tx: &mut Tx) {
     dispatch(s, Event::Disposed, tx);
     s.kernel.slots.get_mut(&DIALOG).close_session();
-    opencode_kernel::AppOverlays::on_overlay_closed(s, OVERLAY_ID);
+    coda_kernel::AppOverlays::on_overlay_closed(s, OVERLAY_ID);
 }
 
 fn error_words(e: &Error) -> String {

@@ -1,9 +1,9 @@
-//! Desktop host adapter for `opencode-feature-narrow` (`features/narrow`).
+//! Desktop host adapter for `coda-feature-narrow` (`features/narrow`).
 
-pub use opencode_feature_narrow::*;
+pub use coda_feature_narrow::*;
 
-use opencode_kernel::{Feature, KernelBuilder};
-use opencode_plugin_spec::PanelMobileKind;
+use coda_kernel::{Feature, KernelBuilder};
+use coda_plugin_spec::PanelMobileKind;
 use rune::{El, PointerPress, Tx};
 use session_view::palette::Pal;
 
@@ -124,12 +124,12 @@ impl NarrowHost for App {
                 self.kernel.slots.cell_id(&crate::new_worktree::NEW_WORKTREE),
                 self.kernel.slots.version(&crate::new_worktree::NEW_WORKTREE),
             ),
-            opencode_kit::model::project_sandboxes_version(),
+            coda_kit::model::project_sandboxes_version(),
             popup_open,
             crate::view::chrome(),
-            opencode_ui::scroller::device_scale().to_bits(),
-            opencode_ui::style::touch_controls(),
-            opencode_i18n::locale().id(),
+            coda_ui::scroller::device_scale().to_bits(),
+            coda_ui::style::touch_controls(),
+            coda_i18n::locale().id(),
         )
             .hash(&mut h);
         if let Some(info) = self.session_untracked(session_id) {
@@ -222,7 +222,7 @@ impl NarrowHost for App {
             project_id: &reg.project_id,
             pane: crate::panels::SessionPane::Side,
             pane_size: size,
-            env_scale: opencode_ui::scroller::device_scale(),
+            env_scale: coda_ui::scroller::device_scale(),
             tab,
             visible: true,
             focused: self.kernel.slots.get(&crate::panels::SIDE).focus.is_focused(),
@@ -351,7 +351,7 @@ impl Feature<App> for NarrowFeature {
 
     fn register(&self, builder: &mut KernelBuilder<App>) {
         builder.register_overlay(
-            opencode_kernel::OverlayRegistration::<App>::new("narrow.sheet")
+            coda_kernel::OverlayRegistration::<App>::new("narrow.sheet")
                 .with_render(crate::overlays::layer::SURFACE_POPOVER, |s, cx| {
                     let p = &crate::palette::pal(s.dark(cx));
                     sheet::layer(s, p, cx)

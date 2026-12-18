@@ -1,9 +1,9 @@
-//! Desktop host adapter for `opencode-feature-mcp` (`features/mcp`).
+//! Desktop host adapter for `coda-feature-mcp` (`features/mcp`).
 
-pub use opencode_feature_mcp::*;
+pub use coda_feature_mcp::*;
 
-use opencode_kernel::{CommandEntry, Feature, KernelBuilder, OverlayRegistration, Slot};
-use opencode_kit::integration::McpServer;
+use coda_kernel::{CommandEntry, Feature, KernelBuilder, OverlayRegistration, Slot};
+use coda_kit::integration::McpServer;
 use rune::machine::Attempt;
 use rune::{KeyEvent, Tx};
 
@@ -117,11 +117,11 @@ impl Feature<App> for McpFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "mcp.toggle",
-                opencode_i18n::key!("command.mcp.toggle"),
+                coda_i18n::key!("command.mcp.toggle"),
                 crate::commands::order::MCP_TOGGLE,
                 |s, tx| s.toggle_mcp_dialog(tx),
             )
-            .describe(opencode_i18n::key!("command.mcp.toggle.description"))
+            .describe(coda_i18n::key!("command.mcp.toggle.description"))
             .slash("mcp")
             .bind_id(Bind::McpToggle.id()),
         );

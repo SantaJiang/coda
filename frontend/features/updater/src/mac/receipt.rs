@@ -310,7 +310,7 @@ pub(super) fn sync_installed_receipt(updates: &Path, running_exe: &Path, install
     } else if file_id(installed_exe) != Some((r.dev, r.ino)) {
         std::fs::remove_file(updates.join(INSTALLED_RECEIPT)).ok();
         if engine::read_installed_sha(&r.version).as_deref() == Some(r.sha256.as_str()) {
-            opencode_platform::storage::write_json(engine::NAMESPACE, "rune.installedRelease", &serde_json::Value::Null);
+            coda_platform::storage::write_json(engine::NAMESPACE, "rune.installedRelease", &serde_json::Value::Null);
         }
     }
 }

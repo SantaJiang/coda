@@ -1,7 +1,7 @@
 //! Full text (better-search.md tier 2): message text kept on this device, searched by the storage
-//! lane's tables (`opencode_storage::native::search`, STORAGE-4). They hold the copy of each
+//! lane's tables (`coda_storage::native::search`, STORAGE-4). They hold the copy of each
 //! recently shown session (its last 200 messages), every tab's draft and the queued prompts, and
-//! answer a query with up to 250 of the newest rows that match; `opencode_search::fulltext` ranks
+//! answer a query with up to 250 of the newest rows that match; `coda_search::fulltext` ranks
 //! them, two at most a session. The palette and Home's search each keep one, which asks for a
 //! query of two characters or more; the newest question wins (`SearchSurface`).
 //!
@@ -12,10 +12,10 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
-use opencode_kit::model::{Project, SessionInfo};
-use opencode_search::SearchFold;
-use opencode_search::fulltext::{Kind, Snippet};
-use opencode_storage::Storage;
+use coda_kit::model::{Project, SessionInfo};
+use coda_search::SearchFold;
+use coda_search::fulltext::{Kind, Snippet};
+use coda_storage::Storage;
 
 mod plain;
 mod rank;
@@ -31,7 +31,7 @@ const MIN_CHARS: usize = 2;
 pub const ROWS: usize = 20;
 
 /// Object-safe host boundary for local full-text message search across the palette and Home surfaces.
-pub trait FulltextHost: opencode_kernel::AppEnv {
+pub trait FulltextHost: coda_kernel::AppEnv {
     fn fulltext(&self) -> &Surfaces;
     fn fulltext_mut(&mut self) -> &mut Surfaces;
 
@@ -120,7 +120,7 @@ pub struct FullText {
     /// Lock-free flag mirroring `!inbox.is_empty()` so idle checks avoid locking the inbox mutex.
     has_inbox: Arc<AtomicBool>,
     #[cfg(not(target_arch = "wasm32"))]
-    surface: opencode_storage::native::search::SearchSurface,
+    surface: coda_storage::native::search::SearchSurface,
 }
 
 impl FullText {
@@ -246,7 +246,7 @@ pub fn poll_fulltext(host: &mut dyn FulltextHost) -> bool {
 
 #[cfg(not(target_arch = "wasm32"))]
 fn fulltext_ask(host: &dyn FulltextHost, which: Surface, query: String) {
-    use opencode_storage::native::search::Scope;
+    use coda_storage::native::search::Scope;
     let ft = host.fulltext().get(which);
     let (surface, inbox, has_inbox, wake) =
         (ft.surface.clone(), ft.inbox.clone(), ft.has_inbox.clone(), host.waker());
@@ -261,8 +261,8 @@ fn fulltext_ask(host: &dyn FulltextHost, which: Surface, query: String) {
             let hits = result
                 .map(|(coverage, hits)| {
                     let coverage = match coverage {
-                        opencode_storage::native::search::Coverage::Complete => Coverage::Complete,
-                        opencode_storage::native::search::Coverage::Partial => Coverage::Partial,
+                        coda_storage::native::search::Coverage::Complete => Coverage::Complete,
+                        coda_storage::native::search::Coverage::Partial => Coverage::Partial,
                     };
                     (
                         coverage,

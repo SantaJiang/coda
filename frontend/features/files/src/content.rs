@@ -9,8 +9,8 @@ use std::collections::hash_map::Entry;
 use std::sync::Arc;
 use std::sync::mpsc::{Receiver, Sender, channel};
 
-use opencode_code_view::prepared::{Prepared, Prior};
-use opencode_kit::client::Server;
+use coda_code_view::prepared::{Prepared, Prior};
+use coda_kit::client::Server;
 use rune::Waker;
 use rune::time::Instant;
 use rustc_hash::FxHashMap;
@@ -106,7 +106,7 @@ pub(crate) enum Body {
     /// A PDF document's size and bounded bytes (`None` when larger than `pdf::MAX_PDF_BYTES`).
     Pdf { len: usize, data: Option<Arc<[u8]>> },
     Missing,
-    Failed(opencode_kit::wire_error::WireError),
+    Failed(coda_kit::wire_error::WireError),
 }
 
 impl Body {

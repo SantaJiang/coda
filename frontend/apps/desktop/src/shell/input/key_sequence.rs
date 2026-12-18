@@ -9,11 +9,11 @@
 //! first ([`field_key`], from `App::shortcut`) and the window's key handler asks before anything
 //! else ([`window_key`]).
 
-use opencode_i18n::t;
-use opencode_kernel::OverlayKind;
-use opencode_ui::keycap::{self, Size as KeycapSize, Tone as KeycapTone};
-use opencode_ui::keymap::sequence;
-use opencode_ui::palette::{Elevate, Pal};
+use coda_i18n::t;
+use coda_kernel::OverlayKind;
+use coda_ui::keycap::{self, Size as KeycapSize, Tone as KeycapTone};
+use coda_ui::keymap::sequence;
+use coda_ui::palette::{Elevate, Pal};
 use rune::{
     BufferedKey, Chord, ChordEffect, ChordEvent, ChordKey, ChordMachine, ChordMod, El, Key,
     KeyContext, KeyEvent, KeyPlatform, Modifier, Mods, PendingScope, StrokeRef, TextStyle, Tx, col,
@@ -43,7 +43,7 @@ pub(crate) struct State {
     leave_focus_key: Option<KeyEvent>,
 }
 
-pub(crate) static SEQUENCE: opencode_kernel::Slot<State> = opencode_kernel::Slot::new();
+pub(crate) static SEQUENCE: coda_kernel::Slot<State> = coda_kernel::Slot::new();
 
 /// `key-sequence.tsx`'s row text: 13px on the compact 16px line.
 const ROW: TextStyle = TextStyle::new(13.0, 440.0).lh(16.0).tracking(-0.04);

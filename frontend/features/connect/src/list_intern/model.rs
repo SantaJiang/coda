@@ -1,6 +1,6 @@
 use std::borrow::Cow;
 
-use opencode_kit::model::ModelInputs;
+use coda_kit::model::ModelInputs;
 use serde_json::{Number, Value};
 
 use super::{ArrWriter, JsonResult, ObjWriter, non_empty, write_arr, write_obj};

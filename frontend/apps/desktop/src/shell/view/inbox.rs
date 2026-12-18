@@ -5,7 +5,7 @@ use crate::inbox_model::{Entry, InboxStatus, age};
 use crate::inbox_order::{Folds, Group, Order};
 use crate::restore::{InboxUi, WorkingPlacement};
 use crate::tabs::pins::{self, PinRef};
-use opencode_i18n::t;
+use coda_i18n::t;
 
 #[cfg(not(target_arch = "wasm32"))]
 mod archived_peek_scene;
@@ -535,8 +535,8 @@ fn card(
         use std::hash::{Hash, Hasher};
         let mut h = std::hash::DefaultHasher::new();
         (
-            (p.theme, p.generation, p.dark, p.forced, p.readable, opencode_ui::readability::stamp()),
-            opencode_i18n::locale().id(),
+            (p.theme, p.generation, p.dark, p.forced, p.readable, coda_ui::readability::stamp()),
+            coda_i18n::locale().id(),
             session_view::scroller::device_scale().to_bits(),
             (rune::Tracked::id(&s.appearance_state.icons), rune::Tracked::version(&s.appearance_state.icons)),
             (key.as_str(), &*info.title, info.directory.as_str(), project_key, server_tag.as_deref()),
@@ -566,7 +566,7 @@ fn card(
         match e.status {
             InboxStatus::Ready => {}
             InboxStatus::Queued(count) => {
-                end = end.child(text(opencode_i18n::plural!("session.queue.count", count)).key("queued").font(AGE).color(p.muted));
+                end = end.child(text(coda_i18n::plural!("session.queue.count", count)).key("queued").font(AGE).color(p.muted));
             }
             InboxStatus::Working => end = end.child(activity_ring(p)),
             status => {
@@ -581,7 +581,7 @@ fn card(
         }
         if e.status == InboxStatus::Working {
             if let Some(since) = e.since {
-                let (faint, locale) = (p.faint, opencode_i18n::locale().id());
+                let (faint, locale) = (p.faint, coda_i18n::locale().id());
                 end = end.child(rune::region_with(format!("age-{key}"), (since, faint, locale), || {
                     let min_ms = s.now_minute_ms();
                     let now = if min_ms.saturating_sub(since) >= 60_000 { min_ms } else { s.now_second_ms() };

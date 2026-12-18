@@ -42,7 +42,7 @@ version="$bo_ver.$revision"
 release_version="$bo_ver-$revision"
 
 OPENCODE_OFFICE_ENGINE_VERSION="$version" cargo build --release --locked --manifest-path "$engine/Cargo.toml" --target "$triple"
-bin="$engine/target/$triple/release/opencode-office-engine"
+bin="$engine/target/$triple/release/coda-office-engine"
 [ -x "$bin" ] || { echo "Missing built binary $bin" >&2; exit 1; }
 strip -x "$bin"
 
@@ -50,8 +50,8 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 app="$work/OpenCode Office Engine.app"
 mkdir -p "$app/Contents/MacOS"
-cp "$bin" "$app/Contents/MacOS/opencode-office-engine"
-chmod 755 "$app/Contents/MacOS/opencode-office-engine"
+cp "$bin" "$app/Contents/MacOS/coda-office-engine"
+chmod 755 "$app/Contents/MacOS/coda-office-engine"
 
 cat > "$app/Contents/Info.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
@@ -61,7 +61,7 @@ cat > "$app/Contents/Info.plist" <<EOF
   <key>CFBundleDevelopmentRegion</key>
   <string>en</string>
   <key>CFBundleExecutable</key>
-  <string>opencode-office-engine</string>
+  <string>coda-office-engine</string>
   <key>CFBundleIdentifier</key>
   <string>co.anomaly.opencode.office-engine</string>
   <key>CFBundleInfoDictionaryVersion</key>

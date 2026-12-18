@@ -16,7 +16,7 @@ use std::process::{Command, Stdio};
 use std::sync::{Mutex, OnceLock, mpsc};
 use std::time::Duration;
 
-use opencode_servers::sidecar::ConnectMode;
+use coda_servers::sidecar::ConnectMode;
 
 /// Canonical internal error returned when no Coda backend executable can be resolved.
 pub(super) const ERR_CLI_NOT_FOUND: &str =

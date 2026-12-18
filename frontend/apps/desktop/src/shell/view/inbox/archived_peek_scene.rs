@@ -3,7 +3,7 @@
 
 use crate::App;
 use crate::layout_state::TabLayout;
-use opencode_kit::model::SessionInfo;
+use coda_kit::model::SessionInfo;
 
 fn open_archived_peek(s: &mut App) {
     crate::scenes::open_scene(s);
@@ -19,11 +19,11 @@ fn open_archived_peek(s: &mut App) {
     let make = |id: &str, title: &str, updated: i64, archived: Option<i64>| SessionInfo {
         id: id.into(),
         title: title.into(),
-        directory: opencode_kit::model::intern_directory(&dir),
+        directory: coda_kit::model::intern_directory(&dir),
         updated,
-        idle: opencode_kit::model::OptTimestamp::some(updated),
-        viewed: opencode_kit::model::OptTimestamp::some(updated),
-        cold: opencode_kit::model::SessionCold::pack(None, None, opencode_kit::model::OptTimestamp::from_option(archived)),
+        idle: coda_kit::model::OptTimestamp::some(updated),
+        viewed: coda_kit::model::OptTimestamp::some(updated),
+        cold: coda_kit::model::SessionCold::pack(None, None, coda_kit::model::OptTimestamp::from_option(archived)),
         ..SessionInfo::default()
     };
     *s.sessions = vec![make("ses_peek_active", "Active session", t0, None)];

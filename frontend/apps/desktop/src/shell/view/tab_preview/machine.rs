@@ -5,7 +5,7 @@
 
 use std::sync::Arc;
 
-use opencode_ui::palette::Pal;
+use coda_ui::palette::Pal;
 use rune::popup::PopupPlacement;
 use rune::{Cx, Direction, El};
 

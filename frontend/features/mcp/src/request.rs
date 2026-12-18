@@ -1,5 +1,5 @@
-use opencode_kit::client::Server;
-use opencode_kit::integration::{McpServer, McpStatus, MethodKind};
+use coda_kit::client::Server;
+use coda_kit::integration::{McpServer, McpStatus, MethodKind};
 
 use super::{McpReply, McpRequest, ToggleOutcome, sign_in};
 
@@ -21,10 +21,10 @@ pub fn execute_request(srv: &Server, request: McpRequest) -> McpReply {
         McpRequest::OauthStatus { dir, integration, attempt, poll } => {
             let at = (!dir.is_empty()).then_some(dir.as_str());
             let outcome = match srv.oauth_status(&integration, &attempt, at) {
-                Ok(opencode_kit::integration::AttemptStatus::Pending(_)) => sign_in::PollOutcome::Pending,
-                Ok(opencode_kit::integration::AttemptStatus::Complete) => sign_in::PollOutcome::Complete,
-                Ok(opencode_kit::integration::AttemptStatus::Failed(m)) => sign_in::PollOutcome::Failed(m),
-                Ok(opencode_kit::integration::AttemptStatus::Expired) => sign_in::PollOutcome::Expired,
+                Ok(coda_kit::integration::AttemptStatus::Pending(_)) => sign_in::PollOutcome::Pending,
+                Ok(coda_kit::integration::AttemptStatus::Complete) => sign_in::PollOutcome::Complete,
+                Ok(coda_kit::integration::AttemptStatus::Failed(m)) => sign_in::PollOutcome::Failed(m),
+                Ok(coda_kit::integration::AttemptStatus::Expired) => sign_in::PollOutcome::Expired,
                 Err(e) => sign_in::PollOutcome::Unreachable(e),
             };
             McpReply::SignInPolled { attempt, poll, outcome }

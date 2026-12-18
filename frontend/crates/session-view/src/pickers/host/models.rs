@@ -121,14 +121,14 @@ pub(super) fn model_items(pk: &Pickers, current: &str) -> Vec<Item> {
         (favorites, recent, group_by_provider(rest.into_iter().map(|(_, m)| m)))
     };
 
-    let split = opencode_kit::model::split_free_models(raw_groups);
+    let split = coda_kit::model::split_free_models(raw_groups);
     let managed = pk.console_provider_ids();
     let first_managed = split.groups.iter().position(|g| managed.contains(&g.category));
 
-    let mut out: Vec<Item> = favorites.iter().map(|m| item(m, FAVORITES, opencode_i18n::t!("dialog.model.favorites"), true))
-        .chain(recent.iter().map(|m| item(m, RECENT, opencode_i18n::t!("dialog.model.recent"), true)))
+    let mut out: Vec<Item> = favorites.iter().map(|m| item(m, FAVORITES, coda_i18n::t!("dialog.model.favorites"), true))
+        .chain(recent.iter().map(|m| item(m, RECENT, coda_i18n::t!("dialog.model.recent"), true)))
         .collect();
-    let mut push_group = |g: &opencode_kit::model::ModelGroup<'_>| {
+    let mut push_group = |g: &coda_kit::model::ModelGroup<'_>| {
         out.extend(g.items.iter().map(|m| item(m, m.provider(), &m.group, false)));
     };
     for (idx, group) in split.groups.iter().enumerate() {
@@ -136,7 +136,7 @@ pub(super) fn model_items(pk: &Pickers, current: &str) -> Vec<Item> {
         else if Some(idx) == first_managed { split.groups.iter().filter(|g| managed.contains(&g.category)).for_each(&mut push_group); }
     }
     if let Some(free) = split.free {
-        let heading = opencode_i18n::t!("dialog.model.group.free");
+        let heading = coda_i18n::t!("dialog.model.group.free");
         out.extend(free.items.into_iter().map(|m| item(m, FREE, heading, false)));
     }
     workspace::apply_workspace_grouping(pk, out)

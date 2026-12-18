@@ -2,15 +2,15 @@
 //! server's settings, while Settings lists more than one server, the outline button with the
 //! server's health, "Server" and its name.
 
-use opencode_i18n::t;
-use opencode_kit::servers::ServerKey;
-use opencode_servers::health::{Indicator, indicator};
-use opencode_ui::popup::{self, Indicator as PopupIndicator, Item, Menu, MenuButton as _, PopupHost};
-use opencode_ui::widgets;
+use coda_i18n::t;
+use coda_kit::servers::ServerKey;
+use coda_servers::health::{Indicator, indicator};
+use coda_ui::popup::{self, Indicator as PopupIndicator, Item, Menu, MenuButton as _, PopupHost};
+use coda_ui::widgets;
 use rune::{Align, El, Tx, row, text};
 use rune_kit::ButtonVariant;
 use rune_theme_opencode::icons as ic;
-use opencode_ui::palette::{Pal, kit};
+use coda_ui::palette::{Pal, kit};
 
 use super::inventory::{self, Kind};
 use crate::host::SettingsHost;

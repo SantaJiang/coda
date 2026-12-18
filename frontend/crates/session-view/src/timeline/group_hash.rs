@@ -14,7 +14,7 @@ use std::hash::{DefaultHasher, Hash, Hasher};
 use std::num::NonZeroU64;
 use std::ops::Range;
 
-use opencode_kit::model::{Message, Part, TextPhase, ToolStatus, Transcript};
+use coda_kit::model::{Message, Part, TextPhase, ToolStatus, Transcript};
 
 use super::lru::{OwnedSessionKey, SessionKey, SessionLru};
 use crate::TimelineHost;
@@ -314,8 +314,8 @@ fn detail_part_hash(p: &Part) -> u64 {
     h.finish()
 }
 
-pub(super) fn hash_notice_kind(kind: &opencode_kit::model::NoticeKind, h: &mut impl Hasher) {
-    use opencode_kit::model::{Finished, ModelRef, NoticeKind};
+pub(super) fn hash_notice_kind(kind: &coda_kit::model::NoticeKind, h: &mut impl Hasher) {
+    use coda_kit::model::{Finished, ModelRef, NoticeKind};
     let hash_model = |m: &ModelRef, h: &mut _| {
         let ModelRef { id, provider, variant } = m;
         (id, provider, variant).hash(h);
@@ -365,7 +365,7 @@ fn detail_message_hash(m: &Message, part_detail: Option<&mut SessionLru<NonZeroU
 }
 
 fn detail_assistant_hash(
-    a: &opencode_kit::model::Assistant,
+    a: &coda_kit::model::Assistant,
     mut part_detail: Option<&mut SessionLru<NonZeroU64, u64, PART_KEPT>>,
     h: &mut impl Hasher,
 ) {

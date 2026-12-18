@@ -221,8 +221,8 @@ pub(super) fn build_lines<S: TimelineHost>(
 
 pub(super) fn oversized_banner<S: TimelineHost>(p: &Pal, session: &str, call_id: &str, bytes: usize, layout: LineLayout) -> El {
     let (session, call_id) = (session.to_owned(), call_id.to_owned());
-    let save = opencode_i18n::t!("rune.scale.save");
-    let notice = opencode_i18n::t!("rune.scale.tooLarge", size = format!("{} B", opencode_i18n::integer(bytes as i64)));
+    let save = coda_i18n::t!("rune.scale.save");
+    let notice = coda_i18n::t!("rune.scale.tooLarge", size = format!("{} B", coda_i18n::integer(bytes as i64)));
     row()
         .key("oversized-banner").w_full().h(OVERSIZED_BANNER_H).gap(8.0)
         .pl(layout.gutter_w + CODE_PL).pr(CODE_PR + 24.0).pt(4.0).center_y()

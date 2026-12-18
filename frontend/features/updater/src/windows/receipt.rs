@@ -72,21 +72,21 @@ pub(super) fn staged() -> Option<Release> {
 
 pub(super) fn clear_stage(root: &Path) {
     let prev_dir = read(STAGE).and_then(|r| r.staged_dir_name(root));
-    opencode_platform::storage::delete(NAMESPACE, STAGE);
+    coda_platform::storage::delete(NAMESPACE, STAGE);
     if let Some(dir) = prev_dir.as_deref() {
         win_install::clear_stage_receipt(root, Some(dir));
     }
 }
 
 fn read(key: &str) -> Option<Release> {
-    serde_json::from_value(opencode_platform::storage::read_json(NAMESPACE, key)?).ok()
+    serde_json::from_value(coda_platform::storage::read_json(NAMESPACE, key)?).ok()
 }
 
 pub(super) fn stage(root: &Path, path: &Path, version: &str, sha256: &str) -> Result<(), String> {
     let bundle = bundle::identify(path).map_err(|e| format!("could not identify staged bundle: {e}"))?;
     let dir = path.file_name().map(|n| n.to_string_lossy().into_owned());
     if let Ok(value) = serde_json::to_value(ReleaseRef { version, sha256, bundle: &bundle, dir: dir.as_deref() }) {
-        opencode_platform::storage::write_json(NAMESPACE, STAGE, &value);
+        coda_platform::storage::write_json(NAMESPACE, STAGE, &value);
     }
     if let Some(dir) = dir.as_deref() {
         win_install::write_stage_receipt(root, dir, version);
@@ -115,10 +115,10 @@ pub(super) fn at(root: &Path) -> Option<Release> {
             r.bundle.file_id = bundle::current_file_id(root);
         }
         if let Ok(value) = serde_json::to_value(&r) {
-            opencode_platform::storage::write_json(NAMESPACE, INSTALL, &value);
+            coda_platform::storage::write_json(NAMESPACE, INSTALL, &value);
         }
         super::super::engine::record_installed(&r.version, &r.sha256);
-        opencode_platform::storage::delete(NAMESPACE, STAGE);
+        coda_platform::storage::delete(NAMESPACE, STAGE);
         if let Some(dir) = r.staged_dir_name(root) {
             win_install::clear_stage_receipt(root, Some(&dir));
         }
@@ -154,5 +154,5 @@ pub(super) fn take_apply_failure(updates: &Path, running_version: &str, installe
         return None;
     }
     eprintln!("updater: previous helper couldn't install {}: {}", f.version, f.error);
-    Some(opencode_i18n::t!("rune.updater.applyFailed", version = &f.version, why = crate::plain_error(&f.error)).to_string())
+    Some(coda_i18n::t!("rune.updater.applyFailed", version = &f.version, why = crate::plain_error(&f.error)).to_string())
 }

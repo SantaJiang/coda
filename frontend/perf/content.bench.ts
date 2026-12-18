@@ -3,7 +3,7 @@
 // the open session's last messages from the saved copy and then from the server, and the last
 // change of the window's pixels.
 //
-//   strobe bench perf/content.bench.ts --head exe:<opencode-desktop.exe> --check           each case once
+//   strobe bench perf/content.bench.ts --head exe:<coda-desktop.exe> --check           each case once
 //   strobe bench perf/content.bench.ts --base exe:<old> --head exe:<new>                   did content come sooner?
 //   strobe record --bench perf/content.bench.ts#live --head exe:<build with a PDB>            stacks, file:line
 //   strobe query <rec> hotspots --thread main --sort total

@@ -1,3 +1,3 @@
-//! Desktop re-export of `opencode_ui::widgets` (`crates/opencode-ui`).
+//! Desktop re-export of `coda_ui::widgets` (`crates/coda-ui`).
 
-pub use opencode_ui::widgets::*;
+pub use coda_ui::widgets::*;

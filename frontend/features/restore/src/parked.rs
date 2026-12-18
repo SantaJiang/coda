@@ -21,11 +21,11 @@ thread_local! {
     /// Server-qualified remote uploads parked off the active composer, keyed by
     /// `(window_id, ServerKey, draft_key)` so remote paths from Server A can never restore onto
     /// Server B under the same draft key and never pollute persisted `Restore::parked` keys.
-    static PARKED_UPLOADS: RefCell<HashMap<(String, opencode_kit::servers::ServerKey, String), Vec<PathAttachment>>> =
+    static PARKED_UPLOADS: RefCell<HashMap<(String, coda_kit::servers::ServerKey, String), Vec<PathAttachment>>> =
         RefCell::new(HashMap::new());
 }
 
-fn push_parked_upload(window_id: &str, server: &opencode_kit::servers::ServerKey, draft: &str, r: PathAttachment) {
+fn push_parked_upload(window_id: &str, server: &coda_kit::servers::ServerKey, draft: &str, r: PathAttachment) {
     PARKED_UPLOADS.with(|map| {
         let mut map = map.borrow_mut();
         if map.len() >= MAX_PARKED_UPLOAD_SLOTS {
@@ -39,7 +39,7 @@ fn push_parked_upload(window_id: &str, server: &opencode_kit::servers::ServerKey
     });
 }
 
-fn take_parked_uploads(window_id: &str, server: &opencode_kit::servers::ServerKey, draft: &str) -> Vec<PathAttachment> {
+fn take_parked_uploads(window_id: &str, server: &coda_kit::servers::ServerKey, draft: &str) -> Vec<PathAttachment> {
     PARKED_UPLOADS.with(|map| {
         let mut map = map.borrow_mut();
         let key = (window_id.to_owned(), server.clone(), draft.to_owned());
@@ -47,7 +47,7 @@ fn take_parked_uploads(window_id: &str, server: &opencode_kit::servers::ServerKe
     })
 }
 
-fn clone_parked_uploads(window_id: &str, server: &opencode_kit::servers::ServerKey, draft: &str) -> Vec<PathAttachment> {
+fn clone_parked_uploads(window_id: &str, server: &coda_kit::servers::ServerKey, draft: &str) -> Vec<PathAttachment> {
     PARKED_UPLOADS.with(|map| {
         let map = map.borrow();
         let key = (window_id.to_owned(), server.clone(), draft.to_owned());
@@ -55,7 +55,7 @@ fn clone_parked_uploads(window_id: &str, server: &opencode_kit::servers::ServerK
     })
 }
 
-fn has_parked_uploads(window_id: &str, server: &opencode_kit::servers::ServerKey, draft: &str) -> bool {
+fn has_parked_uploads(window_id: &str, server: &coda_kit::servers::ServerKey, draft: &str) -> bool {
     PARKED_UPLOADS.with(|map| {
         let map = map.borrow();
         let key = (window_id.to_owned(), server.clone(), draft.to_owned());
@@ -63,15 +63,15 @@ fn has_parked_uploads(window_id: &str, server: &opencode_kit::servers::ServerKey
     })
 }
 
-use opencode_kit::client::{Mention, PathAttachment};
-use opencode_kit::model::{Attachment, PromptComment};
-use opencode_runtime::SavedDraft;
+use coda_kit::client::{Mention, PathAttachment};
+use coda_kit::model::{Attachment, PromptComment};
+use coda_runtime::SavedDraft;
 use rune::{Mark, MarkRange, TextEdit};
 
 use crate::RestoreHost;
 use crate::state::{DraftText, shrink_vec_2x, vec_has_slack};
 
-pub use opencode_runtime::{ContextFile, DehydratedFile};
+pub use coda_runtime::{ContextFile, DehydratedFile};
 
 /// One parked attachment in its original order: either resident in memory (carrying
 /// `confirmed_blob_id: Some(id)` only when its bytes were read back from durable SQLite storage,
@@ -636,7 +636,7 @@ pub fn drop_shown_draft(host: &mut dyn RestoreHost) {
 /// A finished upload lands in the draft that started it on `server`, shown or not.
 /// Parks off-composer uploads under `(window_id, server, draft_key)` so remote paths from
 /// Server A can never restore onto Server B under the same draft key.
-pub fn land_upload(host: &mut dyn RestoreHost, server: &opencode_kit::servers::ServerKey, key: Option<&str>, r: PathAttachment) {
+pub fn land_upload(host: &mut dyn RestoreHost, server: &coda_kit::servers::ServerKey, key: Option<&str>, r: PathAttachment) {
     let same_server = host.active_server() == *server;
     match key {
         Some(k) if same_server && composer_holds(host, k) => host.add_attach_path(r),

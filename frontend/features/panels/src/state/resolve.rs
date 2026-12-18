@@ -36,7 +36,7 @@ pub fn resolve_side_region(host: &dyn PanelsHost) -> Option<Rc<ResolvedRegion>> 
     let root_proj = if root_sid == view_sid { None } else { root_sid.map(|id| host.session_project_id(id)) };
     (
         host.plugin_surfaces_version(),
-        opencode_i18n::locale().id(),
+        coda_i18n::locale().id(),
         host.narrow(),
         rune_theme_opencode::file_icons::has_registered_pack(),
         rune_theme_opencode::provider_icons::has_registered_pack(),

@@ -1,5 +1,5 @@
 [package]
-name = "opencode-feature-mcp"
+name = "coda-feature-mcp"
 version = "0.0.1"
 description = "MCP server toggle state machine, MCPs dialog, and browser OAuth sign-in dialog for OpenCode (Rune)"
 edition.workspace = true
@@ -8,10 +8,10 @@ publish = false
 
 [dependencies]
 harness-log = { path = "../../crates/harness-log" }
-opencode-i18n = { path = "../../crates/opencode-i18n" }
-opencode-kernel = { path = "../../crates/opencode-kernel" }
-opencode-kit = { path = "../../crates/opencode-kit" }
-opencode-ui = { path = "../../crates/opencode-ui" }
+coda-i18n = { path = "../../crates/coda-i18n" }
+coda-kernel = { path = "../../crates/coda-kernel" }
+coda-kit = { path = "../../crates/coda-kit" }
+coda-ui = { path = "../../crates/coda-ui" }
 rune.workspace = true
 rune-kit.workspace = true
 rune-theme-opencode.workspace = true

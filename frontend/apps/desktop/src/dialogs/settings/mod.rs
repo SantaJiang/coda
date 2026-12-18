@@ -1,6 +1,6 @@
-//! Desktop host adapter for `opencode-feature-settings` (`features/settings`).
+//! Desktop host adapter for `coda-feature-settings` (`features/settings`).
 
-pub use opencode_feature_settings::*;
+pub use coda_feature_settings::*;
 
 mod feature;
 mod updater_fallback;
@@ -11,12 +11,12 @@ pub use feature::SettingsFeature;
 
 use std::sync::atomic::{AtomicU32, Ordering};
 
-use opencode_kit::integration::{Integration, McpServer};
-use opencode_kit::model::Project;
-use opencode_kit::servers::ServerKey;
-use opencode_servers::ServerConn;
-use opencode_servers::plugin_server::{PluginStage, PluginStatus};
-use opencode_kit::wire_error::WireError;
+use coda_kit::integration::{Integration, McpServer};
+use coda_kit::model::Project;
+use coda_kit::servers::ServerKey;
+use coda_servers::ServerConn;
+use coda_servers::plugin_server::{PluginStage, PluginStatus};
+use coda_kit::wire_error::WireError;
 use rune::{El, Tx};
 use session_view::palette::Pal;
 use session_view::pickers::Model;
@@ -27,13 +27,13 @@ use crate::pickers::PickerHost as _;
 
 /// Configures the extracted settings crate with desktop's build metadata.
 pub fn init() {
-    opencode_feature_settings::configure(SettingsConfig {
+    coda_feature_settings::configure(SettingsConfig {
         build_channel: crate::updater::build_channel(),
         build_version: crate::updater::build_version(),
     });
 }
 
-fn plugin_state_name(state: opencode_plugin_spec::ServerState) -> &'static str {
+fn plugin_state_name(state: coda_plugin_spec::ServerState) -> &'static str {
     ["stopped", "starting", "auth", "ready", "failed", "incompatible"]
         .get(state as usize)
         .copied()
@@ -48,7 +48,7 @@ fn make_server_entry(
     source: Option<Option<PluginStage>>,
 ) -> ServerEntry {
     let health = crate::servers::health::get(&key);
-    let availability = opencode_servers::settings::availability(opencode_servers::settings::Input {
+    let availability = coda_servers::settings::availability(coda_servers::settings::Input {
         connection: connection.as_ref(),
         source,
         health: health.as_ref(),
@@ -122,8 +122,8 @@ fn trace_about_wordmark(now: f64, letters: &str) {
     });
 }
 
-pub(crate) static SETTINGS_SCREEN: opencode_kernel::Slot<SettingsScreen> = opencode_kernel::Slot::new();
-pub(crate) static SETTINGS_PAGES: opencode_kernel::Slot<pages::State> = opencode_kernel::Slot::new();
+pub(crate) static SETTINGS_SCREEN: coda_kernel::Slot<SettingsScreen> = coda_kernel::Slot::new();
+pub(crate) static SETTINGS_PAGES: coda_kernel::Slot<pages::State> = coda_kernel::Slot::new();
 
 impl SettingsHost for App {
     crate::kernel::impl_app_field_methods!(settings => get: settings, mut: settings_mut -> Settings);
@@ -238,12 +238,12 @@ impl SettingsHost for App {
             if !self.persists() {
                 crate::status_toast::say(
                     self,
-                    opencode_i18n::t!("rune.renderer.restartUnavailable.title"),
-                    opencode_i18n::t!("rune.renderer.restartUnavailable.description"),
+                    coda_i18n::t!("rune.renderer.restartUnavailable.title"),
+                    coda_i18n::t!("rune.renderer.restartUnavailable.description"),
                 );
                 return;
             }
-            crate::storage::flush(opencode_storage::FlushReason::Close, true);
+            crate::storage::flush(coda_storage::FlushReason::Close, true);
             crate::appearance::sync_renderer_boot_marker_on_save(self.settings.renderer, self.persists());
             crate::background_notice::mark_relaunch();
             tx.relaunch();
@@ -445,12 +445,12 @@ impl SettingsHost for App {
                 0,
                 ServerEntry {
                     key: ServerKey::sidecar(),
-                    name: opencode_i18n::t!("server.thisComputer").to_owned(),
+                    name: coda_i18n::t!("server.thisComputer").to_owned(),
                     kind: ServerKind::Own { address: String::new() },
                     connection: None,
                     health: None,
-                    availability: opencode_servers::settings::Availability::Unreachable {
-                        reason: opencode_servers::settings::Reason::Stopped,
+                    availability: coda_servers::settings::Availability::Unreachable {
+                        reason: coda_servers::settings::Reason::Stopped,
                         connection: None,
                     },
                 },
@@ -458,7 +458,7 @@ impl SettingsHost for App {
         }
         for c in contributed.iter().filter(|c| !c.by_address() && !c.rec.listed) {
             let key = ServerKey::new(&c.key);
-            let stage = (c.rec.state != opencode_plugin_spec::ServerState::Ready).then(|| crate::plugin_host::servers_stage(c.rec.state));
+            let stage = (c.rec.state != coda_plugin_spec::ServerState::Ready).then(|| crate::plugin_host::servers_stage(c.rec.state));
             let info = PluginServerInfo {
                 key: c.key.clone(),
                 name: c.rec.name.clone(),

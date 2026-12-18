@@ -4,8 +4,8 @@
 
 use std::collections::HashMap;
 
-use opencode_kit::client::{Incoming, Ticket, TicketKind};
-use opencode_kit::model::{Pending, SessionInfo};
+use coda_kit::client::{Incoming, Ticket, TicketKind};
+use coda_kit::model::{Pending, SessionInfo};
 use rune::{Tracked, Tx};
 
 use crate::{App, Route, attachments, fork, permission, reconnect, status_toast, stop};
@@ -16,11 +16,11 @@ mod batch;
 pub(crate) use batch::backlog_bytes;
 pub(crate) use batch::{begin_frame_slice, has_backlog, poll, poll_background, stream_slice_exhausted};
 
-fn has_session_tab(s: &App, server: &opencode_kit::servers::ServerKey, id: &str) -> bool {
+fn has_session_tab(s: &App, server: &coda_kit::servers::ServerKey, id: &str) -> bool {
     Tracked::untracked(&s.tabs).iter().any(|t| !t.is_draft() && t.server == *server && t.id == id)
 }
 
-fn deleted_ids(s: &App, server: &opencode_kit::servers::ServerKey, id: &str, deleted: &[String]) -> (Vec<String>, bool) {
+fn deleted_ids(s: &App, server: &coda_kit::servers::ServerKey, id: &str, deleted: &[String]) -> (Vec<String>, bool) {
     let mut ids = Vec::with_capacity(deleted.len().max(1));
     ids.push(id.to_owned());
     for del in deleted {
@@ -254,7 +254,7 @@ fn message(s: &mut App, m: Incoming, tx: &mut Tx) -> bool {
 
 /// A read or write that failed: the link hears it, a reply's dock takes its own, and the rest
 /// is the toast for a failed write (a read stays in the debug bar: the app retries those).
-fn failed(s: &mut App, e: opencode_kit::wire_error::WireError, tx: &mut Tx) {
+fn failed(s: &mut App, e: coda_kit::wire_error::WireError, tx: &mut Tx) {
     reconnect::call_failed(s, &e, tx);
     if reconnect::shared_failed(s, &e, tx) || permission::failed(s, &e) {
         return;
@@ -263,7 +263,7 @@ fn failed(s: &mut App, e: opencode_kit::wire_error::WireError, tx: &mut Tx) {
 }
 
 /// A tracked write's outcome, for the machine that asked under the attempt it asked with.
-fn settled(s: &mut App, ticket: Ticket, result: Result<Option<SessionInfo>, opencode_kit::wire_error::WireError>, tx: &mut Tx) {
+fn settled(s: &mut App, ticket: Ticket, result: Result<Option<SessionInfo>, coda_kit::wire_error::WireError>, tx: &mut Tx) {
     let (session, attempt) = (ticket.session.as_str(), ticket.attempt);
     match ticket.kind {
         TicketKind::Stop => {
@@ -570,8 +570,8 @@ pub(crate) fn reply(s: &mut App, m: Incoming, tx: &mut Tx) -> bool {
             if s.request_reads.is_stale(&session, directory.as_deref(), epoch) {
                 return false;
             }
-            let is_not_found = |e: &opencode_kit::wire_error::WireError| {
-                matches!(e.kind, opencode_kit::wire_error::WireKind::Status { status: 404, .. })
+            let is_not_found = |e: &coda_kit::wire_error::WireError| {
+                matches!(e.kind, coda_kit::wire_error::WireKind::Status { status: 404, .. })
             };
             let perm_failed = matches!(&permissions, Err(e) if !is_not_found(e));
             let form_failed = matches!(&forms, Err(e) if !is_not_found(e));
@@ -626,7 +626,7 @@ pub(crate) fn reply(s: &mut App, m: Incoming, tx: &mut Tx) -> bool {
             let next: std::collections::HashSet<String> = merged.into_iter().filter(|id| !s.stops.pending(id)).collect();
             if *Tracked::untracked(&s.running) != next {
                 let old = std::mem::replace(&mut *s.running, next);
-                if !old.is_empty() { opencode_ui::drop_off_ui(old); }
+                if !old.is_empty() { coda_ui::drop_off_ui(old); }
             }
         }
         Incoming::Projects(mut projects) => {
@@ -638,20 +638,20 @@ pub(crate) fn reply(s: &mut App, m: Incoming, tx: &mut Tx) -> bool {
             });
             projects.sort_by_key(|p| std::cmp::Reverse(latest.get(p.id.as_str()).copied().unwrap_or(0).max(p.active)));
             if projects_eq(Tracked::untracked(&s.projects), &projects) {
-                if !projects.is_empty() { opencode_ui::drop_off_ui(projects); }
+                if !projects.is_empty() { coda_ui::drop_off_ui(projects); }
                 return link_changed;
             }
             s.session_search.invalidate();
             tx.animated();
             let old = std::mem::replace(&mut *s.projects, projects);
-            if !old.is_empty() { opencode_ui::drop_off_ui(old); }
+            if !old.is_empty() { coda_ui::drop_off_ui(old); }
         }
         Incoming::DefaultDirectory(directory) => crate::start_location::answered(s, directory),
         Incoming::Flags { directory, req, outcome } => crate::session::meta::flags::answered(s, req, directory, outcome, tx),
         Incoming::ProjectOpened { requested, location, projects, session } => {
             let pid = location.project_id.clone();
             s.apply_project_opened(&requested, location, projects, session, tx);
-            if opencode_kit::model::project_git(&pid)
+            if coda_kit::model::project_git(&pid)
                 && !s.kernel.slots.untracked(&crate::new_worktree::NEW_WORKTREE).is_listed(&pid)
             {
                 s.list_worktrees(&pid);
@@ -742,7 +742,7 @@ fn apply_pending_kind(s: &mut App, session: &str, directory: Option<&str>, epoch
     let matches_dir = |p: &Pending| {
         session != "global"
             || match (p.directory(), directory.filter(|d| !d.is_empty())) {
-                (Some(a), Some(b)) => opencode_kit::path::same(opencode_kit::path::trim(a), opencode_kit::path::trim(b)),
+                (Some(a), Some(b)) => coda_kit::path::same(coda_kit::path::trim(a), coda_kit::path::trim(b)),
                 (None, None) => true,
                 _ => false,
             }
@@ -785,7 +785,7 @@ fn apply_pending_kind(s: &mut App, session: &str, directory: Option<&str>, epoch
     changed
 }
 
-fn projects_eq(a: &[opencode_kit::model::Project], b: &[opencode_kit::model::Project]) -> bool {
+fn projects_eq(a: &[coda_kit::model::Project], b: &[coda_kit::model::Project]) -> bool {
     a.len() == b.len()
         && a.iter().zip(b).all(|(x, y)| {
             x.id == y.id && x.name == y.name && x.directory == y.directory && x.active == y.active && x.icon == y.icon

@@ -2,8 +2,8 @@
 
 use std::rc::Rc;
 
-use opencode_plugin_runtime::bindings::{Encoded, TypedCompleter, services::embeds as binding};
-use opencode_plugin_runtime::js::{
+use coda_plugin_runtime::bindings::{Encoded, TypedCompleter, services::embeds as binding};
+use coda_plugin_runtime::js::{
     Completer, Data, HostCtx, JsResult, Key, Val, async_method, val_to_data,
 };
 #[cfg(not(target_arch = "wasm32"))]
@@ -70,7 +70,7 @@ impl binding::Service for EmbedsServiceHost {
         &self,
         _ctx: &mut HostCtx<'_>,
         id: String,
-    ) -> JsResult<Encoded<opencode_plugin_spec::EmbedState>> {
+    ) -> JsResult<Encoded<coda_plugin_spec::EmbedState>> {
         cx::read(Dep::Embed(self.0.clone(), id.clone()));
         with_app("Embeds.State", |app| {
             let embeds = app.kernel.slots.get(&EMBEDS);
@@ -144,7 +144,7 @@ impl binding::Service for EmbedsServiceHost {
         &self,
         ctx: &mut HostCtx<'_>,
         id: String,
-        done: TypedCompleter<Option<opencode_plugin_spec::ImageId>>,
+        done: TypedCompleter<Option<coda_plugin_spec::ImageId>>,
     ) -> JsResult<()> {
         bridge::capture_async(ctx, id, done.into_raw())
     }

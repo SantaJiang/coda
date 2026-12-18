@@ -70,14 +70,14 @@ fn busy_inputs<S: TimelineHost>(s: &S, session: &str, revert: Option<&str>) -> B
 
 fn resolve_turn_reply<'a>(
     session: &str,
-    vis: &'a [opencode_kit::model::Message],
+    vis: &'a [coda_kit::model::Message],
     last_anchor: usize,
     has_changed_prefix: bool,
     detail: &Detail,
     turn_diffs: bool,
     busy: BusyInputs,
 ) -> Option<(&'a str, usize, String)> {
-    use opencode_kit::model::{Message, NoticeKind};
+    use coda_kit::model::{Message, NoticeKind};
     let mut user_shells = crate::timeline::UserShells::new(vis);
     let mut has_changed = has_changed_prefix;
     let mut turn_start: Option<usize> = None;
@@ -136,7 +136,7 @@ fn active_turn_info<S: TimelineHost>(
     turn_diffs: bool,
     busy: BusyInputs,
 ) -> ActiveTurnScan {
-    use opencode_kit::model::{Message, NoticeKind};
+    use coda_kit::model::{Message, NoticeKind};
     s.with_transcript(session, |t| {
         let vis = &t.messages[..t.visible_len(revert)];
         let Some(last_anchor) = vis.iter().rposition(|m| matches!(m, Message::User { .. } | Message::Note { .. })) else {
@@ -182,7 +182,7 @@ fn try_update_turn_cache_incremental<S: TimelineHost>(
     revert: Option<&str>,
     c: &mut TurnInfoCache,
 ) -> bool {
-    use opencode_kit::model::Message;
+    use coda_kit::model::Message;
     let Some(last_anchor) = c.last_anchor else { return false };
     if c.info.is_none() { return false; }
     let Some(changed_from) = s.transcript_changed_from(session, c.version) else { return false };

@@ -6,8 +6,8 @@
 mod imp {
     use std::sync::Arc;
 
-    use opencode_kernel::Slot;
-    use opencode_ui::palette::Pal;
+    use coda_kernel::Slot;
+    use coda_ui::palette::Pal;
     use rune::{Cx, Tx};
 
     use super::super::card::CardContent;
@@ -77,8 +77,8 @@ mod imp {
     use std::rc::Rc;
     use std::sync::Arc;
 
-    use opencode_kernel::Slot;
-    use opencode_ui::palette::Pal;
+    use coda_kernel::Slot;
+    use coda_ui::palette::Pal;
     use rune::popup::{PopupHost, sanitize_scale_factor};
     use rune::{Cx, Tx, WakeKey, Waker, WindowHandle};
 

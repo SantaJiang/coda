@@ -8,14 +8,14 @@
 mod avatar;
 mod menu;
 
-use opencode_i18n::t;
-use opencode_kit::model::{Project, project_meta};
-use opencode_ui::focus::FocusExt;
-use opencode_ui::popup::PopupHost;
+use coda_i18n::t;
+use coda_kit::model::{Project, project_meta};
+use coda_ui::focus::FocusExt;
+use coda_ui::popup::PopupHost;
 use rune::{Color, Cursor, Drag, El, Icon, Phase, Span, TextEdit, TextStyle, Tx, col, el, icon, rich, row, text};
 use rune_theme_opencode::icons as ic;
 use serde_json::{Value, json};
-use opencode_ui::palette::{Elevate as _, Pal, kit};
+use coda_ui::palette::{Elevate as _, Pal, kit};
 
 use super::{Page, header, page, select};
 use crate::host::SettingsHost;
@@ -63,7 +63,7 @@ pub enum Field {
 #[derive(Default)]
 pub struct State {
     /// The server whose project `dir` the fields were filled for.
-    pub server: Option<opencode_kit::servers::ServerKey>,
+    pub server: Option<coda_kit::servers::ServerKey>,
     /// The project the fields were filled for.
     pub dir: String,
     pub name: TextEdit,
@@ -305,7 +305,7 @@ fn resize_grip<H: SettingsHost + 'static>() -> El {
 fn startup<H: SettingsHost + 'static>(s: &H, p: &Pal) -> El {
     let st = &s.settings_pages().project;
     let failed = st.failed.contains(&Field::Startup);
-    let input = opencode_ui::style::field(&st.startup, STARTUP)
+    let input = coda_ui::style::field(&st.startup, STARTUP)
         .key("settings-project-startup-input")
         .w_full()
         .color(p.text)

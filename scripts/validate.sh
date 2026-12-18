@@ -6,7 +6,7 @@ export PATH="$HOME/.cargo/bin:$PATH"
 bun scripts/check-versions.ts
 bun scripts/backend-source.ts
 bun run test
-(cd frontend && cargo check --locked -p opencode-desktop)
+(cd frontend && cargo check --locked -p coda-desktop)
 bun run --cwd backend/packages/core typecheck
 bun run --cwd backend/packages/cli typecheck
 bun run --cwd backend/packages/server typecheck

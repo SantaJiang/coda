@@ -4,8 +4,8 @@ mod state;
 
 pub(crate) use state::CodeWrapState;
 
-use opencode_kit::client::Request;
-use opencode_kit::model::{Inbox, Transcript};
+use coda_kit::client::Request;
+use coda_kit::model::{Inbox, Transcript};
 use rune::Tx;
 
 use crate::app::{AGENT_HOVER, CODE_WRAP};
@@ -83,7 +83,7 @@ impl session_view::TimelineHost for App {
         self.kernel.slots.untracked(&crate::subagents::SHELLS).follow.output(shell)
     }
     fn output_save_failed(&mut self, reason: String) {
-        crate::status_toast::fail(self, opencode_i18n::t!("common.requestFailed"), reason);
+        crate::status_toast::fail(self, coda_i18n::t!("common.requestFailed"), reason);
     }
     fn output_save_reporter(&mut self) -> Box<dyn FnOnce(String) + Send> {
         let (send, _) = self
@@ -104,7 +104,7 @@ impl session_view::TimelineHost for App {
     fn shell_output_version(&self) -> u64 {
         self.kernel.slots.untracked(&crate::subagents::SHELLS).follow.version()
     }
-    fn running_job(&self, job_id: &str) -> Option<opencode_kit::model::JobInfo> {
+    fn running_job(&self, job_id: &str) -> Option<coda_kit::model::JobInfo> {
         self.running_jobs_untracked().find(|j| j.id == job_id).cloned()
     }
     fn turn_diffs(&self) -> bool {
@@ -232,7 +232,7 @@ impl session_view::TimelineHost for App {
         state::subagents_awaited(self, session)
     }
     fn session_revert(&self, session: &str) -> Option<&str> {
-        self.session_untracked(session).and_then(opencode_kit::model::SessionInfo::revert)
+        self.session_untracked(session).and_then(coda_kit::model::SessionInfo::revert)
     }
     fn for_each_tracked_session(&self, f: impl FnMut(&str)) {
         state::for_each_tracked_session(self, f);
@@ -382,13 +382,13 @@ impl session_view::TimelineHost for App {
     fn focus_composer(&mut self, tx: &mut Tx) {
         App::focus_composer(self, tx);
     }
-    fn model_name(&self, model: &opencode_kit::model::ModelRef) -> String {
+    fn model_name(&self, model: &coda_kit::model::ModelRef) -> String {
         self.composer_ext.pickers.model_name(model)
     }
     fn model_speed_switch(
         &self,
-        model: &opencode_kit::model::ModelRef,
-        previous: &opencode_kit::model::ModelRef,
+        model: &coda_kit::model::ModelRef,
+        previous: &coda_kit::model::ModelRef,
     ) -> Option<Option<String>> {
         if previous.provider != model.provider || previous.id == model.id {
             return None;
@@ -423,7 +423,7 @@ impl session_view::TimelineHost for App {
         parent: &str,
         call: &str,
         child: Option<&str>,
-        status: &opencode_kit::model::ToolStatus,
+        status: &coda_kit::model::ToolStatus,
     ) -> agent_rows::Run {
         state::subagent_run(self, parent, call, child, status)
     }
@@ -432,7 +432,7 @@ impl session_view::TimelineHost for App {
     }
     fn shell_job_running(&self, shell: &str) -> bool {
         self.running_jobs_untracked().any(|j| {
-            matches!(&j.kind, opencode_kit::model::JobKind::Shell { shell_id, .. } if shell_id == shell)
+            matches!(&j.kind, coda_kit::model::JobKind::Shell { shell_id, .. } if shell_id == shell)
         })
     }
     fn shell_running(&self, shell: &str) -> bool {
@@ -539,7 +539,7 @@ impl session_view::TimelineHost for App {
     fn queued_compaction(&self, session: &str) -> Option<&str> {
         state::queued_compaction(self, session)
     }
-    fn pending_steer_label(&self, item: &opencode_kit::model::InboxItem) -> String {
+    fn pending_steer_label(&self, item: &coda_kit::model::InboxItem) -> String {
         queue::pending_label(item)
     }
     fn turn_tail_extra(&self, p: &palette::Pal, session: &str, lane: bool) -> Option<rune::El> {
@@ -568,7 +568,7 @@ impl session_view::TimelineHost for App {
     fn secret_draft_mut(
         &mut self,
         form_id: &str,
-        default_scope: opencode_kit::model::EnvSecretScope,
+        default_scope: coda_kit::model::EnvSecretScope,
     ) -> Option<&mut session_view::dock::secret::Draft> {
         Some(
             self.kernel

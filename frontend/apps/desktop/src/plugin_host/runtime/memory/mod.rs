@@ -330,7 +330,7 @@ fn collected_vm_state(
     Some((vm_id, st))
 }
 
-pub(crate) static GC_CURSOR: opencode_kernel::Slot<GcSlot> = opencode_kernel::Slot::new();
+pub(crate) static GC_CURSOR: coda_kernel::Slot<GcSlot> = coda_kernel::Slot::new();
 
 /// Active 30-second sweep: skips completely when `input_waiting` is true; otherwise shrinks up to
 /// [`MAX_FULL_COLLECT_PER_SWEEP`] warmed, settled (or continuously dirty) running plugin VMs via
@@ -531,13 +531,13 @@ pub fn publish_vms(app: &crate::App) {
 /// and SQLite's own heap, which the allocator sites can't name by plugin or see at all.
 #[cfg(all(feature = "alloc-sites", not(target_arch = "wasm32")))]
 pub fn register_reports() {
-    opencode_storage::count_sqlite_memory();
+    coda_storage::count_sqlite_memory();
     procwatch::alloc::sites::contribute("plugin-vms", || {
         let guard = VMS.lock();
         guard.map(|v| v.iter().map(|(id, bytes)| format!("vm {bytes} {id}\n")).collect()).unwrap_or_default()
     });
     procwatch::alloc::sites::contribute("sqlite", || {
-        let (used, high) = opencode_storage::sqlite_memory();
+        let (used, high) = coda_storage::sqlite_memory();
         format!("sqlite {used} {high}\n")
     });
     #[cfg(not(any(target_os = "windows", target_os = "macos")))]

@@ -98,7 +98,7 @@ fn pal_stamp(p: &Pal, theme: &SyntaxTheme, ch: f32, numbers: f32) -> u64 {
         p.forced,
         p.readable,
         p.generation,
-        opencode_ui::readability::stamp(),
+        coda_ui::readability::stamp(),
         rune::text::font_epoch(),
         ch.to_bits(),
         numbers.to_bits(),
@@ -270,7 +270,7 @@ impl Look {
             (s.clone(), s, &COLLAPSE_GAP)
         } else {
             let s = if hidden == 1 { "… 1 unchanged line".to_owned() } else { format!("… {hidden} unchanged lines") };
-            (s, opencode_i18n::t!("rune.diff.showHidden", count = hidden), &EXPAND_GAP)
+            (s, coda_i18n::t!("rune.diff.showHidden", count = hidden), &EXPAND_GAP)
         };
         row()
             .w_full()
@@ -454,7 +454,7 @@ pub(super) fn view<S: TimelineHost>(s: &S, p: &Pal, fd: Rc<FileDiff>, plain_add:
                 Item::Separator(hi) => (3u8, hi).hash(&mut mh),
             }
         }
-        let ver = (prepared.id(), expand_stamp, mh.finish(), look.pal_stamp, look.plain_add, max_cols, opencode_i18n::locale().id(), gap_prefix, bottom_r.to_bits());
+        let ver = (prepared.id(), expand_stamp, mh.finish(), look.pal_stamp, look.plain_add, max_cols, coda_i18n::locale().id(), gap_prefix, bottom_r.to_bits());
         out.child(rune::memo(bk.as_str(), ver, build_inline))
     } else { out.child(build_inline()) }
 }
@@ -515,7 +515,7 @@ fn virtual_view<S: TimelineHost>(look: Look, fd: Rc<FileDiff>, rows: VirtualItem
                             Item::Separator(_) => round_non_line(look.separator_el()),
                             Item::Gap(gi) | Item::GapCollapse(gi) if memoize_rows => {
                                 let (expanded, gap) = (matches!(item, Item::GapCollapse(_)), rows.prepared.gaps()[gi]);
-                                let (key, locale) = (StackRowKey::scoped(scope, item), opencode_i18n::locale().id());
+                                let (key, locale) = (StackRowKey::scoped(scope, item), coda_i18n::locale().id());
                                 rune::memo(key.as_str(), (prepared_id, gi, gap, expanded, look.pal_stamp, locale, &*gap_prefix, row_r.to_bits()), || {
                                     round_non_line(look.gap_el::<S>(gap, gap_key_for(&gap_prefix, gap, patch_hash), expanded))
                                 })

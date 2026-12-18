@@ -1,7 +1,7 @@
 //! New navigation experiment contract, persisted settings, and first-enable seeding
 //! (`packages/app/src/shell/navigation/{contract,seed}.ts`, `settings/model.tsx`, `opencode#67793`).
 
-use opencode_i18n::t;
+use coda_i18n::t;
 use serde_json::{Value, json};
 
 use crate::prefs::{Navigation, Organize, TabGrouping, named_enum};

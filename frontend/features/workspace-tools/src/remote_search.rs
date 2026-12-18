@@ -6,10 +6,10 @@
 
 use std::collections::HashSet;
 
-use opencode_kit::client::Server;
-use opencode_kit::model::{self, SessionInfo};
-use opencode_kit::servers::ServerKey;
-use opencode_search::query::percent_encode;
+use coda_kit::client::Server;
+use coda_kit::model::{self, SessionInfo};
+use coda_kit::servers::ServerKey;
+use coda_search::query::percent_encode;
 use rune::machine::{Attempt, Seq};
 use rune::{Latest, Waker};
 

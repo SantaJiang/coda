@@ -11,8 +11,8 @@
 //! for Home's rows, so a row waiting on a person shows its unread dot as Desktop's does. The
 //! `permission.*` and `form.*` events keep them current (`session::events`).
 
-use opencode_kit::client::Request;
-use opencode_kit::model::{Pending, SessionInfo};
+use coda_kit::client::Request;
+use coda_kit::model::{Pending, SessionInfo};
 use rune::Tx;
 use rustc_hash::FxHashMap;
 
@@ -260,7 +260,7 @@ fn needs_inbox_requests(s: &App, layout: TabLayout) -> bool {
     let settings = rune::Tracked::untracked(&s.settings);
     layout == TabLayout::Inbox
         || (settings.new_navigation_enabled()
-            && settings.new_navigation.mode == opencode_feature_settings::new_navigation::NavMode::Sessions)
+            && settings.new_navigation.mode == coda_feature_settings::new_navigation::NavMode::Sessions)
 }
 
 fn active_tab_settled(s: &App, open_id: Option<&str>) -> bool {
@@ -278,7 +278,7 @@ fn active_tab_settled(s: &App, open_id: Option<&str>) -> bool {
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn parked_readiness(
     s: &App,
-    key: &opencode_kit::servers::ServerKey,
+    key: &coda_kit::servers::ServerKey,
     source: &Source,
     rr: &RequestReads,
     cells: &crate::windows::peer::ParkedVaultCells,
@@ -291,7 +291,7 @@ pub(crate) fn parked_readiness(
     if !matches!(source, Source::Live { requests: Some(_), .. }) {
         return ParkedReadiness::Idle;
     }
-    let settled = crate::reconnect::link_of(s, key.as_str()) == opencode_kit::servers::link::Link::Online && cells.synced;
+    let settled = crate::reconnect::link_of(s, key.as_str()) == coda_kit::servers::link::Link::Online && cells.synced;
     let layout = s.tab_layout();
     let (sessions_id, sessions_ver) =
         crate::session_cost::sessions_lineage_version_for(s, cells.sessions.0, cells.sessions.1);

@@ -3,8 +3,8 @@
 use std::path::Path;
 use std::time::Duration;
 
-use opencode_plugin_runtime::bindings::TypedCompleter;
-use opencode_plugin_spec as spec;
+use coda_plugin_runtime::bindings::TypedCompleter;
+use coda_plugin_spec as spec;
 use rune::time::Instant;
 use serde_json::{Value as Json, json};
 

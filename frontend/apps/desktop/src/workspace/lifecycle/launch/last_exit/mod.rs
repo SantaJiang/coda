@@ -356,7 +356,7 @@ mod imp {
         if SKIPPED_HASH.load(Ordering::Acquire) == want {
             return true;
         }
-        let holds = opencode_storage::holds_profile();
+        let holds = coda_storage::holds_profile();
         if is_blocked_by_peer(holds) {
             return false;
         }
@@ -368,7 +368,7 @@ mod imp {
             match try_lock_profile_lease() {
                 LeaseProbe::Held(guard) => Some(guard),
                 LeaseProbe::Busy | LeaseProbe::Unchecked
-                    if opencode_storage::holds_profile() != Some(true) =>
+                    if coda_storage::holds_profile() != Some(true) =>
                 {
                     return false;
                 }
@@ -377,7 +377,7 @@ mod imp {
         } else {
             None
         };
-        if is_blocked_by_peer(opencode_storage::holds_profile()) {
+        if is_blocked_by_peer(coda_storage::holds_profile()) {
             drop(lease);
             return false;
         }
@@ -401,7 +401,7 @@ mod imp {
     fn holds_profile_wait() -> bool {
         let until = std::time::Instant::now() + std::time::Duration::from_secs(60);
         loop {
-            match opencode_storage::holds_profile() {
+            match coda_storage::holds_profile() {
                 Some(holds) => return holds,
                 None if std::time::Instant::now() >= until => return true,
                 None => std::thread::sleep(std::time::Duration::from_millis(20)),
@@ -518,7 +518,7 @@ mod imp {
     }
 
     fn is_blocked_by_peer(holds: Option<bool>) -> bool {
-        holds == Some(false) || (holds.is_none() && opencode_storage::held_by_another_copy())
+        holds == Some(false) || (holds.is_none() && coda_storage::held_by_another_copy())
     }
 
     /// Strictly async-signal-safe entry point for Unix `sigaction` fault handlers: verifies
@@ -526,7 +526,7 @@ mod imp {
     /// `holds_profile`) and never calls `flock` or any non-async-signal-safe syscall.
     #[cfg(unix)]
     pub(super) fn record_fault_signal(tag: u8, flags: u8, code: u32, requested: u64, avail: u64) {
-        let holds = opencode_storage::holds_profile();
+        let holds = coda_storage::holds_profile();
         if is_blocked_by_peer(holds) {
             return;
         }
@@ -545,7 +545,7 @@ mod imp {
         avail: u64,
         terminal: bool,
     ) {
-        let mut holds = opencode_storage::holds_profile();
+        let mut holds = coda_storage::holds_profile();
         if is_blocked_by_peer(holds) {
             return;
         }
@@ -553,7 +553,7 @@ mod imp {
             match try_lock_profile_lease() {
                 LeaseProbe::Held(guard) => Some(guard),
                 LeaseProbe::Busy | LeaseProbe::Unchecked
-                    if opencode_storage::holds_profile() != Some(true) =>
+                    if coda_storage::holds_profile() != Some(true) =>
                 {
                     return;
                 }
@@ -562,7 +562,7 @@ mod imp {
         } else {
             None
         };
-        holds = opencode_storage::holds_profile();
+        holds = coda_storage::holds_profile();
         if is_blocked_by_peer(holds) {
             drop(lease);
             return;
@@ -697,7 +697,7 @@ mod imp {
         let prev = std::panic::take_hook();
         std::panic::set_hook(Box::new(move |info| {
             let on_main = MAIN_TID.get().is_some_and(|&tid| tid == std::thread::current().id());
-            if on_main && !is_blocked_by_peer(opencode_storage::holds_profile()) {
+            if on_main && !is_blocked_by_peer(coda_storage::holds_profile()) {
                 super::fault_log::write_panic(info);
             }
             // Record tentatively even on the main thread so a panic caught by `catch_unwind`

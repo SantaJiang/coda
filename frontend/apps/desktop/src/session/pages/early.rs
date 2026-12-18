@@ -11,7 +11,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
-use opencode_kit::{client::Server, model::WireMessagePage};
+use coda_kit::{client::Server, model::WireMessagePage};
 use rune::time::Instant;
 
 use super::{Fetch, FetchOpts};

@@ -5,8 +5,8 @@
 //! Switching back to Tabs restores any snapshotted session tabs that closed and closes tabs opened
 //! during List, while always keeping the currently viewed session.
 
-use opencode_kernel::Slot;
-use opencode_kit::servers::ServerKey;
+use coda_kernel::Slot;
+use coda_kit::servers::ServerKey;
 use rune::Tx;
 use rustc_hash::FxHashSet;
 use serde_json::{Value, json};
@@ -138,7 +138,7 @@ fn restore_tabs(s: &mut App, snap: &ListSnapshot, tx: &mut Tx) {
     open.extend(s.tabs.iter().map(|t| t.key().encode()));
 
     for (server, session_id) in &snap.sessions {
-        let key = opencode_kit::servers::TabKey::session(server.clone(), session_id.clone()).encode();
+        let key = coda_kit::servers::TabKey::session(server.clone(), session_id.clone()).encode();
         if open.contains(&key) {
             continue;
         }

@@ -12,7 +12,7 @@ use crate::files::code_paths::{MediaProbe, reply_media_found};
 use crate::files::{FilesHost, Link, links, video};
 use crate::popup::{self, Item, Menu};
 use browser_policy::{destination_origin, is_file_scheme};
-use opencode_i18n::t;
+use coda_i18n::t;
 use rune::{PointerPress, Tx};
 
 fn resolve_session<'a>(app: &'a App, session: Option<&'a str>) -> Option<&'a str> {
@@ -43,8 +43,8 @@ fn target(app: &App, session: Option<&str>, href: &str, mode: TargetMode) -> Opt
     if browser_policy::is_raw_unc_href(href) {
         return None;
     }
-    let is_code_link = href.starts_with(opencode_ui::style::CODE_LINK);
-    let href = href.strip_prefix(opencode_ui::style::CODE_LINK).unwrap_or(href).trim();
+    let is_code_link = href.starts_with(coda_ui::style::CODE_LINK);
+    let href = href.strip_prefix(coda_ui::style::CODE_LINK).unwrap_or(href).trim();
     let raw_dir = links::link_directory(app, resolve_session(app, session)?);
     let remote = is_remote_session(app, session);
     let home = app.home_directory();
@@ -77,7 +77,7 @@ fn target(app: &App, session: Option<&str>, href: &str, mode: TargetMode) -> Opt
     // `%XX`, and POSIX backslashes verbatim for paired-machine paths (`opencode#68381`).
     if is_code_link {
         let (path, lines) = crate::files::code_paths::path_line_suffix(href);
-        if opencode_kit::machine_path::is_machine_path(path) {
+        if coda_kit::machine_path::is_machine_path(path) {
             let dir = pinned.clone().unwrap_or(raw_dir);
             return Some(ResolvedTarget { dir, pinned, link: Link::Machine { path: path.to_owned(), lines } });
         }
@@ -145,7 +145,7 @@ fn display_local_path(clean: String) -> String {
 
 fn is_audio_file(path: &str) -> bool {
     const AUDIO: [&str; 7] = ["mp3", "wav", "ogg", "opus", "m4a", "aac", "flac"];
-    opencode_kit::path::basename(path)
+    coda_kit::path::basename(path)
         .rsplit_once('.')
         .is_some_and(|(stem, ext)| !stem.is_empty() && AUDIO.iter().any(|e| ext.eq_ignore_ascii_case(e)))
 }
@@ -178,7 +178,7 @@ fn media_preview(app: &App, session: Option<&str>, href: &str, allow_audio: bool
                 // disk/SMB/autofs I/O on display); full `verify_local_regular_file_within_root`
                 // runs in `load_video` / `load_media` only when clicked.
                 let root = resolved.pinned?;
-                let abs = opencode_kit::path::absolute(&root, &path);
+                let abs = coda_kit::path::absolute(&root, &path);
                 let shown = browser_policy::safe_local_reveal_path(&abs).map(display_local_path)?;
                 Some((shown, MediaProbe::Within { root, path }))
             }
@@ -241,10 +241,10 @@ pub(crate) fn media_version(app: &App, session: &str) -> u64 {
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-fn keep_reply_temp_media(temp: opencode_kit::client::TempMediaFile) -> Option<String> {
+fn keep_reply_temp_media(temp: coda_kit::client::TempMediaFile) -> Option<String> {
     use std::collections::VecDeque;
     use std::sync::{Mutex, OnceLock};
-    static CACHE: OnceLock<Mutex<VecDeque<opencode_kit::client::TempMediaFile>>> = OnceLock::new();
+    static CACHE: OnceLock<Mutex<VecDeque<coda_kit::client::TempMediaFile>>> = OnceLock::new();
     let path = temp.path_str()?.to_owned();
     let mut guard = CACHE.get_or_init(|| Mutex::new(VecDeque::new())).lock().unwrap_or_else(|e| e.into_inner());
     guard.push_back(temp);
@@ -305,7 +305,7 @@ struct AuthMediaCandidate {
 #[cfg(not(target_arch = "wasm32"))]
 enum DownloadedReplyMedia {
     Stream(String),
-    Temp(opencode_kit::client::TempMediaFile),
+    Temp(coda_kit::client::TempMediaFile),
 }
 
 enum MediaResolution {
@@ -352,7 +352,7 @@ fn try_load_media(app: &App, session: Option<&str>, href: &str, allow_audio: boo
             let Some(root) = resolved.pinned else {
                 return Err(LoadMediaError::Other(t!("rune.files.link.outside").to_owned()));
             };
-            let abs = opencode_kit::path::absolute(&root, &path);
+            let abs = coda_kit::path::absolute(&root, &path);
             browser_policy::verify_local_regular_file_within_root(&abs, &root)
                 .map(|verified| MediaResolution::Ready(verified.path))
                 .map_err(from_local_path_error)
@@ -541,7 +541,7 @@ pub(crate) fn menu(app: &mut App, href: &str, press: PointerPress, tx: &mut Tx) 
         // does for videos. `verify_local_path` below still walks every component of the file's
         // path (`O_NOFOLLOW`, local fixed drive / `MNT_LOCAL`), so a symlinked, UNC or network
         // root shows no file menu.
-        Link::Inside { path, .. } => opencode_kit::path::absolute(&dir, &path),
+        Link::Inside { path, .. } => coda_kit::path::absolute(&dir, &path),
         Link::Outside { path, .. } => path,
         _ => return false,
     };

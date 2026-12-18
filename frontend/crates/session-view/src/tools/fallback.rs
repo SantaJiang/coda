@@ -69,7 +69,7 @@ pub(super) fn view<S: TimelineHost>(
         ScriptFileFallback::Text(content) => {
             if content.is_empty() {
                 let open = can_open.then(|| open_button::<S>(p, "open-file", "Open file", session, path));
-                return round_bottom(status_strip(p, "fallback-empty", opencode_i18n::t!("rune.diff.empty"), open));
+                return round_bottom(status_strip(p, "fallback-empty", coda_i18n::t!("rune.diff.empty"), open));
             }
             let (shown, truncated) = slice_inline_preview(content);
             let mut h = FxHasher::default();
@@ -107,7 +107,7 @@ pub(super) fn view<S: TimelineHost>(
             out
         }
         ScriptFileFallback::Loading => {
-            round_bottom(status_strip(p, "fallback-loading", opencode_i18n::t!("rune.file.loading"), None))
+            round_bottom(status_strip(p, "fallback-loading", coda_i18n::t!("rune.file.loading"), None))
         }
         ScriptFileFallback::Unloaded => {
             let load = load_button::<S>(p, "load-file", "Load file", session, path);
@@ -118,7 +118,7 @@ pub(super) fn view<S: TimelineHost>(
             round_bottom(status_strip(
                 p,
                 "fallback-binary",
-                opencode_i18n::t!("rune.file.binary", size = size),
+                coda_i18n::t!("rune.file.binary", size = size),
                 open,
             ))
         }
@@ -131,20 +131,20 @@ pub(super) fn view<S: TimelineHost>(
             round_bottom(status_strip(p, "fallback-pdf", "PDF document", open))
         }
         ScriptFileFallback::Missing => {
-            let retry = load_button::<S>(p, "retry-file", opencode_i18n::t!("rune.send.retry"), session, path);
+            let retry = load_button::<S>(p, "retry-file", coda_i18n::t!("rune.send.retry"), session, path);
             round_bottom(status_strip(
                 p,
                 "fallback-missing",
-                opencode_i18n::t!("rune.files.link.notFound"),
+                coda_i18n::t!("rune.files.link.notFound"),
                 Some(retry),
             ))
         }
         ScriptFileFallback::Failed => {
-            let retry = load_button::<S>(p, "retry-file", opencode_i18n::t!("rune.send.retry"), session, path);
+            let retry = load_button::<S>(p, "retry-file", coda_i18n::t!("rune.send.retry"), session, path);
             round_bottom(status_strip(
                 p,
                 "fallback-failed",
-                opencode_i18n::t!("rune.file.readFailed", path = super::file_name(path)),
+                coda_i18n::t!("rune.file.readFailed", path = super::file_name(path)),
                 Some(retry),
             ))
         }

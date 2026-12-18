@@ -3,11 +3,11 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use opencode_code_view::data::review::{
+use coda_code_view::data::review::{
     FetchedDiffs, FetchedVcs, ReviewFetchScope, ReviewFetchSpec, collapsed_folders,
     fetch_live_diff_only, fetch_live_summary_only, fetch_live_vcs, load_fixture_diffs,
 };
-use opencode_kit::wire_error::WireKind;
+use coda_kit::wire_error::WireKind;
 use rune::time::Instant;
 use serde_json::Value;
 
@@ -255,7 +255,7 @@ pub(super) fn apply_fetched_diffs(host: &mut dyn ReviewHost, fetched: FetchedDif
         && host.session_directory(&fetched.session_id).is_none_or(|d| dir_key(d) != dir_key(&fetched.directory));
     if stale_server || other_folder {
         if let Ok(prepared) = fetched.changes {
-            opencode_code_view::prepared::drop_off_ui(prepared);
+            coda_code_view::prepared::drop_off_ui(prepared);
         }
         if other_folder {
             let review = host.review_mut();
@@ -271,7 +271,7 @@ pub(super) fn apply_fetched_diffs(host: &mut dyn ReviewHost, fetched: FetchedDif
     let prepared = match fetched.changes {
         Ok(prepared) => prepared,
         Err(e) => {
-            let what = opencode_i18n::t!("rune.review.readFailed").to_owned();
+            let what = coda_i18n::t!("rune.review.readFailed").to_owned();
             let offline = matches!(e.kind, WireKind::Unreachable(_) | WireKind::TimedOut);
             let why = host.format_wire_error(&what, &e);
             let changed = {
@@ -306,7 +306,7 @@ pub(super) fn apply_fetched_diffs(host: &mut dyn ReviewHost, fetched: FetchedDif
             let ReviewPane { sessions, cache, session_seq, .. } = review;
             let sr = touch_session(sessions, session_seq, &fetched.session_id);
             if sr.mode != fetched.mode {
-                opencode_code_view::prepared::drop_off_ui(prepared);
+                coda_code_view::prepared::drop_off_ui(prepared);
                 return (false, None);
             }
             let existing = cache_key.as_ref().and_then(|k| cache.get(k));

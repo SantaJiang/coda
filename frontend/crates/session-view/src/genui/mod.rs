@@ -113,7 +113,7 @@ pub fn split(body: &str, streaming: bool) -> Option<Vec<Seg>> {
 
 /// Case folding as the interface's language searches (Turkish dotless i).
 fn folded() -> Case {
-    Case::Folded(rune_kit::search::Fold::for_language(opencode_i18n::locale().tag()))
+    Case::Folded(rune_kit::search::Fold::for_language(coda_i18n::locale().tag()))
 }
 
 /// Matches of `query` in a reply's text as drawn, folded as the interface's language searches:
@@ -200,7 +200,7 @@ pub fn reply<S: TimelineHost>(s: &S, p: &Pal, session: &str, row_key: &str, src:
                 let marks: Vec<inline::Mark> = hits_in(hits, &at).into_iter().map(|(i, m, on)| (i, shift(m, at.start), on)).collect();
                 let lines: Vec<(usize, u64)> = nodes_lines(&nodes);
                 let ui_fade = if animate && (!streaming || (open && i + 1 == count)) { fade } else { 0.0 };
-                let ver = (lines, src_at, width.to_bits(), ui_fade.to_bits(), p.dark, (p.theme, p.generation, opencode_ui::readability::stamp()), &marks);
+                let ver = (lines, src_at, width.to_bits(), ui_fade.to_bits(), p.dark, (p.theme, p.generation, coda_ui::readability::stamp()), &marks);
                 let version = {
                     use std::hash::{Hash, Hasher};
                     let mut h = std::hash::DefaultHasher::new();

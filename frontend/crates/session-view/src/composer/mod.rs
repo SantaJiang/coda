@@ -5,12 +5,12 @@
 pub mod attachments;
 mod field_menu;
 mod view;
-pub use opencode_runtime::composer_mode as mode;
-pub use opencode_ui::prompt_history as history;
+pub use coda_runtime::composer_mode as mode;
+pub use coda_ui::prompt_history as history;
 pub use view::{composer, composer_in, request_dock};
 
-use opencode_kit::client::PathAttachment;
-use opencode_kit::model::Attachment;
+use coda_kit::client::PathAttachment;
+use coda_kit::model::Attachment;
 use rune::{
     Color, El, KeyEvent, MotionIntent, Shadow, Spring, SpringPair, TextEdit, TextStyle,
     Transition, Tx, col, el, icon, row, spacer, text,
@@ -51,7 +51,7 @@ pub fn land<S: TimelineHost>(s: &mut S, session: &str, local: &str, from: &str, 
         return;
     }
     tx.animated();
-    tx.motion(opencode_ui::roll::SLIDE);
+    tx.motion(coda_ui::roll::SLIDE);
     tx.follow_edge();
     if at_end && s.ends().can_launch_prompt(session) {
         tx.unclipped_flights();
@@ -68,7 +68,7 @@ pub fn land_in_place<S: TimelineHost>(s: &mut S, session: &str, local: &str, fro
     } else if s.smooth_timeline() && !s.reduced_motion() {
         s.working_state().fades.cut();
         tx.animated();
-        tx.motion(opencode_ui::roll::SLIDE);
+        tx.motion(coda_ui::roll::SLIDE);
     } else {
         tx.instant();
     }
@@ -76,7 +76,7 @@ pub fn land_in_place<S: TimelineHost>(s: &mut S, session: &str, local: &str, fro
 
 /// The composer box's corner radius: Desktop's form is `rounded-xl`, 10 px (`editor.tsx:254`).
 /// The new-session Easter egg's paddle grows out of the composer from this radius.
-pub use opencode_ui::style::COMPOSER_RADIUS as RADIUS;
+pub use coda_ui::style::COMPOSER_RADIUS as RADIUS;
 
 /// Renders the shared composer in its bottom dock (`12pt` side and bottom inset, matching
 /// `jump-lane` so the timeline runs right down to its top edge).
@@ -90,7 +90,7 @@ pub fn dock<S: ComposerHost>(s: &S, p: &Pal) -> El {
         .child(composer(s, p))
 }
 
-pub use opencode_ui::style::composer_fill;
+pub use coda_ui::style::composer_fill;
 
 /// The two glyphs of the submit button changing places: the leaving one shrinks away as the
 /// arriving one grows in, quickly and without bounce.
@@ -148,8 +148,8 @@ pub fn attach_button<S: ComposerHost>(p: &Pal) -> El {
     el()
         .key("add")
         .role("button")
-        .label_static(opencode_i18n::t!("ui.promptInput.add"))
-        .help(opencode_i18n::t!("ui.promptInput.add"))
+        .label_static(coda_i18n::t!("ui.promptInput.add"))
+        .help(coda_i18n::t!("ui.promptInput.add"))
         .help_keys(crate::keymap::Bind::Attach.keycaps())
         .size(28.0, 28.0)
         .mr(2.0)
@@ -258,7 +258,7 @@ pub trait ComposerHost: TimelineHost {
     /// The key of the suggestion row the composer's popover highlights (`@`, `/`), which the
     /// prompt names as its active descendant while focus stays in it.
     fn composer_active_option(&self) -> Option<String> { None }
-    fn composer_placeholder(&self) -> String { opencode_i18n::t!("ui.promptInput.placeholder.normal", slash = "/", at = "@") }
+    fn composer_placeholder(&self) -> String { coda_i18n::t!("ui.promptInput.placeholder.normal", slash = "/", at = "@") }
     /// Optional inline plugin ghost text `(text, kind)` (`"suggestion" | "hint" | "status"`),
     /// hidden while IME composing and rendered without shifting composer layout height.
     fn composer_ghost_text(&self) -> Option<(&str, &str)> { None }

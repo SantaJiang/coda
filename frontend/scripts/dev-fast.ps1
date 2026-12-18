@@ -3,7 +3,7 @@
   Fast edit-compile-run loop for OpenCode (Rune) on Windows.
 
 .DESCRIPTION
-  Runs `opencode-desktop` with the `dev-fast` profile (`debug = 0` on workspace crates, 64 codegen
+  Runs `coda-desktop` with the `dev-fast` profile (`debug = 0` on workspace crates, 64 codegen
   units, `rune` at `-O2`; note Windows MSVC still writes a PDB for std/CRT), skips optional stories
   and the office feature crate via `--no-default-features --features knobs`, and enables plugin hot
   reload (`--plugin-hot`).
@@ -28,7 +28,7 @@ $root = (Resolve-Path (Split-Path $PSScriptRoot -Parent)).Path.TrimEnd('\', '/')
 $features = if ($Office -or $env:OPENCODE_DEV_OFFICE -eq '1') { 'knobs,office' } else { 'knobs' }
 $useSccache = $Sccache -or $env:OPENCODE_DEV_SCCACHE -eq '1'
 
-$cargoArgs = @('run', '--profile', 'dev-fast', '-p', 'opencode-desktop', '--no-default-features', '--features', $features)
+$cargoArgs = @('run', '--profile', 'dev-fast', '-p', 'coda-desktop', '--no-default-features', '--features', $features)
 
 $hadBasedirs = Test-Path Env:SCCACHE_BASEDIRS
 $prevBasedirs = if ($hadBasedirs) { $env:SCCACHE_BASEDIRS } else { $null }

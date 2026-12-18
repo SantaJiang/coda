@@ -40,12 +40,12 @@ pub fn feed_protocol(service_base: &str) -> FeedProtocol {
     let Some((host, path)) = super::feed::url_host_and_path(service_base) else {
         return FeedProtocol::AnomalyRelease;
     };
-    let is_opencode_host = host.eq_ignore_ascii_case("opencode.ai")
+    let is_coda_host = host.eq_ignore_ascii_case("opencode.ai")
         || (host.len() > ".opencode.ai".len()
             && host.as_bytes()[host.len() - ".opencode.ai".len()..].eq_ignore_ascii_case(b".opencode.ai"));
     let trimmed_path = path.trim_end_matches('/');
     let is_update_path = trimmed_path.ends_with("/update") || trimmed_path.ends_with("/api");
-    if is_opencode_host || is_update_path {
+    if is_coda_host || is_update_path {
         FeedProtocol::OpenCodeUpdate
     } else {
         FeedProtocol::AnomalyRelease
@@ -153,7 +153,7 @@ pub enum Decision {
     Install { version: String, target: Target, fallback: Option<Target> },
 }
 
-fn opencode_update_endpoint(service_base: &str, channel: &str) -> String {
+fn coda_update_endpoint(service_base: &str, channel: &str) -> String {
     let base = service_base.trim_end_matches('/');
     let mapped = update_channel(channel);
     if base.ends_with("/api") {
@@ -189,7 +189,7 @@ pub fn manifest_url(service_base: &str, channel: &str, current_version: Option<&
             format!("{}/{APP_NAME}/{ARTIFACT_NAME}/{channel}.json", service_base.trim_end_matches('/'))
         }
         FeedProtocol::OpenCodeUpdate => {
-            append_current_query(opencode_update_endpoint(service_base, channel), current_version)
+            append_current_query(coda_update_endpoint(service_base, channel), current_version)
         }
     }
 }
@@ -211,7 +211,7 @@ pub fn artifact_url(
             format!("{}/{APP_NAME}/{ARTIFACT_NAME}/{channel}/{target_slug}", service_base.trim_end_matches('/'))
         }
         FeedProtocol::OpenCodeUpdate => {
-            let endpoint = format!("{}/{target_slug}", opencode_update_endpoint(service_base, channel));
+            let endpoint = format!("{}/{target_slug}", coda_update_endpoint(service_base, channel));
             append_current_query(endpoint, current_version)
         }
     }
@@ -285,7 +285,7 @@ pub fn parse_manifest_targets(text: &str, manifest_url: &str, preferred_targets:
     if v.get("schema").is_some() {
         parse_anomaly_release_manifest(&v, manifest_url, preferred_targets)
     } else if v.get("distribution").is_some() || v.get("name").is_some() || v.get("metadata").is_some() {
-        parse_opencode_update_manifest(&v, manifest_url, preferred_targets)
+        parse_coda_update_manifest(&v, manifest_url, preferred_targets)
     } else {
         Err("unsupported manifest schema".into())
     }
@@ -388,7 +388,7 @@ fn parse_anomaly_release_manifest(
     })
 }
 
-fn parse_opencode_update_manifest(
+fn parse_coda_update_manifest(
     v: &Value,
     manifest_url: &str,
     preferred_targets: &[&str],

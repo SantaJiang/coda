@@ -12,7 +12,7 @@
 use std::collections::hash_map::Entry;
 use std::sync::Arc;
 
-use opencode_kit::model::ModelRef;
+use coda_kit::model::ModelRef;
 use rune::Tracked;
 use rustc_hash::FxHashMap;
 use serde_json::{Map, Value, json};

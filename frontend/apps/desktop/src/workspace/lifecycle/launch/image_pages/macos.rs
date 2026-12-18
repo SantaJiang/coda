@@ -1,5 +1,5 @@
 //! macOS adapter for `launch::image_pages`: main-thread Mach-O discovery via the static link-time
-//! `_mh_execute_header` symbol (plus any statically linked `libopencode_layer_*.dylib` loaded at
+//! `_mh_execute_header` symbol (plus any statically linked `libcoda_layer_*.dylib` loaded at
 //! launch), `32 MiB` `__TEXT` head cold prefetch, `128 KiB`-chunked `madvise(MADV_WILLNEED)`,
 //! `QOS_CLASS_UTILITY` worker QoS, and `mincore` working-set capture.
 //!
@@ -72,7 +72,7 @@ struct UuidCommand {
     uuid: [u8; 16],
 }
 
-/// Owned immutable descriptor of a statically linked `libopencode_layer_*.dylib` discovered on the
+/// Owned immutable descriptor of a statically linked `libcoda_layer_*.dylib` discovered on the
 /// main thread before spawning the worker. Because layer dylibs are `LC_LOAD_DYLIB`-linked into
 /// the main executable (never `dlclose`d), `base` and `sections` stay mapped for process lifetime.
 pub(super) struct ExtraImage {
@@ -148,7 +148,7 @@ fn is_layer_dylib(name: *const c_char) -> bool {
     // returns a valid NUL-terminated path for loaded startup images.
     let Ok(path) = unsafe { CStr::from_ptr(name) }.to_str() else { return false };
     let file = path.rsplit('/').next().unwrap_or(path);
-    file.starts_with("libopencode_layer_") && file.ends_with(".dylib")
+    file.starts_with("libcoda_layer_") && file.ends_with(".dylib")
 }
 
 fn parse_macho(header: *const MachHeader64, slide: Option<isize>, page: usize) -> Option<ParsedImage> {
@@ -240,7 +240,7 @@ fn parse_macho(header: *const MachHeader64, slide: Option<isize>, page: usize) -
 }
 
 /// Discovers this process's main Mach-O image via `_mh_execute_header` and any already-loaded
-/// `libopencode_layer_*.dylib` synchronously on the main thread before spawning the worker.
+/// `libcoda_layer_*.dylib` synchronously on the main thread before spawning the worker.
 pub(super) fn image() -> Option<Image> {
     // SAFETY: `sysconf(_SC_PAGESIZE)` takes no pointers and returns the kernel page size.
     let page = usize::try_from(unsafe { libc::sysconf(libc::_SC_PAGESIZE) }).ok().filter(|p| p.is_power_of_two())?;
@@ -317,7 +317,7 @@ fn advise_runs(base: ImageBase, page: usize, runs: &[(u32, u32)], max_bytes: Opt
     }
 }
 
-/// Asks the kernel to read `runs` (and any loaded `libopencode_layer_*.dylib` segments) into UBC.
+/// Asks the kernel to read `runs` (and any loaded `libcoda_layer_*.dylib` segments) into UBC.
 pub(super) fn prefetch(image: &Image, runs: &[(u32, u32)], _config: &Config) {
     let gap = (ASK_JOIN_BYTES / image.page).max(1) as u32;
     let clipped = within(&image.sections, runs, gap);

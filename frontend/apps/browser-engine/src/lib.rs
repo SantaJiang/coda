@@ -247,7 +247,7 @@ impl Presence {
 }
 
 /// Windows CEF bootstrap entry point (`include/cef_sandbox_win.h::RunWinMain`): invoked by
-/// CEF's `bootstrap.exe` (renamed to `opencode-browser-engine.exe`) for both the browser process
+/// CEF's `bootstrap.exe` (renamed to `coda-browser-engine.exe`) for both the browser process
 /// and every sandboxed subprocess (renderer, GPU, utility). Subprocesses MUST execute and return
 /// from `cef::execute_process` immediately without touching files, sockets, pipes, or D3D11.
 #[cfg(windows)]

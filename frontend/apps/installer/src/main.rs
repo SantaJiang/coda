@@ -1,4 +1,4 @@
-//! `opencode-rune-setup.exe`: OpenCode (Rune)'s Windows setup. One click installs the app for
+//! `coda-rune-setup.exe`: OpenCode (Rune)'s Windows setup. One click installs the app for
 //! the user, with no administrator, where the updater expects it (`win_install`):
 //!
 //! 1. Install (with "Create a desktop shortcut") on the first page.
@@ -18,7 +18,7 @@
 //! (`browser_pane::prefetch`), into the engine folder every OpenCode (Rune) build shares.
 //!
 //! ```text
-//! opencode-rune-setup.exe [--silent | /S] [--desktop-shortcut] [--launch] [--dir <install folder>] [--log <file>]
+//! coda-rune-setup.exe [--silent | /S] [--desktop-shortcut] [--launch] [--dir <install folder>] [--log <file>]
 //! ```
 //!
 //! `--silent` installs without a window, with the desktop shortcut and launch only when asked.
@@ -43,5 +43,5 @@ fn main() {
     #[cfg(target_os = "windows")]
     std::process::exit(install::run());
     #[cfg(not(target_os = "windows"))]
-    eprintln!("opencode-rune-setup installs OpenCode (Rune) on Windows; other systems use their own packages.");
+    eprintln!("coda-rune-setup installs OpenCode (Rune) on Windows; other systems use their own packages.");
 }

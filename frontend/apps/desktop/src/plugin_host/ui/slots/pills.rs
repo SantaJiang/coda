@@ -55,7 +55,7 @@ pub(crate) fn composer_pill_fresh(
     app: &App,
     pl: &Plugin,
     directory: &str,
-    entry: &CachedView<opencode_plugin_spec::ComposerPillView>,
+    entry: &CachedView<coda_plugin_spec::ComposerPillView>,
 ) -> bool {
     let Some(script) = pl.adopted_script() else {
         return false;
@@ -119,7 +119,7 @@ fn titlebar_pills(app: &App, p: &Pal, vertical: bool) -> Vec<El> {
                     let show = pl.half.contribs.borrow().titlebar_items.get(idx).and_then(|t| t.f("show").cloned());
                     let Some(show) = show else { continue };
                     let (raw, deps) = cx::recording(|| cx::enter(app, || script.eval_fn(&show, &[]).ok()));
-                    let value: Option<opencode_plugin_spec::TitlebarItemView> = raw.and_then(|d| d.decode().ok());
+                    let value: Option<coda_plugin_spec::TitlebarItemView> = raw.and_then(|d| d.decode().ok());
                     let reads_popover = deps.iter().any(|d| matches!(d, cx::Dep::Popover(..)));
                     let entry = CachedView { vm, version: view_stamp(app, &pl.half, script, scope_epoch(SurfaceScope::Titlebar), 0, &deps), deps, value: value.clone() };
                     let mut cache = plugins.titlebar_answers.borrow_mut();
@@ -181,7 +181,7 @@ pub(in crate::plugin_host::ui) fn cached_composer_pill(
     session: &str,
     directory: &str,
     get_show: impl FnOnce() -> Option<JsFn>,
-) -> Option<(u64, opencode_plugin_spec::ComposerPillView)> {
+) -> Option<(u64, coda_plugin_spec::ComposerPillView)> {
     let plugins = rune::Tracked::untracked(&app.plugins);
     let vm = script.vm_id();
     let dir_h = hash_of(&directory);
@@ -198,7 +198,7 @@ pub(in crate::plugin_host::ui) fn cached_composer_pill(
     let show = get_show()?;
     let props = map([("sessionId", Data::String(session.to_owned())), ("directory", Data::String(directory.to_owned()))]);
     let (raw, deps) = cx::recording(|| cx::enter(app, || script.eval_fn(&show, std::slice::from_ref(&props)).ok()));
-    let value: Option<opencode_plugin_spec::ComposerPillView> = raw.and_then(|d| d.decode().ok());
+    let value: Option<coda_plugin_spec::ComposerPillView> = raw.and_then(|d| d.decode().ok());
     let ver = view_stamp(app, &pl.half, script, scope_epoch(SurfaceScope::Composer), dir_h, &deps);
     let entry = CachedView { vm, version: ver, deps, value: value.clone() };
     crate::plugin_host::services::timeline::invalidate_reader_cache();
@@ -274,7 +274,7 @@ pub fn pill_views(app: &App, p: &Pal, session: &str) -> Vec<El> {
             out.push(rune::region_with(anchor.clone(), inputs, || {
                 let name = view.title.clone().unwrap_or_else(|| view.label.clone());
                 let ink = match view.tone {
-                    Some(opencode_plugin_spec::Tone::Accent) => p.v2.icon_accent,
+                    Some(coda_plugin_spec::Tone::Accent) => p.v2.icon_accent,
                     Some(t) => session_view::palette::token(p.dark, &format!("state-fg-{}", t.as_str())).unwrap_or(p.icon_muted),
                     None => p.icon_muted,
                 };

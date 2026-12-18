@@ -1,9 +1,9 @@
 //! What a session or draft tab shows instead of itself while its server can't serve it (`session/server-unavailable-panel.tsx`): `ServerUnavailablePanel`
 //! (unreachable, or an incompatible version) and `ServerSignedOutPanel` (the server refused our credentials). A plugin server's own cover (`PluginServerCover`) is the plugin host's.
 
-use opencode_i18n::t;
-use opencode_kit::servers::ServerKey;
-use opencode_servers::health::{self, Health};
+use coda_i18n::t;
+use coda_kit::servers::ServerKey;
+use coda_servers::health::{self, Health};
 use rune::{El, Tx, col, icon, row, text};
 use rune_kit::ButtonVariant;
 use rune_theme_opencode::icons as ic;
@@ -221,14 +221,14 @@ impl Recovery {
 fn is_server_intercepted(server: &ServerKey) -> bool {
     if let Some(listed) = runtime::listed().into_iter().find(|l| l.key == *server)
         && let Some(http) = listed.conn.http()
-        && opencode_kit::servers::probe::is_intercepted(&http.url)
+        && coda_kit::servers::probe::is_intercepted(&http.url)
     {
         return true;
     }
-    opencode_kit::servers::probe::is_intercepted(server.as_str())
+    coda_kit::servers::probe::is_intercepted(server.as_str())
         || (server.is_sidecar()
             && crate::arg("--server")
-                .is_some_and(|url| opencode_kit::servers::probe::is_intercepted(&url)))
+                .is_some_and(|url| coda_kit::servers::probe::is_intercepted(&url)))
 }
 
 #[cfg(target_arch = "wasm32")]
@@ -258,7 +258,7 @@ fn reload_page() -> bool {
 
 /// Wakes every reconnect loop and nudges `key`'s health check.
 fn wake(s: &mut App, key: &ServerKey, tx: &mut Tx) {
-    opencode_kit::client::Server::wake_reconnects();
+    coda_kit::client::Server::wake_reconnects();
     crate::servers::health::nudge(s, key, tx);
 }
 
@@ -279,7 +279,7 @@ fn is_managed_sidecar() -> bool { crate::servers::sidecar::managed() }
 fn is_managed_sidecar() -> bool { false }
 
 fn is_plugin_server(key: &ServerKey) -> bool {
-    runtime::listed().iter().any(|l| l.key == *key && matches!(l.conn, opencode_servers::ServerConn::Plugin { .. })) || crate::plugin_host::servers::can_authenticate(key.as_str())
+    runtime::listed().iter().any(|l| l.key == *key && matches!(l.conn, coda_servers::ServerConn::Plugin { .. })) || crate::plugin_host::servers::can_authenticate(key.as_str())
 }
 
 /// `ServerSignedOutPanel`: the lock, signed out, and an actionable recovery button (Sign in again / Sign in / Reload for saved/plugin/page servers, Reconnect for the local sidecar or unlisted servers).
@@ -304,7 +304,7 @@ pub fn signed_out_status(p: &Pal, server: &ServerKey) -> El {
 
 /// The `servers.json` address of server `key`, when it was added by address.
 fn saved_url(key: &ServerKey) -> Option<String> {
-    crate::servers::list().into_iter().find(|x| opencode_servers::ServerConn::http_server(&x.url).is_some_and(|c| c.key() == *key)).map(|x| x.url)
+    crate::servers::list().into_iter().find(|x| coda_servers::ServerConn::http_server(&x.url).is_some_and(|c| c.key() == *key)).map(|x| x.url)
 }
 
 /// `SessionNotFoundPanel`: the server's name and the session's id, and Close tab (or Main session for a child route).

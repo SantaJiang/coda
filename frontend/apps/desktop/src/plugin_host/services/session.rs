@@ -4,16 +4,16 @@
 use std::hash::{Hash, Hasher};
 use std::rc::Rc;
 
-pub use opencode_plugin_runtime::js::encode_uri;
-use opencode_plugin_runtime::js::{
+pub use coda_plugin_runtime::js::encode_uri;
+use coda_plugin_runtime::js::{
     Resource, approx_fetched_bytes, evict_resources_lru, next_resource_tick, resource_value,
     split_items, version_hash,
 };
-use opencode_plugin_runtime::bindings::{
+use coda_plugin_runtime::bindings::{
     Encoded, HostHandle, TypedCompleter, TypedVal, TypedVec,
     services::{server as server_binding, sessions as sessions_binding},
 };
-use opencode_plugin_spec as spec;
+use coda_plugin_spec as spec;
 use rune::Tx;
 
 pub(crate) use super::session_peer::{live_server, resolve_server_key};
@@ -148,7 +148,7 @@ impl Stamp {
 
 #[derive(PartialEq, Eq)]
 pub(crate) struct UsageInputs {
-    server: opencode_kit::servers::ServerKey,
+    server: coda_kit::servers::ServerKey,
     transcripts: Stamp,
     window: Stamp,
     revert: Option<String>,
@@ -167,8 +167,8 @@ impl CachedAt {
 /// Each session's last step with token usage, and the inputs it was read from.
 pub(crate) type CachedUsage = (UsageInputs, CachedAt);
 
-fn scan_usage_range(t: &opencode_kit::model::Transcript, start: usize, end: usize, held: impl Fn(&str) -> bool) -> CachedAt {
-    use opencode_kit::model::{CompactionStatus, Message};
+fn scan_usage_range(t: &coda_kit::model::Transcript, start: usize, end: usize, held: impl Fn(&str) -> bool) -> CachedAt {
+    use coda_kit::model::{CompactionStatus, Message};
     for (offset, m) in t.messages[start..end].iter().enumerate().rev() {
         let i = start + offset;
         match m {
@@ -180,7 +180,7 @@ fn scan_usage_range(t: &opencode_kit::model::Transcript, start: usize, end: usiz
     CachedAt::Empty
 }
 
-fn scan_usage(t: &opencode_kit::model::Transcript, boundary: Option<&str>, held: impl Fn(&str) -> bool) -> CachedAt {
+fn scan_usage(t: &coda_kit::model::Transcript, boundary: Option<&str>, held: impl Fn(&str) -> bool) -> CachedAt {
     let Some(end) = boundary.map_or(Some(t.messages.len()), |b| t.messages.iter().position(|m| m.id() == b && held(b))) else {
         return CachedAt::Empty;
     };
@@ -190,9 +190,9 @@ fn scan_usage(t: &opencode_kit::model::Transcript, boundary: Option<&str>, held:
 /// Session `info`'s step whose tokens fill the context window (`session_view::usage`).
 pub(crate) fn last_usage_for<'a>(
     app: &'a App,
-    info: &'a opencode_kit::model::SessionInfo,
-    t: Option<&'a opencode_kit::model::Transcript>,
-) -> Option<(&'a opencode_kit::model::Assistant, opencode_kit::model::Tokens)> {
+    info: &'a coda_kit::model::SessionInfo,
+    t: Option<&'a coda_kit::model::Transcript>,
+) -> Option<(&'a coda_kit::model::Assistant, coda_kit::model::Tokens)> {
     let t = t?;
     let id = info.id.as_str();
     let server = crate::servers::runtime::active(app);
@@ -243,7 +243,7 @@ pub(crate) fn last_usage_for<'a>(
 /// Session `info`'s project ID as Desktop's `MountedSession.project` resolves it
 /// (`mounted-session.ts:297-301`, `session/model.ts:129-137`): a listed project matching the
 /// session (`project_for_session`), else a non-`"global"` raw `projectID`.
-pub(crate) fn session_project_id<'a>(app: &'a App, info: &'a opencode_kit::model::SessionInfo) -> Option<&'a str> {
+pub(crate) fn session_project_id<'a>(app: &'a App, info: &'a coda_kit::model::SessionInfo) -> Option<&'a str> {
     app.project_for_session(info)
         .map(|p| p.id.as_str())
         .or_else(|| (!info.project.is_empty() && info.project != "global").then_some(info.project.as_str()))
@@ -251,13 +251,13 @@ pub(crate) fn session_project_id<'a>(app: &'a App, info: &'a opencode_kit::model
 
 /// Single reverse-scan summary of `t`'s last assistant reply failure:
 /// `(failed_non_aborted, http_status)`.
-pub(super) fn last_assistant_failure(t: Option<&opencode_kit::model::Transcript>) -> (bool, Option<u16>) {
+pub(super) fn last_assistant_failure(t: Option<&coda_kit::model::Transcript>) -> (bool, Option<u16>) {
     let failure = t.and_then(|t| {
         t.messages
             .iter()
             .rev()
             .find_map(|m| match m {
-                opencode_kit::model::Message::Assistant(a) => Some(a),
+                coda_kit::model::Message::Assistant(a) => Some(a),
                 _ => None,
             })
             .and_then(|a| a.failure())
@@ -269,7 +269,7 @@ pub(super) fn last_assistant_failure(t: Option<&opencode_kit::model::Transcript>
 }
 
 /// Whether `t`'s last assistant reply failed (HTTP or non-HTTP error, excluding user aborts).
-pub(super) fn has_assistant_failure(t: Option<&opencode_kit::model::Transcript>) -> bool {
+pub(super) fn has_assistant_failure(t: Option<&coda_kit::model::Transcript>) -> bool {
     last_assistant_failure(t).0
 }
 
@@ -283,7 +283,7 @@ pub fn session_version(app: &App, id: &str) -> u64 {
 
 /// Fast path for bulk `Sessions.Changed` sweeps that already hold `info` and a precomputed
 /// `subtree_running` bit, avoiding repeated catalog lookups and ancestor walks per session.
-pub(super) fn session_version_for(app: &App, info: &opencode_kit::model::SessionInfo, busy: bool) -> u64 {
+pub(super) fn session_version_for(app: &App, info: &coda_kit::model::SessionInfo, busy: bool) -> u64 {
     let t = rune::Tracked::untracked(&app.transcripts).get(info.id.as_str());
     let (failed, err_status) = last_assistant_failure(t);
     let status = session_status_for(app, info, busy, failed);
@@ -293,8 +293,8 @@ pub(super) fn session_version_for(app: &App, info: &opencode_kit::model::Session
 
 pub(super) fn session_version_with(
     app: &App,
-    info: &opencode_kit::model::SessionInfo,
-    t: Option<&opencode_kit::model::Transcript>,
+    info: &coda_kit::model::SessionInfo,
+    t: Option<&coda_kit::model::Transcript>,
     busy: bool,
     status: &'static str,
     err_status: Option<u16>,
@@ -303,7 +303,7 @@ pub(super) fn session_version_with(
     let id = info.id.as_str();
     let last = last_usage_for(app, info, t);
     let cost = app.session_cost(id);
-    let messages = t.map(opencode_kit::model::Transcript::total_message_count);
+    let messages = t.map(coda_kit::model::Transcript::total_message_count);
     let usage = last.map(|(_, k)| (k.input, k.output, k.reasoning, k.cache_read, k.cache_write));
     let mut h = std::hash::DefaultHasher::new();
     (
@@ -334,13 +334,13 @@ pub(super) fn session_version_with(
 
 pub(super) fn resolve_project_id_fast<'a>(
     app: &'a App,
-    info: &'a opencode_kit::model::SessionInfo,
-    proj_by_id: &rustc_hash::FxHashMap<&'a str, &'a opencode_kit::model::Project>,
+    info: &'a coda_kit::model::SessionInfo,
+    proj_by_id: &rustc_hash::FxHashMap<&'a str, &'a coda_kit::model::Project>,
     dir_cache: &mut rustc_hash::FxHashMap<(&'a str, &'a str), Option<&'a str>>,
 ) -> Option<&'a str> {
     if !info.project.is_empty()
         && let Some(&p) = proj_by_id.get(info.project.as_str())
-        && opencode_kit::path::same(opencode_kit::path::trim(&p.directory), opencode_kit::path::trim(info.directory.trim()))
+        && coda_kit::path::same(coda_kit::path::trim(&p.directory), coda_kit::path::trim(info.directory.trim()))
     {
         return Some(p.id.as_str());
     }
@@ -355,9 +355,9 @@ pub(super) fn resolve_project_id_fast<'a>(
 /// only before the transcript is loaded).
 fn messages_version_for(
     app: &App,
-    info: &opencode_kit::model::SessionInfo,
-    t: Option<&opencode_kit::model::Transcript>,
-    last: Option<(&opencode_kit::model::Assistant, opencode_kit::model::Tokens)>,
+    info: &coda_kit::model::SessionInfo,
+    t: Option<&coda_kit::model::Transcript>,
+    last: Option<(&coda_kit::model::Assistant, coda_kit::model::Tokens)>,
     id: &str,
 ) -> u64 {
     let mut h = std::hash::DefaultHasher::new();
@@ -366,7 +366,7 @@ fn messages_version_for(
         t.total_message_count().hash(&mut h);
         if let Some(m) = t.messages.last() {
             m.id().hash(&mut h);
-            if let opencode_kit::model::Message::Assistant(a) = m {
+            if let coda_kit::model::Message::Assistant(a) = m {
                 a.completed.hash(&mut h);
             }
         }
@@ -397,7 +397,7 @@ fn session_value(ctx: &mut HostCtx<'_>, app: &App, id: &str) -> JsResult<TypedVa
 
 /// A server's key as plugins name it (`ServerInfo.key`): `local` for the app's own (its
 /// `ServerScope`), else its key.
-pub fn server_id(key: &opencode_kit::servers::ServerKey) -> String {
+pub fn server_id(key: &coda_kit::servers::ServerKey) -> String {
     key.scope().as_str().to_owned()
 }
 
@@ -546,7 +546,7 @@ fn server(ctx: &mut HostCtx<'_>, vmx: &Rc<Vmx>, obj: Val) -> JsResult<()> {
                 let finish = move |answer: Result<Fetched, String>| -> crate::jobs::Apply {
                     Box::new(move |s: &mut App, tx: &mut Tx| land(s, &plugin, &key, asked, answer, tx))
                 };
-                let fetch_from = move |srv: &opencode_kit::client::Server| {
+                let fetch_from = move |srv: &coda_kit::client::Server| {
                     // A server still loading its plugins answers `/api/skill` with 503 for a while.
                     srv.get_text_ready(&path)
                         .map(|text| {
@@ -635,7 +635,7 @@ impl server_binding::Service for ServerHost {
             if !self.window || active.is_sidecar() {
                 return Ok(own_server_version(app));
             }
-            Ok(opencode_servers::health::version(crate::servers::health::get(active).as_ref()).map(str::to_owned))
+            Ok(coda_servers::health::version(crate::servers::health::get(active).as_ref()).map(str::to_owned))
         })
     }
 
@@ -689,8 +689,8 @@ fn own_server_version(app: &App) -> Option<String> {
         let trimmed = s.trim();
         (!trimmed.is_empty()).then(|| trimmed.to_owned())
     };
-    if let Some(ver) = opencode_servers::health::version(
-        crate::servers::health::get(&opencode_kit::servers::ServerKey::sidecar()).as_ref(),
+    if let Some(ver) = coda_servers::health::version(
+        crate::servers::health::get(&coda_kit::servers::ServerKey::sidecar()).as_ref(),
     )
     .and_then(non_empty)
     {
@@ -707,7 +707,7 @@ fn own_server_version(app: &App) -> Option<String> {
 }
 
 /// A cached read's key: its server's, then its path (`(ServerKey, path)`).
-fn resource_key(server: &opencode_kit::servers::ServerKey, path: &str) -> String {
+fn resource_key(server: &coda_kit::servers::ServerKey, path: &str) -> String {
     format!("{server}\n{path}")
 }
 

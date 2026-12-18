@@ -2,7 +2,7 @@
 // person gets, against three sizes of profile. README.md beside this file says how to run it and
 // how to get a build with symbols.
 //
-//   strobe bench perf/launch.bench.ts --base exe:<old>/opencode-desktop.exe --head exe:<new>/opencode-desktop.exe --filter warm --target small
+//   strobe bench perf/launch.bench.ts --base exe:<old>/coda-desktop.exe --head exe:<new>/coda-desktop.exe --filter warm --target small
 //   strobe bench perf/launch.bench.ts --head exe:<exe> --check                         # every case once, no verdict
 //   strobe record --bench perf/launch.bench.ts#cold --head exe:<exe> --target small    # stacks: then `strobe query <rec> hotspots`
 //
@@ -206,7 +206,7 @@ function staged(exe: string) {
 /** Before every launch, never timed: the server up, the home seeded, the exe made cold or warm. */
 async function before(ctx: Before) {
   const shape = ctx.target as Shape
-  if (!ctx.home || !ctx.env || !ctx.exe) throw new Error("this bench needs an exe variant: --head exe:<path to opencode-desktop>")
+  if (!ctx.home || !ctx.env || !ctx.exe) throw new Error("this bench needs an exe variant: --head exe:<path to coda-desktop>")
   await server(shape)
   folders(ctx.home)
   if (ctx.case.startsWith("first-desktop")) desktop(ctx.home, ctx.case === "first-desktop-running")

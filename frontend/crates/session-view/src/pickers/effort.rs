@@ -4,7 +4,7 @@
 //! session's draft (`composer/selection.ts` `variant`) and an open session
 //! (`providers/models/selection.tsx` `variant`).
 
-use opencode_kit::model::ModelRef;
+use coda_kit::model::ModelRef;
 
 use super::Pickers;
 

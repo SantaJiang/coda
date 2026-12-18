@@ -12,7 +12,7 @@ use std::hash::{DefaultHasher, Hash, Hasher};
 use std::ops::Range;
 use std::rc::Rc;
 
-use opencode_kit::mention;
+use coda_kit::mention;
 use rune::{Color, El};
 use rune_kit::markdown::{Block, Dialect, parse_cached_with};
 use rune_kit::{Highlight, Markdown};
@@ -120,7 +120,7 @@ pub fn has_markdown(src: &str) -> bool {
 /// Whether `User message Markdown` (`⌘⇧K` › Timeline) is enabled on this UI thread.
 #[inline]
 pub fn enabled() -> bool {
-    opencode_ui::readability::user_markdown()
+    coda_ui::readability::user_markdown()
 }
 
 /// Whether `src` should render through [`view`] on this frame.

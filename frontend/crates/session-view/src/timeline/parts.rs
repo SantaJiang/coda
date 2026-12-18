@@ -1,4 +1,4 @@
-use opencode_kit::model::{self, InboxItem, Message, Part, Transcript};
+use coda_kit::model::{self, InboxItem, Message, Part, Transcript};
 use rune::{El, TextStyle, Tx, col, el, row, text};
 
 use crate::TimelineHost;
@@ -49,7 +49,7 @@ pub fn default_user_menu<S: TimelineHost>(s: &S, p: &Pal, id: &str, body: &str) 
     let copied = body.to_owned();
     let glyph = crate::copied::glyph(s, &copy_key, 14.0, p.icon_muted);
     Some(
-        user_menu_button(p, format!("copy-{id}"), opencode_i18n::t!("ui.message.copyMessage"), false)
+        user_menu_button(p, format!("copy-{id}"), coda_i18n::t!("ui.message.copyMessage"), false)
             .on_press(move |s: &mut S, tx: &mut Tx| {
                 tx.copy(copied.clone());
                 crate::copied::mark_copied(s, copy_key.clone(), tx);
@@ -218,9 +218,9 @@ pub fn user_bubble<S: TimelineHost>(s: &S, p: &Pal, session: &str, id: &str, bod
         (words, quotes)
     };
     let fold_src = plain_shown.as_deref().unwrap_or(body);
-    let base_surface = opencode_ui::palette::flat(fill, p.bg_base);
+    let base_surface = coda_ui::palette::flat(fill, p.bg_base);
     let surface = if glow > 0.0 {
-        opencode_ui::palette::flat(p.lift.alpha(0.1 * glow), base_surface)
+        coda_ui::palette::flat(p.lift.alpha(0.1 * glow), base_surface)
     } else {
         base_surface
     };
@@ -229,7 +229,7 @@ pub fn user_bubble<S: TimelineHost>(s: &S, p: &Pal, session: &str, id: &str, bod
         if pending && !session.is_empty() && !rtl {
             e.matched(format!("pending-words-{session}-{id}"))
                 .matched_crop()
-                .matched_motion(opencode_ui::roll::SLIDE)
+                .matched_motion(coda_ui::roll::SLIDE)
         } else {
             e
         }
@@ -306,7 +306,7 @@ const PENDING_H: f32 = 24.0;
 /// bubble clears the footer band, subsequent steers glide the already-mounted label smoothly down
 /// at full opacity without blinking out, and delivery unmount fades it smoothly out.
 pub fn pending_footer_row<S: TimelineHost>(_s: &S, p: &Pal) -> El {
-    let label = text(opencode_i18n::t!("ui.message.pending")).key("pending").font(PROMPT_META).color(p.faint);
+    let label = text(coda_i18n::t!("ui.message.pending")).key("pending").font(PROMPT_META).color(p.faint);
     row().key("pending-footer").w_full().pt(6.0).h(PENDING_H).justify_end().child(label)
 }
 
@@ -400,7 +400,7 @@ pub fn latest_copy_message<S: TimelineHost>(s: &S, t: &Transcript) -> Option<usi
 /// once every step has streamed (`SessionTurn.tokensPerSecond`), as "42.0 tok/s".
 /// Relative age without falling back to a date (`relativeAge`, `relative-time.ts:29-45`, `opencode#67995`).
 fn relative_age(at_ms: i64, now_ms: i64) -> String {
-    use opencode_i18n::date::{Unit, relative};
+    use coda_i18n::date::{Unit, relative};
     const MINUTE: i64 = 60_000;
     const HOUR: i64 = 60 * MINUTE;
     const DAY: i64 = 24 * HOUR;
@@ -409,7 +409,7 @@ fn relative_age(at_ms: i64, now_ms: i64) -> String {
     const YEAR: i64 = 365 * DAY;
     let elapsed = (now_ms - at_ms).max(0);
     if elapsed < MINUTE {
-        opencode_i18n::t!("ui.message.time.justNow").to_owned()
+        coda_i18n::t!("ui.message.time.justNow").to_owned()
     } else if elapsed < HOUR {
         relative(-(elapsed / MINUTE), Unit::Minute)
     } else if elapsed < DAY {
@@ -457,7 +457,7 @@ fn sent_time_tooltip(at_ms: i64, now_ms: i64) -> String {
     let rel = relative_age(at_ms, now_ms);
     let at_min = at_ms.div_euclid(60_000);
     let now_min = now_ms.div_euclid(60_000);
-    let locale_info = opencode_i18n::locale();
+    let locale_info = coda_i18n::locale();
     let locale = locale_info.id();
     ABS_CACHE.with_borrow_mut(|(cached_min, cached_locale, map)| {
         if *cached_min != now_min || cached_locale != locale || (map.len() >= 1024 && !map.contains_key(&at_min)) {
@@ -469,8 +469,8 @@ fn sent_time_tooltip(at_ms: i64, now_ms: i64) -> String {
             }
         }
         let abs = map.entry(at_min).or_insert_with(|| {
-            opencode_i18n::date::format(
-                opencode_i18n::date::Style::MonthDayYearTime,
+            coda_i18n::date::format(
+                coda_i18n::date::Style::MonthDayYearTime,
                 crate::turn_errors::moment(rune::LocalTime::at(at_ms)),
             )
         });
@@ -554,9 +554,9 @@ pub(super) fn reply_meta<S: TimelineHost>(s: &S, t: &Transcript, message: usize)
     if let Some((done, total)) = facts.duration {
         let tip = (done > 0).then(|| sent_time_tooltip(done, s.now_minute_ms()));
         let label = if total < 60 {
-            opencode_i18n::t!("ui.message.duration.seconds", count = opencode_i18n::integer(total))
+            coda_i18n::t!("ui.message.duration.seconds", count = coda_i18n::integer(total))
         } else {
-            opencode_i18n::t!("ui.message.duration.minutesSeconds", minutes = opencode_i18n::integer(total / 60), seconds = opencode_i18n::integer(total % 60))
+            coda_i18n::t!("ui.message.duration.minutesSeconds", minutes = coda_i18n::integer(total / 60), seconds = coda_i18n::integer(total % 60))
         };
         items.push((label, false, tip));
     }
@@ -564,7 +564,7 @@ pub(super) fn reply_meta<S: TimelineHost>(s: &S, t: &Transcript, message: usize)
     // one decimal ("42.0 tok/s", `message-content.tsx:1204-1213`; the TUI's `toFixed(1)`,
     // `routes/session/index.tsx:2065-2067`).
     if let Some(tps) = facts.tps {
-        items.push((opencode_i18n::t!("ui.message.tokensPerSecond", value = opencode_i18n::fraction_digits(tps, 1, 1)), false, None));
+        items.push((coda_i18n::t!("ui.message.tokensPerSecond", value = coda_i18n::fraction_digits(tps, 1, 1)), false, None));
     }
     items
 }
@@ -609,7 +609,7 @@ pub fn markdown_view<S: TimelineHost>(p: &Pal, src: &str, fade: f32, streaming: 
 
 /// Resolved top-level row container geometry and `MarkdownStyle` for a reply segment.
 fn table_bleed_style<S: TimelineHost>(s: &S, p: &Pal, body: &str, allow_bleed: bool, scan: Option<super::row_height::TextScan>) -> (rune_kit::MarkdownStyle, bool, f32, f32) {
-    use opencode_ui::readability::{TableWidth, table_width};
+    use coda_ui::readability::{TableWidth, table_width};
     use super::row_height::{FLAG_FENCE, FLAG_INDENT_FENCE, FLAG_MATH, FLAG_MERMAID, FLAG_PIPE};
     let col_w = crate::style::content_w().max(0.0);
     let tw = table_width();

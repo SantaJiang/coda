@@ -93,7 +93,7 @@ pub fn key(app: &mut App, ev: &KeyEvent, tx: &mut Tx) -> bool {
             && !in_tree
             && !in_comment
         {
-            let rtl = opencode_i18n::direction() == opencode_i18n::Direction::Rtl;
+            let rtl = coda_i18n::direction() == coda_i18n::Direction::Rtl;
             let forward = (ev.key == rune::Key::Right) ^ rtl;
             if step_review_file(app, &sid, forward, tx) {
                 return true;

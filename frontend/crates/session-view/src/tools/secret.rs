@@ -5,7 +5,7 @@
 //! the active session, and a settled / waiting / declined status card otherwise. Cancelled secret
 //! tool errors render the declined card rather than a generic tool error box.
 
-use opencode_kit::model::{EnvSecretScope, ToolPayload, ToolStatus};
+use coda_kit::model::{EnvSecretScope, ToolPayload, ToolStatus};
 use rune::{El, TextStyle, Tx, col, icon, row, text};
 use rune_theme_opencode::icons as ic;
 use serde_json::Value;
@@ -50,8 +50,8 @@ fn parse_info(input: &Value, metadata: &Value) -> SecretInfo {
 
 fn scope_label(scope: EnvSecretScope) -> &'static str {
     match scope {
-        EnvSecretScope::Global => opencode_i18n::t!("ui.secret.scope.global"),
-        EnvSecretScope::Project => opencode_i18n::t!("ui.secret.scope.project"),
+        EnvSecretScope::Global => coda_i18n::t!("ui.secret.scope.global"),
+        EnvSecretScope::Project => coda_i18n::t!("ui.secret.scope.project"),
     }
 }
 
@@ -113,12 +113,12 @@ fn pending_card<S: TimelineHost>(s: &S, p: &Pal, call_id: &str, req: &PendingSec
             labels: SecretLabels {
                 scope: scope_label(scope),
                 scope_tip: None,
-                placeholder: opencode_i18n::t!("ui.secret.placeholder"),
-                show: opencode_i18n::t!("ui.secret.showValue"),
-                hide: opencode_i18n::t!("ui.secret.hideValue"),
-                dismiss: opencode_i18n::t!("ui.secret.dismiss"),
-                save: opencode_i18n::t!("ui.secret.save"),
-                empty_err: opencode_i18n::t!("ui.secret.emptyError"),
+                placeholder: coda_i18n::t!("ui.secret.placeholder"),
+                show: coda_i18n::t!("ui.secret.showValue"),
+                hide: coda_i18n::t!("ui.secret.hideValue"),
+                dismiss: coda_i18n::t!("ui.secret.dismiss"),
+                save: coda_i18n::t!("ui.secret.save"),
+                empty_err: coda_i18n::t!("ui.secret.emptyError"),
             },
             is_busy: |_, _| false,
             mut_draft: S::secret_draft_mut,
@@ -133,13 +133,13 @@ fn settled_card(p: &Pal, call_id: &str, status: &ToolStatus, info: &SecretInfo) 
     let declined = *status == ToolStatus::Error;
     let waiting = matches!(status, ToolStatus::Pending | ToolStatus::Running);
     let status_text = if declined {
-        opencode_i18n::t!("ui.secret.status.declined")
+        coda_i18n::t!("ui.secret.status.declined")
     } else if waiting {
-        opencode_i18n::t!("ui.secret.status.waiting")
+        coda_i18n::t!("ui.secret.status.waiting")
     } else if info.already_set {
-        opencode_i18n::t!("ui.secret.status.alreadySet")
+        coda_i18n::t!("ui.secret.status.alreadySet")
     } else {
-        opencode_i18n::t!("ui.secret.status.saved")
+        coda_i18n::t!("ui.secret.status.saved")
     };
     let scope_pill = info.scope.map(|sc| scope_pill_box(p, "secret-scope", scope_label(sc)));
     let subtitle = info.reason.as_deref().map(|r| secret_reason_text(p, "secret-reason", r, false));

@@ -142,12 +142,12 @@ impl PluginHostFeature {
     }
 }
 
-impl opencode_kernel::Feature<App> for PluginHostFeature {
+impl coda_kernel::Feature<App> for PluginHostFeature {
     fn id(&self) -> &'static str {
         "feature.plugin-host"
     }
 
-    fn register(&self, builder: &mut opencode_kernel::KernelBuilder<App>) {
+    fn register(&self, builder: &mut coda_kernel::KernelBuilder<App>) {
         builder.register_slot(&services::notifications::PLUGIN_NOTIFICATIONS);
         builder.register_slot(&ui::tooltip::TOOLTIP);
         builder.register_slot(&ui::titlebar_pill::PILL_ATTENTION);
@@ -184,14 +184,14 @@ impl opencode_kernel::Feature<App> for PluginHostFeature {
             }
         });
         builder.register_overlay(
-            opencode_kernel::OverlayRegistration::<App>::new("plugin.window_overlay")
+            coda_kernel::OverlayRegistration::<App>::new("plugin.window_overlay")
                 .with_render(crate::overlays::layer::PLUGIN_TOP, |s, cx| {
                     let p = &crate::palette::pal(s.dark(cx));
                     window_overlay_slots(s, p)
                 }),
         );
         builder.register_overlay(
-            opencode_kernel::OverlayRegistration::<App>::new("plugin.popover")
+            coda_kernel::OverlayRegistration::<App>::new("plugin.popover")
                 .with_render(crate::overlays::layer::PLUGIN_TOP, |s, cx| {
                     let p = &crate::palette::pal(s.dark(cx));
                     popover_view(s, p)
@@ -200,7 +200,7 @@ impl opencode_kernel::Feature<App> for PluginHostFeature {
                 .with_key(popover_key),
         );
         builder.register_overlay(
-            opencode_kernel::OverlayRegistration::<App>::new("plugin.tooltip")
+            coda_kernel::OverlayRegistration::<App>::new("plugin.tooltip")
                 .with_render(crate::overlays::layer::PLUGIN_TOP, |s, cx| {
                     let p = &crate::palette::pal(s.dark(cx));
                     ui::tooltip::overlay(s, p)
@@ -209,7 +209,7 @@ impl opencode_kernel::Feature<App> for PluginHostFeature {
                 .with_key(ui::tooltip::on_key),
         );
         builder.register_overlay(
-            opencode_kernel::OverlayRegistration::<App>::new("plugin.dnd")
+            coda_kernel::OverlayRegistration::<App>::new("plugin.dnd")
                 .with_render(crate::overlays::layer::PLUGIN_TOP, |s, cx| {
                     let p = &crate::palette::pal(s.dark(cx));
                     ui::dnd::overlay(s, p)
@@ -218,15 +218,15 @@ impl opencode_kernel::Feature<App> for PluginHostFeature {
                 .with_key(ui::dnd::on_key),
         );
         builder.register_overlay(
-            opencode_kernel::OverlayRegistration::<App>::new("plugin.dialog.standard")
+            coda_kernel::OverlayRegistration::<App>::new("plugin.dialog.standard")
                 .with_render(crate::overlays::layer::DIALOG, |s, cx| {
                     let p = &crate::palette::pal(s.dark(cx));
-                    dialog_view_in(s, p, cx, opencode_plugin_spec::DialogLayer::Standard)
+                    dialog_view_in(s, p, cx, coda_plugin_spec::DialogLayer::Standard)
                 })
                 .above(crate::mcp::SIGN_IN_OVERLAY_ID),
         );
         builder.register_overlay(
-            opencode_kernel::OverlayRegistration::<App>::new(ui::inspector::OVERLAY_ID)
+            coda_kernel::OverlayRegistration::<App>::new(ui::inspector::OVERLAY_ID)
                 .with_render(crate::overlays::layer::ELEVATED_DIALOG, |s, cx| {
                     let p = &crate::palette::pal(s.dark(cx));
                     ui::inspector::view(s, p, cx)
@@ -236,10 +236,10 @@ impl opencode_kernel::Feature<App> for PluginHostFeature {
                 .with_dismiss(ui::inspector::dismiss),
         );
         builder.register_overlay(
-            opencode_kernel::OverlayRegistration::<App>::new("plugin.dialog")
+            coda_kernel::OverlayRegistration::<App>::new("plugin.dialog")
                 .with_render(crate::overlays::layer::ELEVATED_DIALOG, |s, cx| {
                     let p = &crate::palette::pal(s.dark(cx));
-                    dialog_view_in(s, p, cx, opencode_plugin_spec::DialogLayer::Elevated)
+                    dialog_view_in(s, p, cx, coda_plugin_spec::DialogLayer::Elevated)
                 })
                 .above(ui::inspector::OVERLAY_ID)
                 .with_key(dialog_key)
@@ -247,7 +247,7 @@ impl opencode_kernel::Feature<App> for PluginHostFeature {
                 .with_dismiss(requests::dismiss_dialog),
         );
         builder.register_overlay(
-            opencode_kernel::OverlayRegistration::<App>::new(ui::prompt_dialog::OVERLAY_ID)
+            coda_kernel::OverlayRegistration::<App>::new(ui::prompt_dialog::OVERLAY_ID)
                 .with_render(crate::overlays::layer::ELEVATED_DIALOG, |s, cx| {
                     let p = &crate::palette::pal(s.dark(cx));
                     ui::prompt_dialog::view(s, p, cx)
@@ -257,7 +257,7 @@ impl opencode_kernel::Feature<App> for PluginHostFeature {
                 .with_dismiss(ui::prompt_dialog::dismiss),
         );
         builder.register_overlay(
-            opencode_kernel::OverlayRegistration::<App>::new("plugin.trust")
+            coda_kernel::OverlayRegistration::<App>::new("plugin.trust")
                 .with_render(crate::overlays::layer::PLUGIN_TOP, |s, cx| {
                     let p = &crate::palette::pal(s.dark(cx));
                     trust_dialog(s, p, cx)

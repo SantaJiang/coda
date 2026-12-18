@@ -50,7 +50,7 @@ fn cell_tv<T>(t: &Tracked<T>) -> (u64, u64) {
 }
 
 #[inline]
-fn slot_tv<T: 'static>(app: &App, slot: &'static opencode_kernel::Slot<T>) -> (u64, u64) {
+fn slot_tv<T: 'static>(app: &App, slot: &'static coda_kernel::Slot<T>) -> (u64, u64) {
     app.kernel.slots.try_tracked(slot).map_or((0, 0), cell_tv)
 }
 
@@ -173,11 +173,11 @@ fn capture_quiescent_clean_key(app: &App, plugins: &PluginHost, tx: &Tx, has_dor
         epochs: [
             epoch(), crate::plugin_host::contrib::epoch(), crate::plugin_host::signal_epoch(),
             services::store::generation(), dormant::goal_epoch(app), crate::updater::revision_untracked(app),
-            opencode_kit::model::project_sandboxes_version(), crate::themes::generation(),
+            coda_kit::model::project_sandboxes_version(), crate::themes::generation(),
             services::app_meta::host_window_closed_seq(), services::app_meta::workspace_removed_seq(),
         ],
         theme_active: crate::themes::active(),
-        locale: opencode_i18n::I18N.locale_untracked(),
+        locale: coda_i18n::I18N.locale_untracked(),
         flags,
     }
 }

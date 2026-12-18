@@ -45,7 +45,7 @@ set -euo pipefail
 APP=$(cd "$1" && pwd)
 SERVER=${2:-}
 ROOT=$(cd "$(dirname "$0")/../../.." && pwd)
-EXE="$APP/Contents/MacOS/opencode-desktop"
+EXE="$APP/Contents/MacOS/coda-desktop"
 # rustc is the repository's (rust-toolchain.toml), whatever folder this is called from.
 cd "$ROOT"
 [ -x "$EXE" ] || { echo "no exe at $EXE" >&2; exit 1; }
@@ -167,8 +167,8 @@ show_out=$("$profdata" show "$out.profdata")
 total_line=$(printf '%s\n' "$show_out" | grep -E '^Total functions: ' | head -n 1 || true)
 max_line=$(printf '%s\n' "$show_out" | grep -E '^Maximum function count: ' | head -n 1 || true)
 printf '%s\n' "$total_line" | grep -Eq '^Total functions: [1-9]' || { echo "merged profile holds no functions: $total_line" >&2; exit 1; }
-app_shown=$("$profdata" show --function=opencode_desktop "$out.profdata" | sed -n 's/^Functions shown: *//p' | head -n 1 || true)
-[ "${app_shown:-0}" -gt 0 ] || { echo "merged profile contains no opencode_desktop functions" >&2; exit 1; }
+app_shown=$("$profdata" show --function=coda_desktop "$out.profdata" | sed -n 's/^Functions shown: *//p' | head -n 1 || true)
+[ "${app_shown:-0}" -gt 0 ] || { echo "merged profile contains no coda_desktop functions" >&2; exit 1; }
 
 coverage_line=""
 js_bin=""

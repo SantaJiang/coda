@@ -19,7 +19,7 @@ pub(crate) fn is_page_server(url: &str) -> bool {
 #[cfg(target_arch = "wasm32")]
 pub(crate) fn sign_out() {
     crate::terminal::persist::flush();
-    crate::storage::flush(opencode_storage::FlushReason::Close, false);
+    crate::storage::flush(coda_storage::FlushReason::Close, false);
     if let Some(f) = sign_out_fn() {
         let _ = f.call0(&wasm_bindgen::JsValue::UNDEFINED);
     }

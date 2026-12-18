@@ -1,23 +1,23 @@
-//! Desktop host adapter for `opencode-feature-egg` (`features/egg`).
+//! Desktop host adapter for `coda-feature-egg` (`features/egg`).
 //!
 //! On `wasm32`, the 3D `wgpu` pin board, Brick Breaker game, and Web Audio synth are omitted to
 //! keep `app_bg.wasm` lean; only the static new-session wordmark and a zero-sized `EGG` slot
-//! remain so `view::draft` and `view::mod` work identically without `opencode-feature-egg`.
+//! remain so `view::draft` and `view::mod` work identically without `coda-feature-egg`.
 
-use opencode_kernel::Slot;
+use coda_kernel::Slot;
 
 pub(crate) static EGG: Slot<Egg> = Slot::new();
 
 #[cfg(not(target_arch = "wasm32"))]
 mod native {
-    pub use opencode_feature_egg::*;
+    pub use coda_feature_egg::*;
 
-    use opencode_kernel::{CommandEntry, Feature, KernelBuilder};
+    use coda_kernel::{CommandEntry, Feature, KernelBuilder};
 
     use super::EGG;
     use crate::{App, Route};
 
-    impl opencode_feature_egg::EggHost for App {
+    impl coda_feature_egg::EggHost for App {
         fn egg(&self) -> &Egg {
             // Untracked: egg frames step and draw without the view running; `egg::poll` says when
             // the view must rebuild.
@@ -54,7 +54,7 @@ mod native {
             builder.add_command(
                 CommandEntry::from_key(
                     "egg.play",
-                    opencode_i18n::key!("rune.egg.play"),
+                    coda_i18n::key!("rune.egg.play"),
                     crate::commands::order::EGG_PLAY,
                     |s, tx| run_play_command(s, tx),
                 )
@@ -73,7 +73,7 @@ pub use native::*;
 
 #[cfg(target_arch = "wasm32")]
 mod web {
-    use opencode_kernel::{Feature, KernelBuilder};
+    use coda_kernel::{Feature, KernelBuilder};
 
     use super::EGG;
     use crate::App;
@@ -95,7 +95,7 @@ mod web {
     }
 
     pub mod view {
-        use opencode_ui::palette::Pal;
+        use coda_ui::palette::Pal;
         use rune::{El, el, row};
 
         use crate::App;

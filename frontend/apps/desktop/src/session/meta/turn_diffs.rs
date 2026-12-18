@@ -122,7 +122,7 @@ fn retire_diffs(evicted: Vec<Box<[TurnDiffFile]>>, bytes: usize) {
         return;
     }
     if bytes >= OFF_THREAD_DROP_BYTES {
-        opencode_ui::drop_off_ui(evicted);
+        coda_ui::drop_off_ui(evicted);
         return;
     }
     drop(evicted);
@@ -504,7 +504,7 @@ fn canonical_diff_path(path: &str, dir: Option<&str>) -> Option<String> {
         let key = crate::files::data::document_path(trimmed);
         return (!key.is_empty()).then_some(key);
     }
-    if opencode_kit::path::is_absolute(trimmed) {
+    if coda_kit::path::is_absolute(trimmed) {
         if let Some(d) = dir
             && let Some(rel) = crate::files::data::relative_path(trimmed, d)
         {

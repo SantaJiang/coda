@@ -1,9 +1,9 @@
-//! Off-thread server jobs scheduled by `opencode-feature-projects` (`ProjectsJob`,
+//! Off-thread server jobs scheduled by `coda-feature-projects` (`ProjectsJob`,
 //! `RemoteRequest`, `ProjectsReply`) and applied back on the UI thread via [`apply_reply`].
 
-use opencode_kit::client::Server;
-use opencode_kit::model::{SessionInfo, parse_session};
-use opencode_kit::wire_error::WireError;
+use coda_kit::client::Server;
+use coda_kit::model::{SessionInfo, parse_session};
+use coda_kit::wire_error::WireError;
 use rune::Tx;
 use rune::machine::Attempt;
 use serde_json::{Map, Value};

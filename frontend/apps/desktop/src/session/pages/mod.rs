@@ -6,7 +6,7 @@ use std::sync::{Arc, mpsc::{Receiver, Sender, channel}};
 use std::time::Duration;
 use rune::time::Instant;
 
-use opencode_kit::{client::Server, model::{Message, WireMessagePage}};
+use coda_kit::{client::Server, model::{Message, WireMessagePage}};
 use rune::Waker;
 
 const STILL_TRYING: &str = "OpenCode isn't answering. Still trying.";
@@ -123,7 +123,7 @@ impl State {
         }
         let dropped_bridges: Vec<_> = self.bridges.extract_if(|id, _| !keep(id)).map(|(_, h)| h).collect();
         if sync_drop { drop((dropped, dropped_bridges)); }
-        else if !dropped.is_empty() || !dropped_bridges.is_empty() { opencode_ui::drop_off_ui((dropped, dropped_bridges)); }
+        else if !dropped.is_empty() || !dropped_bridges.is_empty() { coda_ui::drop_off_ui((dropped, dropped_bridges)); }
         self.gaps.retain(|id, _| keep(id));
         self.cursor_recovered.retain(|id| keep(id));
         self.revert_replace.retain(|id, _| keep(id));
@@ -396,8 +396,8 @@ use shared::SharedQueue;
 type Shared = Arc<SharedQueue>;
 pub(super) type DeliveredPage = ((u64, DeliveredOutcome), Option<shared::PageFlight>);
 pub(super) type WorkerIo = (Fetch, Sender<DeliveredPage>, Waker, Arc<rune::ImageCache>);
-pub type Fetch = Arc<dyn Fn(&str, FetchOpts) -> Result<WireMessagePage, opencode_kit::wire_error::WireError> + Send + Sync>;
-pub type PageOutcome = Result<Arc<Page>, (Key, bridge::ReadOf, bool, opencode_kit::wire_error::WireError)>;
+pub type Fetch = Arc<dyn Fn(&str, FetchOpts) -> Result<WireMessagePage, coda_kit::wire_error::WireError> + Send + Sync>;
+pub type PageOutcome = Result<Arc<Page>, (Key, bridge::ReadOf, bool, coda_kit::wire_error::WireError)>;
 pub type PageResult = (u64, PageOutcome);
 
 pub struct Pages {
@@ -497,22 +497,22 @@ impl Pages {
     pub(super) fn settle_unadopted_delivery(&self, slot_id: u64) {
         let mut evicted = Vec::new();
         self.with_queue_mut((), |q| ready::settle_unadopted_delivery(&mut q.ready, &q.protected_tabs, slot_id, ENTRIES, MEMORY_BYTES, &mut evicted));
-        if !evicted.is_empty() { opencode_ui::drop_off_ui(evicted); }
+        if !evicted.is_empty() { coda_ui::drop_off_ui(evicted); }
     }
     pub(super) fn cache_delivered(&self, entry: Box<OwnedPage>, loaded_at: Instant) {
         let mut evicted = Vec::new();
         self.with_queue_mut((), |q| ready::cache_delivered(&mut q.ready, &q.protected_tabs, q.epoch, entry, loaded_at, ENTRIES, MEMORY_BYTES, &mut evicted));
-        if !evicted.is_empty() { opencode_ui::drop_off_ui(evicted); }
+        if !evicted.is_empty() { coda_ui::drop_off_ui(evicted); }
     }
     pub(super) fn adopt_meta(&self, page: &Page) {
         let mut evicted = Vec::new();
         self.with_queue_mut((), |q| ready::adopt_meta(&mut q.ready, &q.protected_tabs, page, &mut evicted));
-        if !evicted.is_empty() { opencode_ui::drop_off_ui(evicted); }
+        if !evicted.is_empty() { coda_ui::drop_off_ui(evicted); }
     }
     pub(super) fn evict_ready(&self, id: &str) {
         let mut evicted = Vec::new();
         self.with_queue_mut((), |q| ready::evict_id(&mut q.ready, id, &mut evicted));
-        if !evicted.is_empty() { opencode_ui::drop_off_ui(evicted); }
+        if !evicted.is_empty() { coda_ui::drop_off_ui(evicted); }
     }
     pub(super) fn set_bridge_users(&self, id: String, uids: Vec<String>) {
         self.with_queue_mut((), |q| if uids.is_empty() { q.bridge_users.remove(&id); } else { q.bridge_users.insert(id, uids); });
@@ -725,7 +725,7 @@ impl crate::App {
                 if unpacked_cold || cold_prepended || t.messages.len() != prev_len { 0 } else { usize::MAX }
             } else if disjoint_preview {
                 if !stale_cache && let Some(gapped) = stream_gap {
-                    let unseen = gapped.remove(opencode_kit::model::UNSEEN);
+                    let unseen = gapped.remove(coda_kit::model::UNSEEN);
                     for m in &messages {
                         let Message::Assistant(new) = m else { continue };
                         let open = new.completed.is_none() && !new.has_error();

@@ -1,12 +1,12 @@
 //! Desktop plugin source discovery, embedded built-ins table, and `--plugin-dir` scanning,
-//! delegating core origin/manifest/hashing primitives to `opencode_plugin_runtime::sources`.
+//! delegating core origin/manifest/hashing primitives to `coda_plugin_runtime::sources`.
 
-pub use opencode_plugin_runtime::sources::{Found, Origin, Tier, content_hash};
+pub use coda_plugin_runtime::sources::{Found, Origin, Tier, content_hash};
 
 /// Sanitizes and interns `plugin`'s `icons/<name>.svg` files, logging any rejected icons to the
 /// plugin console.
 pub fn intern_icons(plugin: &str, files: &[(String, String)]) {
-    log_rejected_icons(plugin, opencode_plugin_runtime::sources::intern_icons(plugin, files));
+    log_rejected_icons(plugin, coda_plugin_runtime::sources::intern_icons(plugin, files));
 }
 
 /// Sanitizes and interns `plugin`'s `icons/<name>.svg` files directly from `origin` without
@@ -35,7 +35,7 @@ mod embedded {
     include!(concat!(env!("OUT_DIR"), "/js_builtins.rs"));
 }
 
-/// Registers desktop's build-time precompiled host JS chunks with `opencode_plugin_runtime::chunk`
+/// Registers desktop's build-time precompiled host JS chunks with `coda_plugin_runtime::chunk`
 /// once per process so `wasm32` builds decode every host JS helper via `CompiledModule::from_bytes`
 /// without compiling JavaScript at runtime.
 pub(crate) fn register_host_chunks() {
@@ -43,7 +43,7 @@ pub(crate) fn register_host_chunks() {
     {
         static ONCE: std::sync::Once = std::sync::Once::new();
         ONCE.call_once(|| {
-            opencode_plugin_runtime::chunk::register_precompiled(embedded::HOST_CHUNKS);
+            coda_plugin_runtime::chunk::register_precompiled(embedded::HOST_CHUNKS);
         });
     }
 }
@@ -71,12 +71,12 @@ mod disk {
                     continue;
                 }
                 let Some(name) = dir.file_name().map(|n| n.to_string_lossy().into_owned()) else { continue };
-                let files = opencode_plugin_runtime::sources::read_files(&dir);
+                let files = coda_plugin_runtime::sources::read_files(&dir);
                 // Borrow kinds straight from the sources (no per-match `String` or per-file `Vec`),
                 // then sort + dedup before leaking so only unique names stay resident.
                 let mut kinds: Vec<&str> = files
                     .iter()
-                    .filter(|(rel, _)| opencode_plugin_runtime::sources::is_script(rel))
+                    .filter(|(rel, _)| coda_plugin_runtime::sources::is_script(rel))
                     .flat_map(|(_, src)| src.split("ctx.Add").skip(1).filter_map(|rest| rest.split_once('(').map(|(k, _)| k)))
                     .filter(|k| !k.is_empty() && k.chars().all(char::is_alphanumeric))
                     .collect();
@@ -85,7 +85,7 @@ mod disk {
                 let kinds: Vec<&'static str> = kinds.into_iter().map(|k| &*Box::leak(Box::<str>::from(k))).collect();
                 let mut sigs: Vec<String> = files
                     .iter()
-                    .filter(|(rel, _)| opencode_plugin_runtime::sources::is_script(rel))
+                    .filter(|(rel, _)| coda_plugin_runtime::sources::is_script(rel))
                     .flat_map(|(_, src)| extract_signals(src))
                     .collect();
                 sigs.sort_unstable();
@@ -138,8 +138,8 @@ mod disk {
         if let Some(cached) = cached {
             return cached;
         }
-        let files = opencode_plugin_runtime::sources::read_files(&root().join(plugin_id));
-        let catalogs = opencode_plugin_runtime::catalogs::Catalogs::folder(&files);
+        let files = coda_plugin_runtime::sources::read_files(&root().join(plugin_id));
+        let catalogs = coda_plugin_runtime::catalogs::Catalogs::folder(&files);
         let text = catalogs.get(lang, key).or_else(|| catalogs.get("en", key)).map(|s| {
             let leaked: &'static str = Box::leak(s.into_owned().into_boxed_str());
             leaked
@@ -165,15 +165,15 @@ mod disk {
 pub fn builtins() -> Vec<Found> {
     #[cfg(disk_builtins)]
     {
-        opencode_plugin_runtime::sources::scan(Tier::Bundled, disk::root())
+        coda_plugin_runtime::sources::scan(Tier::Bundled, disk::root())
     }
     #[cfg(not(disk_builtins))]
     {
         let embedded = embedded::BUILTINS
             .iter()
-            .filter_map(|(_, files, psbc, catalogs)| opencode_plugin_runtime::sources::read_embedded(files, psbc, catalogs));
+            .filter_map(|(_, files, psbc, catalogs)| coda_plugin_runtime::sources::read_embedded(files, psbc, catalogs));
         #[cfg(all(debug_assertions, not(target_arch = "wasm32")))]
-        let repo = opencode_plugin_runtime::sources::scan(Tier::Bundled, Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../plugins")));
+        let repo = coda_plugin_runtime::sources::scan(Tier::Bundled, Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../plugins")));
         #[cfg(any(not(debug_assertions), target_arch = "wasm32"))]
         let repo = Vec::new();
         repo.into_iter().chain(embedded).collect()
@@ -200,7 +200,7 @@ pub fn folders() -> Vec<Found> {
         if let Some(data) = crate::dirs::data() {
             tiers.push((Tier::User, data.join("plugins")));
         }
-        let mut found: Vec<Found> = tiers.iter().flat_map(|(tier, dir)| opencode_plugin_runtime::sources::scan(*tier, dir)).collect();
+        let mut found: Vec<Found> = tiers.iter().flat_map(|(tier, dir)| coda_plugin_runtime::sources::scan(*tier, dir)).collect();
         for f in found.iter_mut().filter(|f| f.tier.needs_trust()) {
             f.hash = Some(f.origin.content_hash());
         }
@@ -290,6 +290,6 @@ pub fn builtin_message(plugin_id: &str, lang: &str, key: &str) -> Option<&'stati
     }
     #[cfg(not(disk_builtins))]
     {
-        opencode_plugin_runtime::sources::builtin_message(embedded::BUILTINS, plugin_id, lang, key)
+        coda_plugin_runtime::sources::builtin_message(embedded::BUILTINS, plugin_id, lang, key)
     }
 }

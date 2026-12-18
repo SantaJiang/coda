@@ -1,17 +1,17 @@
-//! Desktop host adapter for `opencode-feature-history::fork` (`features/history`).
+//! Desktop host adapter for `coda-feature-history::fork` (`features/history`).
 
-pub use opencode_feature_history::fork::*;
+pub use coda_feature_history::fork::*;
 
-use opencode_feature_history::rewind::SavedDraft;
-use opencode_kit::client::Write;
-use opencode_kit::model::{SessionInfo, Transcript};
-use opencode_kit::wire_error::WireError;
+use coda_feature_history::rewind::SavedDraft;
+use coda_kit::client::Write;
+use coda_kit::model::{SessionInfo, Transcript};
+use coda_kit::wire_error::WireError;
 use rune::{KeyEvent, Tx};
 
 use crate::pickers::PickerHost as _;
 use crate::{App, Route, Source};
 
-pub(crate) static FORK: opencode_kernel::Slot<ForkState> = opencode_kernel::Slot::new();
+pub(crate) static FORK: coda_kernel::Slot<ForkState> = coda_kernel::Slot::new();
 
 impl ForkHost for App {
     fn fork(&self) -> &ForkState {

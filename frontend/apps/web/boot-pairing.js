@@ -124,7 +124,7 @@ export function extractHashAuth(rawHash) {
   return { pairCode, hashToken, cleanHash: keptParts.length ? `#${keptParts.join('&')}` : '', stripped: true };
 }
 
-// Matches `crates/opencode-runtime/src/pairing.rs::pairing_link`: accepts `<server>/auth/connect/<code>`,
+// Matches `crates/coda-runtime/src/pairing.rs::pairing_link`: accepts `<server>/auth/connect/<code>`,
 // `<server>/#pair=<code>`, and QR JSON `{"code":"...","urls":["..."]}`.
 export function parsePairingInput(raw) {
   if (typeof raw !== 'string') return null;

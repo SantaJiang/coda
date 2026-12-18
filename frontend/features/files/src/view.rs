@@ -6,15 +6,15 @@ use std::borrow::Cow;
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use opencode_ui::keymap::Bind;
-use opencode_ui::panel_chrome as chrome;
-use opencode_ui::popup::{Item, Menu};
+use coda_ui::keymap::Bind;
+use coda_ui::panel_chrome as chrome;
+use coda_ui::popup::{Item, Menu};
 use rune::{El, GrowthSpec, KeyEvent, PointerPress, TextEdit, Tx, col, el, text};
 use rune_kit::diff::FileStatus;
 use rune_theme_opencode::icons as ic;
 use rune_theme_opencode::tree_icons;
-use opencode_ui::palette::Pal;
-use opencode_ui::style::{UI_MED, UI_SMALL};
+use coda_ui::palette::Pal;
+use coda_ui::style::{UI_MED, UI_SMALL};
 
 use crate::{FilesHost, SessionFiles, ops};
 
@@ -83,12 +83,12 @@ pub(crate) fn open_in_menu(host: &dyn FilesHost, with_current: bool) -> Menu {
         .into_iter()
         .map(|opt| Item::new(opt.item_id, opt.label).app_icon(opt.icon).checked(opt.checked));
     // menu-v2 content is at least 160 pt wide (`menu.css`).
-    Menu::new(opencode_i18n::t!("plugin.file.open.in"))
+    Menu::new(coda_i18n::t!("plugin.file.open.in"))
         .min_width(160.0)
-        .group(opencode_i18n::t!("plugin.file.open.in"))
+        .group(coda_i18n::t!("plugin.file.open.in"))
         .items(apps)
         .separator()
-        .item(Item::new("copy", opencode_i18n::t!("plugin.file.open.copyPath")).weak_icon(&ic::COPY))
+        .item(Item::new("copy", coda_i18n::t!("plugin.file.open.copyPath")).weak_icon(&ic::COPY))
 }
 
 fn open_tree_context_menu(host: &mut dyn FilesHost, rel: &str, press: PointerPress, tx: &mut Tx) {
@@ -140,7 +140,7 @@ pub fn files_sidebar<H: FilesHost + 'static>(
         "files-filter",
         &s.files().filter,
         "files-filter-inner",
-        opencode_i18n::t!("ui.sessionReviewV2.filterFiles"),
+        coda_i18n::t!("ui.sessionReviewV2.filterFiles"),
         filter_edit::<H>,
         |s: &mut H, tx: &mut Tx| ops::submit_files_filter(s, tx),
         |s: &mut H, tx: &mut Tx| on_filter_clear(s, tx),
@@ -174,13 +174,13 @@ pub fn tree_status_view<H: FilesHost + 'static>(p: &Pal, session_id: &str, load:
     if load.is_failed() {
         let sid = session_id.to_owned();
         #[allow(deprecated)]
-        let retry = opencode_ui::widgets::button(opencode_i18n::t!("common.retry"), rune_kit::ButtonVariant::Neutral)
+        let retry = coda_ui::widgets::button(coda_i18n::t!("common.retry"), rune_kit::ButtonVariant::Neutral)
             .size(rune_kit::ButtonSize::Small)
             .on_press(move |s: &mut H, tx: &mut Tx| {
                 tx.instant();
                 ops::retry_workspace_files(s, &sid);
             })
-            .build(&opencode_ui::palette::kit(p))
+            .build(&coda_ui::palette::kit(p))
             .key("files-tree-retry")
             .self_start();
         return col()
@@ -191,7 +191,7 @@ pub fn tree_status_view<H: FilesHost + 'static>(p: &Pal, session_id: &str, load:
             .gap(8.0)
             .px(10.0)
             .pt(8.0)
-            .child(text(opencode_i18n::t!("dialog.directory.readError")).font(UI_SMALL).color(p.muted).wrap())
+            .child(text(coda_i18n::t!("dialog.directory.readError")).font(UI_SMALL).color(p.muted).wrap())
             .child(retry);
     }
     col()
@@ -200,7 +200,7 @@ pub fn tree_status_view<H: FilesHost + 'static>(p: &Pal, session_id: &str, load:
         .grow(1.0)
         .px(10.0)
         .pt(8.0)
-        .child(text(opencode_i18n::t!("ui.sessionReview.image.loading")).font(UI_SMALL).color(p.muted))
+        .child(text(coda_i18n::t!("ui.sessionReview.image.loading")).font(UI_SMALL).color(p.muted))
 }
 
 /// The workspace's folders and files, its folders opening as they're pressed. A file's row opens
@@ -232,7 +232,7 @@ pub fn workspace_tree_view<H: FilesHost + 'static>(
         .pb(8.0)
         .growth(GrowthSpec::default())
         .role("tree")
-        .label_static(opencode_i18n::t!("rune.files.tree"))
+        .label_static(coda_i18n::t!("rune.files.tree"))
         // One Tab stop; Up and Down move through the rows, Right and Left open and close a folder
         // or step into and out of it, as a native tree does.
         .focus_group()

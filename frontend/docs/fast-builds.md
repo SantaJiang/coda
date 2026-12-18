@@ -11,10 +11,10 @@ Most UI features belong in `plugins/*` (Psychoscript JS).
 
 ```sh
 # Debug build (or use scripts/dev-fast.{sh,ps1}, which pass --live --plugin-hot)
-opencode-desktop --live --plugin-hot
+coda-desktop --live --plugin-hot
 
 # Prebuilt release binary watching a local plugins/ folder
-opencode-desktop --live --plugin-dir ./plugins --plugin-hot
+coda-desktop --live --plugin-dir ./plugins --plugin-hot
 ```
 
 **Across multiple machines:** build once (or pull a dev build), sync only `plugins/` across machines, and launch with `--live --plugin-dir <path> --plugin-hot`. Zero Rust compiles on remote machines.
@@ -39,7 +39,7 @@ pwsh scripts/dev-fast.ps1 --server http://127.0.0.1:4096
 pwsh scripts/dev-fast.ps1 -Office                  # opt back into Word/Excel/PPT previews
 ```
 
-Dev dependencies compile at `opt-level = 2` with `debug = false` (`opt-level = 1` is avoided until the toolchain moves past `rustc 1.99.1`, which miscompiles a safe `#[derive(PartialEq)]` comparison on AArch64 at `-O1`), keeping full `opt-level = 3` only on the frame-hot crates (`project-icon`, `rune`, `rune-paint`, `rune-text`, `rune-image`, `parley_engine`, `image`, `flate2`, `crc32fast`, `opencode-search`, `memchr`).
+Dev dependencies compile at `opt-level = 2` with `debug = false` (`opt-level = 1` is avoided until the toolchain moves past `rustc 1.99.1`, which miscompiles a safe `#[derive(PartialEq)]` comparison on AArch64 at `-O1`), keeping full `opt-level = 3` only on the frame-hot crates (`project-icon`, `rune`, `rune-paint`, `rune-text`, `rune-image`, `parley_engine`, `image`, `flate2`, `crc32fast`, `coda-search`, `memchr`).
 
 ## 3. Profile matrix
 

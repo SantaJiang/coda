@@ -7,7 +7,7 @@
 use std::collections::BTreeMap;
 use std::time::Duration;
 
-use opencode_kit::servers::ServerKey;
+use coda_kit::servers::ServerKey;
 use rune::time::Instant;
 use rustc_hash::FxHashSet;
 

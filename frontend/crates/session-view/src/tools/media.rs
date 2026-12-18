@@ -13,7 +13,7 @@
 
 use std::collections::HashMap;
 
-use opencode_kit::model::{JobInfo, JobProgress, Message, Part, ToolPart, ToolPayload, ToolStatus};
+use coda_kit::model::{JobInfo, JobProgress, Message, Part, ToolPart, ToolPayload, ToolStatus};
 use rune::{El, Tx, col, el, row, text};
 use serde_json::Value;
 
@@ -393,9 +393,9 @@ pub fn tool<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, c: &Call) -> El {
         return super::lists::generic(s, p, cx, c);
     };
     let title = match kind {
-        MediaTag::Image => opencode_i18n::t!("rune.mediaTool.image"),
-        MediaTag::Video => opencode_i18n::t!("rune.mediaTool.video"),
-        MediaTag::Audio => opencode_i18n::t!("rune.mediaTool.speech"),
+        MediaTag::Image => coda_i18n::t!("rune.mediaTool.image"),
+        MediaTag::Video => coda_i18n::t!("rune.mediaTool.video"),
+        MediaTag::Audio => coda_i18n::t!("rune.mediaTool.speech"),
     };
     let d = Display::of(s, cx, c, false);
     let t = Trigger { title: title.into(), subtitle: prompt_of(c), ..Default::default() };
@@ -438,20 +438,20 @@ fn running_body<S: TimelineHost>(s: &S, p: &Pal, c: &Call, kind: MediaTag, job_p
         let refining = r.phase.as_deref().is_some_and(|ph| ph.eq_ignore_ascii_case("refining"));
         if refining && let (Some(step), Some(total)) = (r.refine_step, r.refine_total) {
             has_left = true;
-            let label = opencode_i18n::t!("rune.mediaTool.render.refiningStep", step = step, total = total).to_string();
+            let label = coda_i18n::t!("rune.mediaTool.render.refiningStep", step = step, total = total).to_string();
             meta_left = meta_left.child(
                 odometer(format!("media-refine-{}", c.id), label, step as f64, UI_SMALL, p.muted),
             );
         } else if refining {
             has_left = true;
             meta_left = meta_left.child(
-                text(opencode_i18n::t!("rune.mediaTool.render.refining").to_string())
+                text(coda_i18n::t!("rune.mediaTool.render.refining").to_string())
                     .font(UI_SMALL)
                     .color(p.muted),
             );
         } else if let (Some(w), Some(total)) = (r.window, r.total_windows) {
             has_left = true;
-            let label = opencode_i18n::t!("rune.mediaTool.render.window", window = w, total = total).to_string();
+            let label = coda_i18n::t!("rune.mediaTool.render.window", window = w, total = total).to_string();
             meta_left = meta_left.child(
                 odometer(format!("media-win-{}", c.id), label, w as f64, UI_SMALL, p.muted),
             );
@@ -476,7 +476,7 @@ fn running_body<S: TimelineHost>(s: &S, p: &Pal, c: &Call, kind: MediaTag, job_p
                 let pct = (frac * 100.0).round() as u64;
                 odometer(format!("media-pct-{}", c.id), format!("{pct}%"), pct as f64, UI_SMALL, p.muted)
             }
-            None => text(opencode_i18n::t!("rune.mediaTool.render.rendering").to_string())
+            None => text(coda_i18n::t!("rune.mediaTool.render.rendering").to_string())
                 .font(UI_SMALL)
                 .color(p.muted),
         };
@@ -486,7 +486,7 @@ fn running_body<S: TimelineHost>(s: &S, p: &Pal, c: &Call, kind: MediaTag, job_p
     let mut meta_bar = row().key("meta").w_full().gap(10.0).center_y().justify_between().child(meta_left);
     if let Some(eta) = r.eta_s {
         let secs = whole_s(eta);
-        let eta_label = opencode_i18n::t!("rune.mediaTool.render.eta", seconds = secs).to_string();
+        let eta_label = coda_i18n::t!("rune.mediaTool.render.eta", seconds = secs).to_string();
         meta_bar = meta_bar.child(
             odometer_end(format!("media-eta-{}", c.id), eta_label, secs as f64, UI_SMALL, p.muted),
         );
@@ -502,7 +502,7 @@ fn running_body<S: TimelineHost>(s: &S, p: &Pal, c: &Call, kind: MediaTag, job_p
         .child(el().key("fill").h(3.0).w_frac(frac).radius(1.5).fill(p.muted).inert());
 
     let preview_btn = r.previews.last().map(|url| {
-        let label = opencode_i18n::t!("rune.mediaTool.render.preview");
+        let label = coda_i18n::t!("rune.mediaTool.render.preview");
         let target = url.clone();
         el()
             .key("preview-btn")
@@ -543,7 +543,7 @@ fn running_body<S: TimelineHost>(s: &S, p: &Pal, c: &Call, kind: MediaTag, job_p
             let pct = (f * 100.0).round() as u64;
             odometer(format!("media-stage-pct-{}", c.id), format!("{pct}%"), pct as f64, UI, p.muted)
         }
-        _ => text(opencode_i18n::t!("rune.mediaTool.render.rendering").to_string())
+        _ => text(coda_i18n::t!("rune.mediaTool.render.rendering").to_string())
             .font(UI)
             .color(p.faint),
     };
@@ -605,10 +605,10 @@ fn finished_body<S: TimelineHost>(s: &S, p: &Pal, cx: &Ctx, c: &Call, kind: Medi
     }
     let names: Vec<(String, bool)> = paths
         .iter()
-        .map(|path| (opencode_kit::path::basename(path).to_owned(), false))
+        .map(|path| (coda_kit::path::basename(path).to_owned(), false))
         .collect();
     Some(
-        super::lists::loaded_item(s, p, opencode_i18n::t!("rune.mediaTool.saved"), &names, None)
+        super::lists::loaded_item(s, p, coda_i18n::t!("rune.mediaTool.saved"), &names, None)
             .w_full(),
     )
 }

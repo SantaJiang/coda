@@ -19,12 +19,12 @@ use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 use std::time::Duration;
 
-use opencode_code_view::data::review::{FetchedDiffs, FetchedVcs, ReviewFetchScope, ReviewFileMeta};
-use opencode_code_view::SharedFileDiffs;
-use opencode_code_view::prepared::{drop_off_ui, into_send_files};
-use opencode_code_view::{DiffDocState, ExpandMode};
-use opencode_kit::client::Server;
-use opencode_kit::wire_error::WireError;
+use coda_code_view::data::review::{FetchedDiffs, FetchedVcs, ReviewFetchScope, ReviewFileMeta};
+use coda_code_view::SharedFileDiffs;
+use coda_code_view::prepared::{drop_off_ui, into_send_files};
+use coda_code_view::{DiffDocState, ExpandMode};
+use coda_kit::client::Server;
+use coda_kit::wire_error::WireError;
 use rune::time::Instant;
 use rune::{Latest, Tx, Waker};
 use rune_kit::diff::{DiffMode, FileDiff};
@@ -39,8 +39,8 @@ pub use engine::{
 };
 pub use focus::{Anchor, Located, focus_change, locate};
 pub use folders::expand_folder;
-pub use opencode_code_view::data::review as data;
-pub use opencode_code_view::data::review::ChangeMode;
+pub use coda_code_view::data::review as data;
+pub use coda_code_view::data::review::ChangeMode;
 pub use reclaim::{ReviewSweepContext, ReviewSweepMode, SharedSlice};
 pub use session::{DiffPayloads, DiffPayloadsEvent, Load, SessionReview};
 
@@ -178,11 +178,11 @@ impl Refresh {
 }
 
 /// Canonical directory key for VCS and diff caches: normalizes separators and folds ASCII case on
-/// Windows drive/UNC paths (`opencode_kit::path::windows`).
+/// Windows drive/UNC paths (`coda_kit::path::windows`).
 pub fn dir_key(dir: &str) -> String {
-    let trimmed = opencode_kit::path::trim(dir);
+    let trimmed = coda_kit::path::trim(dir);
     let mut out = trimmed.replace('\\', "/");
-    if opencode_kit::path::windows(trimmed) {
+    if coda_kit::path::windows(trimmed) {
         out.make_ascii_lowercase();
     }
     out
@@ -273,7 +273,7 @@ pub(crate) fn meta_lines(meta: &[Arc<ReviewFileMeta>]) -> usize {
     meta.iter().fold(0usize, |acc, m| acc.saturating_add(m.additions as usize).saturating_add(m.deletions as usize))
 }
 
-pub(crate) fn diff_bytes(files: &[FileDiff]) -> usize { opencode_code_view::diff::state::files_bytes(files) }
+pub(crate) fn diff_bytes(files: &[FileDiff]) -> usize { coda_code_view::diff::state::files_bytes(files) }
 
 pub struct ReviewPane {
     pub sessions: HashMap<String, SessionReview>,
@@ -398,7 +398,7 @@ pub enum ReviewReply {
 
 /// Object-safe host boundary for the Review changes engine, untracked folder loader,
 /// and narrow Changes view.
-pub trait ReviewHost: opencode_kernel::AppEnv {
+pub trait ReviewHost: coda_kernel::AppEnv {
     fn review(&self) -> &ReviewPane;
     fn review_mut(&mut self) -> &mut ReviewPane;
 

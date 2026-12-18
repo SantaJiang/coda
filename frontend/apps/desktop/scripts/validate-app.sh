@@ -36,7 +36,7 @@ plist_value() {
 [ -d "$bundle" ] || fail "$bundle does not exist"
 [ "$(basename "$bundle")" = "$expected_name.app" ] || fail "expected $expected_name.app, found $(basename "$bundle")"
 [ "$(plist_value CFBundleIdentifier)" = "$expected_id" ] || fail "wrong bundle identifier"
-[ "$(plist_value CFBundleExecutable)" = opencode-desktop ] || fail "wrong executable name"
+[ "$(plist_value CFBundleExecutable)" = coda-desktop ] || fail "wrong executable name"
 [ "$(plist_value CFBundleName)" = "$expected_name" ] || fail "wrong bundle name"
 [ "$(plist_value CFBundleShortVersionString)" = "$version" ] || fail "wrong version"
 plist_value NSMicrophoneUsageDescription > /dev/null || fail "no microphone usage description"
@@ -47,9 +47,9 @@ if [ "$channel" = stable ] && [ -z "${OPENCODE_RUNE_ICON:-}" ]; then
   [ -n "$(plist_value CFBundleIconName 2>/dev/null)" ] || fail "no icon name"
   [ -s "$bundle/Contents/Resources/Assets.car" ] || fail "Assets.car is missing or empty"
 fi
-[ -x "$bundle/Contents/MacOS/opencode-desktop" ] || fail "packaged executable is missing"
-[ "$(lipo -archs "$bundle/Contents/MacOS/opencode-desktop")" = "$(uname -m)" ] || fail "packaged executable does not match the native verify runner"
-[ "$("$bundle/Contents/MacOS/opencode-desktop" --version)" = "opencode-rune $version ($channel)" ] || fail "opencode-desktop --version is not $version ($channel)"
+[ -x "$bundle/Contents/MacOS/coda-desktop" ] || fail "packaged executable is missing"
+[ "$(lipo -archs "$bundle/Contents/MacOS/coda-desktop")" = "$(uname -m)" ] || fail "packaged executable does not match the native verify runner"
+[ "$("$bundle/Contents/MacOS/coda-desktop" --version)" = "opencode-rune $version ($channel)" ] || fail "coda-desktop --version is not $version ($channel)"
 
 codesign --verify --deep --strict --verbose=2 "$bundle"
 # Every library of the bundle: the hardened runtime loads one only with the app's own team's signature.

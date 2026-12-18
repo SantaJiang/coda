@@ -4,10 +4,10 @@ mod trigger;
 
 use std::rc::Rc;
 
-use opencode_ui::focus::FocusExt;
-use opencode_ui::keymap::Bind;
-use opencode_ui::palette::Pal;
-use opencode_ui::style::{UI, UI_SMALL};
+use coda_ui::focus::FocusExt;
+use coda_ui::keymap::Bind;
+use coda_ui::palette::Pal;
+use coda_ui::style::{UI, UI_SMALL};
 use rune::{Anim, Color, Drag, El, Live, PointerPress, TextStyle, Tx, WheelEvent, el, icon, row, text};
 use rune_theme_opencode::icons as ic;
 
@@ -106,7 +106,7 @@ pub(super) fn tab_bar<H: PanelsHost + 'static>(
     let slug = pane_slug(pane);
     let controls = pane == SessionPane::Bottom || reserve_toggle;
     let room = pane_w - 24.0 - if controls { 36.0 } else { 0.0 } - 36.0;
-    let new_natural = 10.0 + rune::text::measure(opencode_i18n::t!("session.tab.new"), &[], TAB_UI, None).0 + CLOSE_END;
+    let new_natural = 10.0 + rune::text::measure(coda_i18n::t!("session.tab.new"), &[], TAB_UI, None).0 + CLOSE_END;
     let focused = is_pane_focused(host, pane, entries, pane_active);
     let active_of = |e: &ResolvedEntry| shown_new_id.is_none() && pane_active == Some(e.key.as_str());
     // A panel's own label (`PanelTab.label`) takes the icon's and the title's place, dimmed when the pane is unfocused (`tabs.css:561-582`).
@@ -194,7 +194,7 @@ pub(super) fn tab_bar<H: PanelsHost + 'static>(
     // the horizontal tab strip stays in the main render pass with zero offscreen `Kind::Layer`.
     // Rune mirrors `linear_gradient` automatically in RTL (`el/direction.rs:mirror_visual`), while
     // `origin.x` is physical so `live_w_frac` scales inward from each edge in both LTR and RTL.
-    let rtl = opencode_i18n::direction() == opencode_i18n::Direction::Rtl;
+    let rtl = coda_i18n::direction() == coda_i18n::Direction::Rtl;
     let (start_ox, end_ox) = if rtl { (1.0, 0.0) } else { (0.0, 1.0) };
     let clear = p.bg_base.alpha(0.0);
     let start_scrim = el()
@@ -243,7 +243,7 @@ pub(super) fn tab_bar<H: PanelsHost + 'static>(
         .child(viewport_frame)
         .child({
             let menu_open = matches!(host.side().menu, SideMenu::Add { pane: mp, .. } if mp == pane);
-            let mut add = strip_icon_btn(p, format!("side-add-{slug}"), opencode_i18n::t!("session.tab.add"), 28.0, 6.0)
+            let mut add = strip_icon_btn(p, format!("side-add-{slug}"), coda_i18n::t!("session.tab.add"), 28.0, 6.0)
                 .expanded(menu_open)
                 .focus_inset(p)
                 .fill(if menu_open { p.pressed } else { Color::TRANSPARENT })
@@ -252,7 +252,7 @@ pub(super) fn tab_bar<H: PanelsHost + 'static>(
                 .child(icon(&ic::PLUS, 16.0).color(if menu_open { p.icon } else { p.icon_muted }));
             // Suppress the tooltip while the menu is open so it doesn't cover the first item.
             if !menu_open {
-                add = add.help(opencode_i18n::t!("session.tab.add"));
+                add = add.help(coda_i18n::t!("session.tab.add"));
             }
             add
         });
@@ -272,8 +272,8 @@ pub(super) fn tab_bar<H: PanelsHost + 'static>(
 
     if pane == SessionPane::Bottom {
         bar = bar.child(
-            strip_icon_btn(p, "bottom-hide", opencode_i18n::t!("session.panel.bottom.hide"), 28.0, 6.0)
-                .help(opencode_i18n::t!("session.panel.bottom.hide"))
+            strip_icon_btn(p, "bottom-hide", coda_i18n::t!("session.panel.bottom.hide"), 28.0, 6.0)
+                .help(coda_i18n::t!("session.panel.bottom.hide"))
                 .help_keys(Bind::BottomToggle.keycaps())
                 .on_press(|s: &mut H, tx: &mut Tx| toggle_bottom_region(s, tx))
                 .child(icon(&ic::CHEVRON_DOWN, 16.0).color(p.icon_muted)),
@@ -286,10 +286,10 @@ pub(super) fn tab_bar<H: PanelsHost + 'static>(
         if super::toggle_in_strip(host) {
             slot = slot
                 .role("button")
-                .label_static(opencode_i18n::t!("command.review.toggle"))
+                .label_static(coda_i18n::t!("command.review.toggle"))
                 .expanded(true)
-                .help(opencode_i18n::t!("command.review.toggle"))
-                .help_keys(opencode_ui::keymap::Bind::SideToggle.keycaps())
+                .help(coda_i18n::t!("command.review.toggle"))
+                .help_keys(coda_ui::keymap::Bind::SideToggle.keycaps())
                 .radius(6.0)
                 .no_focus_ring()
                 .on_press(|s: &mut H, tx: &mut Tx| crate::state::press_side_toggle(s, tx));
@@ -349,8 +349,8 @@ pub(super) fn compact_side_bar<H: PanelsHost + 'static>(
         bar = bar.child(grip);
         if entry.tab.can_close() {
             bar = bar.child(
-                strip_icon_btn(p, format!("side-compact-close-{}", safe_id(&entry.key)), opencode_i18n::t!("common.close"), 20.0, 4.0)
-                    .help(opencode_i18n::t!("common.close"))
+                strip_icon_btn(p, format!("side-compact-close-{}", safe_id(&entry.key)), coda_i18n::t!("common.close"), 20.0, 4.0)
+                    .help(coda_i18n::t!("common.close"))
                     .on_press(move |s: &mut H, tx: &mut Tx| close_side_tab(s, &close_key, tx))
                     .child(icon(&ic::CLOSE, 12.0).color(p.icon_muted)),
             );

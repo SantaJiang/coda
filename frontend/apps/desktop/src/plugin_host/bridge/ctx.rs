@@ -1,17 +1,17 @@
 //! The `ctx` a plugin half's setup receives: `GetService`, lazy `services`, `CreateSignal`,
 //! `CreateEditor`, `BindHotState`, the `Add*` contribution methods of its half, and its
 //! `Disposing` signal. Spec decoding and contribution storage delegate to
-//! `opencode_plugin_runtime::contribs`.
+//! `coda_plugin_runtime::contribs`.
 
 use std::rc::Rc;
 use std::sync::OnceLock;
 
-use opencode_plugin_runtime::contribs::allowed;
-use opencode_plugin_runtime::js::{
+use coda_plugin_runtime::contribs::allowed;
+use coda_plugin_runtime::js::{
     Data, HostCtx, JsError, JsObj, JsResult, Val, arg_fn, arg_i64, arg_opt_bool, arg_opt_str,
     arg_str, arg_val, call_fn_val, method,
 };
-use opencode_plugin_spec::{self as spec, ContributionKind, Half as SpecHalf, ServiceName};
+use coda_plugin_spec::{self as spec, ContributionKind, Half as SpecHalf, ServiceName};
 
 use crate::plugin_host::icons::intern;
 use crate::plugin_host::plugin::{Contribs, Kind};
@@ -177,7 +177,7 @@ pub fn build(ctx: &mut HostCtx<'_>, vmx: &Rc<Vmx>, hot: &JsObj) -> JsResult<Val>
     ctx.obj_set(obj, k_get_service, get_service);
 
     let names_csv = ctx.new_str(service_names_csv(half.kind));
-    opencode_plugin_runtime::chunk::eval_call(
+    coda_plugin_runtime::chunk::eval_call(
         ctx,
         "=ctx.services",
         LAZY_SERVICES_JS,
@@ -198,7 +198,7 @@ pub fn build(ctx: &mut HostCtx<'_>, vmx: &Rc<Vmx>, hot: &JsObj) -> JsResult<Val>
             Ok(Val::UNDEFINED)
         });
         let sig_ctor = signal.val(ctx);
-        let new_fn = opencode_plugin_runtime::chunk::eval_call(
+        let new_fn = coda_plugin_runtime::chunk::eval_call(
             ctx,
             "=ctx.CreateSignal",
             CREATE_SIGNAL_WRAP,
@@ -256,7 +256,7 @@ pub fn build(ctx: &mut HostCtx<'_>, vmx: &Rc<Vmx>, hot: &JsObj) -> JsResult<Val>
         add(ctx, &v, kind, spec_val).map_err(|e| e.to_val(ctx))
     });
     let add_names_csv = ctx.new_str(contrib_methods_csv(half.kind));
-    opencode_plugin_runtime::chunk::eval_call(
+    coda_plugin_runtime::chunk::eval_call(
         ctx,
         "=ctx.Add",
         ADD_METHODS_JS,

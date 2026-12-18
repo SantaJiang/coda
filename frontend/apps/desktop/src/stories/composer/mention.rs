@@ -76,7 +76,7 @@ fn open_sessions(s: &mut App, tx: &mut Play<App>) {
     let n = s.transcripts.get(&sid(s)).map_or(0, |t| t.messages.len());
     let id = format!("msg_zzzzsesmention{n:04}");
     let text = format!("the @session:{OTHER} session, and @session:ses_fx999900aaaaaaaaaaaaaaaaaa too");
-    opencode_kit::mention::set_user_mentions(&id, vec![opencode_kit::mention::UserMention { range: 4..9, kind: opencode_kit::mention::MentionKind::Session }]);
+    coda_kit::mention::set_user_mentions(&id, vec![coda_kit::mention::UserMention { range: 4..9, kind: coda_kit::mention::MentionKind::Session }]);
     emit(s, "session.prompted", json!({ "messageID": id, "text": text }), tx);
 }
 

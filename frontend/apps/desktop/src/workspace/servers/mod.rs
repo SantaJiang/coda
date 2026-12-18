@@ -178,7 +178,7 @@ pub struct Server {
 impl std::fmt::Debug for Server {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("Server")
-            .field("url", &opencode_kit::servers::redact_url_userinfo(&self.url))
+            .field("url", &coda_kit::servers::redact_url_userinfo(&self.url))
             .field("username", &self.username.as_ref().map(|_| "[REDACTED]"))
             .field("password", &self.password.as_ref().map(|_| "[REDACTED]"))
             .field("name", &self.name)
@@ -189,9 +189,9 @@ impl std::fmt::Debug for Server {
 }
 
 impl Server {
-    fn into_conn(self) -> opencode_servers::registry::ServerConn {
-        opencode_servers::registry::ServerConn::Http {
-            http: opencode_kit::servers::HttpBase { url: self.url, username: self.username, password: self.password },
+    fn into_conn(self) -> coda_servers::registry::ServerConn {
+        coda_servers::registry::ServerConn::Http {
+            http: coda_kit::servers::HttpBase { url: self.url, username: self.username, password: self.password },
             display_name: self.name,
             label: self.label,
             auth_token: self.auth_token,
@@ -252,10 +252,10 @@ pub fn list() -> Vec<Server> {
     with(|r| r.list.clone())
 }
 
-/// Canonical [`ServerKey`](opencode_kit::servers::ServerKey) for a saved HTTP server `url`.
-pub(super) fn key_for_url(url: &str) -> opencode_kit::servers::ServerKey {
-    opencode_servers::ServerConn::http_server(url)
-        .map_or_else(|| opencode_kit::servers::ServerKey::new(url), |conn| conn.key())
+/// Canonical [`ServerKey`](coda_kit::servers::ServerKey) for a saved HTTP server `url`.
+pub(super) fn key_for_url(url: &str) -> coda_kit::servers::ServerKey {
+    coda_servers::ServerConn::http_server(url)
+        .map_or_else(|| coda_kit::servers::ServerKey::new(url), |conn| conn.key())
 }
 
 /// Borrows the saved server at `url` without cloning every server's credentials.
@@ -274,8 +274,8 @@ fn load() -> Vec<Server> {
         .into_iter()
         .flatten()
         .filter_map(|s| {
-            let opencode_servers::registry::ServerConn::Http { http, display_name, label, auth_token } =
-                opencode_servers::registry::http_from_json(s)? else { return None };
+            let coda_servers::registry::ServerConn::Http { http, display_name, label, auth_token } =
+                coda_servers::registry::http_from_json(s)? else { return None };
             Some(Server { url: http.url, username: http.username, password: http.password, name: display_name.filter(|s| !s.is_empty()), label, auth_token })
         })
         .collect()
@@ -284,7 +284,7 @@ fn load() -> Vec<Server> {
 fn save(list: &[Server]) {
     let list: Vec<Value> = list
         .iter()
-        .map(|s| opencode_servers::registry::saved_http_json(&s.url, s.username.as_deref(), s.password.as_deref(), s.name.as_deref(), s.label.as_deref(), s.auth_token))
+        .map(|s| coda_servers::registry::saved_http_json(&s.url, s.username.as_deref(), s.password.as_deref(), s.name.as_deref(), s.label.as_deref(), s.auth_token))
         .collect();
     crate::storage::update("opencode.global.dat", "server", |m| {
         m.insert("list".into(), Value::Array(list));
@@ -295,8 +295,8 @@ fn save(list: &[Server]) {
 /// `password`), if any. Healthy only on OpenCode's own answer: a sign-in page a captive portal
 /// redirects to isn't a server. Blocks: off the app's thread only.
 pub fn check(url: &str, username: Option<&str>, password: Option<&str>, timeout: Duration) -> Health {
-    use opencode_kit::servers::probe::{RequestError, info};
-    let mut http = opencode_kit::servers::HttpBase {
+    use coda_kit::servers::probe::{RequestError, info};
+    let mut http = coda_kit::servers::HttpBase {
         url: url.to_owned(),
         username: username.map(str::trim).filter(|u| !u.is_empty()).map(str::to_owned),
         password: password.map(str::to_owned),
@@ -367,6 +367,6 @@ pub fn put_back(server: Server, index: usize) {
 /// Removes `url` and offers it back (`crate::undo`).
 pub fn remove_offering(s: &mut App, url: &str) {
     if let Some((server, index)) = remove(url) {
-        crate::undo::offer(s, opencode_i18n::t!("rune.undo.serverRemoved"), crate::undo::Undoable::Server { server, index });
+        crate::undo::offer(s, coda_i18n::t!("rune.undo.serverRemoved"), crate::undo::Undoable::Server { server, index });
     }
 }

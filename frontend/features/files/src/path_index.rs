@@ -14,7 +14,7 @@ use std::collections::{BTreeSet, HashMap};
 use std::rc::Rc;
 use std::sync::{Arc, OnceLock};
 
-pub use opencode_search::path_index::{LivePaths, PackedPaths, PathIndex};
+pub use coda_search::path_index::{LivePaths, PackedPaths, PathIndex};
 use rune::Waker;
 
 pub(crate) use batch::{apply_dir_batch, prepare_root_load};
@@ -26,11 +26,11 @@ pub(crate) fn empty_path_set() -> Arc<BTreeSet<String>> {
     Arc::clone(EMPTY.get_or_init(|| Arc::new(BTreeSet::new())))
 }
 
-/// Normalizes a workspace directory the same way [`opencode_kit::path::same`] compares paths
+/// Normalizes a workspace directory the same way [`coda_kit::path::same`] compares paths
 /// (trims trailing separators; folds `\` -> `/` and ASCII case on Windows paths).
 fn normalize_dir_key(dir: &str) -> String {
-    let trimmed = opencode_kit::path::trim(dir);
-    if opencode_kit::path::windows(trimmed) {
+    let trimmed = coda_kit::path::trim(dir);
+    if coda_kit::path::windows(trimmed) {
         trimmed.replace('\\', "/").to_ascii_lowercase()
     } else {
         trimmed.to_owned()
@@ -77,8 +77,8 @@ impl DirKey {
         if base != server_base.trim_end_matches('/') {
             return false;
         }
-        let trimmed = opencode_kit::path::trim(directory);
-        if opencode_kit::path::windows(trimmed) {
+        let trimmed = coda_kit::path::trim(directory);
+        if coda_kit::path::windows(trimmed) {
             self.dir.len() == trimmed.len()
                 && self.dir.bytes().zip(trimmed.bytes()).all(|(a, b)| {
                     a == if b == b'\\' { b'/' } else { b.to_ascii_lowercase() }

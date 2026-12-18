@@ -1,12 +1,12 @@
-//! Desktop host adapter for `opencode-feature-composer-input::attachments`
+//! Desktop host adapter for `coda-feature-composer-input::attachments`
 //! (`features/composer-input`) and kernel registration for `ComposerInputFeature`.
 
-pub use opencode_feature_composer_input::attachments::*;
+pub use coda_feature_composer_input::attachments::*;
 
 use std::path::Path;
 
-use opencode_kernel::{CommandEntry, EscapeLayer, Feature, KernelBuilder, OverlayRegistration};
-use opencode_kit::client::{PathAttachment, Server};
+use coda_kernel::{CommandEntry, EscapeLayer, Feature, KernelBuilder, OverlayRegistration};
+use coda_kit::client::{PathAttachment, Server};
 use rune::{El, Tx};
 use session_view::palette::Pal;
 
@@ -22,7 +22,7 @@ pub mod toast {
     use crate::App;
 
     pub fn card(s: &App, p: &Pal, content_shows: bool) -> El {
-        opencode_feature_composer_input::attachments::toast::card::<App>(s, p, content_shows)
+        coda_feature_composer_input::attachments::toast::card::<App>(s, p, content_shows)
     }
 }
 
@@ -47,7 +47,7 @@ impl AttachmentsHost for App {
         crate::restore::draft_key(&self.route)
     }
 
-    fn active_server(&self) -> opencode_kit::servers::ServerKey {
+    fn active_server(&self) -> coda_kit::servers::ServerKey {
         crate::servers::runtime::active(self).clone()
     }
 
@@ -66,13 +66,13 @@ impl AttachmentsHost for App {
         self.suggest_edited();
     }
 
-    fn on_attachment_replaced(&mut self, file: &opencode_kit::model::Attachment, path: &str) {
-        let old = format!("attachment:{}", opencode_kit::prompt::inline_attachment_key(file));
+    fn on_attachment_replaced(&mut self, file: &coda_kit::model::Attachment, path: &str) {
+        let old = format!("attachment:{}", coda_kit::prompt::inline_attachment_key(file));
         if self.composer.pills().any(|(_, id)| id == old) {
             let mut marks = self.composer.marks().to_vec();
             for mark in &mut marks {
                 if let rune::Mark::Pill(id) = &mut mark.mark && *id == old {
-                    *id = format!("attachment:{}", opencode_kit::prompt::path_attachment_key(path));
+                    *id = format!("attachment:{}", coda_kit::prompt::path_attachment_key(path));
                 }
             }
             self.composer.set_marks(marks);
@@ -85,11 +85,11 @@ impl AttachmentsHost for App {
         crate::status_toast::uploads_shown(self);
     }
 
-    fn on_upload_auth_failed(&mut self, server: &opencode_kit::servers::ServerKey, status: u16, redirected: bool) {
+    fn on_upload_auth_failed(&mut self, server: &coda_kit::servers::ServerKey, status: u16, redirected: bool) {
         crate::reconnect::upload_auth_failed(self, server, status, redirected);
     }
 
-    fn land_upload(&mut self, server: &opencode_kit::servers::ServerKey, draft: Option<&str>, attachment: PathAttachment) {
+    fn land_upload(&mut self, server: &coda_kit::servers::ServerKey, draft: Option<&str>, attachment: PathAttachment) {
         App::land_upload(self, server, draft, attachment);
     }
 
@@ -106,19 +106,19 @@ impl AttachmentsHost for App {
 
 impl App {
     pub fn attach_path(&mut self, path: &Path) {
-        opencode_feature_composer_input::attachments::attach_path(self, path);
+        coda_feature_composer_input::attachments::attach_path(self, path);
     }
 
     pub fn poll_uploads(&mut self, tx: &mut Tx) -> bool {
-        opencode_feature_composer_input::attachments::poll_uploads(self, tx)
+        coda_feature_composer_input::attachments::poll_uploads(self, tx)
     }
 
     pub fn cancel_upload(&mut self, id: &str) {
-        opencode_feature_composer_input::attachments::cancel_upload(self, id);
+        coda_feature_composer_input::attachments::cancel_upload(self, id);
     }
 
     pub fn pick_attachment(&mut self, tx: &mut Tx) {
-        opencode_feature_composer_input::attachments::pick_attachment(self, tx);
+        coda_feature_composer_input::attachments::pick_attachment(self, tx);
     }
 }
 
@@ -134,7 +134,7 @@ rune_register::register!(crate::scenes::SCENE_LIST: crate::scenes::Scene = [
         if let crate::Route::Session { id, .. } = (*s.route).clone()
             && let Some(t) = s.transcripts.get_mut(&id)
         {
-            opencode_feature_composer_input::attachments::add_reply_image(t, &s.composer_ext.attach.store);
+            coda_feature_composer_input::attachments::add_reply_image(t, &s.composer_ext.attach.store);
         }
     }),
 ]);
@@ -144,9 +144,9 @@ fn agent_enabled(s: &App) -> bool {
 }
 
 /// Live Shift key state for `Shift+Click` on the composer's Send button.
-pub(crate) static SHIFT_HELD: opencode_kernel::Slot<bool> = opencode_kernel::Slot::new();
+pub(crate) static SHIFT_HELD: coda_kernel::Slot<bool> = coda_kernel::Slot::new();
 /// Live bare-Alt key state for `Alt+Click` to `@`-mention composer attachments (`opencode#68157`).
-pub(crate) static ALT_HELD: opencode_kernel::Slot<bool> = opencode_kernel::Slot::new();
+pub(crate) static ALT_HELD: coda_kernel::Slot<bool> = coda_kernel::Slot::new();
 
 /// Kernel feature registration for composer attachments, dropzone, slash commands, and suggestions.
 pub struct ComposerInputFeature;
@@ -164,11 +164,11 @@ impl Feature<App> for ComposerInputFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "model",
-                opencode_i18n::key!("command.model.choose"),
+                coda_i18n::key!("command.model.choose"),
                 crate::commands::order::MODEL,
                 |s, _| s.open_picker(Kind::Model),
             )
-            .describe(opencode_i18n::key!("command.model.choose.description"))
+            .describe(coda_i18n::key!("command.model.choose.description"))
             .slash("model")
             .bind_id(Bind::Model.id())
             .when(App::has_composer),
@@ -176,11 +176,11 @@ impl Feature<App> for ComposerInputFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "variant",
-                opencode_i18n::key!("command.model.variant.cycle"),
+                coda_i18n::key!("command.model.variant.cycle"),
                 crate::commands::order::VARIANT,
                 |s, tx| s.cycle_picker(Kind::Effort, false, tx),
             )
-            .describe(opencode_i18n::key!("command.model.variant.cycle.description"))
+            .describe(coda_i18n::key!("command.model.variant.cycle.description"))
             .bind_id(Bind::Variant.id())
             .when(|s| s.has_composer() && s.has_effort()),
         );
@@ -204,11 +204,11 @@ impl Feature<App> for ComposerInputFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "model.speed.fast",
-                opencode_i18n::key!("command.model.speed.fast"),
+                coda_i18n::key!("command.model.speed.fast"),
                 crate::commands::order::MODEL_SPEED_FAST,
                 |s, _| s.toggle_fast_speed(),
             )
-            .describe(opencode_i18n::key!("command.model.speed.fast.description"))
+            .describe(coda_i18n::key!("command.model.speed.fast.description"))
             .slash("fast")
             .section("models")
             .when(|s| s.has_composer() && s.picker_model_presets() && s.has_faster_speed()),
@@ -216,11 +216,11 @@ impl Feature<App> for ComposerInputFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "model.speed.cycle",
-                opencode_i18n::key!("command.model.speed.cycle"),
+                coda_i18n::key!("command.model.speed.cycle"),
                 crate::commands::order::MODEL_SPEED_CYCLE,
                 |s, tx| s.cycle_picker(Kind::Speed, false, tx),
             )
-            .describe(opencode_i18n::key!("command.model.speed.cycle.description"))
+            .describe(coda_i18n::key!("command.model.speed.cycle.description"))
             .slash("speed")
             .section("models")
             .when(|s| s.has_composer() && s.has_speeds()),
@@ -230,11 +230,11 @@ impl Feature<App> for ComposerInputFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "agent",
-                opencode_i18n::key!("command.agent.cycle"),
+                coda_i18n::key!("command.agent.cycle"),
                 crate::commands::order::AGENT,
                 |s, tx| s.cycle_picker(Kind::Agent, false, tx),
             )
-            .describe(opencode_i18n::key!("command.agent.cycle.description"))
+            .describe(coda_i18n::key!("command.agent.cycle.description"))
             .slash("agent")
             .bind_id(Bind::Agent.id())
             .when(agent_enabled),
@@ -242,18 +242,18 @@ impl Feature<App> for ComposerInputFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "agent-back",
-                opencode_i18n::key!("command.agent.cycle.reverse"),
+                coda_i18n::key!("command.agent.cycle.reverse"),
                 crate::commands::order::AGENT_BACK,
                 |s, tx| s.cycle_picker(Kind::Agent, true, tx),
             )
-            .describe(opencode_i18n::key!("command.agent.cycle.reverse.description"))
+            .describe(coda_i18n::key!("command.agent.cycle.reverse.description"))
             .bind_id(Bind::AgentBack.id())
             .when(agent_enabled),
         );
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "focus",
-                opencode_i18n::key!("command.input.focus"),
+                coda_i18n::key!("command.input.focus"),
                 crate::commands::order::FOCUS,
                 |s, tx| {
                     s.focus_composer(tx);
@@ -265,12 +265,12 @@ impl Feature<App> for ComposerInputFeature {
         // The composer's `file.attach` and `prompt.stop` (`composer/model.ts`, opencode#64394); their
         // keys stay with the composer's own handlers (`add_menu`, `stop::key`).
         builder.add_command(
-            CommandEntry::<App>::from_key("file.attach", opencode_i18n::key!("prompt.action.attachFile"), crate::commands::order::FILE_ATTACH, |s, tx| s.pick_attachment(tx))
+            CommandEntry::<App>::from_key("file.attach", coda_i18n::key!("prompt.action.attachFile"), crate::commands::order::FILE_ATTACH, |s, tx| s.pick_attachment(tx))
                 .bind_id(Bind::Attach.id())
                 .when(|s| s.has_composer() && !s.kernel.slots.get(&crate::add_menu::ADD_MENU).shell()),
         );
         builder.add_command(
-            CommandEntry::<App>::from_key("prompt.stop", opencode_i18n::key!("command.prompt.stop"), crate::commands::order::PROMPT_STOP, |s, tx| crate::stop::press(s, tx))
+            CommandEntry::<App>::from_key("prompt.stop", coda_i18n::key!("command.prompt.stop"), crate::commands::order::PROMPT_STOP, |s, tx| crate::stop::press(s, tx))
                 .bind_id(Bind::Stop.id())
                 .when(|s| matches!(&*s.route, crate::Route::Session { id, .. } if s.busy(id))),
         );
@@ -278,7 +278,7 @@ impl Feature<App> for ComposerInputFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "prompt.mode.toggle",
-                opencode_i18n::key!("command.prompt.mode.toggle"),
+                coda_i18n::key!("command.prompt.mode.toggle"),
                 crate::commands::order::PROMPT_MODE_TOGGLE,
                 |s, tx| {
                     tx.animated();
@@ -291,7 +291,7 @@ impl Feature<App> for ComposerInputFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "prompt.mode.shell",
-                opencode_i18n::key!("command.prompt.mode.shell"),
+                coda_i18n::key!("command.prompt.mode.shell"),
                 crate::commands::order::PROMPT_MODE_SHELL,
                 |s, tx| {
                     tx.instant();
@@ -303,7 +303,7 @@ impl Feature<App> for ComposerInputFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "prompt.mode.normal",
-                opencode_i18n::key!("command.prompt.mode.normal"),
+                coda_i18n::key!("command.prompt.mode.normal"),
                 crate::commands::order::PROMPT_MODE_NORMAL,
                 |s, tx| {
                     tx.instant();
@@ -315,11 +315,11 @@ impl Feature<App> for ComposerInputFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "context.addSelection",
-                opencode_i18n::key!("command.context.addSelection"),
+                coda_i18n::key!("command.context.addSelection"),
                 crate::commands::order::CONTEXT_ADD_SELECTION,
                 |s, tx| s.add_selection(tx),
             )
-            .describe(opencode_i18n::key!("command.context.addSelection.description"))
+            .describe(coda_i18n::key!("command.context.addSelection.description"))
             .bind_id(Bind::AddSelection.id())
             .when(App::can_add_selection),
         );
@@ -335,7 +335,7 @@ impl Feature<App> for ComposerInputFeature {
             OverlayRegistration::<App>::new("overlay.directory")
                 .with_render(crate::overlays::layer::SURFACE_POPOVER, |s, cx| {
                     let p = &crate::palette::pal(s.dark(cx));
-                    opencode_feature_composer_input::suggestions::directory::view::<App>(s, p, cx).into_iter().collect()
+                    coda_feature_composer_input::suggestions::directory::view::<App>(s, p, cx).into_iter().collect()
                 })
                 .above("overlay.slash"),
         );

@@ -12,7 +12,7 @@ use std::cmp::Ordering;
 use std::collections::VecDeque;
 use std::hash::{DefaultHasher, Hash, Hasher};
 
-use opencode_kit::model::{Pending, SessionInfo};
+use coda_kit::model::{Pending, SessionInfo};
 use rune::Tracked;
 
 use super::recent_view::{self, Direction, GroupBy, RECENT_VIEW};

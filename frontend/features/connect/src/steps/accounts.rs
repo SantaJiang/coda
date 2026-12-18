@@ -3,12 +3,12 @@
 
 use std::time::Duration;
 
-use opencode_kit::integration::Connection;
+use coda_kit::integration::Connection;
 use rune::{Align, Color, El, EscapeBand, Key, KeyEvent, Side, TextEdit, Tx, col, el, icon, row, spacer, text};
 use rune_kit::{ButtonVariant, TextInput};
 use rune_theme_opencode::icons as ic;
-use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::{Pal, kit};
+use coda_ui::focus::FocusExt;
+use coda_ui::palette::{Pal, kit};
 
 use super::{open_url, provider_id};
 use crate::catalog;
@@ -57,7 +57,7 @@ fn rename_account(host: &mut dyn ConnectHost, credential: &str, tx: &mut Tx) {
         return;
     }
     if !host.can_write() {
-        host.toast_fail(opencode_i18n::t!("common.requestFailed").to_owned(), run::read_only());
+        host.toast_fail(coda_i18n::t!("common.requestFailed").to_owned(), run::read_only());
         return;
     }
     let dir = crate::connect_dir(host).map(str::to_owned);
@@ -270,14 +270,14 @@ pub(super) fn view<H: ConnectHost + 'static>(s: &H, p: &Pal, can_add: bool, iden
     let mut rows = col()
         .key("provider-accounts")
         .role("radiogroup")
-        .label_static(opencode_i18n::t!("dialog.provider.accounts.connected"))
+        .label_static(coda_i18n::t!("dialog.provider.accounts.connected"))
         .gap(2.0);
     for a in list {
         if *action == AccountAction::Confirming(a.id.clone()) {
             let confirm = a.id.clone();
             let prompt = match a.identity.as_deref().filter(|name| !name.is_empty()) {
-                Some(identity) => opencode_i18n::t!("dialog.provider.accounts.signOutIdentity", identity = identity),
-                None => opencode_i18n::t!("dialog.provider.accounts.removeConfirm", account = a.label),
+                Some(identity) => coda_i18n::t!("dialog.provider.accounts.signOutIdentity", identity = identity),
+                None => coda_i18n::t!("dialog.provider.accounts.removeConfirm", account = a.label),
             };
             rows = rows.child(
                 row()
@@ -291,13 +291,13 @@ pub(super) fn view<H: ConnectHost + 'static>(s: &H, p: &Pal, can_add: bool, iden
                     // Design (Victor, Dec 10): small buttons, Remove in red text; official pairs
                     // normal-size ghost-muted and neutral (`packages/app/src/providers/connect/dialog.tsx`).
                     .child(
-                        ui::button(opencode_i18n::t!("common.cancel"), ButtonVariant::GhostMuted)
+                        ui::button(coda_i18n::t!("common.cancel"), ButtonVariant::GhostMuted)
                             .size(rune_kit::ButtonSize::Small)
                             .on_press(|s: &mut H, tx: &mut Tx| cancel_remove(s, tx))
                             .build(&kit(p)),
                     )
                     .child(
-                        ui::button(opencode_i18n::t!("dialog.provider.accounts.remove"), ButtonVariant::Danger)
+                        ui::button(coda_i18n::t!("dialog.provider.accounts.remove"), ButtonVariant::Danger)
                             .size(rune_kit::ButtonSize::Small)
                             .on_press(move |s: &mut H, tx: &mut Tx| confirm_remove(s, &confirm, tx))
                             .build(&kit(p)),
@@ -309,7 +309,7 @@ pub(super) fn view<H: ConnectHost + 'static>(s: &H, p: &Pal, can_add: bool, iden
             let credential = a.id.clone();
             // `account-name.tsx`'s InlineInput is `dir="auto"`.
             let field = TextInput::new(&o.rename)
-                .label(opencode_i18n::t!("settings.providers.account.name"))
+                .label(coda_i18n::t!("settings.providers.account.name"))
                 .width(None)
                 .plain()
                 .spellcheck(s.spellcheck())
@@ -349,7 +349,7 @@ pub(super) fn view<H: ConnectHost + 'static>(s: &H, p: &Pal, can_add: bool, iden
             .child(el().size(16.0, 16.0).center().children(is_active.then(|| icon(&ic::CHECK_SMALL, 14.0).color(p.icon))))
             .child(text(a.label.clone()).font(BODY).color(p.text).shrink().truncate());
         if a.status.is_some() {
-            line = line.child(spacer()).child(text(opencode_i18n::t!("dialog.provider.needsSignIn")).font(BODY).color(p.warning));
+            line = line.child(spacer()).child(text(coda_i18n::t!("dialog.provider.needsSignIn")).font(BODY).color(p.warning));
         }
         if !busy {
             line = line.on_press(move |s: &mut H, tx: &mut Tx| choose_account(s, &pick, tx));
@@ -361,7 +361,7 @@ pub(super) fn view<H: ConnectHost + 'static>(s: &H, p: &Pal, can_add: bool, iden
         let mut options = el()
             .key(trigger_key.clone())
             .role("button")
-            .label(opencode_i18n::t!("dialog.provider.accounts.options", account = a.label))
+            .label(coda_i18n::t!("dialog.provider.accounts.options", account = a.label))
             .expanded(menu_here.is_some())
             .size(24.0, 24.0)
             .mr(4.0)
@@ -388,8 +388,8 @@ pub(super) fn view<H: ConnectHost + 'static>(s: &H, p: &Pal, can_add: bool, iden
             let renamable = a.identity.as_deref().is_none_or(str::is_empty);
             let menu = account_menu::<H>(p, &a.id, &a.label, renamable, menu.active, trigger_key);
             options = options
-                .portal(opencode_ui::portal::POPOVERS, scrim)
-                .portal(opencode_ui::portal::POPOVERS, menu);
+                .portal(coda_ui::portal::POPOVERS, scrim)
+                .portal(coda_ui::portal::POPOVERS, menu);
         }
         let account_row = row().w_full().min_h(28.0).radius(6.0).center_y().hover(p.hover).child(line).child(options);
         rows = rows.child(account_row);
@@ -404,7 +404,7 @@ pub(super) fn view<H: ConnectHost + 'static>(s: &H, p: &Pal, can_add: bool, iden
         let mut add = row()
             .key("provider-account-add")
             .role("button")
-            .label_static(opencode_i18n::t!("dialog.provider.accounts.add"))
+            .label_static(coda_i18n::t!("dialog.provider.accounts.add"))
             .w_full()
             .h(28.0)
             .pl(6.0)
@@ -416,7 +416,7 @@ pub(super) fn view<H: ConnectHost + 'static>(s: &H, p: &Pal, can_add: bool, iden
             .hover(p.hover)
             .press(p.pressed)
             .child(el().size(16.0, 16.0).center().child(icon(&ic::PLUS, 16.0).color(p.icon_muted)))
-            .child(text(opencode_i18n::t!("dialog.provider.accounts.add")).font(BODY).color(p.muted));
+            .child(text(coda_i18n::t!("dialog.provider.accounts.add")).font(BODY).color(p.muted));
         add = if can_add { add.on_press(|s: &mut H, tx: &mut Tx| add_account(s, tx)) } else { add.opacity(0.5) };
         list_col = list_col.child(add);
     }
@@ -467,7 +467,7 @@ fn account_menu<H: ConnectHost + 'static>(
     let mut overlay = ui::overlay(p, col())
         .key(menu_surface_key(id))
         .role("menu")
-        .label(opencode_i18n::t!("dialog.provider.accounts.options", account = account_label))
+        .label(coda_i18n::t!("dialog.provider.accounts.options", account = account_label))
         .focusable(true)
         .tab_index(-1)
         .no_focus_ring()
@@ -485,14 +485,14 @@ fn account_menu<H: ConnectHost + 'static>(
         });
     if renamable {
         overlay = overlay.child(
-            item(0, MENU_KEYS[0], opencode_i18n::t!("common.rename"))
+            item(0, MENU_KEYS[0], coda_i18n::t!("common.rename"))
                 .on_press(move |s: &mut H, tx: &mut Tx| start_rename(s, &rename, tx)),
         );
     }
     let remove_idx = usize::from(renamable);
     // Only an identity's Remove opens a confirmation, so only its label ends in `…`. It reuses the
     // translated "Remove" so every locale keeps its word.
-    let remove_word = opencode_i18n::t!("dialog.provider.accounts.remove");
+    let remove_word = coda_i18n::t!("dialog.provider.accounts.remove");
     let remove_label = if renamable { remove_word.to_owned() } else { format!("{remove_word}…") };
     overlay.child(
         item(remove_idx, MENU_KEYS[1], &remove_label)

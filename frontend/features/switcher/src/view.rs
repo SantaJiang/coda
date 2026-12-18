@@ -2,11 +2,11 @@
 //! dialog (`dialog.css:141-234`) over `SearchList` (`ui/forms/search-list/search-list.css`), its
 //! rows `PaletteRow` with `palette-menu.css`'s title and `keybind.css`'s chips.
 
-use opencode_i18n::t;
-use opencode_ui::dialog as dlg;
-use opencode_ui::palette::Pal;
-use opencode_ui::style::{UI, UI_SMALL, touch_controls};
-use opencode_ui::widgets::DialogSize;
+use coda_i18n::t;
+use coda_ui::dialog as dlg;
+use coda_ui::palette::Pal;
+use coda_ui::style::{UI, UI_SMALL, touch_controls};
+use coda_ui::widgets::DialogSize;
 use rune::{Cx, Direction, El, Span, TextStyle, Tx, col, el, row, text};
 
 mod entry_row;
@@ -17,7 +17,7 @@ mod snippet;
 use memo::memo_row;
 use snippet::{SNIPPET_H, SnippetQuery, snippet};
 
-pub use opencode_ui::dialog::highlight_match as highlighted;
+pub use coda_ui::dialog::highlight_match as highlighted;
 pub use parts::relative_time;
 pub use snippet::{snippet_line, snippet_line_parts};
 
@@ -141,8 +141,8 @@ pub fn dialog<H: SwitcherPalette>(s: &H, p: &Pal, w: f32, max_h: f32) -> El {
     let header = dlg::COMPACT_HEAD_H + entry_height(false) - dlg::COMPACT_ROW_H;
     let scroll_h = content_h.min(max_h - header).max(0.0);
     // `MenuScroll`: the thumb shows while the list scrolls (`search-list.tsx:311`).
-    let scroll = opencode_ui::scroller::scroller("switcher-scroll")
-        .bar(opencode_ui::scroller::Bar::MenuScroll)
+    let scroll = coda_ui::scroller::scroller("switcher-scroll")
+        .bar(coda_ui::scroller::Bar::MenuScroll)
         .build::<H>(p, scroll_box(host, scroll_h), results);
     let card = dlg::CompactCard { dialog: "switcher", label: placeholder, search: "switcher-search", divider: "switcher-divider" };
     dlg::compact_dialog_card(p, card, [w, header + scroll_h], search, None, scroll).modal(true, |s: &mut H| crate::close(s, true))

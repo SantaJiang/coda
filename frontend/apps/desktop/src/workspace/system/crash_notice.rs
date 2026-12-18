@@ -10,8 +10,8 @@
 //!   replayed an existing draft journal and restored open tabs.
 //! - Once dismissed (`×`, `Escape`, or `Open anyway`), stays `State::Dismissed`.
 
-use opencode_i18n::t;
-use opencode_kit::servers::ServerKey;
+use coda_i18n::t;
+use coda_kit::servers::ServerKey;
 use rune::Tx;
 
 use crate::App;
@@ -87,7 +87,7 @@ fn set(state: &mut State, next: State, effect: Option<Effect>) -> Option<Effect>
     effect
 }
 
-pub(crate) static CRASH_NOTICE: opencode_kernel::Slot<State> = opencode_kernel::Slot::new();
+pub(crate) static CRASH_NOTICE: coda_kernel::Slot<State> = coda_kernel::Slot::new();
 
 pub fn note_skipped(state: &mut State, server: ServerKey, id: String, title: String) {
     let _ = step(state, Event::SkippedOnRestore(SkippedSession { server, id, title }));

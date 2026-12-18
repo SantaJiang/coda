@@ -7,7 +7,7 @@ mod sections;
 use std::cmp::Ordering;
 use std::rc::Rc;
 
-use opencode_feature_settings::new_navigation::{GroupBy, NavigationSettings};
+use coda_feature_settings::new_navigation::{GroupBy, NavigationSettings};
 use rustc_hash::{FxHashMap, FxHashSet};
 
 use super::groups::nav_key_in;
@@ -322,7 +322,7 @@ pub fn project(input: &ViewInput, settings: &NavigationSettings) -> ListView {
         GroupBy::Project => {
             struct ProjectBucket {
                 rank: usize,
-                server: Option<opencode_kit::servers::ServerKey>,
+                server: Option<coda_kit::servers::ServerKey>,
                 project_id: Option<String>,
                 name: String,
                 list: Vec<usize>,

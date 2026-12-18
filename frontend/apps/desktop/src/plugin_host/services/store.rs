@@ -1,5 +1,5 @@
 //! Store (values kept with the app, shared by every window), Contracts (delegated to
-//! `opencode_plugin_runtime::contracts`) and Console (the Studio output and command bar).
+//! `coda_plugin_runtime::contracts`) and Console (the Studio output and command bar).
 
 use std::cell::{Cell, RefCell};
 use std::collections::hash_map::Entry;
@@ -7,12 +7,12 @@ use std::rc::{Rc, Weak};
 use std::sync::Arc;
 use std::thread::LocalKey;
 
-use opencode_plugin_runtime::bindings::{
+use coda_plugin_runtime::bindings::{
     Encoded, HostHandle,
     records::store_value as store_val_keys,
     services::{console as console_binding, contracts as contracts_binding, store as store_binding},
 };
-use opencode_plugin_spec as spec;
+use coda_plugin_spec as spec;
 use rune_psychoscript::LogLevel;
 use rustc_hash::FxHashMap;
 
@@ -307,7 +307,7 @@ fn value(ctx: &mut HostCtx<'_>, vmx: &Rc<Vmx>, name: String, default: Val, per_s
     let default = Data::from_val(ctx, default);
     let o = ctx.new_object(4);
     let name: Rc<str> = name.into();
-    let ns: Rc<str> = opencode_storage::plugin_namespace(&plugin).into();
+    let ns: Rc<str> = coda_storage::plugin_namespace(&plugin).into();
     let read = {
         let (plugin, ns, name, default) = (plugin.clone(), ns.clone(), name.clone(), default);
         // Bounded LRU of each key's value as last parsed, by its version: cleared on window rest.
@@ -392,7 +392,7 @@ pub(crate) fn scope_session(app: &crate::App, session: &str) -> String {
 /// [`scope_session`], and whether the session's folder is known: it isn't while the server
 /// hasn't listed the session and no tab holds it, and the scope then names no folder.
 fn session_scope(app: &crate::App, session: &str) -> (String, bool) {
-    use opencode_kit::servers::key::{base64_url_encode, session_route_key, session_state_key};
+    use coda_kit::servers::key::{base64_url_encode, session_route_key, session_state_key};
     if session.is_empty() {
         return (String::new(), true);
     }
@@ -425,26 +425,26 @@ pub(crate) fn session_text(plugin: &str, ns: &str, name: &str, session: &str, ke
 
 /// The generation of contract `id` (0 when nothing provides it).
 pub fn contract_generation(id: &str) -> u64 {
-    opencode_plugin_runtime::contracts::generation(id)
+    coda_plugin_runtime::contracts::generation(id)
 }
 
 /// Forgets what plugin `owner`'s `kind` half provided from any VM but `keep`.
 pub fn withdraw_owner(owner: &str, kind: Kind, keep: Option<u64>) {
-    if opencode_plugin_runtime::contracts::withdraw_owner(owner, kind, keep) {
+    if coda_plugin_runtime::contracts::withdraw_owner(owner, kind, keep) {
         crate::plugin_host::bump();
     }
 }
 
 /// Forgets what plugin `owner`'s `kind` half provided specifically from `vm`.
 pub fn withdraw_vm(owner: &str, kind: Kind, vm: u64) {
-    if opencode_plugin_runtime::contracts::withdraw_vm(owner, kind, vm) {
+    if coda_plugin_runtime::contracts::withdraw_vm(owner, kind, vm) {
         crate::plugin_host::bump();
     }
 }
 
 /// Whether plugin `owner`'s `kind` half currently provides any contract from `vm`.
 pub fn owns_contract_from_vm(owner: &str, kind: Kind, vm: u64) -> bool {
-    opencode_plugin_runtime::contracts::owns_any_from_vm(owner, kind, vm)
+    coda_plugin_runtime::contracts::owns_any_from_vm(owner, kind, vm)
 }
 
 fn invoke_contract_in_vm(vm_id: u64, f: &JsFn, args: &[Data]) -> Result<Data, String> {
@@ -473,14 +473,14 @@ fn pin_base(ctx: &mut HostCtx<'_>, obj: Val, key: Key, missing: &'static str) ->
 fn contracts(ctx: &mut HostCtx<'_>, vmx: &Rc<Vmx>, obj: Val) -> JsResult<()> {
     let v_vm = vmx.clone();
     let v_sig = vmx.clone();
-    opencode_plugin_runtime::contracts::build(
+    coda_plugin_runtime::contracts::build(
         ctx,
         obj,
         vmx.half.id.clone(),
         vmx.half.kind,
         move || v_vm.vm.get(),
         move |ctx, name| make_signal(ctx, &v_sig, name),
-        opencode_plugin_runtime::contracts::Hooks {
+        coda_plugin_runtime::contracts::Hooks {
             on_read: |id| cx::read(Dep::Contract(id.to_owned())),
             on_change: crate::plugin_host::bump,
             trace_on: crate::files::trace::on,

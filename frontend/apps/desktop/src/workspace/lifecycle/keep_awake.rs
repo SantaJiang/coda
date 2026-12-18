@@ -17,7 +17,7 @@
 
 #![forbid(unsafe_code)]
 
-use opencode_kernel::Slot;
+use coda_kernel::Slot;
 
 pub static KEEP_AWAKE: Slot<ActivityKeepAwake> = Slot::new();
 

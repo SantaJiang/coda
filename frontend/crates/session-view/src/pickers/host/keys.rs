@@ -60,9 +60,9 @@ pub(super) fn picker_keys<S: PickerHost>(s: &mut S, ev: &KeyEvent, tx: &mut Tx) 
                 && open == Kind::Model && (s.pickers().search.text.is_empty() || s.pickers().hover.navigated) => {
                 let Some(key) = s.picker_active() else { return false };
                 // Right to left, ← is forward (`select-dialog.tsx:904`).
-                let step = match (ev.key == Key::Right, opencode_i18n::direction()) {
-                    (true, opencode_i18n::Direction::Ltr) | (false, opencode_i18n::Direction::Rtl) => 1,
-                    (false, opencode_i18n::Direction::Ltr) | (true, opencode_i18n::Direction::Rtl) => -1,
+                let step = match (ev.key == Key::Right, coda_i18n::direction()) {
+                    (true, coda_i18n::Direction::Ltr) | (false, coda_i18n::Direction::Rtl) => 1,
+                    (false, coda_i18n::Direction::Ltr) | (true, coda_i18n::Direction::Rtl) => -1,
                 };
                 if step < 0 {
                     if s.step_effort(&key, step) {
@@ -108,7 +108,7 @@ fn flyout_key<S: PickerHost>(s: &mut S, ev: &KeyEvent, tx: &mut Tx) -> bool {
     let Some(id) = s.pickers().hover.flyout_model().map(str::to_owned) else { return false };
     let Some(model) = s.pickers().catalog.models.iter().find(|m| m.key.as_ref() == id) else { return false };
     let count = model.variants.len() + 2;
-    let backward = if opencode_i18n::direction() == opencode_i18n::Direction::Ltr { Key::Left } else { Key::Right };
+    let backward = if coda_i18n::direction() == coda_i18n::Direction::Ltr { Key::Left } else { Key::Right };
     let option = match &ev.key {
         Key::Down => Some((index + 1) % count),
         Key::Up => Some((index + count - 1) % count),

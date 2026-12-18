@@ -8,9 +8,9 @@ use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::hash::{Hash, Hasher};
 
-use opencode_kit::client::Server;
-use opencode_kit::integration::location_query;
-use opencode_kit::servers::ServerKey;
+use coda_kit::client::Server;
+use coda_kit::integration::location_query;
+use coda_kit::servers::ServerKey;
 use rune::machine::{Attempt, Seq};
 use rune::{Chord, Cx, El, Latest, TextEdit, Tx, Waker};
 use serde_json::Value;
@@ -45,7 +45,7 @@ pub struct BuiltinSlashCommand {
     /// `/name ` instead of running immediately.
     pub args: bool,
     /// What its argument completes as in the composer (Desktop's `slashComplete`).
-    pub complete: Option<opencode_kernel::SlashComplete>,
+    pub complete: Option<coda_kernel::SlashComplete>,
 }
 
 /// One row of the popover: a server command, or an app command (`builtin`, its id).
@@ -248,7 +248,7 @@ pub struct Slash {
     popover: PopoverState,
     fetch: Latest<(ServerKey, String, Attempt, Option<Vec<Command>>)>,
     fetch_gate: Cell<FetchGate>,
-    projection: RefCell<Option<(Vec<Item>, opencode_search::SearchArena)>>,
+    projection: RefCell<Option<(Vec<Item>, coda_search::SearchArena)>>,
 }
 
 impl Slash {
@@ -430,7 +430,7 @@ pub fn slash_items(host: &dyn SlashHost) -> Vec<Item> {
     // runs from one into the other (`co` isn't in "mcp" then "Toggle MCPs"), and a command
     // ranks by its better key, as fuzzysort's `keys` do.
     if cache.as_ref().is_none_or(|(last, _)| *last != list) {
-        let mut arena = opencode_search::SearchArena::default();
+        let mut arena = coda_search::SearchArena::default();
         for row in &list {
             arena.push(&row.name);
             arena.push(&row.title);
@@ -620,15 +620,15 @@ fn prepare_commands_view(host: &dyn SlashHost, width: f32, boundary: Option<f32>
             label: format!("/{}", c.name),
             lead: None,
             description: c.description.clone(),
-            keycaps: opencode_ui::keymap::sequence::caps(&c.keys),
+            keycaps: coda_ui::keymap::sequence::caps(&c.keys),
         })
         .collect();
-    let label = opencode_i18n::t!("ui.promptInput.commands");
+    let label = coda_i18n::t!("ui.promptInput.commands");
     let has_search = matches!(host.slash_suggest().state, Popover::CommandMenu(_));
     let spec = PopoverSpec {
         key: "commands",
         label,
-        empty: opencode_i18n::t!("ui.promptInput.noMatchingItems"),
+        empty: coda_i18n::t!("ui.promptInput.noMatchingItems"),
         width,
         boundary,
         search: None,

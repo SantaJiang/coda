@@ -3,7 +3,7 @@
 use std::cell::Cell;
 use std::rc::Rc;
 
-use opencode_ui::palette::{Elevate as _, Pal};
+use coda_ui::palette::{Elevate as _, Pal};
 use rune::{Anim, Curve, Cx, Easing, El, Tx, col, el};
 
 use super::{SIDE_SPRING, pane_box, split_handle, toggle_in_strip};
@@ -341,7 +341,7 @@ pub fn side_region<H: PanelsHost + 'static>(
         let mut card = card_frame(p)
             .key("side-panel")
             .role("region")
-            .label_static(opencode_i18n::t!("session.panel.reviewAndFiles"))
+            .label_static(coda_i18n::t!("session.panel.reviewAndFiles"))
             // No ring, as `#review-panel` (`tabIndex={-1}`, `outline-none`, `side-region.tsx:105-109`).
             .focusable(col_open)
             .tab_index(-1)
@@ -486,13 +486,13 @@ pub fn side_region<H: PanelsHost + 'static>(
                 let pane_visible = col_open || host.stage_active();
                 let body_inputs = (
                     (p.theme, p.generation, p.dark),
-                    (opencode_i18n::locale().id(), opencode_ui::keymap::overrides::version(), pose_scroll, rune_kit::syntax::web_ready_generation(), rune_kit::mermaid::web_ready_generation()),
+                    (coda_i18n::locale().id(), coda_ui::keymap::overrides::version(), pose_scroll, rune_kit::syntax::web_ready_generation(), rune_kit::mermaid::web_ready_generation()),
                     (col_open, in_strip, compact_bar, resizing_w, resizing_split, resizing_bottom, flying_pose, clip_rounded, geom_known),
                     (body_w.to_bits(), split_key, body_col_key, exact_col_h.to_bits(), scale.to_bits()),
                     (host.panel_tabs_stamp(), pose_chrome, reg_stamp),
                     host.plugin_surfaces_version(),
                     host.plugin_tooltip_version(),
-                    (host.composer_focused_untracked(), opencode_ui::style::a11y_active()),
+                    (host.composer_focused_untracked(), coda_ui::style::a11y_active()),
                 );
                 // Leave the `region_with` placeholder unmodified for Rune's `same_root_el` reuse.
                 rune::region_with(body_key, body_inputs, || {

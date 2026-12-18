@@ -1,7 +1,7 @@
 //! Shared virtualized session timeline: message rows, assistant turn folding, streamed line
 //! reveal, disclosure glides, scroll follower, and edge fades (`p255`).
 
-use opencode_kit::model::{self, InboxItem, Message, Part, Transcript};
+use coda_kit::model::{self, InboxItem, Message, Part, Transcript};
 use rune::{El, GrowthSpec, KeyboardDismissMode, ScrollSpec, Tx, col, el, row, text};
 
 use crate::TimelineHost;
@@ -332,9 +332,9 @@ const TURN_WORDS: usize = 80;
 pub fn turn_words((turn, turns): (usize, usize), more: bool, text: &str) -> String {
     let first: String = text.lines().map(str::trim).find(|l| !l.is_empty()).unwrap_or("").chars().take(TURN_WORDS).collect();
     if more {
-        return opencode_i18n::t!("rune.a11y.turnFromEnd", back = turns + 1 - turn, text = first);
+        return coda_i18n::t!("rune.a11y.turnFromEnd", back = turns + 1 - turn, text = first);
     }
-    opencode_i18n::t!("rune.a11y.turn", turn = turn, turns = turns, text = first)
+    coda_i18n::t!("rune.a11y.turn", turn = turn, turns = turns, text = first)
 }
 
 /// Desktop's `tailSize`, the room under the timeline's last row (`virtualizer.tsx:156-160`, its
@@ -557,10 +557,10 @@ fn timeline_inner<S: TimelineHost>(s: &S, p: &Pal, id: &str, t: Option<&Transcri
     }
     if t.is_none() {
         if let Some(head)=s.partial_output(id) {
-            let copy_label = format!("{} · {}", opencode_i18n::t!("ui.message.copy"), opencode_i18n::t!("plugin.file.view.preview"));
+            let copy_label = format!("{} · {}", coda_i18n::t!("ui.message.copy"), coda_i18n::t!("plugin.file.view.preview"));
             let session=id.to_owned();
             stack=stack.child(col().key("output-preview").w_full().max_w(crate::style::content_w()).padding(12.0).gap(4.0).fill(p.bg_base)
-                .child(text(opencode_i18n::t!("plugin.file.view.preview")).font(crate::style::UI_MED).color(p.text))
+                .child(text(coda_i18n::t!("plugin.file.view.preview")).font(crate::style::UI_MED).color(p.text))
                 .child(crate::scroller::scroller("output-head").dismiss_keyboard_on_drag().hidden(col().w_full().max_h(240.0),crate::tools::preview_words::<S>(p,head)))
                 .child(row().key("copy-preview").self_start().role("button").focusable(true).label(copy_label.clone()).px(8.0).min_h(28.0).center().radius(6.0).hover(p.hover).fill(p.layer2)
                     .on_press(move |s:&mut S,tx:&mut Tx|{if let Some(part)=s.partial_output(&session){tx.copy(part.to_owned());}})
@@ -574,9 +574,9 @@ fn timeline_inner<S: TimelineHost>(s: &S, p: &Pal, id: &str, t: Option<&Transcri
                 row().key("loading").w_full().max_w(crate::style::content_w()).h(40.0).gap(8.0).center()
                     .child(text(why).font(UI).color(p.faint))
                     .child(
-                        row().key("loading-retry").role("button").focusable(true).label_static(opencode_i18n::t!("common.retry")).px(8.0).min_h(28.0).center().radius(6.0).hover(p.hover).fill(p.layer2)
+                        row().key("loading-retry").role("button").focusable(true).label_static(coda_i18n::t!("common.retry")).px(8.0).min_h(28.0).center().radius(6.0).hover(p.hover).fill(p.layer2)
                             .on_press(move |s: &mut S, tx: &mut rune::Tx| s.retry_loading(&session, tx))
-                            .child(text(opencode_i18n::t!("common.retry")).font(UI).color(p.text)),
+                            .child(text(coda_i18n::t!("common.retry")).font(UI).color(p.text)),
                     ),
             );
         }
@@ -600,7 +600,7 @@ fn timeline_inner<S: TimelineHost>(s: &S, p: &Pal, id: &str, t: Option<&Transcri
         // It scrolls with the keys once a click focuses it but is no Tab stop, as Desktop's
         // `ScrollView` (`tabIndex={-1}` and its own `onKeyDown`, `scroll-view.tsx`,
         // opencode#65758), with no ring: the rows inside show focus (opencode#65690).
-        .focusable(true).tab_index(-1).role("region").label_static(opencode_i18n::t!("ui.scrollView.ariaLabel")).no_focus_ring()
+        .focusable(true).tab_index(-1).role("region").label_static(coda_i18n::t!("ui.scrollView.ariaLabel")).no_focus_ring()
         .on_key(S::on_timeline_key)
         // Either a legacy inline header or the non-sticky `HEADER_H` spacer preserving scroll
         // coordinates while the stationary overlay header sits outside `scroll-{id}` (`rune#6503`).

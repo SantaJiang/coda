@@ -8,8 +8,8 @@
 
 use std::collections::{HashMap, HashSet};
 
-use opencode_kit::model::{Project, SessionInfo};
-use opencode_i18n::t;
+use coda_kit::model::{Project, SessionInfo};
+use coda_i18n::t;
 use rune::Tx;
 
 use crate::App;
@@ -317,7 +317,7 @@ impl HomeHover {
     }
 }
 
-pub(crate) static HOME_HOVER: opencode_kernel::Slot<HomeHover> = opencode_kernel::Slot::new();
+pub(crate) static HOME_HOVER: coda_kernel::Slot<HomeHover> = coda_kernel::Slot::new();
 
 pub(super) fn on_home_wheel(s: &App, tx: &mut Tx) {
     s.clear_hover_prefetch(tx);

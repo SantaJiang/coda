@@ -1,12 +1,12 @@
 //! List options menu for New navigation's Sessions sidebar
 //! (`packages/app/src/shell/navigation/view-menu.tsx`, `opencode#68927`).
 
-use opencode_feature_settings::new_navigation::{GroupBy, RowDetails, ShowWindow};
-use opencode_i18n::t;
-use opencode_kit::servers::ServerKey;
-use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::Pal;
-use opencode_ui::popup::{self, Item, Menu, MenuButton as _};
+use coda_feature_settings::new_navigation::{GroupBy, RowDetails, ShowWindow};
+use coda_i18n::t;
+use coda_kit::servers::ServerKey;
+use coda_ui::focus::FocusExt;
+use coda_ui::palette::Pal;
+use coda_ui::popup::{self, Item, Menu, MenuButton as _};
 use rune::{Align, Color, El, Tx, el, icon};
 use rune_theme_opencode::icons as ic;
 
@@ -21,13 +21,13 @@ fn closed_projects(s: &App, targets: &mut Vec<(ServerKey, String)>) -> Menu {
     let (input, _) = super::cached_view(s);
     let mut items = Vec::new();
     for server in &input.servers {
-        let mut collect = |projects: &[opencode_kit::model::Project], closed: &[String]| {
+        let mut collect = |projects: &[coda_kit::model::Project], closed: &[String]| {
             if closed.is_empty() {
                 return;
             }
             let mut seen = rustc_hash::FxHashSet::default();
             for p in projects.iter().filter(|p| closed.contains(&p.id)) {
-                if !seen.insert(opencode_servers::home::same_directory_key(&p.directory)) {
+                if !seen.insert(coda_servers::home::same_directory_key(&p.directory)) {
                     continue;
                 }
                 let mut item = Item::new(format!("navv:open:{}", targets.len()), p.name.clone());

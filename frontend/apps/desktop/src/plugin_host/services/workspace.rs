@@ -8,10 +8,10 @@ use std::sync::atomic::{AtomicU64, Ordering};
 #[cfg(not(target_arch = "wasm32"))]
 use std::time::UNIX_EPOCH;
 
-use opencode_plugin_runtime::bindings::{
+use coda_plugin_runtime::bindings::{
     Bytes, EncodeData, Encoded, HostHandle, TypedCompleter, services::workspace as binding,
 };
-use opencode_plugin_spec as spec;
+use coda_plugin_spec as spec;
 
 use super::{Data, HostCtx, JsError, JsResult, JsVal, Val, lazy_signals, spec_half};
 use crate::App;
@@ -242,7 +242,7 @@ fn write_confined_atomic(
     create_dirs: bool,
 ) -> Result<(), String> {
     use std::io::Write as _;
-    let (canon_root, target) = opencode_plugin_runtime::watcher::confine_path(root, path, true)?;
+    let (canon_root, target) = coda_plugin_runtime::watcher::confine_path(root, path, true)?;
     if target == canon_root {
         return Err("target path is a directory".into());
     }
@@ -394,11 +394,11 @@ fn list_dir(rel: String, done: TypedCompleter<Vec<spec::DirEntry>>) {
 
 #[cfg(not(target_arch = "wasm32"))]
 fn list_dir_confined(root: &str, rel: &str) -> Vec<spec::DirEntry> {
-    let Ok((canon_root, target)) = opencode_plugin_runtime::watcher::confine_path(root, rel, false)
+    let Ok((canon_root, target)) = coda_plugin_runtime::watcher::confine_path(root, rel, false)
     else {
         return Vec::new();
     };
-    let Some(dir_rel) = opencode_plugin_runtime::watcher::relative_slash(&canon_root, &target)
+    let Some(dir_rel) = coda_plugin_runtime::watcher::relative_slash(&canon_root, &target)
     else {
         return Vec::new();
     };
@@ -451,7 +451,7 @@ fn missing_stat() -> spec::StatResult {
 
 #[cfg(not(target_arch = "wasm32"))]
 fn stat_confined(root: &str, rel: &str) -> spec::StatResult {
-    let Ok((canon_root, target)) = opencode_plugin_runtime::watcher::confine_path(root, rel, false)
+    let Ok((canon_root, target)) = coda_plugin_runtime::watcher::confine_path(root, rel, false)
     else {
         return missing_stat();
     };
@@ -477,15 +477,15 @@ fn mtime_ms(meta: &std::fs::Metadata) -> f64 {
 
 /// Server file search distinguishing HTTP failure (`None`) from legitimate 0 matches (`Some([])`).
 fn try_live_find(
-    server: &opencode_kit::client::Server,
+    server: &coda_kit::client::Server,
     directory: &str,
     query: &str,
     limit: usize,
 ) -> Option<Vec<String>> {
     let url = format!(
         "/api/fs/find?location%5Bdirectory%5D={}&query={}&type=file&limit={limit}",
-        opencode_search::query::percent_encode(directory),
-        opencode_search::query::percent_encode(query)
+        coda_search::query::percent_encode(directory),
+        coda_search::query::percent_encode(query)
     );
     let v = server.get(&url).ok()?;
     let arr = v["data"].as_array().or_else(|| v.as_array())?;
@@ -560,7 +560,7 @@ fn search_files(query: String, opts: spec::SearchFilesOptions, done: TypedComple
 
 #[cfg(not(target_arch = "wasm32"))]
 fn search_local_workspace(root: &str, query: &str, limit: usize) -> Vec<String> {
-    let Ok((canon_root, _)) = opencode_plugin_runtime::watcher::confine_path(root, "", false) else {
+    let Ok((canon_root, _)) = coda_plugin_runtime::watcher::confine_path(root, "", false) else {
         return Vec::new();
     };
     let mut files = Vec::new();
@@ -614,7 +614,7 @@ fn search_local_workspace(root: &str, query: &str, limit: usize) -> Vec<String> 
         return files;
     }
     let mut ranked =
-        opencode_search::file_rank::rank_file_query_with(&files, q, rune::text::compare_names);
+        coda_search::file_rank::rank_file_query_with(&files, q, rune::text::compare_names);
     ranked.truncate(limit);
     ranked
 }

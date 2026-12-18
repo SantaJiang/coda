@@ -12,9 +12,9 @@
 //! opens it again. The service wakes this window for progress only while someone waits on the
 //! check, and the pill is drawn here, so the `updater` plugin's VM stays asleep throughout.
 
-use opencode_feature_updater::StateView;
-use opencode_feature_updater::machine::View;
-use opencode_feature_updater::platform::StagePhase;
+use coda_feature_updater::StateView;
+use coda_feature_updater::machine::View;
+use coda_feature_updater::platform::StagePhase;
 use rune::Tx;
 
 use super::{MenuItem, UPDATER, UpdateButton, msg};
@@ -100,7 +100,7 @@ fn step(state: &mut Watch, event: Event) -> Effect {
     }
 }
 
-pub(super) static WATCH: opencode_kernel::Slot<Watch> = opencode_kernel::Slot::new();
+pub(super) static WATCH: coda_kernel::Slot<Watch> = coda_kernel::Slot::new();
 
 fn dispatch(s: &mut App, event: Event, tx: Option<&mut Tx>) {
     let mut state = *s.kernel.slots.untracked(&WATCH);
@@ -112,7 +112,7 @@ fn dispatch(s: &mut App, event: Event, tx: Option<&mut Tx>) {
         Effect::None => {}
         Effect::Check => {
             let deliver = s.deliverer();
-            let ticket = opencode_feature_updater::check_with(s, move |view| {
+            let ticket = coda_feature_updater::check_with(s, move |view| {
                 deliver(Box::new(move |app: &mut App, tx: &mut Tx| dispatch(app, Event::Settled(view), Some(tx))));
             });
             // A check answered at once shows only its answer.
@@ -133,7 +133,7 @@ fn dispatch(s: &mut App, event: Event, tx: Option<&mut Tx>) {
         }
         // A toast that left without saying so is shown again.
         Effect::Raise(toast) => {
-            if !opencode_ui::toast::raise_id(s, toast) {
+            if !coda_ui::toast::raise_id(s, toast) {
                 dispatch(s, Event::Closed(toast), None);
                 dispatch(s, Event::Requested, tx);
             }
@@ -144,7 +144,7 @@ fn dispatch(s: &mut App, event: Event, tx: Option<&mut Tx>) {
                 tx.animated();
             }
         }
-        Effect::Forget(ticket) => opencode_feature_updater::forget_check(s, ticket),
+        Effect::Forget(ticket) => coda_feature_updater::forget_check(s, ticket),
     }
 }
 
@@ -202,7 +202,7 @@ pub(crate) fn pressed(s: &mut App, id: u64, button: UpdateButton, tx: &mut Tx) {
 /// Restarts into the ready update or opens its download; a failure says why in a toast.
 pub(crate) fn install(s: &mut App) {
     let deliver = s.deliverer();
-    opencode_feature_updater::install_with(s, move |err| {
+    coda_feature_updater::install_with(s, move |err| {
         let Some(err) = err else { return };
         deliver(Box::new(move |app: &mut App, tx: &mut Tx| {
             tx.instant();
@@ -329,12 +329,12 @@ fn report(s: &mut App, toast: Option<u64>, view: Option<StateView>) {
     };
     if toast.is_some_and(|toast| status_toast::update_id(s, toast, entry.clone(), secs)) {
         // A toast that turns into the answer is announced as a new one would be.
-        opencode_ui::toast::ToastHost::announce(s, words, rune::LiveRegion::Polite);
+        coda_ui::toast::ToastHost::announce(s, words, rune::LiveRegion::Polite);
     } else {
         status_toast::show(s, entry, secs);
     }
     if urgent {
-        opencode_ui::toast::ToastHost::announce_urgent(s);
+        coda_ui::toast::ToastHost::announce_urgent(s);
     }
 }
 
@@ -369,7 +369,7 @@ fn result_entry(app: &App, view: StateView) -> Option<(Entry, Option<f64>, bool)
             (Entry::new(msg("section.title", "Updates"), Some(description), false), Some(status_toast::DURATION), false)
         }
         "disabled" => {
-            let description = if view.error.as_deref() == Some(opencode_feature_updater::ISOLATED) {
+            let description = if view.error.as_deref() == Some(coda_feature_updater::ISOLATED) {
                 msg("check.isolated", "Updates are off in this isolated run (RUNE_DIRS_ROOT).")
             } else {
                 msg("check.unavailable", "This build is updated outside OpenCode, for example by your package manager.")
@@ -389,7 +389,7 @@ fn result_entry(app: &App, view: StateView) -> Option<(Entry, Option<f64>, bool)
 /// The app menu's Check for Updates… item now: its words follow the updater's discrete phase,
 /// never its bytes, so the menu bar is rebuilt a handful of times per update.
 pub(crate) fn menu_item() -> MenuItem {
-    opencode_feature_updater::with_shared_snapshot(|snap| match (&snap.state, snap.progress) {
+    coda_feature_updater::with_shared_snapshot(|snap| match (&snap.state, snap.progress) {
         (View::Checking, _) => MenuItem::Checking,
         (View::Downloading(_), Some(p)) if !p.phase.downloads() => MenuItem::Preparing,
         (View::Downloading(_), _) => MenuItem::Downloading,

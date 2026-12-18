@@ -1,12 +1,12 @@
 //! Server addresses and pairing links (Desktop's `servers/connect/pairing.ts`,
-//! `normalizeServerUrl`): pure URL/link parsing lives in `opencode_runtime::pairing`, while this
+//! `normalizeServerUrl`): pure URL/link parsing lives in `coda_runtime::pairing`, while this
 //! module handles HTTP redemption of a link's single-use code for the server token.
 
 use std::fmt;
 use std::time::Duration;
 
-pub use opencode_runtime::pairing::*;
-use opencode_runtime::server_machine::{SecretString, wipe_string};
+pub use coda_runtime::pairing::*;
+use coda_runtime::server_machine::{SecretString, wipe_string};
 
 /// A redeemed pairing: the address it reached and the token that signs in there.
 #[derive(PartialEq, Eq)]
@@ -110,7 +110,7 @@ fn redeem_at_once(link: &Link) -> Redeemed {
     Redeemed::Paired(Pairing { url: link.urls[i].clone(), password: token })
 }
 
-/// Maximum response body accepted from `/auth/connect/<code>` (matching `opencode_kit::pairing`).
+/// Maximum response body accepted from `/auth/connect/<code>` (matching `coda_kit::pairing`).
 const MAX_REDEEM_BYTES: u64 = 64 << 10;
 
 #[derive(serde::Deserialize)]

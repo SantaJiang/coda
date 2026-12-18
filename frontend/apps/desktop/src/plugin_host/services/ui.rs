@@ -5,12 +5,12 @@
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::rc::Rc;
 
-use opencode_plugin_runtime::bindings::{
+use coda_plugin_runtime::bindings::{
     HostHandle, RecordWithRaw,
     records::{toast_action, toast_handle as toast_handle_keys, toast_spec},
     services::toast as toast_binding,
 };
-use opencode_plugin_spec as spec;
+use coda_plugin_spec as spec;
 use rustc_hash::FxHashMap;
 
 use super::{
@@ -25,8 +25,8 @@ pub(super) const MAX_SCROLL_KEY_LEN: usize = 256;
 const MAX_MENU_SUBMENU_DEPTH: usize = 8;
 
 /// Kernel slot holding per-window plugin scroll offsets (`Layout.ScrollGet` / `Layout.ScrollSet`).
-pub(crate) static LAYOUT_SCROLL: opencode_kernel::Slot<LayoutScrollSlot> =
-    opencode_kernel::Slot::new();
+pub(crate) static LAYOUT_SCROLL: coda_kernel::Slot<LayoutScrollSlot> =
+    coda_kernel::Slot::new();
 
 #[derive(Default)]
 pub(crate) struct LayoutScrollSlot {

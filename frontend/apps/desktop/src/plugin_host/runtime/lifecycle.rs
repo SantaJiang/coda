@@ -102,7 +102,7 @@ pub(super) fn compile_sources(
 pub(super) fn start_app_half(app: &mut App, id: &str) -> bool {
     let Some(i) = app.plugins.find(id) else { return false };
     let p = &app.plugins.list[i];
-    if !p.life.listed() || !opencode_plugin_runtime::boot::runs_here(&p.manifest, services::app::channel()) {
+    if !p.life.listed() || !coda_plugin_runtime::boot::runs_here(&p.manifest, services::app::channel()) {
         return false;
     }
     let Some(entry) = p.manifest.app.clone() else { return false };
@@ -245,18 +245,18 @@ pub enum WindowDisposePhase { #[default] Running, Disposed }
 
 /// Registered in `PluginHostFeature::register`.
 #[cfg(not(target_arch = "wasm32"))]
-pub static WINDOW_DISPOSE: opencode_kernel::Slot<WindowDisposePhase> = opencode_kernel::Slot::new();
+pub static WINDOW_DISPOSE: coda_kernel::Slot<WindowDisposePhase> = coda_kernel::Slot::new();
 
 /// Fires `ctx.Disposing(reason)` on every running window-half plugin as the host window closes or
 /// the application quits, then reaps non-detached resources and flushes detached child spawns.
 #[cfg(not(target_arch = "wasm32"))]
-pub fn dispose_window(app: &mut App, reason: opencode_plugin_spec::DisposeReason) {
+pub fn dispose_window(app: &mut App, reason: coda_plugin_spec::DisposeReason) {
     let slot = app.kernel.slots.get_mut(&WINDOW_DISPOSE);
     if *slot == WindowDisposePhase::Disposed { return; }
     *slot = WindowDisposePhase::Disposed;
     sync::unregister(&app.window.id);
     #[cfg(target_os = "macos")]
-    if reason == opencode_plugin_spec::DisposeReason::WindowClose && !app.any_other_live_window() { app_half::ensure_menubar_halves(app); }
+    if reason == coda_plugin_spec::DisposeReason::WindowClose && !app.any_other_live_window() { app_half::ensure_menubar_halves(app); }
     for i in 0..app.plugins.list.len() {
         let half = app.plugins.list[i].half.clone();
         let vm = app.plugins.list[i].script().and_then(|s| s.vm_id()).or_else(|| half.adopted_vm.get());
@@ -266,7 +266,7 @@ pub fn dispose_window(app: &mut App, reason: opencode_plugin_spec::DisposeReason
         services::browser_contract::revoke_half(&half.token, None);
     }
     #[cfg(not(target_arch = "wasm32"))]
-    opencode_plugin_runtime::process::flush_detached(std::time::Duration::from_millis(300));
+    coda_plugin_runtime::process::flush_detached(std::time::Duration::from_millis(300));
 }
 
 /// [`LifeEffect::Stop`]: fires `Disposing("disable")` in `script`, then withdraws what plugin `i`
@@ -277,7 +277,7 @@ fn stop(app: &mut App, i: usize, script: Script, sleeping: bool) {
     app.plugins.restarts.due.retain(|(k, _)| *k != id);
     let half = app.plugins.list[i].half.clone();
     let vm = script.vm_id().or_else(|| half.adopted_vm.get());
-    fire_disposing(app, &half, &script, opencode_plugin_spec::DisposeReason::Disable);
+    fire_disposing(app, &half, &script, coda_plugin_spec::DisposeReason::Disable);
     script.close_completions();
     drop(script);
     half.adopted_vm.set(None);
@@ -299,9 +299,9 @@ fn stop(app: &mut App, i: usize, script: Script, sleeping: bool) {
     crate::plugin_host::ui::titlebar_pill::clear_plugin(app, &half.id);
     clear_transient_ui(app, &half.id, false, None);
     services::ui::clear_plugin_scroll(app, &half.id);
-    opencode_ui::themes::unregister_plugin(&half.id);
+    coda_ui::themes::unregister_plugin(&half.id);
     if app.settings.theme.starts_with(&format!("{}:", half.id)) {
-        opencode_ui::themes::set_active(opencode_ui::themes::DEFAULT);
+        coda_ui::themes::set_active(coda_ui::themes::DEFAULT);
     }
     close_plugin_dialog_if(app, |plugin, _| plugin == &*half.id);
 }
@@ -406,7 +406,7 @@ fn clear_transient_ui(app: &mut App, id: &std::rc::Rc<str>, only_prompts: bool, 
 fn close_plugin_dialog_if(app: &mut App, pred: impl FnOnce(&str, &str) -> bool) {
     if app.plugins.dialog.as_ref().is_some_and(|d| pred(&d.plugin, &d.id)) {
         app.plugins.dialog = None;
-        opencode_kernel::AppOverlays::on_overlay_closed(app, "plugin.dialog");
+        coda_kernel::AppOverlays::on_overlay_closed(app, "plugin.dialog");
     }
 }
 
@@ -469,7 +469,7 @@ pub(crate) struct BadgeScopeStamp {
     running_vms: std::cell::Cell<(u64, u64, u64, u32)>,
 }
 
-pub(crate) static BADGE_SCOPE_STAMP: opencode_kernel::Slot<BadgeScopeStamp> = opencode_kernel::Slot::new();
+pub(crate) static BADGE_SCOPE_STAMP: coda_kernel::Slot<BadgeScopeStamp> = coda_kernel::Slot::new();
 
 /// O(1) cached count of running window-half plugin VMs for this window.
 #[inline]

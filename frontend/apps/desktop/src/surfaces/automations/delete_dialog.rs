@@ -1,9 +1,9 @@
 //! Delete automation confirmation dialog (packages/app/src/automations/route.tsx:confirmDelete).
 
-use opencode_i18n::t;
-use opencode_ui::dialog::TITLE;
-use opencode_ui::palette::{Pal, kit};
-use opencode_ui::widgets::{BODY, DialogSize, Fit, button, dialog_window, sized_modal};
+use coda_i18n::t;
+use coda_ui::dialog::TITLE;
+use coda_ui::palette::{Pal, kit};
+use coda_ui::widgets::{BODY, DialogSize, Fit, button, dialog_window, sized_modal};
 use rune::{Cx, El, Tx, col, row, spacer, text};
 use rune_kit::ButtonVariant;
 
@@ -26,8 +26,8 @@ pub fn view(s: &App, p: &Pal, cx: &Cx<App>) -> Vec<El> {
         .on_press(move |s: &mut App, tx: &mut Tx| { super::confirm_delete(s, &key, &server, &id, tx); tx.animated(); })
         .build(k)
         .key("auto-delete-confirm");
-    let delete = opencode_ui::widgets::danger_surface(p, delete);
-    let card = opencode_ui::widgets::dialog_card(p, opencode_ui::widgets::DialogKind::Form)
+    let delete = coda_ui::widgets::danger_surface(p, delete);
+    let card = coda_ui::widgets::dialog_card(p, coda_ui::widgets::DialogKind::Form)
         .key("auto-delete-card")
         .role("dialog")
         .label_static(t!("automations.delete.title"))

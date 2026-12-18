@@ -2,7 +2,7 @@
 
 use std::collections::hash_map::Entry;
 
-use opencode_kit::model::Model;
+use coda_kit::model::Model;
 use rustc_hash::FxHashMap;
 
 use super::ModelPrefs;

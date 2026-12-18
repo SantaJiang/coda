@@ -9,12 +9,12 @@ mod row;
 
 use std::rc::Rc;
 
-use opencode_kit::model::{self, InboxItem, PromptComment};
-use opencode_ui::keycap::{self, Size as KeycapSize, Tone as KeycapTone};
-use opencode_ui::keymap::Bind;
-use opencode_ui::odometer::odometer_reduced;
-use opencode_ui::palette::Pal;
-use opencode_ui::style::UI_MED;
+use coda_kit::model::{self, InboxItem, PromptComment};
+use coda_ui::keycap::{self, Size as KeycapSize, Tone as KeycapTone};
+use coda_ui::keymap::Bind;
+use coda_ui::odometer::odometer_reduced;
+use coda_ui::palette::Pal;
+use coda_ui::style::UI_MED;
 use rune::{El, Key, KeyEvent, Tx, col, el, row as hrow, text};
 
 use super::QueueHost;
@@ -107,7 +107,7 @@ pub fn pending_label(item: &InboxItem) -> String {
     if !item.text.trim().is_empty() {
         return item.text.clone();
     }
-    let files = item.files.len() + opencode_kit::mention::user_path_attachments(&item.id).len();
+    let files = item.files.len() + coda_kit::mention::user_path_attachments(&item.id).len();
     let quotes = model::user_comments(&item.id)
         .iter()
         .filter(|c| matches!(c, PromptComment::Quote(_) | PromptComment::Note(_)))
@@ -126,7 +126,7 @@ pub(crate) fn row_label(item: &InboxItem) -> RowLabel {
         .collect();
     let preview = if text.is_empty() { queue_preview(&quotes) } else { None };
     let extra_quotes = quotes.len().saturating_sub(usize::from(preview.is_some()));
-    let files = item.files.len() + opencode_kit::mention::user_path_attachments(&item.id).len();
+    let files = item.files.len() + coda_kit::mention::user_path_attachments(&item.id).len();
     RowLabel { text, preview, quotes: extra_quotes, files, comments: comments.len() }
 }
 
@@ -153,12 +153,12 @@ fn queue_preview(comments: &[&PromptComment]) -> Option<Preview> {
 pub(super) fn format_counts(has_preview: bool, quotes: usize, files: usize) -> String {
     let quote_label = (quotes > 0).then(|| {
         if has_preview {
-            opencode_i18n::plural!("session.queue.moreQuotes", quotes)
+            coda_i18n::plural!("session.queue.moreQuotes", quotes)
         } else {
-            opencode_i18n::plural!("session.queue.quotes", quotes)
+            coda_i18n::plural!("session.queue.quotes", quotes)
         }
     });
-    let file_label = (files > 0).then(|| opencode_i18n::plural!("session.queue.attachments", files));
+    let file_label = (files > 0).then(|| coda_i18n::plural!("session.queue.attachments", files));
     match (quote_label, file_label) {
         (Some(q), Some(f)) => format!("{q}, {f}"),
         (Some(q), None) => q,
@@ -172,7 +172,7 @@ pub fn panel<H: QueueHost + 'static>(host: &H, p: &Pal, session: &str, busy: boo
     let rows = shown_rows(host, session);
     let ops = host.queue_ops().get(session);
     host.queue_reveals().retain_session_rows(session, &rows, ops);
-    let shell = col().key("queue").w_full().max_w(opencode_ui::style::dock_w()).clip_soft(0.0);
+    let shell = col().key("queue").w_full().max_w(coda_ui::style::dock_w()).clip_soft(0.0);
     if rows.is_empty() {
         return shell.h(0.0);
     }
@@ -216,7 +216,7 @@ pub fn panel<H: QueueHost + 'static>(host: &H, p: &Pal, session: &str, busy: boo
     if n > 3 {
         tray = tray.child(hrow().key("queue-count").px(6.0).pt(4.0).pb(1.0).child(odometer_reduced(
             format!("queue-count-{session}"),
-            opencode_i18n::plural!("session.queue.count", n).to_uppercase(),
+            coda_i18n::plural!("session.queue.count", n).to_uppercase(),
             n as f64,
             LABEL,
             p.muted,
@@ -234,12 +234,12 @@ pub fn panel<H: QueueHost + 'static>(host: &H, p: &Pal, session: &str, busy: boo
     } else {
         list
     };
-    shell.role("list").label_static(opencode_i18n::t!("rune.queue.label")).mb(-TUCK).child(tray.child(list))
+    shell.role("list").label_static(coda_i18n::t!("rune.queue.label")).mb(-TUCK).child(tray.child(list))
 }
 
 /// Like [`alternate_hint`], evaluating width thresholds inside `rune::memo::layout_with`.
 pub fn alternate_hint_for_room<H: QueueHost + 'static>(p: &Pal, room_key: &str, sm: bool, steer: bool, has_queue: bool) -> Option<El> {
-    let word = if steer { opencode_i18n::t!("ui.promptInput.steer") } else { opencode_i18n::t!("ui.promptInput.queue") };
+    let word = if steer { coda_i18n::t!("ui.promptInput.steer") } else { coda_i18n::t!("ui.promptInput.queue") };
     let labels = Bind::SubmitAlternate.keycaps();
     let keys = if labels.is_empty() { 0.0 } else { 6.0 + keycap::chord_width(&labels, KeycapSize::Sm) };
     let width = rune::text::measure(word, &[], UI_MED, None).0 + 12.0 + 10.0;
@@ -288,18 +288,18 @@ fn alternate_hint_el<H: QueueHost + 'static>(p: &Pal, word: &'static str, labels
     if has_queue {
         hint.help(word)
             .help_keys(Bind::SubmitAlternate.keycaps())
-            .help_row(opencode_i18n::t!("session.queue.first"))
+            .help_row(coda_i18n::t!("session.queue.first"))
             .help_keys(Bind::SubmitFirst.keycaps())
             .help_above()
     } else if steer {
-        hint.help(opencode_i18n::t!("ui.promptInput.steerHint")).help_above()
+        hint.help(coda_i18n::t!("ui.promptInput.steerHint")).help_above()
     } else {
         hint
     }
 }
 
 fn alternate_hint_spec(room: f32, sm: bool, steer: bool) -> Option<(&'static str, Vec<String>)> {
-    let word = if steer { opencode_i18n::t!("ui.promptInput.steer") } else { opencode_i18n::t!("ui.promptInput.queue") };
+    let word = if steer { coda_i18n::t!("ui.promptInput.steer") } else { coda_i18n::t!("ui.promptInput.queue") };
     let labels = Bind::SubmitAlternate.keycaps();
     let keys = if labels.is_empty() { 0.0 } else { 6.0 + keycap::chord_width(&labels, KeycapSize::Sm) };
     let width = rune::text::measure(word, &[], UI_MED, None).0 + 12.0 + 10.0;
@@ -389,7 +389,7 @@ pub fn launch_row_steer(
 ) {
     if host.queue_flights(session) {
         tx.animated();
-        tx.motion(opencode_ui::roll::SLIDE);
+        tx.motion(coda_ui::roll::SLIDE);
         tx.follow_edge();
         tx.unclipped_flights();
         let reversing_descent = host

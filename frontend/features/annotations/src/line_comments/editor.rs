@@ -62,7 +62,7 @@ pub fn line_comment(host: &mut dyn LineCommentsHost, spot: &Spot, event: machine
             machine::Effect::Delete { id } => remove_line_comment(host, &spot.session, &id),
             machine::Effect::Discarded { comment, selection, edit } => {
                 let discarded = Discarded { spot: spot.clone(), selection, comment, edit };
-                host.offer_discarded_comment(opencode_i18n::t!("rune.undo.commentDiscarded"), discarded);
+                host.offer_discarded_comment(coda_i18n::t!("rune.undo.commentDiscarded"), discarded);
             }
         }
     }

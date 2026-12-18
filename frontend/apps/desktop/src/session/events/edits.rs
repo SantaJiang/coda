@@ -4,7 +4,7 @@
 use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, HashSet, VecDeque};
 
-use opencode_kit::model::Transcript;
+use coda_kit::model::Transcript;
 use rustc_hash::FxHashMap;
 use rune::time::Instant;
 use serde_json::Value;
@@ -440,8 +440,8 @@ impl TranscriptEdits {
             if let Some(last) = t
                 .messages
                 .last()
-                .map(opencode_kit::model::Message::id)
-                .or_else(|| t.cold_chunks().last().map(opencode_kit::model::ColdChunk::last_id))
+                .map(coda_kit::model::Message::id)
+                .or_else(|| t.cold_chunks().last().map(coda_kit::model::ColdChunk::last_id))
             {
                 self.gap_anchors.entry(sid.clone()).or_insert_with(|| last.to_owned());
             }
@@ -461,7 +461,7 @@ impl TranscriptEdits {
     pub(crate) fn has_step_gap(&self, id: &str) -> bool {
         self.stream_gaps
             .get(id)
-            .is_some_and(|g| g.iter().any(|s| s != opencode_kit::model::UNSEEN))
+            .is_some_and(|g| g.iter().any(|s| s != coda_kit::model::UNSEEN))
     }
 
     /// True when `id` has any unhealed stream gap (`UNSEEN`, open step, or pre-gap anchor).

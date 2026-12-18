@@ -5,7 +5,7 @@
 //! Desktop ships this to local and dev builds first (`inline-quotes.ts`); the others keep the
 //! comment cards (`user_parts::quotes_on_message`).
 
-use opencode_kit::model::{FileComment, NoteComment, PromptComment, Quote};
+use coda_kit::model::{FileComment, NoteComment, PromptComment, Quote};
 use rune::{El, Span, Tx, col, el, icon, rich, row, text};
 
 use crate::TimelineHost;
@@ -95,7 +95,7 @@ fn quote_tier<S: TimelineHost>(s: &S, session: &str, quoted: &str, icon: bool) -
         crate::style::sides().to_bits(),
         crate::style::bubble_max().to_bits(),
     ];
-    let key = (h.finish(), quoted.len(), icon, geom, opencode_ui::readability::stamp(), rune::text::font_epoch());
+    let key = (h.finish(), quoted.len(), icon, geom, coda_ui::readability::stamp(), rune::text::font_epoch());
     ensure_rest_hook();
     let (t_def, clamp_hi, single_hi) = QUOTE_BRACKETS.with_borrow_mut(|cache| {
         *cache
@@ -135,7 +135,7 @@ fn quote_tier<S: TimelineHost>(s: &S, session: &str, quoted: &str, icon: bool) -
 /// Prompt `id`'s quotes and comments as the bubble holds them, when it has any. `pending`: a
 /// steer the server hasn't delivered, which reads fainter.
 pub fn view<S: TimelineHost>(s: &S, p: &Pal, session: &str, id: &str, pending: bool) -> Option<El> {
-    let comments = opencode_kit::model::user_comments(id);
+    let comments = coda_kit::model::user_comments(id);
     if comments.is_empty() {
         return None;
     }

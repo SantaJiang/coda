@@ -556,7 +556,7 @@ fn image_source(directory: Option<&str>, src: &str) -> Option<Source> {
         return None;
     }
     // A machine's file (`lnx:/home/kit/a.png`) reads through the server's machine route.
-    if let Some(path) = percent_decode_path(raw).and_then(|p| opencode_kit::machine_path::canonical(&p)) {
+    if let Some(path) = percent_decode_path(raw).and_then(|p| coda_kit::machine_path::canonical(&p)) {
         return has_image_suffix(&path).then(|| Source::File { directory: String::new(), path });
     }
     let value = raw.replace(['\\'], "/").replace("%5C", "/").replace("%5c", "/");

@@ -1,6 +1,6 @@
 //! Memoized and unmemoized row builders for assistant text parts (`RowContent::TurnText`).
 
-use opencode_kit::model::{self, Message, Part, Transcript};
+use coda_kit::model::{self, Message, Part, Transcript};
 use rune::{El, col};
 
 use super::RowShell;

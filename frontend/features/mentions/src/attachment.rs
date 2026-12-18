@@ -6,7 +6,7 @@
 use std::collections::{HashMap, HashSet};
 use std::ops::Range;
 
-use opencode_ui::palette::Pal;
+use coda_ui::palette::Pal;
 use rune::{El, Mark, SurfaceFit, TextEdit, el, icon};
 
 /// One prompt attachment surfaced by the host for `@` mention suggestions (`opencode#68157`).
@@ -156,7 +156,7 @@ pub(crate) fn row_icon(p: &Pal, att: Option<&AttachedItem>, fallback_label: &str
         if let Some(px) = &att.preview {
             return el().size(16.0, 16.0).radius(3.0).pixels_fit(px, SurfaceFit::Fill);
         }
-        if att.mime == opencode_kit::prompt::DIRECTORY_MIME {
+        if att.mime == coda_kit::prompt::DIRECTORY_MIME {
             return icon(rune_theme_opencode::file_icons::folder(&att.filename, false), 16.0).color(p.text);
         }
         if att.mime.starts_with("image/") {

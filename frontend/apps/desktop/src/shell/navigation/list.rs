@@ -8,10 +8,10 @@ use std::hash::{Hash, Hasher};
 use std::rc::Rc;
 use std::time::Duration;
 
-use opencode_feature_settings::new_navigation::RowAction;
-use opencode_i18n::t;
-use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::Pal;
+use coda_feature_settings::new_navigation::RowAction;
+use coda_i18n::t;
+use coda_ui::focus::FocusExt;
+use coda_ui::palette::Pal;
 use rune::{Color, El, Key, KeyEvent, Mods, TextStyle, Tx, col, el, icon, row, text};
 use rune_theme_opencode::icons as ic;
 
@@ -438,7 +438,7 @@ pub fn view(s: &App, p: &Pal) -> El {
         |a| a.nav_sessions,
         |a| &mut a.nav_sessions,
     );
-    let scroller = opencode_ui::scroller::scroller(SCROLL_KEY).hidden(viewport, body);
+    let scroller = coda_ui::scroller::scroller(SCROLL_KEY).hidden(viewport, body);
 
     let shelf = shelf_idx.map(|idx| {
         let sec = &list_view.sections[idx];
@@ -453,7 +453,7 @@ pub fn view(s: &App, p: &Pal) -> El {
             .child(render_section_header(s, p, sec));
         if !sec.rows.is_empty() {
             let rows = render_section_rows(s, p, sec, layout.as_ref(), &input.servers, &settings.row_actions);
-            tray = tray.child(opencode_ui::scroller::scroller(SHELF_SCROLL_KEY).hidden(
+            tray = tray.child(coda_ui::scroller::scroller(SHELF_SCROLL_KEY).hidden(
                 col().w_full().shrink().min_h(0.0),
                 rows,
             ));

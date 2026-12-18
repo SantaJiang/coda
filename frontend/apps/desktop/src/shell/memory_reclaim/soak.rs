@@ -4,7 +4,7 @@
 
 use std::collections::HashSet;
 
-use opencode_kit::servers::ServerKey;
+use coda_kit::servers::ServerKey;
 use rune::Tracked;
 
 use crate::{App, Route, windows};
@@ -159,7 +159,7 @@ fn has_active_inbox_work(s: &App, server: &ServerKey, sid: &str) -> bool {
         || crate::queue::QueueHost::queue_runs(s).has_session(sid)
 }
 
-pub(crate) fn trim_inboxes_map(map: &mut std::collections::HashMap<String, opencode_kit::model::Inbox>) {
+pub(crate) fn trim_inboxes_map(map: &mut std::collections::HashMap<String, coda_kit::model::Inbox>) {
     if map.is_empty() {
         if map.capacity() > 0 {
             *map = std::collections::HashMap::new();
@@ -174,7 +174,7 @@ pub(crate) fn trim_inboxes_map(map: &mut std::collections::HashMap<String, openc
 pub(crate) fn prune_empty_inbox(s: &mut App, sid: &str) {
     if !Tracked::untracked(&s.inboxes)
         .get(sid)
-        .is_some_and(opencode_kit::model::Inbox::is_prunable)
+        .is_some_and(coda_kit::model::Inbox::is_prunable)
     {
         return;
     }
@@ -296,7 +296,7 @@ pub(super) fn prune_server_inboxes(
     if other_unreported {
         return;
     }
-    let keep_entry = |sid: &str, ib: &opencode_kit::model::Inbox| {
+    let keep_entry = |sid: &str, ib: &coda_kit::model::Inbox| {
         !ib.is_empty()
             || ib.has_pending_list_read()
             || window_keeps_on_server(s, server, sid)

@@ -2,8 +2,8 @@
 
 use std::collections::HashMap;
 
-use opencode_ui::palette::Pal;
-use opencode_ui::style::SESSION as SPEECH_BUBBLE;
+use coda_ui::palette::Pal;
+use coda_ui::style::SESSION as SPEECH_BUBBLE;
 use rune::{Cx, El, icon};
 use rune_theme_opencode::icons as ic;
 
@@ -34,7 +34,7 @@ fn prepare_view(host: &dyn MentionsHost, p: &Pal, width: f32, boundary: Option<f
         attachment_list.iter().map(|a| (a.id.clone(), a)).collect();
     let att_count = items.iter().take_while(|i| i.kind == Kind::Attachment).count();
     let section = (att_count > 0 && att_count < items.len())
-        .then(|| (opencode_i18n::t!("ui.promptInput.attachmentsSection").to_owned(), att_count));
+        .then(|| (coda_i18n::t!("ui.promptInput.attachmentsSection").to_owned(), att_count));
     let rows = items
         .iter()
         .map(|i| Row {
@@ -48,8 +48,8 @@ fn prepare_view(host: &dyn MentionsHost, p: &Pal, width: f32, boundary: Option<f
         .collect();
     let spec = Spec {
         key: "mentions",
-        label: opencode_i18n::t!("rune.composer.mentions"),
-        empty: opencode_i18n::t!("ui.promptInput.noMatchingItems"),
+        label: coda_i18n::t!("rune.composer.mentions"),
+        empty: coda_i18n::t!("ui.promptInput.noMatchingItems"),
         width,
         boundary,
         search: None,

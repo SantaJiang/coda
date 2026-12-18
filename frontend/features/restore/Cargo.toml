@@ -1,5 +1,5 @@
 [package]
-name = "opencode-feature-restore"
+name = "coda-feature-restore"
 version = "0.0.1"
 description = "Window state restoration, composer drafts, blob attachments, timeline places, boot previews, offline transcript copies, and draft undo persistence for OpenCode (Rune)"
 edition = "2024"
@@ -7,13 +7,13 @@ license.workspace = true
 publish = false
 
 [dependencies]
-opencode-i18n = { path = "../../crates/opencode-i18n" }
-opencode-kernel = { path = "../../crates/opencode-kernel" }
-opencode-kit = { path = "../../crates/opencode-kit" }
-opencode-runtime = { path = "../../crates/opencode-runtime" }
-opencode-servers = { path = "../../crates/opencode-servers" }
-opencode-storage = { path = "../../crates/opencode-storage" }
-opencode-ui = { path = "../../crates/opencode-ui" }
+coda-i18n = { path = "../../crates/coda-i18n" }
+coda-kernel = { path = "../../crates/coda-kernel" }
+coda-kit = { path = "../../crates/coda-kit" }
+coda-runtime = { path = "../../crates/coda-runtime" }
+coda-servers = { path = "../../crates/coda-servers" }
+coda-storage = { path = "../../crates/coda-storage" }
+coda-ui = { path = "../../crates/coda-ui" }
 rune.workspace = true
 serde = { version = "1", features = ["derive"] }
 serde_json.workspace = true

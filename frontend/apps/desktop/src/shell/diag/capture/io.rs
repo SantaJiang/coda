@@ -8,7 +8,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::mpsc::{self, Receiver, Sender};
 use std::sync::{Arc, Mutex};
 
-use opencode_i18n::{plural, t};
+use coda_i18n::{plural, t};
 use rune::rewind::capture::{
     CaptureOptions, DEFAULT_CAPTURE_MAX_BYTES, PrivacyPolicy, Runecap, encode_runecap,
     prepare_from_runtime,

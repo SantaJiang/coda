@@ -21,7 +21,7 @@ const COMPOSER_INPUT: TextStyle = TextStyle::new(13.0, 440.0).lh(20.0);
 const FOOTER_H: f32 = 52.0;
 
 fn answer_label() -> &'static str {
-    opencode_i18n::t!("ui.question.custom.placeholder")
+    coda_i18n::t!("ui.question.custom.placeholder")
 }
 
 fn active_option<S: DockHost>(s: &S, f: &Form, tab: usize, n: usize, editing_here: bool) -> Option<usize> {
@@ -57,9 +57,9 @@ pub fn face<S: DockHost>(s: &S, p: &Pal) -> Option<Vec<El>> {
     let checked = (!minimized).then(|| s.dock().state.for_form(&f.id).and_then(|a| a.checked)).flatten();
     let prob = (checked == Some(tab)).then(|| problem(s, &f, tab)).flatten().map(|err| {
         let msg = match err {
-            Problem::Required => opencode_i18n::t!("session.question.problem.required").to_owned(),
-            Problem::Min(n) => opencode_i18n::plural!("session.question.problem.min", n),
-            Problem::Max(n) => opencode_i18n::plural!("session.question.problem.max", n),
+            Problem::Required => coda_i18n::t!("session.question.problem.required").to_owned(),
+            Problem::Min(n) => coda_i18n::plural!("session.question.problem.min", n),
+            Problem::Max(n) => coda_i18n::plural!("session.question.problem.max", n),
         };
         text(msg).key("q-problem").role("alert").font(QUESTION).color(p.danger).wrap()
     });
@@ -190,7 +190,7 @@ pub fn face<S: DockHost>(s: &S, p: &Pal) -> Option<Vec<El>> {
     let input_wrap = col().key("q-field").grow(1.0).shrink().min_w(0.0).min_h(28.0).pl(input_pl).py(4.0).frame_motion(mark_ease).child(input);
 
     let last = f.last(tab);
-    let advance_label = if last { opencode_i18n::t!("ui.promptInput.send") } else { opencode_i18n::t!("ui.common.next") };
+    let advance_label = if last { coda_i18n::t!("ui.promptInput.send") } else { coda_i18n::t!("ui.common.next") };
     let b = button(p, "q-next", advance_label, if last { Variant::Submit } else { Variant::Neutral }, None, live);
     let advance_btn = if live {
         b.help(advance_label).help_keys(submit_keys(SubmitKey::Enter)).help_above().on_press(|s: &mut S, tx: &mut Tx| if let Some(f) = asking(s) { next(s, &f, tx) })
@@ -272,7 +272,7 @@ pub fn key<S: DockHost>(s: &mut S, ev: &KeyEvent, tx: &mut Tx) -> bool {
     if !focus_in_options(tx.focused()) {
         return false;
     }
-    let forward_jump = if opencode_i18n::direction() == opencode_i18n::Direction::Rtl { ev.key == Key::Left } else { ev.key == Key::Right };
+    let forward_jump = if coda_i18n::direction() == coda_i18n::Direction::Rtl { ev.key == Key::Left } else { ev.key == Key::Right };
     if allow_custom
         && !ev.mods.shift
         && (forward_jump || (ev.key == Key::Tab && (tx.focused().is_none() || n == 0 || !has_typed_text(s, &f, tab, true))))

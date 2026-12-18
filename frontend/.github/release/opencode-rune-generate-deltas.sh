@@ -228,8 +228,8 @@ unpack_bundle_root() {
       printf '%s\n' "${apps[0]}"
       ;;
     windows-*)
-      if [ ! -f "$dest/opencode-desktop.exe" ]; then
-        log "$base_target: unpacked archive $archive_path lacks opencode-desktop.exe"
+      if [ ! -f "$dest/coda-desktop.exe" ]; then
+        log "$base_target: unpacked archive $archive_path lacks coda-desktop.exe"
         return 1
       fi
       printf '%s\n' "$dest"

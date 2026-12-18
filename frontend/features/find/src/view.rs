@@ -1,7 +1,7 @@
 //! Session header Find bar (`TimelineSearchBar`) and native Edit menu items.
 
-use opencode_ui::find_bar::{chrome, close_button_shell, input_base, step_button_shell};
-use opencode_ui::keymap::Bind;
+use coda_ui::find_bar::{chrome, close_button_shell, input_base, step_button_shell};
+use coda_ui::keymap::Bind;
 use rune::{El, MenuItem, Tx};
 use session_view::palette::Pal;
 
@@ -19,7 +19,7 @@ pub fn bar<H: FindHost + 'static>(s: &H, p: &Pal) -> Option<El> {
         // Until the worker has matched the rows off screen, the total isn't known.
         if find.counting() { format!("{shown}/…") } else { format!("{shown}/{total}") }
     });
-    let input = input_base(p, "find", &find.input, opencode_i18n::t!("session.search.placeholder"), s.spellcheck())
+    let input = input_base(p, "find", &find.input, coda_i18n::t!("session.search.placeholder"), s.spellcheck())
         .on_edit(|s: &mut H| &mut s.find_mut().input)
         .on_input_change(|s: &mut H, tx: &mut Tx| crate::typed(s, tx))
         .on_input_key(|s: &mut H, ev, tx| crate::input_key(s, ev, tx));
@@ -57,9 +57,9 @@ pub fn menu_items<H: FindHost + 'static>() -> Vec<MenuItem<H>> {
     };
     [
         MenuItem::separator().menu("Edit").after("selectAll:"),
-        item(opencode_i18n::t!("rune.menu.edit.find"), "Edit/Find", Bind::Find, |s, tx| crate::open_from_menu(s, tx)),
-        item(opencode_i18n::t!("rune.menu.edit.findNext"), "Edit/FindNext", Bind::FindNext, |s, tx| crate::step(s, 1, tx)),
-        item(opencode_i18n::t!("rune.menu.edit.findPrevious"), "Edit/FindPrevious", Bind::FindPrev, |s, tx| crate::step(s, -1, tx)),
+        item(coda_i18n::t!("rune.menu.edit.find"), "Edit/Find", Bind::Find, |s, tx| crate::open_from_menu(s, tx)),
+        item(coda_i18n::t!("rune.menu.edit.findNext"), "Edit/FindNext", Bind::FindNext, |s, tx| crate::step(s, 1, tx)),
+        item(coda_i18n::t!("rune.menu.edit.findPrevious"), "Edit/FindPrevious", Bind::FindPrev, |s, tx| crate::step(s, -1, tx)),
     ]
     .into()
 }

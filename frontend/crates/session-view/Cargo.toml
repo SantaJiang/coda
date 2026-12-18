@@ -10,11 +10,11 @@ publish = false
 browser-policy = { path = "../browser-policy" }
 harness-log = { path = "../harness-log" }
 pulldown-cmark = { version = "0.13", default-features = false }
-opencode-i18n = { path = "../opencode-i18n" }
-opencode-kit = { path = "../opencode-kit" }
-opencode-runtime = { path = "../opencode-runtime" }
-opencode-search = { path = "../opencode-search" }
-opencode-ui = { path = "../opencode-ui" }
+coda-i18n = { path = "../coda-i18n" }
+coda-kit = { path = "../coda-kit" }
+coda-runtime = { path = "../coda-runtime" }
+coda-search = { path = "../coda-search" }
+coda-ui = { path = "../coda-ui" }
 rune.workspace = true
 rune-kit = { workspace = true, features = ["markdown", "mermaid", "math"] }
 rune-knobs.workspace = true

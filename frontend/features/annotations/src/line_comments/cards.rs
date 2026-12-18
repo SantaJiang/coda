@@ -1,6 +1,6 @@
 //! Keep a session's stored line comments, focus, and composer cards in sync.
 
-use opencode_kit::model::{CommentOrigin, FileComment, PromptComment};
+use coda_kit::model::{CommentOrigin, FileComment, PromptComment};
 use rune::Tx;
 
 use super::{LineComment, LineComments, LineCommentsHost, Range, Spot, Surface, focus};

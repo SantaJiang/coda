@@ -76,7 +76,7 @@ pub fn recolor(s: &mut App, key: &str, color: Color) {
 }
 
 fn unnamed(n: usize) -> String {
-    opencode_i18n::t!("tabs.groups.unnamed", number = n)
+    coda_i18n::t!("tabs.groups.unnamed", number = n)
 }
 
 pub fn create(s: &mut App, seed: Option<&str>) -> Option<String> {
@@ -271,12 +271,12 @@ pub fn tab_menu(s: &App, uid: &str) -> Vec<crate::session_menu::Line> {
         return Vec::new();
     }
     let doc = &state(s).doc;
-    let new = Item::new("tab-group:new", opencode_i18n::t!("tabs.groups.new"));
+    let new = Item::new("tab-group:new", coda_i18n::t!("tabs.groups.new"));
     if doc.manual_groups.is_empty() {
         return vec![Line::Extra(new)];
     }
     let assigned = s.tab(uid).and_then(|t| doc.manual_assignments.get(&tab_key(t)));
-    let mut menu = Menu::new(opencode_i18n::t!("tabs.groups.addToGroup"))
+    let mut menu = Menu::new(coda_i18n::t!("tabs.groups.addToGroup"))
         .min_width(164.0)
         .item(new.icon(&rune_theme_opencode::icons::PLUS))
         .separator();
@@ -284,9 +284,9 @@ pub fn tab_menu(s: &App, uid: &str) -> Vec<crate::session_menu::Line> {
         menu = menu.item(Item::new(format!("tab-group:in:{}", g.id), g.name.clone()).checked(assigned == Some(&g.id)));
     }
     if assigned.is_some() {
-        menu = menu.separator().item(Item::new("tab-group:out", opencode_i18n::t!("tabs.groups.removeFromGroup")));
+        menu = menu.separator().item(Item::new("tab-group:out", coda_i18n::t!("tabs.groups.removeFromGroup")));
     }
-    vec![Line::Sub { id: "tab-group:add".into(), title: opencode_i18n::t!("tabs.groups.addToGroup").into(), menu }]
+    vec![Line::Sub { id: "tab-group:add".into(), title: coda_i18n::t!("tabs.groups.addToGroup").into(), menu }]
 }
 
 pub fn reveal_tab(s: &App, uid: &str, tx: &mut Tx) {

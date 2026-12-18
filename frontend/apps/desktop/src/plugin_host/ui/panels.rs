@@ -5,7 +5,7 @@
 //!
 //! Its `session.panel` menu items are its entries in the `+` menu and the New tab view.
 
-use opencode_plugin_spec::{PanelPane, PanelSpec, PanelTab};
+use coda_plugin_spec::{PanelPane, PanelSpec, PanelTab};
 use rune::{El, Tx, col};
 use rune_psychoscript::{Data, JsFn};
 
@@ -81,7 +81,7 @@ pub fn providers(app: &App) -> Vec<PanelRegistration> {
         .listed()
         .filter_map(|(_, p)| {
             let c = p.half.contribs.borrow();
-            let items = c.menu_items.iter().any(|m| m.spec.menu == opencode_plugin_spec::MenuName::SessionPanel);
+            let items = c.menu_items.iter().any(|m| m.spec.menu == coda_plugin_spec::MenuName::SessionPanel);
             if c.panels.is_empty() && !items {
                 return None;
             }
@@ -270,7 +270,7 @@ fn listed(app: &App, owner: &Plugin, list: &JsFn, plugin: &str, panel: &str, ses
 fn instance_tab(plugin: &str, spec: &PanelSpec, group: &'static str, t: &PanelTab) -> PanelTabDesc {
     let icon = match (&t.icon, &t.file) {
         (Some(name), _) => resolve(plugin, name),
-        (None, Some(file)) => rune_theme_opencode::file_icons::file(opencode_kit::path::basename(file)).into(),
+        (None, Some(file)) => rune_theme_opencode::file_icons::file(coda_kit::path::basename(file)).into(),
         (None, None) => icon_of(plugin, spec),
     };
     let mut tab = PanelTabDesc::new(t.instance.clone(), t.title.clone()).icon(icon).group(group).missing(t.missing == Some(true));
@@ -699,7 +699,7 @@ pub fn closed_info(app: &App, plugin: &str, session: &str, tab: &PanelTabDesc) -
         Some(f) => {
             let props = props(app, &all[k], session, &tab.id, false, "side", (0.0, 0.0));
             let answer = app.plugins.list[i].adopted_script().and_then(|s| cx::enter(app, || s.eval_fn(f, &[props]).ok()));
-            match answer.and_then(|d| d.decode::<opencode_plugin_spec::ClosedTab>().ok()) {
+            match answer.and_then(|d| d.decode::<coda_plugin_spec::ClosedTab>().ok()) {
                 Some(c) => c,
                 None => return ClosedTabInfo::Deny,
             }
@@ -772,13 +772,13 @@ pub fn wake_mobile_panels(app: &mut App) -> bool {
 
 /// The narrow-window views the plugins' panels offer the routed session (`PanelSpec.mobile`),
 /// each keyed by its panel's tab key, `<plugin>:<panel>`.
-pub fn narrow_views(app: &App) -> Vec<(String, opencode_plugin_spec::PanelMobileView)> {
+pub fn narrow_views(app: &App) -> Vec<(String, coda_plugin_spec::PanelMobileView)> {
     let session = app.active_session_id().unwrap_or_default();
     let more_open = app.layout.narrow.more.is_open();
     let plugins = rune::Tracked::untracked(&app.plugins);
     for (_, p) in plugins.listed() {
         if !p.running() && p.half.contribs.borrow().panels.iter().any(|c| {
-            c.spec.mobile.as_ref().is_some_and(|m| more_open || m.kind == opencode_plugin_spec::PanelMobileKind::Tab)
+            c.spec.mobile.as_ref().is_some_and(|m| more_open || m.kind == coda_plugin_spec::PanelMobileKind::Tab)
         }) {
             crate::plugin_host::dormant::want_now(app, &p.manifest.id);
         }

@@ -1,7 +1,7 @@
 //! Stage layout and Chromium-style playback controls for a video open in the Files panel.
 
-use opencode_ui::palette::{Pal, kit};
-use opencode_ui::widgets::button as ui_button;
+use coda_ui::palette::{Pal, kit};
+use coda_ui::widgets::button as ui_button;
 use rune::{
     Anim, Color, Curve, Cx, Easing, El, Family, Icon, Key, Shadow, SurfaceFit, TextStyle, Tx, el,
     icon, row, text,
@@ -37,7 +37,7 @@ fn failed_stage<H: FilesHost + 'static>(s: &H, p: &Pal, session_id: &str, path: 
         && s.can_preview_in_browser(session_id);
     let primary = can_browser.then(|| {
         let (sid, at) = (session_id.to_owned(), path.to_owned());
-        ui_button(opencode_i18n::t!("plugin.file.view.openInBrowser"), ButtonVariant::Neutral)
+        ui_button(coda_i18n::t!("plugin.file.view.openInBrowser"), ButtonVariant::Neutral)
             .build(&kit(p))
             .key("artifact-video-open-browser")
             .on_press(move |h: &mut H, tx: &mut Tx| {
@@ -52,8 +52,8 @@ fn failed_stage<H: FilesHost + 'static>(s: &H, p: &Pal, session_id: &str, path: 
         "artifact-stage",
         "artifact-video-unsupported",
         "artifact-video-reveal",
-        opencode_i18n::t!("rune.files.video.unsupported"),
-        opencode_i18n::t!("rune.files.video.unsupportedHint"),
+        coda_i18n::t!("rune.files.video.unsupported"),
+        coda_i18n::t!("rune.files.video.unsupportedHint"),
         primary,
     )
 }
@@ -178,7 +178,7 @@ pub fn fullscreen_overlay<H: FilesHost + 'static>(s: &H, p: &Pal, cx: &Cx<H>) ->
     let stage = el()
         .key("artifact-video-fullscreen-stage")
         .role("dialog")
-        .label(opencode_kit::path::basename(path).to_owned())
+        .label(coda_kit::path::basename(path).to_owned())
         .absolute(0.0, 0.0)
         .w_full()
         .h_full()
@@ -408,8 +408,8 @@ fn expand_button<H: FilesHost + 'static>(sid: &str, path: &str, shown: bool) -> 
         .center()
         .opacity(if shown { 1.0 } else { 0.0 })
         .role("button")
-        .label_static(opencode_i18n::t!("plugin.file.view.fullscreen"))
-        .help(opencode_i18n::t!("plugin.file.view.fullscreen").to_owned())
+        .label_static(coda_i18n::t!("plugin.file.view.fullscreen"))
+        .help(coda_i18n::t!("plugin.file.view.fullscreen").to_owned())
         .on_press(move |s: &mut H, tx: &mut Tx| {
             enter_fullscreen(s, &sid, &path, tx);
         })
@@ -428,8 +428,8 @@ fn exit_fullscreen_button<H: FilesHost + 'static>() -> El {
         .size(BUTTON, BUTTON)
         .center()
         .role("button")
-        .label_static(opencode_i18n::t!("rune.files.video.exitFullscreen"))
-        .help(opencode_i18n::t!("rune.files.video.exitFullscreen").to_owned())
+        .label_static(coda_i18n::t!("rune.files.video.exitFullscreen"))
+        .help(coda_i18n::t!("rune.files.video.exitFullscreen").to_owned())
         .on_press(|s: &mut H, tx: &mut Tx| {
             exit_fullscreen(s, tx);
         })

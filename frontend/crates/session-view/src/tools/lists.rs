@@ -49,15 +49,15 @@ pub fn read<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, c: &Call) -> El {
     let d = Display::of(s, cx, c, false);
     let sum = c.summary();
     let t = Trigger {
-        title: opencode_i18n::t!("ui.tool.read").into(),
+        title: coda_i18n::t!("ui.tool.read").into(),
         subtitle: sum.input.path().map(|x| file_name(x).to_owned()),
         args: read_args_summary(sum),
         ..Default::default()
     };
     let mut out = still(trigger(s, p, cx, c, d, t, Press::None, None));
-    if *c.status == opencode_kit::model::ToolStatus::Completed && !sum.loaded().is_empty() {
+    if *c.status == coda_kit::model::ToolStatus::Completed && !sum.loaded().is_empty() {
         let loaded: Vec<&str> = sum.loaded().iter().map(|x| super::session_relative(s, cx.session, x)).collect();
-        out = out.child(loaded_item(s, p, opencode_i18n::t!("ui.tool.loaded"), &[(loaded.join(", "), false)], None).w_full());
+        out = out.child(loaded_item(s, p, coda_i18n::t!("ui.tool.loaded"), &[(loaded.join(", "), false)], None).w_full());
     }
     out
 }
@@ -89,13 +89,13 @@ pub fn read_group<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, calls: &[Call]) -> E
     let code_act = shared_execute_code_action(s, p, cx.session, calls);
     let action_w = if code_act.is_some() { 26.0 } else { 0.0 };
     let pending = calls.iter().any(|c| busy(c.status, cx.live));
-    let title_w = rune::text::measure(opencode_i18n::t!("ui.tool.read"), &[], UI, None).0;
+    let title_w = rune::text::measure(coda_i18n::t!("ui.tool.read"), &[], UI, None).0;
     // Wider than the row shows it in one line: Desktop measures the clip, this measures the words.
     let needed = rune::text::measure(&list, &[], UI, None).0 + 24.0 + 24.0 + title_w + 8.0 + action_w;
     let long = column_below(s, cx.session, needed);
     let k = super::key(first.id);
     let open = long && s.expanded().contains(&k);
-    let title = if pending { crate::working::shimmer(s, p, opencode_i18n::t!("ui.tool.read"), UI).key("title") } else { text(opencode_i18n::t!("ui.tool.read")).key("title").font(UI).color(p.muted) };
+    let title = if pending { crate::working::shimmer(s, p, coda_i18n::t!("ui.tool.read"), UI).key("title") } else { text(coda_i18n::t!("ui.tool.read")).key("title").font(UI).color(p.muted) };
     let words = text(list).key("subtitle").font(if open { UI.lh(20.0) } else { UI }).color(p.text).spans(args);
     let words = if open { words.wrap() } else { words.truncate_fade() };
     let mut r = row()
@@ -113,7 +113,7 @@ pub fn read_group<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, calls: &[Call]) -> E
         r = r
             .child(if open || crate::style::hover_none() { a } else { a.group_opacity(0.0, 1.0) })
             .role("button")
-            .label_static(opencode_i18n::t!("ui.tool.read"))
+            .label_static(coda_i18n::t!("ui.tool.read"))
             .expanded(open)
             .radius(4.0)
             .cursor(rune::Cursor::Pointer)
@@ -136,7 +136,7 @@ pub fn read_group<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, calls: &[Call]) -> E
     }
 }
 
-pub(super) fn read_args_summary(sum: &opencode_kit::model::ToolSummary) -> Vec<String> {
+pub(super) fn read_args_summary(sum: &coda_kit::model::ToolSummary) -> Vec<String> {
     [("offset", sum.input.offset()), ("limit", sum.input.limit())]
         .into_iter()
         .filter_map(|(k, v)| v.map(|n| format!("{k}={n}")))
@@ -152,9 +152,9 @@ pub fn search<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, c: &Call) -> El {
     let d = Display::of(s, cx, c, false);
     let sum = c.summary();
     let (title, count) = match c.name {
-        "list" => (opencode_i18n::t!("ui.tool.list"), None),
-        "glob" => (opencode_i18n::t!("ui.tool.glob"), sum.meta_count()),
-        _ => (opencode_i18n::t!("ui.tool.grep"), sum.meta_matches()),
+        "list" => (coda_i18n::t!("ui.tool.list"), None),
+        "glob" => (coda_i18n::t!("ui.tool.glob"), sum.meta_count()),
+        _ => (coda_i18n::t!("ui.tool.grep"), sum.meta_matches()),
     };
     let mut args = Vec::new();
     if c.name != "list" {
@@ -163,7 +163,7 @@ pub fn search<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, c: &Call) -> El {
     if c.name == "grep" {
         args.extend(sum.include().map(|x| format!("include={x}")));
     }
-    let tag = count.filter(|n| *n > 0).map(|n| (opencode_i18n::plural!("ui.messagePart.context.matchCount", n), false));
+    let tag = count.filter(|n| *n > 0).map(|n| (coda_i18n::plural!("ui.messagePart.context.matchCount", n), false));
     let searched = sum.input.path().or_else(|| s.session_directory(cx.session)).unwrap_or("/");
     let t = Trigger { title: title.into(), subtitle: directory(s, cx.session, searched), args, tag, ..Default::default() };
     still(trigger(s, p, cx, c, d, t, Press::None, None))
@@ -173,7 +173,7 @@ pub fn search<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, c: &Call) -> El {
 pub fn webfetch<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, c: &Call) -> El {
     let d = Display::of(s, cx, c, false);
     let url = c.summary().input.url().filter(|u| !u.is_empty()).filter(|_| d.phase != super::Phase::Pending);
-    let t = Trigger { title: opencode_i18n::t!("ui.tool.fetch").into(), link: url.map(|u| webfetch_link::<S>(p, u).key("subtitle")), ..Default::default() };
+    let t = Trigger { title: coda_i18n::t!("ui.tool.fetch").into(), link: url.map(|u| webfetch_link::<S>(p, u).key("subtitle")), ..Default::default() };
     still(trigger(s, p, cx, c, d, t, Press::None, None))
 }
 
@@ -239,7 +239,7 @@ pub fn websearch<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, c: &Call) -> El {
     let opens = !busy(c.status, cx.live) && (large || super::websearch_has_urls(c));
     let d = Display::of(s, cx, c, opens);
     // Named by what it did rather than the provider (`WebSearchTool`).
-    let t = Trigger { title: opencode_i18n::t!("ui.tool.searchWeb").into(), subtitle: c.summary().query().map(str::to_owned), ..Default::default() };
+    let t = Trigger { title: coda_i18n::t!("ui.tool.searchWeb").into(), subtitle: c.summary().query().map(str::to_owned), ..Default::default() };
     let press = if opens { Press::Toggle(super::key(c.id)) } else { Press::None };
     disclosure(s, trigger(s, p, cx, c, d, t, press, None), d, || {
         let out = output(c);
@@ -260,7 +260,7 @@ pub fn websearch<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, c: &Call) -> El {
             list = list.child(row().key(format!("link-{n}")).w_full().child(link::<S>(p, u)));
         }
         if shown < links.len() {
-            let more = opencode_i18n::plural!("ui.common.moreCount", links.len() - shown);
+            let more = coda_i18n::plural!("ui.common.moreCount", links.len() - shown);
             let words = el()
                 .key("more")
                 .role("button")
@@ -299,7 +299,7 @@ pub fn skill_group<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, calls: &[Call]) -> 
     let names: Vec<(String, bool)> = calls.iter().filter_map(|c| skill_name(c).map(|n| (n.to_owned(), busy(c.status, cx.live)))).collect();
     if names.is_empty() {
         let d = Display::of(s, cx, first, false);
-        let title = if d.busy() { crate::working::shimmer(s, p, opencode_i18n::t!("ui.tool.skill"), UI) } else { text(opencode_i18n::t!("ui.tool.skill")).font(UI).color(p.muted) };
+        let title = if d.busy() { crate::working::shimmer(s, p, coda_i18n::t!("ui.tool.skill"), UI) } else { text(coda_i18n::t!("ui.tool.skill")).font(UI).color(p.muted) };
         let mut r = row().key(format!("tool-{}", first.id)).w_full().h(28.0).center_y().child(title.key("title"));
         if let Some(act) = code_act {
             r = r.justify_between().child(row().key("actions").gap(2.0).center_y().child(act));
@@ -308,8 +308,8 @@ pub fn skill_group<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, calls: &[Call]) -> 
         return r;
     }
     // `ui.tool.loadedSkills` around its name: "Loaded" before it and "skill" or "skills" after.
-    let template = opencode_i18n::plural_text(opencode_i18n::plural_key!("ui.tool.loadedSkills"), names.len() as u64);
-    let (before, after) = template.split_once("{{name}}").unwrap_or((opencode_i18n::t!("ui.tool.loaded"), ""));
+    let template = coda_i18n::plural_text(coda_i18n::plural_key!("ui.tool.loadedSkills"), names.len() as u64);
+    let (before, after) = template.split_once("{{name}}").unwrap_or((coda_i18n::t!("ui.tool.loaded"), ""));
     let after = after.replace("{{count}}", &names.len().to_string());
     let item = loaded_item(s, p, before.trim(), &names, Some(after.trim()).filter(|a| !a.is_empty()));
     let repeat = (calls.len() == 1).then(|| first.summary().repeat_count()).flatten();
@@ -373,6 +373,6 @@ pub fn generic<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, c: &Call) -> El {
         .custom()
         .map(|ci| ci.generic_args.iter().map(ToString::to_string).collect())
         .unwrap_or_default();
-    let t = Trigger { title: opencode_i18n::t!("ui.basicTool.called", tool = c.name).into(), subtitle, args, ..Default::default() };
+    let t = Trigger { title: coda_i18n::t!("ui.basicTool.called", tool = c.name).into(), subtitle, args, ..Default::default() };
     still(trigger(s, p, cx, c, d, t, Press::None, None))
 }

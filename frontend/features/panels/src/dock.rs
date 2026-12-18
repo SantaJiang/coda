@@ -4,7 +4,7 @@ use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
 
 use rune::{Cursor, Cx, Drag, El, Phase, Tx, col};
-use opencode_ui::palette::{Elevate as _, Pal};
+use coda_ui::palette::{Elevate as _, Pal};
 
 use crate::SessionPane;
 use crate::host::PanelsHost;
@@ -169,14 +169,14 @@ pub fn bottom_dock<H: PanelsHost + 'static>(
     }
     let body_inputs = (
         (p.theme, p.generation, p.dark),
-        opencode_i18n::locale().id(),
-        (opencode_ui::keymap::overrides::version(), pose_scroll, rune_kit::syntax::web_ready_generation(), rune_kit::mermaid::web_ready_generation()),
+        coda_i18n::locale().id(),
+        (coda_ui::keymap::overrides::version(), pose_scroll, rune_kit::syntax::web_ready_generation(), rune_kit::mermaid::web_ready_generation()),
         (open, resizing_w, resizing_h, body_w.to_bits(), body_h.to_bits(), scale.to_bits()),
         compact_key,
         (host.panel_tabs_stamp(), host.pose_chrome_stamp()),
         host.plugin_surfaces_version(),
         host.plugin_tooltip_version(),
-        (host.composer_focused_untracked(), host.stage_active(), host.narrow(), opencode_ui::style::a11y_active()),
+        (host.composer_focused_untracked(), host.stage_active(), host.narrow(), coda_ui::style::a11y_active()),
         eh.finish(),
     );
     let (mut body_key_buf, mut body_key_owned) = ([0u8; 160], String::new());
@@ -219,7 +219,7 @@ pub fn bottom_dock<H: PanelsHost + 'static>(
     let mut card = col()
         .key("bottom-panel")
         .role("region")
-        .label_static(opencode_i18n::t!("session.panel.bottom"))
+        .label_static(coda_i18n::t!("session.panel.bottom"))
         .focusable(open)
         .tab_index(-1)
         .no_focus_ring()

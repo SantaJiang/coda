@@ -4,11 +4,11 @@
 //! Home and the health checks see them all. The runtime connects to the ones with an endpoint
 //! (`servers::runtime`); what lists call each is [`label`].
 
-use opencode_kit::servers::{HttpBase, ServerKey};
-use opencode_servers::ServerConn;
-use opencode_servers::plugin_server::{PluginStage, PluginStatus};
-use opencode_servers::registry::{server_hint, server_label};
-use opencode_plugin_spec::ServerState;
+use coda_kit::servers::{HttpBase, ServerKey};
+use coda_servers::ServerConn;
+use coda_servers::plugin_server::{PluginStage, PluginStatus};
+use coda_servers::registry::{server_hint, server_label};
+use coda_plugin_spec::ServerState;
 
 use crate::App;
 
@@ -30,7 +30,7 @@ impl Entry {
 /// distinct base paths and distinct ports/hosts strictly separate.
 #[cfg(target_arch = "wasm32")]
 pub(super) fn canonical_endpoint_url(url: &str) -> Option<String> {
-    let norm = opencode_kit::servers::key::normalize_server_url(url)?;
+    let norm = coda_kit::servers::key::normalize_server_url(url)?;
     let (scheme, rest) = norm.split_once("://")?;
     let (authority, path) = match rest.find(['/', '?', '#']) {
         Some(idx) => (&rest[..idx], &rest[idx..]),
@@ -45,11 +45,11 @@ pub(super) fn canonical_endpoint_url(url: &str) -> Option<String> {
     Some(format!("{scheme}://{authority_norm}{path}"))
 }
 
-/// Whether two resolved [`opencode_kit::client::Server`] transports target the exact same
+/// Whether two resolved [`coda_kit::client::Server`] transports target the exact same
 /// `(canonical_endpoint_url, auth_header)` endpoint (used on `wasm32` to alias duplicate health
 /// probes and SSE streams without dropping logical `servers.json` entries from Settings/tabs).
 #[cfg(target_arch = "wasm32")]
-pub(super) fn same_server_endpoint(a: &opencode_kit::client::Server, b: &opencode_kit::client::Server) -> bool {
+pub(super) fn same_server_endpoint(a: &coda_kit::client::Server, b: &coda_kit::client::Server) -> bool {
     a.auth_header() == b.auth_header()
         && canonical_endpoint_url(&a.base).is_some_and(|ca| canonical_endpoint_url(&b.base).as_deref() == Some(ca.as_str()))
 }
@@ -135,12 +135,12 @@ pub fn can_hide(s: &App, key: &ServerKey) -> bool {
 pub fn label(conn: &ServerConn) -> String {
     let local = conn.is_local_builtin();
     let hostname = local.then(|| crate::servers::health::hostname(&conn.key())).flatten();
-    server_label(conn, local, hostname.as_deref(), opencode_i18n::t!("server.thisComputer"))
+    server_label(conn, local, hostname.as_deref(), coda_i18n::t!("server.thisComputer"))
 }
 
 /// "This computer" beside the app's own local server, unless its name says it (`servers.hint`).
 pub fn hint(conn: &ServerConn) -> Option<String> {
-    server_hint(conn.is_local_builtin(), &label(conn), opencode_i18n::t!("server.thisComputer"))
+    server_hint(conn.is_local_builtin(), &label(conn), coda_i18n::t!("server.thisComputer"))
 }
 
 /// `label` for the server keyed `key`.
@@ -160,13 +160,13 @@ pub fn tag_of(s: &App, key: &ServerKey) -> Option<String> {
 
 /// The connection to `conn`'s server the probes and the folder picker use: the app's own as
 /// launch found it, another with its password.
-pub fn server_for(conn: &ServerConn) -> Option<opencode_kit::client::Server> {
+pub fn server_for(conn: &ServerConn) -> Option<coda_kit::client::Server> {
     let key = conn.key();
     if conn.builtin() {
         return crate::servers::runtime::own_server().map(|s| s.with_scope(key.as_str()));
     }
     let http = conn.http()?;
-    let server = http.apply_auth(opencode_kit::client::Server::anonymous(&http.url)).with_scope(key.as_str());
+    let server = http.apply_auth(coda_kit::client::Server::anonymous(&http.url)).with_scope(key.as_str());
     let own = crate::servers::runtime::own_server();
     Some(if conn.local(own.as_ref().map(|o| o.base.as_str())) { server } else { server.with_remote_files() })
 }

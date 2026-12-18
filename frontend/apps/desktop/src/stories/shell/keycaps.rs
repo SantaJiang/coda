@@ -6,7 +6,7 @@
 
 use std::cell::Cell;
 
-use opencode_ui::keycap::{self, Size, Tone};
+use coda_ui::keycap::{self, Size, Tone};
 use rune::{Color, El, Play, TextStyle, col, el, row, spacer, text};
 
 use crate::App;

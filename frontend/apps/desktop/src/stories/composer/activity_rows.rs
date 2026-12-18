@@ -8,7 +8,7 @@
 //! cut titles fade into the run time (or Stop, under the pointer). O opens and closes it, C drills
 //! into or leaves the script, R replays.
 
-use opencode_kit::model::{Assistant, Message, ModelRef, Pending, Retry, SessionInfo, Transcript};
+use coda_kit::model::{Assistant, Message, ModelRef, Pending, Retry, SessionInfo, Transcript};
 use rune::{Play, Tx};
 
 use crate::App;
@@ -63,13 +63,13 @@ fn child(k: usize) -> String {
 fn toggle_script(s: &mut App, _: &mut Play<App>) {
     let mut tx = Tx::default();
     if s.kernel.slots.get(&crate::subagents::SHELLS).activity.shown_script().is_some() {
-        crate::subagents::shells::dispatch(s, opencode_feature_subagents::activity::Event::Back);
+        crate::subagents::shells::dispatch(s, coda_feature_subagents::activity::Event::Back);
         return;
     }
     let parent = sid(s);
     if let Some(sc) = crate::subagents::jobs::scripts(s, &parent).into_iter().find(|sc| sc.id == SCRIPT_ID) {
         crate::subagents::shells::set_open(s, true);
-        opencode_feature_subagents::shells_view::open_script(s, sc, &mut tx);
+        coda_feature_subagents::shells_view::open_script(s, sc, &mut tx);
     }
 }
 
@@ -83,12 +83,12 @@ fn open(s: &mut App, play: &mut Play<App>) {
     for (k, (agent, provider, model, variant, title, ago)) in TASKS.iter().enumerate() {
         s.sessions.push(SessionInfo {
             id: child(k).into(),
-            parent: opencode_kit::model::intern_parent(&parent),
+            parent: coda_kit::model::intern_parent(&parent),
             project: from.project.clone(),
             directory: from.directory.share(),
             title: (*title).into(),
-            agent: opencode_kit::model::intern_agent_opt(agent),
-            model: opencode_kit::model::intern_model_opt(ModelRef {
+            agent: coda_kit::model::intern_agent_opt(agent),
+            model: coda_kit::model::intern_model_opt(ModelRef {
                 provider: (*provider).into(),
                 id: (*model).into(),
                 variant: (*variant).into(),
@@ -128,7 +128,7 @@ fn open(s: &mut App, play: &mut Play<App>) {
     crate::subagents::jobs::event(s, "experimental.job.updated", &serde_json::json!({ "info": info }));
     super::capsule::name_script(s, &parent, SCRIPT_ID, SCRIPT_CODE);
     for (k, (command, ago)) in SHELLS.iter().enumerate() {
-        s.kernel.slots.get_mut(&crate::subagents::SHELLS).push_running(opencode_feature_subagents::Shell {
+        s.kernel.slots.get_mut(&crate::subagents::SHELLS).push_running(coda_feature_subagents::Shell {
             id: format!("sh_story_rows_{k}"),
             session: parent.clone(),
             call: String::new(),

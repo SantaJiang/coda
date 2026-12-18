@@ -4,8 +4,8 @@
 use std::sync::Arc;
 
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_storage::WindowFrame;
-use opencode_storage::{BootPacket, Storage};
+use coda_storage::WindowFrame;
+use coda_storage::{BootPacket, Storage};
 
 pub(super) type QueuedPreview = (String, String, Option<(i64, Arc<[u8]>)>);
 pub(super) type StorageTask = Box<dyn FnOnce(&Storage) + Send>;

@@ -8,7 +8,7 @@
 use std::borrow::Cow;
 use std::hash::{Hash, Hasher};
 
-use opencode_plugin_spec::SlotName;
+use coda_plugin_spec::SlotName;
 use rune::{El, el};
 use rune_psychoscript::{Data, JsFn};
 
@@ -33,8 +33,8 @@ pub(crate) struct CachedView<T> {
     pub(crate) value: Option<T>,
 }
 
-pub(crate) type TitlebarAnswerCache = Vec<(&'static str, CachedView<opencode_plugin_spec::TitlebarItemView>)>;
-pub(crate) type PillAnswerCache = Vec<((&'static str, String), CachedView<opencode_plugin_spec::ComposerPillView>)>;
+pub(crate) type TitlebarAnswerCache = Vec<(&'static str, CachedView<coda_plugin_spec::TitlebarItemView>)>;
+pub(crate) type PillAnswerCache = Vec<((&'static str, String), CachedView<coda_plugin_spec::ComposerPillView>)>;
 
 pub(super) type SlotHit = (usize, i64, Cow<'static, str>, Option<JsFn>);
 
@@ -75,7 +75,7 @@ pub(crate) fn slot_surfaces_version(app: &App, at: SlotName) -> u64 {
     let plugins = rune::Tracked::untracked(&app.plugins);
     let prefix = format!("slot:{}:", at.as_str());
     let mut h = std::hash::DefaultHasher::new();
-    (slot_scope_epoch(at), opencode_i18n::locale().id(), *app.appearance_state.reduced_motion, super::tooltip::slot_version(app, &prefix)).hash(&mut h);
+    (slot_scope_epoch(at), coda_i18n::locale().id(), *app.appearance_state.reduced_motion, super::tooltip::slot_version(app, &prefix)).hash(&mut h);
     for (_, pl) in plugins.listed() {
         if !pl.half.contribs.borrow().slots.iter().any(|s| s.spec.at == at) { continue; }
         (pl.half.id.as_ref(), pl.running(), pl.half.adopted_vm.get(), pl.half.surface_version(pl.script())).hash(&mut h);
@@ -110,7 +110,7 @@ pub fn message_footer_version(app: &App) -> u64 {
     if !any {
         return 0;
     }
-    (scope_epoch(SurfaceScope::Session), opencode_i18n::locale().id()).hash(&mut h);
+    (scope_epoch(SurfaceScope::Session), coda_i18n::locale().id()).hash(&mut h);
     (*app.appearance_state.reduced_motion).hash(&mut h);
     super::tooltip::slot_version(app, "slot:session.message.footer:").hash(&mut h);
     h.finish().max(1)

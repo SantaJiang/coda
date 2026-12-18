@@ -11,9 +11,9 @@
 use std::cmp::Ordering;
 use std::collections::HashMap;
 
-use opencode_kit::model::SessionInfo;
-use opencode_kit::servers::ServerKey;
-use opencode_search::file_rank::file_tab_path;
+use coda_kit::model::SessionInfo;
+use coda_kit::servers::ServerKey;
+use coda_search::file_rank::file_tab_path;
 
 use crate::fuzzysort::{self, Target, rank_session_title};
 use crate::wire::session_id_ok;

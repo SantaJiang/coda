@@ -85,7 +85,7 @@ pub struct UpdaterConfig {
 }
 
 /// Host window hooks the updater drives on the UI thread.
-pub trait UpdaterHost: opencode_kernel::AppEnv + opencode_kernel::AppFeedback {
+pub trait UpdaterHost: coda_kernel::AppEnv + coda_kernel::AppFeedback {
     fn updater(&self) -> &Updater;
     fn updater_mut(&mut self) -> &mut Updater;
     /// Whether any window of the host app currently holds OS focus.
@@ -451,7 +451,7 @@ pub fn poll_owed(s: &mut dyn UpdaterHost) {
     if !matches!(s.updater().state, Lifecycle::WaitingProfile) {
         return;
     }
-    let Some(holds_profile) = opencode_storage::holds_profile() else { return };
+    let Some(holds_profile) = coda_storage::holds_profile() else { return };
     let allowed = start_decision().allowed();
     if matches!(
         step(&mut s.updater_mut().state, LifecycleEvent::ProfileDecided { allowed, holds_profile }),
@@ -477,7 +477,7 @@ pub fn start_if_packaged(s: &mut dyn UpdaterHost) {
     // Only the copy that holds the profile checks, downloads and stages: a second copy of the app
     // (macOS: `open -n`, a shell) would stage into the same folders. Undecided yet (a relaunch
     // waiting for its old copy): once it is (`poll_owed`).
-    let holds_profile = opencode_storage::holds_profile();
+    let holds_profile = coda_storage::holds_profile();
     if holds_profile == Some(false) && matches!(s.updater().state, Lifecycle::Idle) {
         return;
     }
@@ -567,7 +567,7 @@ pub fn poll(s: &mut dyn UpdaterHost, tx: &mut Tx) -> Polled {
     }
     answer_waiting(&service);
     if let Some(err) = service.borrow_mut().take_apply_error() {
-        s.toast_fail(opencode_i18n::t!("common.requestFailed").into(), err);
+        s.toast_fail(coda_i18n::t!("common.requestFailed").into(), err);
     }
     match (quit, relaunch) {
         (true, true) => {

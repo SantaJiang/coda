@@ -1,7 +1,7 @@
 //! Effort & speed tuning bar, speed submenu, and keyboard hint footer for the preset menu
 //! (`packages/app/src/providers/models/preset-menu.tsx`, `opencode#69456`).
 
-use opencode_kit::model::effort_label;
+use coda_kit::model::effort_label;
 use rune::{Align, Color, El, Side, Spring, TextStyle, Transition, Tx, col, icon, row, spacer, text};
 use rune_theme_opencode::icons as ic;
 
@@ -39,7 +39,7 @@ pub(super) fn tune_bar<S: PickerHost>(
     let mut level_track = row()
         .key("model-presets-levels")
         .role("group")
-        .label_static(opencode_i18n::t!("model.presets.effort"))
+        .label_static(coda_i18n::t!("model.presets.effort"))
         .grow(1.0)
         .shrink()
         .min_w(0.0)
@@ -55,7 +55,7 @@ pub(super) fn tune_bar<S: PickerHost>(
         let tip = level
             .as_deref()
             .map(effort_label)
-            .unwrap_or_else(|| opencode_i18n::t!("common.default").to_owned());
+            .unwrap_or_else(|| coda_i18n::t!("common.default").to_owned());
         let key_name = format!("preset-level-{}", level.as_deref().unwrap_or("default"));
         let target = level.clone();
         let mut btn = row()
@@ -139,7 +139,7 @@ fn speed_button<S: PickerHost>(s: &S, p: &Pal, current: Option<&str>, offered: &
             tx.instant();
             open_speeds(s, !s.pickers().preset_menu.speed_menu.is_open());
         });
-        let label = format!("{} · {}", opencode_i18n::t!("model.presets.speeds"), speed_name(current));
+        let label = format!("{} · {}", coda_i18n::t!("model.presets.speeds"), speed_name(current));
         (menu, label, speed_factor(current, offered), keys_label(&[alt_label(), "⇧", "F"]))
     };
     if let Some(factor) = factor {
@@ -177,7 +177,7 @@ fn speed_placement(menu_w: f32, win_w: f32, preferred: f32) -> (&'static str, Si
         // the preferred side just as Rune mirrors Side::Right in RTL.
         let min_x = x.max(left);
         let max_x = (x + w).min(win_w - right);
-        let rtl = opencode_i18n::direction() == opencode_i18n::Direction::Rtl;
+        let rtl = coda_i18n::direction() == coda_i18n::Direction::Rtl;
         let width = rune::memo::window_layout_with("model-presets", move |[px, _, pw, _]| {
             let right = max_x - px - pw - MARGIN - SPEED_GAP;
             let left = px - min_x - MARGIN - SPEED_GAP;
@@ -215,11 +215,11 @@ pub(super) fn speed_submenu<S: PickerHost>(
     let (anchor, side, width) = speed_placement(menu_w, win_w, preferred);
     let compact = width < SPEED_MENU_W;
     let pad = if compact { 7.0 } else { 10.0 };
-    let title = opencode_i18n::t!("model.presets.speeds.title", model = &*row_item.model.name);
+    let title = coda_i18n::t!("model.presets.speeds.title", model = &*row_item.model.name);
     let surface = col()
         .key("model-presets-speeds")
         .role("menu")
-        .label_static(opencode_i18n::t!("model.presets.speeds"))
+        .label_static(coda_i18n::t!("model.presets.speeds"))
         .w(width)
         .padding(4.0)
         .radius(8.0)
@@ -328,7 +328,7 @@ pub(super) fn speed_submenu<S: PickerHost>(
                 .px(pad)
                 .pt(6.0)
                 .pb(4.0)
-                .child(text(opencode_i18n::t!("model.presets.speeds.footnote"))
+                .child(text(coda_i18n::t!("model.presets.speeds.footnote"))
                     .font(if compact { TextStyle::new(10.0, 440.0).lh(14.0) } else { FOOTNOTE })
                     .color(p.faint).shrink().wrap()),
         );
@@ -369,13 +369,13 @@ pub(super) fn hints_footer(p: &Pal, view: PresetView, single: bool, active: Opti
         .gap(14.0)
         .center_y()
         .fill(p.bg_base.alpha(0.4))
-        .child(hint_item(p, "← →", opencode_i18n::t!("model.presets.hint.effort")));
+        .child(hint_item(p, "← →", coda_i18n::t!("model.presets.hint.effort")));
 
     if has_speeds {
         strip = strip.child(hint_item(
             p,
             &keys_label(&[alt_label(), "F"]),
-            opencode_i18n::t!("model.presets.hint.speed"),
+            coda_i18n::t!("model.presets.hint.speed"),
         ));
     }
 
@@ -385,9 +385,9 @@ pub(super) fn hints_footer(p: &Pal, view: PresetView, single: bool, active: Opti
             p,
             &keys_label(&[mod_label(), "↵"]),
             if view == PresetView::All {
-                opencode_i18n::t!("model.presets.hint.presets")
+                coda_i18n::t!("model.presets.hint.presets")
             } else {
-                opencode_i18n::t!("model.presets.hint.all")
+                coda_i18n::t!("model.presets.hint.all")
             },
         ));
     }
@@ -397,9 +397,9 @@ pub(super) fn hints_footer(p: &Pal, view: PresetView, single: bool, active: Opti
             p,
             &keys_label(&[mod_label(), "F"]),
             if matches!(row.kind, RowKind::Preset(_)) {
-                opencode_i18n::t!("model.presets.hint.unfavorite")
+                coda_i18n::t!("model.presets.hint.unfavorite")
             } else {
-                opencode_i18n::t!("model.presets.hint.favorite")
+                coda_i18n::t!("model.presets.hint.favorite")
             },
         ));
     }
@@ -408,9 +408,9 @@ pub(super) fn hints_footer(p: &Pal, view: PresetView, single: bool, active: Opti
         p,
         "↵",
         if view == PresetView::All && !single {
-            opencode_i18n::t!("model.presets.hint.use")
+            coda_i18n::t!("model.presets.hint.use")
         } else {
-            opencode_i18n::t!("model.presets.hint.done")
+            coda_i18n::t!("model.presets.hint.done")
         },
     ));
 

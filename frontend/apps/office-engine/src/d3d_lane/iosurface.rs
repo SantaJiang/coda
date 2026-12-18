@@ -1,4 +1,4 @@
-//! Isolated macOS `IOSurface`, Metal, and Mach-port IPC helpers for `opencode-office-engine`.
+//! Isolated macOS `IOSurface`, Metal, and Mach-port IPC helpers for `coda-office-engine`.
 //!
 //! Transfers owned `IOSurface` Mach send rights (`IOSurfaceCreateMachPort`) via `mach_msg` over
 //! the host's session-scoped bootstrap service (`co.anomaly.opencode.office.<nonce>.e<epoch>`);

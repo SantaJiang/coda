@@ -28,7 +28,7 @@ plist="$app/Contents/Info.plist"
 [ -f "$plist" ] && [ ! -L "$plist" ] || die "Missing Info.plist: $plist"
 [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$plist")" = "co.anomaly.opencode.office-engine" ] ||
   die "$plist has unexpected CFBundleIdentifier."
-[ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$plist")" = "opencode-office-engine" ] ||
+[ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$plist")" = "coda-office-engine" ] ||
   die "$plist has unexpected CFBundleExecutable."
 [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$plist")" = "$OFFICE_VERSION" ] ||
   die "$plist CFBundleShortVersionString is not $OFFICE_VERSION."
@@ -38,7 +38,7 @@ plist="$app/Contents/Info.plist"
 special=$(find "$app" ! -type d ! -type f)
 [ -z "$special" ] || die "Bundle contains unexpected links or special files: $special"
 
-expected_files=$(printf '%s\n' 'Contents/Info.plist' 'Contents/MacOS/opencode-office-engine' | LC_ALL=C sort)
+expected_files=$(printf '%s\n' 'Contents/Info.plist' 'Contents/MacOS/coda-office-engine' | LC_ALL=C sort)
 found_files=$(
   cd "$app" || exit 1
   find . -type f -print | sed 's|^\./||' | LC_ALL=C sort
@@ -48,7 +48,7 @@ if [ "$found_files" != "$expected_files" ]; then
   die "Unexpected file set in OpenCode Office Engine.app: $diff_out"
 fi
 
-expected_macho="Contents/MacOS/opencode-office-engine"
+expected_macho="Contents/MacOS/coda-office-engine"
 found_macho=$(
   cd "$app" || exit 1
   find . -type f -print0 | while IFS= read -r -d '' f; do

@@ -1,4 +1,4 @@
-//! Desktop host for `opencode-feature-tab-groups` (`packages/app/src/shell/titlebar/tab-groups-ui.tsx`,
+//! Desktop host for `coda-feature-tab-groups` (`packages/app/src/shell/titlebar/tab-groups-ui.tsx`,
 //! #64407): window-scoped `tabs.groups` persistence, 4-intent vertical drag execution (with 220 ms
 //! dwell combine and horizontal tear-out handoff), immediate canonical ordering, and inline rename.
 
@@ -7,10 +7,10 @@ use std::time::Duration;
 
 use rustc_hash::FxHashMap;
 
-pub use opencode_feature_tab_groups::model::{self, Color, Doc, Group, Kind, ManualGroup, Meta, Mode};
-pub use opencode_feature_tab_groups::{Rename, RenameEffect, RenameEvent, TabGroupsState, drag};
+pub use coda_feature_tab_groups::model::{self, Color, Doc, Group, Kind, ManualGroup, Meta, Mode};
+pub use coda_feature_tab_groups::{Rename, RenameEffect, RenameEvent, TabGroupsState, drag};
 
-use opencode_kernel::{Feature, KernelBuilder, Slot};
+use coda_kernel::{Feature, KernelBuilder, Slot};
 use rune::Tx;
 
 mod commands;
@@ -73,7 +73,7 @@ pub struct GroupLayout {
     pub tearing: Cell<bool>,
     seen_tabs_ver: Cell<Option<u64>>,
     seen_current_ver: Cell<Option<(u64, u64, u64, u64)>>,
-    seen_auto: RefCell<Option<(AutoStamp, opencode_kit::servers::ServerKey)>>,
+    seen_auto: RefCell<Option<(AutoStamp, coda_kit::servers::ServerKey)>>,
     visible_servers: Cell<Option<(ServerStamp, usize)>>,
 }
 
@@ -93,7 +93,7 @@ impl Feature<App> for TabGroupsFeature {
         builder.register_slot(&LAYOUT);
         builder.register_slot(&HISTORY);
         builder.schedule(crate::tick::stage::REACT_SHELL, "tab-groups.poll", |s, now, tx| poll(s, now, tx));
-        builder.register_overlay(opencode_kernel::OverlayRegistration::<App>::new("sidebar.tab_groups").with_render(
+        builder.register_overlay(coda_kernel::OverlayRegistration::<App>::new("sidebar.tab_groups").with_render(
             crate::overlays::layer::SURFACE_POPOVER,
             crate::view::sidebar::tab_groups::preview::overlay,
         ));
@@ -153,7 +153,7 @@ fn auto_stamp(s: &App) -> AutoStamp {
         tab_groups: slot_ver(s, &TAB_GROUPS),
         strip_motion: slot_ver(s, &crate::tabs::strip_motion::STRIP_MOTION),
         new_worktree: slot_ver(s, &crate::new_worktree::NEW_WORKTREE),
-        project_sandboxes: opencode_kit::model::project_sandboxes_version(),
+        project_sandboxes: coda_kit::model::project_sandboxes_version(),
         servers: server_stamp(s),
     }
 }
@@ -195,7 +195,7 @@ pub fn effective_mode(s: &App) -> Mode {
 
 /// Reads the window's `tabs.groups` row (from boot packet during launch).
 pub fn restore(s: &mut App) {
-    let ns = opencode_storage::window_namespace(&s.window.id);
+    let ns = coda_storage::window_namespace(&s.window.id);
     let doc = crate::storage::json(&ns, ROW).map(|v| Doc::from_json(&v)).unwrap_or_default();
     let (keys, cur, tabs_ver, cur_ver) = (tab_keys(s), s.current_tab(), rune::Tracked::version(&s.tabs), current_ver(s));
     let st = state_mut(s);
@@ -226,7 +226,7 @@ pub fn tab_key(t: &Tab) -> String {
 
 pub fn metas(s: &App) -> Vec<Meta> {
     let servers = crate::servers::registry::list(s);
-    let label = |key: &opencode_kit::servers::ServerKey| {
+    let label = |key: &coda_kit::servers::ServerKey| {
         servers.iter().find(|e| e.key() == *key)
             .map_or_else(|| crate::servers::runtime::label(key), |e| crate::servers::registry::label(&e.conn))
     };
@@ -253,7 +253,7 @@ fn folder_name(dir: &str) -> String {
 pub fn groups(s: &App, items: &[Meta]) -> Option<Vec<Group>> {
     let known: Vec<String> = crate::servers::registry::visible(s).iter().map(|e| e.key().as_str().to_owned()).collect();
     let st = state(s);
-    let mut built = model::build(items, &st.doc, known.len(), &known, &st.filter.text, opencode_i18n::t!("sidebar.view.other"))?;
+    let mut built = model::build(items, &st.doc, known.len(), &known, &st.filter.text, coda_i18n::t!("sidebar.view.other"))?;
     for g in &mut built {
         g.all.retain(|&i| s.tabs.get(i).is_some_and(|t| s.tab_in_strip(t)));
         g.visible.retain(|&i| s.tabs.get(i).is_some_and(|t| s.tab_in_strip(t)));

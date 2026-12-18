@@ -11,8 +11,8 @@ mod machine;
 mod model;
 mod view;
 
-use opencode_kernel::{EscapeLayer, Feature, KernelBuilder, OverlayRegistration, Slot};
-use opencode_kit::servers::ServerKey;
+use coda_kernel::{EscapeLayer, Feature, KernelBuilder, OverlayRegistration, Slot};
+use coda_kit::servers::ServerKey;
 use rune::{El, PointerPress, Tx};
 use rustc_hash::FxHashSet;
 use session_view::palette::Pal;

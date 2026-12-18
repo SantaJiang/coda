@@ -1,10 +1,10 @@
-use opencode_kit::client::PathAttachment;
-use opencode_kit::model::Attachment;
+use coda_kit::client::PathAttachment;
+use coda_kit::model::Attachment;
 use rune::{KeyEvent, TextEdit, Transition};
 pub use session_view::composer::ComposerHost;
 
 use super::*;
-use opencode_i18n::t;
+use coda_i18n::t;
 
 mod dock;
 mod toolbar;
@@ -40,8 +40,8 @@ fn composer_attachment_pairs(app: &App) -> Vec<(String, String)> {
         .attach
         .files
         .iter()
-        .map(|f| (opencode_kit::prompt::inline_attachment_key(f), f.name.clone()))
-        .chain(app.composer_ext.attach.paths.iter().map(|p| (opencode_kit::prompt::path_attachment_key(&p.path), p.name.clone())))
+        .map(|f| (coda_kit::prompt::inline_attachment_key(f), f.name.clone()))
+        .chain(app.composer_ext.attach.paths.iter().map(|p| (coda_kit::prompt::path_attachment_key(&p.path), p.name.clone())))
         .collect()
 }
 
@@ -52,7 +52,7 @@ impl session_view::dock::DockHost for App {
     fn dock_mut(&mut self) -> &mut session_view::dock::Dock {
         self.kernel.slots.get_mut(&crate::question::QUESTION)
     }
-    fn dock_pending(&self, id: &str) -> Vec<opencode_kit::model::Pending> {
+    fn dock_pending(&self, id: &str) -> Vec<coda_kit::model::Pending> {
         self.pending_for(id).into_iter().cloned().collect()
     }
     fn dock_pending_stamp(&self, id: &str) -> session_view::dock::DockPendingStamp {
@@ -71,7 +71,7 @@ impl session_view::dock::DockHost for App {
         )
             .hash(&mut h);
         for p in pending {
-            if let opencode_kit::model::Pending::Permission { session, .. } = p {
+            if let coda_kit::model::Pending::Permission { session, .. } = p {
                 (session.as_str(), self.auto_accepts(session)).hash(&mut h);
             }
         }
@@ -87,7 +87,7 @@ impl session_view::dock::DockHost for App {
             return Some(title.to_owned());
         }
         let agent = info.agent.trim();
-        (!agent.is_empty()).then(|| opencode_kit::model::capitalize(agent))
+        (!agent.is_empty()).then(|| coda_kit::model::capitalize(agent))
     }
     fn dock_auto_accept(&self, session: &str) -> bool {
         self.auto_accepts(session)
@@ -197,7 +197,7 @@ impl ComposerHost for App {
             .files
             .iter()
             .filter(|f| crate::attachments::identity(f) == id)
-            .map(opencode_kit::prompt::inline_attachment_key)
+            .map(coda_kit::prompt::inline_attachment_key)
             .collect();
         self.composer_ext.attach.files.retain(|f| crate::attachments::identity(f) != id);
         for key in removed_keys {
@@ -224,14 +224,14 @@ impl ComposerHost for App {
             .files
             .iter()
             .find(|f| f.bytes == a.bytes && f.media == a.media)
-            .map(opencode_kit::prompt::inline_attachment_key);
+            .map(coda_kit::prompt::inline_attachment_key);
         let att_key = if let Some(key) = existing_key {
             if !should_mention {
                 crate::status_toast::say(self, t!("prompt.toast.attachmentDuplicate.title"), "");
             }
             Some(key)
         } else {
-            let key = opencode_kit::prompt::inline_attachment_key(&a);
+            let key = coda_kit::prompt::inline_attachment_key(&a);
             self.composer_ext.attach.files.push(a);
             Some(key)
         };
@@ -265,14 +265,14 @@ impl ComposerHost for App {
                 .attach
                 .paths
                 .iter()
-                .any(|p| (p.path == path_str || p.path == norm_str.as_ref()) && p.mime == opencode_kit::prompt::DIRECTORY_MIME);
+                .any(|p| (p.path == path_str || p.path == norm_str.as_ref()) && p.mime == coda_kit::prompt::DIRECTORY_MIME);
             let existing_image_path_key = self
                 .composer_ext
                 .attach
                 .paths
                 .iter()
                 .find(|p| p.path == path_str && p.mime.starts_with("image/"))
-                .map(|p| opencode_kit::prompt::path_attachment_key(&p.path));
+                .map(|p| coda_kit::prompt::path_attachment_key(&p.path));
             self.attach_path(path);
             let added_image_key = if self.composer_ext.attach.files.len() > before_inline {
                 self.composer_ext
@@ -280,14 +280,14 @@ impl ComposerHost for App {
                     .files
                     .last()
                     .filter(|f| f.mime.starts_with("image/"))
-                    .map(opencode_kit::prompt::inline_attachment_key)
+                    .map(coda_kit::prompt::inline_attachment_key)
             } else if self.composer_ext.attach.paths.len() > before_paths {
                 self.composer_ext
                     .attach
                     .paths
                     .last()
                     .filter(|p| p.mime.starts_with("image/"))
-                    .map(|p| opencode_kit::prompt::path_attachment_key(&p.path))
+                    .map(|p| coda_kit::prompt::path_attachment_key(&p.path))
             } else if is_image_ext && !existing_dir {
                 existing_image_path_key.or_else(|| {
                     let name = crate::attachments::name_of(path);
@@ -296,7 +296,7 @@ impl ComposerHost for App {
                         .files
                         .iter()
                         .find(|f| f.name == name && f.mime.starts_with("image/"))
-                        .map(opencode_kit::prompt::inline_attachment_key)
+                        .map(coda_kit::prompt::inline_attachment_key)
                 })
             } else {
                 None
@@ -326,7 +326,7 @@ impl ComposerHost for App {
     }
     fn composer_remove_path_attachment(&mut self, path: &str) {
         self.composer_ext.attach.paths.retain(|f| f.path != path);
-        crate::mentions::demote_attachment_pills(&mut self.composer, &opencode_kit::prompt::path_attachment_key(path));
+        crate::mentions::demote_attachment_pills(&mut self.composer, &coda_kit::prompt::path_attachment_key(path));
         self.kernel.slots.get_mut(&crate::mentions::MENTIONS).invalidate_cache();
         self.suggest_edited();
     }
@@ -588,7 +588,7 @@ mod badge_scenes {
         s.open_picker(crate::pickers::Kind::Model);
         s.choose_picker(&key);
         if let Some(left) = left {
-            let label = opencode_i18n::t!("usage.budget.left", amount = opencode_i18n::usd(left, 2));
+            let label = coda_i18n::t!("usage.budget.left", amount = coda_i18n::usd(left, 2));
             let mut badges = HashMap::new();
             badges.insert(key, (label, left <= 0.0, Some(left)));
             s.plugins.set_model_badges("scene", 0, badges);

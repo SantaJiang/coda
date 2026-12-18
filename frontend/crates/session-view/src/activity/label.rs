@@ -202,7 +202,7 @@ impl<'s> Counts<'s> {
         }
     }
 
-    fn record_summary(&mut self, raw_name: &'s str, summary: &'s opencode_kit::model::ToolSummary, rule: rules::Rule, script_steps: bool) {
+    fn record_summary(&mut self, raw_name: &'s str, summary: &'s coda_kit::model::ToolSummary, rule: rules::Rule, script_steps: bool) {
         match rule.mode {
             Mode::Edit => {
                 self.set_flag(Self::FLAG_EDIT);
@@ -251,7 +251,7 @@ impl<'s> Counts<'s> {
 
     /// Expands an `execute` script's pre-extracted `metadata.toolCalls` facts directly into `self`
     /// (`stepFacts`, `packages/session-ui/src/timeline/facts.ts:307-350`, `opencode#66650`).
-    fn record_script_summary(&mut self, summary: &'s opencode_kit::model::ToolSummary) -> bool {
+    fn record_script_summary(&mut self, summary: &'s coda_kit::model::ToolSummary) -> bool {
         let Some(exec) = summary.execute() else { return false };
         let g = &exec.group;
         if !g.any {
@@ -308,17 +308,17 @@ fn shell_clause(b: &events::Bucket, text: String) -> Clause {
 
 /// A shell bucket's own self-verbed car (`Started 1 shell`).
 fn shell_car(b: &events::Bucket) -> Car {
-    let text = opencode_i18n::plural!("ui.timeline.event.shells", b.count);
+    let text = coda_i18n::plural!("ui.timeline.event.shells", b.count);
     car(format!("shell-{:?}", b.verb), events::verb_word(b.verb), Vec::new(), vec![shell_clause(b, text)])
 }
 
 /// The verb a mode names a group with.
 fn mode_verb(mode: Mode) -> &'static str {
     match mode {
-        Mode::Explore => opencode_i18n::t!("ui.timeline.activity.explored"),
-        Mode::Edit => opencode_i18n::t!("ui.timeline.activity.edited"),
-        Mode::Run => opencode_i18n::t!("ui.timeline.activity.ran"),
-        Mode::Tool => opencode_i18n::t!("ui.timeline.activity.used"),
+        Mode::Explore => coda_i18n::t!("ui.timeline.activity.explored"),
+        Mode::Edit => coda_i18n::t!("ui.timeline.activity.edited"),
+        Mode::Run => coda_i18n::t!("ui.timeline.activity.ran"),
+        Mode::Tool => coda_i18n::t!("ui.timeline.activity.used"),
     }
 }
 
@@ -337,7 +337,7 @@ pub fn activity_with<'s>(steps: &[Step<'s>], script_steps: bool) -> Option<Activ
 
 /// Like [`activity_with`], reusing precomputed `work_events(steps)`.
 pub fn activity_with_work<'s>(steps: &[Step<'s>], work: &[Event], script_steps: bool) -> Option<Activity> {
-    use opencode_i18n::{plural, t};
+    use coda_i18n::{plural, t};
     let mut counts = Counts::default();
     let mut fallback_scripts: Vec<&str> = Vec::new();
     let mut non_fallback_calls = false;

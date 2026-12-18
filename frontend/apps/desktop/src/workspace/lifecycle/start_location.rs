@@ -4,8 +4,8 @@
 //! (`GET /api/location` with no directory, `packages/server/src/location.ts`), read when its
 //! stream opens and again after it comes back.
 
-use opencode_kit::client::Request;
-use opencode_kit::servers::ServerKey;
+use coda_kit::client::Request;
+use coda_kit::servers::ServerKey;
 use rustc_hash::{FxHashMap, FxHashSet};
 
 use crate::settings::{StartIn, Worktree};
@@ -20,7 +20,7 @@ pub struct ServerDirectories {
     refreshed_empty: FxHashSet<ServerKey>,
 }
 
-pub(crate) static SERVER_DIRECTORIES: opencode_kernel::Slot<ServerDirectories> = opencode_kernel::Slot::new();
+pub(crate) static SERVER_DIRECTORIES: coda_kernel::Slot<ServerDirectories> = coda_kernel::Slot::new();
 
 /// Asks the server the turn works against for its default directory.
 pub(crate) fn ask(s: &App) {

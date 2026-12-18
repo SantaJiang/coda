@@ -1,6 +1,6 @@
 //! How a sign-in completes: the models step, and the connection that moves the dialog on.
 
-use opencode_kit::integration::MethodKind;
+use coda_kit::integration::MethodKind;
 
 use super::{CONSOLE, ClaudePhase, Dialog, Effect, Event, Provider, ReturnTo, Snapshot, Step, Transition, with_step, wrap};
 use crate::machine::{self as conn, Effect as ConnEffect, State as Conn};

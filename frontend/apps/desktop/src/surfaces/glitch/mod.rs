@@ -8,16 +8,16 @@
 #[cfg(not(target_arch = "wasm32"))]
 use std::path::PathBuf;
 
-use opencode_kit::model::Message;
+use coda_kit::model::Message;
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_kit::prompt::PathAttachment;
-use opencode_kit::prompt::Prompt;
+use coda_kit::prompt::PathAttachment;
+use coda_kit::prompt::Prompt;
 use rune::KeyEvent;
 use rune::rewind::{Keyed, Rewind, Scrub, Sent};
 use rune::{El, Tx};
 
 use crate::palette::Pal;
-use opencode_kit::model::Transcript;
+use coda_kit::model::Transcript;
 
 use crate::{App, Route, Source};
 
@@ -251,7 +251,7 @@ pub fn prompt(bundle: &rune::rewind::Bundle) -> Prompt {
     ];
     let summary = bundle.summary().trim_end().to_owned();
     Prompt {
-        id: Some(opencode_kit::client::message_id()),
+        id: Some(coda_kit::client::message_id()),
         text: crate::attachments::path_lines(&summary, &attachments),
         display_text: Some(summary),
         attachments,
@@ -289,7 +289,7 @@ fn web_prompt(sent: &Sent) -> Prompt {
     }
     let summary = out.trim_end().to_owned();
     Prompt {
-        id: Some(opencode_kit::client::message_id()),
+        id: Some(coda_kit::client::message_id()),
         text: summary.clone(),
         display_text: Some(summary),
         ..Default::default()

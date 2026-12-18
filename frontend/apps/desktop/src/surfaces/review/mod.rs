@@ -1,12 +1,12 @@
-//! Desktop host adapter for `opencode-feature-review` (`features/review`).
+//! Desktop host adapter for `coda-feature-review` (`features/review`).
 
-pub use opencode_feature_review::*;
+pub use coda_feature_review::*;
 
 #[cfg(not(target_arch = "wasm32"))]
 mod stories;
 
-use opencode_code_view::ExpandMode;
-use opencode_kernel::{Feature, KernelBuilder, Slot};
+use coda_code_view::ExpandMode;
+use coda_kernel::{Feature, KernelBuilder, Slot};
 use rune::time::Instant;
 use rune::Tx;
 use rune_kit::diff::DiffMode;
@@ -40,12 +40,12 @@ impl ReviewHost for App {
             if let Some(worktree) = self
                 .project_worktrees(&project.id, &project.directory)
                 .into_iter()
-                .filter(|w| opencode_kit::path::contains(w, dir))
-                .max_by_key(|w| opencode_kit::path::trim(w).len())
+                .filter(|w| coda_kit::path::contains(w, dir))
+                .max_by_key(|w| coda_kit::path::trim(w).len())
             {
                 return Some(worktree);
             }
-            if opencode_kit::path::contains(&project.directory, dir) {
+            if coda_kit::path::contains(&project.directory, dir) {
                 return Some(project.directory.clone());
             }
         }
@@ -409,7 +409,7 @@ impl Feature<App> for ReviewFeature {
         builder.register_slot(&REVIEW);
         builder.register_slot(&REVIEW_REHYDRATE_STAMP);
         builder.add_setup("review.waker", |s, w| {
-            opencode_code_view::register_syntax_waker(w.clone());
+            coda_code_view::register_syntax_waker(w.clone());
             s.kernel.slots.get_mut(&REVIEW).set_waker(w);
         });
         // Precaution: `panels.poll` reconciles side tabs before native panel polls run.

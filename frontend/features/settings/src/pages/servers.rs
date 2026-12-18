@@ -10,13 +10,13 @@ pub mod unavailable;
 
 use std::collections::HashMap;
 
-use opencode_i18n::t;
-use opencode_kit::servers::ServerKey;
-use opencode_servers::ServerConn;
-use opencode_servers::health::{Health, Indicator, indicator, is_unauthorized};
-use opencode_ui::palette::{Pal, kit};
-use opencode_ui::popup::{self, Item, Menu, PopupHost};
-use opencode_ui::widgets::{self, BODY_MED};
+use coda_i18n::t;
+use coda_kit::servers::ServerKey;
+use coda_servers::ServerConn;
+use coda_servers::health::{Health, Indicator, indicator, is_unauthorized};
+use coda_ui::palette::{Pal, kit};
+use coda_ui::popup::{self, Item, Menu, PopupHost};
+use coda_ui::widgets::{self, BODY_MED};
 use rune::{Align, El, Tx, col, el, icon, row, rule, text};
 use rune_kit::ButtonVariant;
 use rune_theme_opencode::icons as ic;
@@ -49,7 +49,7 @@ pub struct Shells {
 /// reached with its timer.
 pub struct Scope {
     pub key: ServerKey,
-    pub retry: opencode_servers::settings::Retry,
+    pub retry: coda_servers::settings::Retry,
     pub wait: unavailable::Wait,
 }
 
@@ -57,7 +57,7 @@ impl Default for Scope {
     fn default() -> Scope {
         Scope {
             key: ServerKey::sidecar(),
-            retry: opencode_servers::settings::Retry::new(ServerKey::sidecar()),
+            retry: coda_servers::settings::Retry::new(ServerKey::sidecar()),
             wait: unavailable::Wait::Off,
         }
     }

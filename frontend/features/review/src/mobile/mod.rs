@@ -9,13 +9,13 @@ use std::collections::VecDeque;
 use std::rc::Rc;
 use std::sync::Arc;
 
-use opencode_code_view::notes::LineNotes;
-use opencode_code_view::prepared::drop_off_ui;
-use opencode_code_view::{DiffDocState, PreparedDiffDoc, scroll_bar, scroll_gutter};
-use opencode_i18n::t;
-use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::{Elevate as _, Pal};
-use opencode_ui::style::{HOVER_FADE, INSTANT, UI, UI_MED, UI_SMALL};
+use coda_code_view::notes::LineNotes;
+use coda_code_view::prepared::drop_off_ui;
+use coda_code_view::{DiffDocState, PreparedDiffDoc, scroll_bar, scroll_gutter};
+use coda_i18n::t;
+use coda_ui::focus::FocusExt;
+use coda_ui::palette::{Elevate as _, Pal};
+use coda_ui::style::{HOVER_FADE, INSTANT, UI, UI_MED, UI_SMALL};
 use rune::{Direction, El, Icon, ScrollSpec, Shadow, Span, TextStyle, Tx, col, el, icon, rich, row, text};
 use rune_kit::ScrollBar;
 use rune_kit::diff::{FileDiff, FileStatus};
@@ -305,7 +305,7 @@ pub fn view<H: ReviewHost + 'static>(
     let sr = s.review().sessions.get(id).unwrap_or(&empty);
     let (adds, dels) = sr.totals();
     let has = !sr.meta.is_empty();
-    let touch = opencode_ui::style::touch_controls();
+    let touch = coda_ui::style::touch_controls();
     let toggle = has.then(|| {
         let sid = id.to_owned();
         toggle_all_button_shell(p, sr.narrow.open.is_empty(), touch)
@@ -411,11 +411,11 @@ pub(super) fn list_container(p: &Pal, scroll_key: String, items: El) -> El {
 }
 
 fn trigger_shell(p: &Pal, m: &ReviewFileMeta, open: bool, last: bool, prev_open: bool, touch: bool) -> El {
-    let trimmed = opencode_kit::path::trim(&m.path);
-    let (dir, name) = opencode_kit::path::split(&m.path);
-    let shown = opencode_ui::one_line::one_line(trimmed).into_owned();
+    let trimmed = coda_kit::path::trim(&m.path);
+    let (dir, name) = coda_kit::path::split(&m.path);
+    let shown = coda_ui::one_line::one_line(trimmed).into_owned();
     let path_label = if !dir.is_empty() && !name.is_empty() {
-        let dir_len = opencode_ui::one_line::one_line(dir).len();
+        let dir_len = coda_ui::one_line::one_line(dir).len();
         rich(shown.clone(), vec![Span::new(dir_len, shown.len()).color(p.standard.text)])
             .font(ROW)
             .color(p.v1_text_base)
@@ -561,7 +561,7 @@ pub(crate) fn poll_syntax(host: &mut dyn ReviewHost, tx: &mut Tx) -> bool {
         return false;
     }
     #[cfg(target_arch = "wasm32")]
-    if opencode_code_view::step_wasm_slice() {
+    if coda_code_view::step_wasm_slice() {
         tx.wake_after(std::time::Duration::from_millis(4));
     }
     let mut changed_sids = Vec::new();

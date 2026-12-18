@@ -1,4 +1,4 @@
-//! `opencode-desktop --apply-update …`: the app's own executable as the out-of-process update
+//! `coda-desktop --apply-update …`: the app's own executable as the out-of-process update
 //! helper on Windows, macOS, and Linux.
 //!
 //! - **macOS** (`mac::handoff`): waits for the exiting PID via `kqueue` (`EVFILT_PROC` /

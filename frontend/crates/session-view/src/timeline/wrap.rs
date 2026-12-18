@@ -178,8 +178,8 @@ impl RowSpec {
         &self,
         s: &S,
         id: &str,
-        status: &opencode_kit::model::ToolStatus,
-        payload: &opencode_kit::model::ToolPayload,
+        status: &coda_kit::model::ToolStatus,
+        payload: &coda_kit::model::ToolPayload,
         el: El,
     ) -> El {
         let open = crate::question_row::is_open(s, id, status, payload);
@@ -347,7 +347,7 @@ impl RowSpec {
             // `th-` thoughts) for as long as its live thinking body is open or shutting.
             match tail_fold.unwrap_or(super::tail::TailFold::Actions) {
                 super::tail::TailFold::Landing => {
-                    row.fold_glide(opencode_ui::roll::SLIDE).fold_feather(0.0)
+                    row.fold_glide(coda_ui::roll::SLIDE).fold_feather(0.0)
                 }
                 super::tail::TailFold::Actions => {
                     let spring = if smooth { crate::knobs::growth(k) } else { crate::knobs::actions_tail(k) };
@@ -371,10 +371,10 @@ impl RowSpec {
             // Enter holds opacity at 0 while `presence < 0.45` so the first rising steer bubble
             // clears the footer band before "Pending" eases in, keeps opacity at 1.0 while mounted
             // across subsequent steers, and fades smoothly out on delivery unmount.
-            let row = row.fold_glide(opencode_ui::roll::SLIDE).fold_feather(12.0);
+            let row = row.fold_glide(coda_ui::roll::SLIDE).fold_feather(12.0);
             if smooth && !s.reduced_motion() {
                 let mut tr = rune::Transition::opacity()
-                    .springs(rune::SpringPair::new(opencode_ui::roll::SLIDE, rune::Spring::new(0.16, 0.0)));
+                    .springs(rune::SpringPair::new(coda_ui::roll::SLIDE, rune::Spring::new(0.16, 0.0)));
                 tr.insertion.opacity_window = (0.45, 1.0);
                 row.transition(tr)
             } else {
@@ -383,10 +383,10 @@ impl RowSpec {
         } else if matches!(self.content, RowContent::User { .. } | RowContent::Pending { .. }) {
             // A prompt rising in the timeline instead of above it needs a soft
             // reveal at the growth edge. The feather disappears at rest.
-            row.fold_glide(opencode_ui::roll::SLIDE).fold_feather(12.0)
+            row.fold_glide(coda_ui::roll::SLIDE).fold_feather(12.0)
         } else if matches!(self.content, RowContent::TurnFooter { .. }) {
             // Sealed footers grow their bottom room without feathering Copy/meta.
-            row.fold_glide(opencode_ui::roll::SLIDE).fold_feather(0.0)
+            row.fold_glide(coda_ui::roll::SLIDE).fold_feather(0.0)
         } else if self.folds() {
             // Interactive open/close glides on the quick disclosure fold spring (`0.20 s`).
             // Shutting, what it showed hangs below the header until it unmounts, and Rune clips a

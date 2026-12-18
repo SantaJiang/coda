@@ -4,7 +4,7 @@ use std::hash::{DefaultHasher, Hash, Hasher};
 
 use super::{POLL_SURFACES, PollSurfaces, SIDE, fast_keys, structural_version};
 use crate::App;
-use opencode_feature_panels::{PanelsHost, tabs};
+use coda_feature_panels::{PanelsHost, tabs};
 
 pub(super) fn panel_tabs_stamp(app: &App) -> u64 {
     use crate::plugin_host::ui::{
@@ -81,7 +81,7 @@ pub(super) fn panel_tabs_stamp(app: &App) -> u64 {
         if !c.panels.is_empty()
             || c.menu_items
                 .iter()
-                .any(|m| m.spec.menu == opencode_plugin_spec::MenuName::SessionPanel)
+                .any(|m| m.spec.menu == coda_plugin_spec::MenuName::SessionPanel)
         {
             (
                 p.manifest.id.as_str(),
@@ -239,7 +239,7 @@ pub(super) fn panel_tabs_stamp(app: &App) -> u64 {
     }
     (
         sv,
-        opencode_i18n::I18N.locale(),
+        coda_i18n::I18N.locale(),
         app.narrow(),
         crate::plugin_host::services::servers_version(app),
         crate::updater::revision_untracked(app),

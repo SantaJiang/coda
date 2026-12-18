@@ -6,9 +6,9 @@ use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use opencode_kernel::Slot;
-use opencode_kit::model::{CommentOrigin, FileComment, NoteComment, PromptComment};
-use opencode_plugin_spec as spec;
+use coda_kernel::Slot;
+use coda_kit::model::{CommentOrigin, FileComment, NoteComment, PromptComment};
+use coda_plugin_spec as spec;
 use rune::Tx;
 use rustc_hash::{FxHashMap, FxHashSet};
 
@@ -16,7 +16,7 @@ use crate::{App, Route};
 
 const MAX_GHOST_CHARS: usize = 200;
 
-pub use opencode_plugin_spec::{
+pub use coda_plugin_spec::{
     ComposerAttachmentPatch, ComposerFileAttachmentSpec, ComposerNoteAttachmentSpec,
 };
 

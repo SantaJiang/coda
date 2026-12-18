@@ -34,7 +34,7 @@ mod machine;
 
 #[cfg(target_arch = "wasm32")]
 mod web {
-    use opencode_kernel::Slot;
+    use coda_kernel::Slot;
     use rune::Tx;
 
     use crate::App;
@@ -59,8 +59,8 @@ mod native {
     use std::cell::{Cell, RefCell};
     use std::sync::mpsc::{self, TryRecvError};
 
-    use opencode_i18n::t;
-    use opencode_kernel::Slot;
+    use coda_i18n::t;
+    use coda_kernel::Slot;
     use rune::rewind::capture::Runecap;
     use rune::{FileDialogOptions, FileDialogResult, Runtime, Tx};
 

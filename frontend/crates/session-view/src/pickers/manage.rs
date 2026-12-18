@@ -7,7 +7,7 @@ use std::any::TypeId;
 use std::collections::HashSet;
 use std::hash::{Hash, Hasher};
 
-use opencode_ui::model_paint::{Event as PaintEvent, PaintTracker};
+use coda_ui::model_paint::{Event as PaintEvent, PaintTracker};
 use rune::{Align, Color, Cursor, Drag, El, EscapeBand, Key, KeyEvent, Phase, PointerButton, Side, TextEdit, TextStyle, Transition, Tx, col, el, icon, row, text};
 use rune_theme_opencode::icons as ic;
 use rustc_hash::{FxHashSet, FxHasher};
@@ -231,7 +231,7 @@ impl super::Pickers {
                 _ => groups.push((m.provider().to_owned(), vec![m])),
             }
         }
-        let split = opencode_kit::model::split_free_models(groups);
+        let split = coda_kit::model::split_free_models(groups);
         let managed = self.console_provider_ids();
         let first_managed = split.groups.iter().position(|g| managed.contains(&g.category));
         let mut sections: Vec<ManageSection<'_>> = Vec::new();
@@ -288,7 +288,7 @@ pub fn layer<S: PickerHost>(s: &S, p: &Pal) -> Vec<El> {
         .shrink()
         .min_w(0.0)
         .color(p.text)
-        .placeholder(opencode_i18n::t!("common.search.placeholder"), p.faint)
+        .placeholder(coda_i18n::t!("common.search.placeholder"), p.faint)
         .caret(p.text, p.selection).selection_style(p.field_selection)
         .on_edit_opt(|s: &mut S| s.pickers_mut().manage_search_mut())
         .on_input_change(|s: &mut S, _: &mut Tx| {
@@ -338,7 +338,7 @@ pub fn layer<S: PickerHost>(s: &S, p: &Pal) -> Vec<El> {
     let mut body = col().key("manage-models-list").w_full().px(8.0).pb(8.0).gap(SECTION_GAP);
     if sections.is_empty() {
         let mut status = row().key("manage-models-empty").w_full().min_h(120.0).gap(4.0).center()
-            .child(text(opencode_i18n::t!("dialog.model.empty")).font(UI).color(p.muted));
+            .child(text(coda_i18n::t!("dialog.model.empty")).font(UI).color(p.muted));
         if searching {
             status = status.child(text(format!("\"{}\"", m.search.text.trim())).font(UI).color(p.faint));
         }
@@ -387,7 +387,7 @@ pub fn layer<S: PickerHost>(s: &S, p: &Pal) -> Vec<El> {
         .elevate(p.overlay)
         .key("manage-models")
         .role("dialog")
-        .label_static(opencode_i18n::t!("dialog.model.manage"))
+        .label_static(coda_i18n::t!("dialog.model.manage"))
         // `<Dialog size="large">` (`providers/models/manage.tsx`), clamped to the window by the
         // modal layer's padding (32 across, 96 down).
         .w_full()
@@ -412,8 +412,8 @@ pub fn layer<S: PickerHost>(s: &S, p: &Pal) -> Vec<El> {
                 // title and its description, and Connect an integration at its end.
                 .child(row().key("manage-models-header").w_full().pt(14.0).px(16.0).pb(8.0)
                     .child(col().grow(1.0).shrink().gap(2.0)
-                        .child(text(opencode_i18n::t!("dialog.model.manage")).font(TITLE).color(p.text))
-                        .child(text(opencode_i18n::t!("dialog.model.manage.description")).font(DESCRIPTION).color(p.muted)))
+                        .child(text(coda_i18n::t!("dialog.model.manage")).font(TITLE).color(p.text))
+                        .child(text(coda_i18n::t!("dialog.model.manage.description")).font(DESCRIPTION).color(p.muted)))
                     .children(s.picker_model_actions().contains(&ModelAction::Connect).then(|| connect::<S>(p))))
                 .child(search_row)
                 // `settings-panel`: no bar, as Desktop hides it (`manage.tsx:134-135`, `settings.css:593-607`).
@@ -433,7 +433,7 @@ fn header<S: PickerHost>(s: &S, p: &Pal, sec: &ManageSection<'_>, open: bool, se
     let free = sec.free;
     let menu_open = menu.is_some();
     let name: &str = if free {
-        opencode_i18n::t!("provider.connect.opencode.freeName")
+        coda_i18n::t!("provider.connect.opencode.freeName")
     } else {
         models.first().map_or(category, |m| m.group.as_ref())
     };
@@ -460,7 +460,7 @@ fn header<S: PickerHost>(s: &S, p: &Pal, sec: &ManageSection<'_>, open: bool, se
     let mut more = el()
         .key(more_key(category))
         .role("button")
-        .label_static(opencode_i18n::t!("common.moreOptions"))
+        .label_static(coda_i18n::t!("common.moreOptions"))
         .expanded(menu_open)
         // `<IconButton size="small">` (`provider-group.tsx:269`, `icon-button.css:29-33`): 20 × 20, radius 4.
         .size(20.0, 20.0)
@@ -518,7 +518,7 @@ fn provider_menu<S: PickerHost>(s: &S, p: &Pal, provider: &str, active: Option<u
             }
         })
     };
-    let menu = pop::surface::<S>(p, MENU, menu_surface_key(provider), opencode_i18n::t!("common.moreOptions"))
+    let menu = pop::surface::<S>(p, MENU, menu_surface_key(provider), coda_i18n::t!("common.moreOptions"))
         .w(180.0)
         .focusable(true)
         .tab_index(-1)
@@ -526,8 +526,8 @@ fn provider_menu<S: PickerHost>(s: &S, p: &Pal, provider: &str, active: Option<u
         .on_key(move |s: &mut S, ev, tx| menu_key(s, &key_provider, &key_models, ev, tx))
         .child(
             col().w_full().padding(MENU.inset).gap(2.0)
-                .child(option(0, MENU_KEYS[0], opencode_i18n::t!("settings.models.enableAll"), true))
-                .child(option(1, MENU_KEYS[1], opencode_i18n::t!("settings.models.disableAll"), false)),
+                .child(option(0, MENU_KEYS[0], coda_i18n::t!("settings.models.enableAll"), true))
+                .child(option(1, MENU_KEYS[1], coda_i18n::t!("settings.models.disableAll"), false)),
         );
     pop::place(s.knobs(), menu, &more_key(provider), Side::Bottom, Align::End, 4.0)
 }
@@ -583,7 +583,7 @@ fn rows<'a, S: PickerHost>(
 fn memo_manage_row<S: PickerHost>(p: &Pal, m: &Model, shown: bool) -> El {
     let mut h = FxHasher::default();
     (TypeId::of::<S>(), p.theme, p.generation, p.dark, p.forced, p.readable).hash(&mut h);
-    (opencode_i18n::locale().id(), opencode_i18n::direction() as u8, m.key.as_ref(), m.name.as_ref(), shown).hash(&mut h);
+    (coda_i18n::locale().id(), coda_i18n::direction() as u8, m.key.as_ref(), m.name.as_ref(), shown).hash(&mut h);
     // `rune::memo` assigns its ID as the root element's key, preserving `manage-*`.
     rune::memo(format!("manage-{}", m.key), h.finish(), || build_manage_row::<S>(p, m, shown))
 }
@@ -684,7 +684,7 @@ fn manage_paint_drag<S: PickerHost>(s: &mut S, key: &str, shown: bool, d: &Drag,
 /// Desktop's switch (`switch.css:20-152`): 24 × 16 with 4 pt corners, a 12 pt thumb with 2 pt
 /// corners, track sheen, elevation, and depth-shaded thumb.
 fn switch<S: PickerHost>(p: &Pal, key: &str, on: bool, flip: impl Fn(&mut S) + 'static) -> El {
-    let label = if on { opencode_i18n::t!("project.settings.autoAccept.on") } else { opencode_i18n::t!("project.settings.autoAccept.off") };
+    let label = if on { coda_i18n::t!("project.settings.autoAccept.on") } else { coda_i18n::t!("project.settings.autoAccept.off") };
     rune_kit::Switch::new(on)
         .web()
         .label(label)

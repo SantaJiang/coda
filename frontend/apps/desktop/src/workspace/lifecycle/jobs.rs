@@ -11,7 +11,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, Sender, TryRecvError, channel};
 use std::time::Duration;
 
-use opencode_kit::client::Server;
+use coda_kit::client::Server;
 use rune::Tx;
 use rune::time::Instant;
 
@@ -428,7 +428,7 @@ impl App {
         (ran, more)
     }
 
-    fn picker_sync_stamp(&self, active_srv: &opencode_kit::servers::ServerKey) -> crate::connect::SyncActiveStamp {
+    fn picker_sync_stamp(&self, active_srv: &coda_kit::servers::ServerKey) -> crate::connect::SyncActiveStamp {
         let checkout_ver = self.checkout.version();
         let source_id = rune::Tracked::id(&self.source);
         let active_server_hash = match self.jobs.active_server_hash.get() {

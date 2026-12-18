@@ -11,14 +11,14 @@ use crate::palette::{Pal, pal};
 #[must_use]
 pub(crate) struct WindowPalette {
     pal: std::sync::Arc<Pal>,
-    _render_tier: opencode_ui::style::RenderTierGuard,
+    _render_tier: coda_ui::style::RenderTierGuard,
     prev_a11y_active: Option<bool>,
 }
 
 impl Drop for WindowPalette {
     fn drop(&mut self) {
         if let Some(prev) = self.prev_a11y_active {
-            opencode_ui::style::set_a11y_active(prev);
+            coda_ui::style::set_a11y_active(prev);
         }
     }
 }
@@ -49,7 +49,7 @@ pub(crate) fn sync_window_palette(s: &App, cx: &Cx<App>) -> WindowPalette {
     if let Some(slot) = s.kernel.slots.try_untracked(&crate::shell::perf::PERF) {
         slot.a11y_active.set(a11y_active);
     }
-    opencode_ui::style::set_a11y_active(a11y_active);
+    coda_ui::style::set_a11y_active(a11y_active);
     sync_window_palette_inner(s, cx, None)
 }
 
@@ -59,13 +59,13 @@ pub(crate) fn sync_window_palette(s: &App, cx: &Cx<App>) -> WindowPalette {
 /// `RetainedFallbackReason::WindowSettingsChanged`). Restores the prior thread-local
 /// `a11y_active` value on drop so cross-window splices cannot leak accessibility state.
 pub(crate) fn sync_retained_window_palette(s: &App, cx: &Cx<App>) -> WindowPalette {
-    let prev_a11y = opencode_ui::style::a11y_active();
+    let prev_a11y = coda_ui::style::a11y_active();
     let window_a11y = s
         .kernel
         .slots
         .try_untracked(&crate::shell::perf::PERF)
         .map_or(prev_a11y, |slot| slot.a11y_active.get());
-    opencode_ui::style::set_a11y_active(window_a11y);
+    coda_ui::style::set_a11y_active(window_a11y);
     sync_window_palette_inner(s, cx, Some(prev_a11y))
 }
 
@@ -75,7 +75,7 @@ fn sync_window_palette_inner(
     prev_a11y_active: Option<bool>,
 ) -> WindowPalette {
     session_view::scroller::set_device_scale(cx.env().scale);
-    opencode_ui::keycap::set_scale(cx.env().scale);
+    coda_ui::keycap::set_scale(cx.env().scale);
     // A system contrast theme paints the app in its colours alone, whatever theme is picked.
     match cx.system_contrast() {
         Some(c) => crate::themes::set_active(crate::themes::contrast(&c)),
@@ -84,8 +84,8 @@ fn sync_window_palette_inner(
     // macOS's Increase Contrast keeps the theme and draws its highlights as edges.
     crate::themes::set_raised_contrast(cx.system_increased_contrast());
     let dilated = matches!(s.settings.text_renderer.mode(), Some(rune::FontSmoothing::On | rune::FontSmoothing::Windfoil));
-    opencode_ui::readability::set_frame(s.settings.readability(), dilated);
-    opencode_ui::odometer::set_reduced_motion(s.effective_reduced_motion(cx.system_reduced_motion()));
-    let _render_tier = opencode_ui::style::enter_render_tier(cx.render_tier());
+    coda_ui::readability::set_frame(s.settings.readability(), dilated);
+    coda_ui::odometer::set_reduced_motion(s.effective_reduced_motion(cx.system_reduced_motion()));
+    let _render_tier = coda_ui::style::enter_render_tier(cx.render_tier());
     WindowPalette { pal: pal(s.dark(cx)), _render_tier, prev_a11y_active }
 }

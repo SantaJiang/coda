@@ -69,7 +69,7 @@ pub fn band<S: TimelineHost>(s: &S, w: f32) -> Band {
 /// Every reading of a label's rhythm (the sweep drawn, the pass a new label finishes, when that
 /// pass ends) goes through here, so they agree.
 pub(super) fn band_of<S: TimelineHost>(s: &S, words: &str) -> Band {
-    let waiting = words == opencode_i18n::t!("session.timeline.status.waitingShell");
+    let waiting = words == coda_i18n::t!("session.timeline.status.waitingShell");
     band_for(s, width(words), if waiting { WAITING_SPEED } else { s.knobs().get(&WORKING_SPEED) })
 }
 

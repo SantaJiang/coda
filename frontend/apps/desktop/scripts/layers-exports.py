@@ -40,7 +40,7 @@ def short_name(index):
     return "_oc" + text
 
 
-TAKES = re.compile(r"\(undefined\) (?:weak )?external (\S+) \(from (libopencode_layer_[a-z0-9]+)\)")
+TAKES = re.compile(r"\(undefined\) (?:weak )?external (\S+) \(from (libcoda_layer_[a-z0-9]+)\)")
 
 
 def fail(text):
@@ -73,7 +73,7 @@ def main():
         names = f.read().split()
     above = [exe]
     for name in reversed(names):
-        library = "libopencode_layer_%s" % name
+        library = "libcoda_layer_%s" % name
         built = os.path.join(folder, "deps", library + ".dylib")
         kept = built + ".relink"
         if not os.path.isfile(os.path.join(kept, "args")):

@@ -4,9 +4,9 @@
 use std::cmp::Ordering;
 use std::sync::OnceLock;
 
-use opencode_i18n::date::{self, Moment, Style, Unit, Width};
-use opencode_i18n::{list, t};
-use opencode_kit::model::{AutomationInfo, AutomationOutcome, AutomationStatus, AutomationTrigger};
+use coda_i18n::date::{self, Moment, Style, Unit, Width};
+use coda_i18n::{list, t};
+use coda_kit::model::{AutomationInfo, AutomationOutcome, AutomationStatus, AutomationTrigger};
 
 /// Fallback reference instant (2026-01-01T00:00:00Z) when a record has no timestamp yet.
 const FALLBACK_REF_MS: i64 = 1_767_225_600_000;
@@ -130,7 +130,7 @@ fn describe_cron(cron: &str) -> Option<CronDesc> {
 
     if !days.is_empty() {
         if let ([day], [hour], [minute], true) = (&days[..], &hours[..], &minutes[..], weekdays.is_empty()) {
-            let day = opencode_i18n::integer(i64::from(*day));
+            let day = coda_i18n::integer(i64::from(*day));
             return Some(CronDesc {
                 label: t!("rune.automations.trigger.monthly", day = day, time = clock(*hour, *minute)),
                 zone_kind: CronZoneKind::Clock,
@@ -371,7 +371,7 @@ fn parse_hhmm_offset(s: &str) -> Option<i32> {
 /// `at_ms` via `rune::LocalTime::at` avoids mental zone conversion while keeping the automation's
 /// zone in the tooltip (`opencode-rune#2142`).
 pub fn format_date(at_ms: i64) -> String {
-    date::format(Style::DateTime, opencode_ui::style::moment(rune::LocalTime::at(at_ms)))
+    date::format(Style::DateTime, coda_ui::style::moment(rune::LocalTime::at(at_ms)))
 }
 
 /// Tooltip rows for an instant rendered in the system's local time so the displayed text and
@@ -473,7 +473,7 @@ fn cron_matches_local_instant(cron: &str, instant_ms: i64) -> Option<bool> {
     let months = parse_cron_field(fields[3], 1, 12, false)?;
     let weekdays = parse_cron_field(fields[4], 0, 6, true)?;
     let local = rune::LocalTime::at(instant_ms);
-    let wd = opencode_ui::style::moment(local).weekday();
+    let wd = coda_ui::style::moment(local).weekday();
     Some(
         (minutes.is_empty() || minutes.contains(&local.minute))
             && (hours.is_empty() || hours.contains(&local.hour))

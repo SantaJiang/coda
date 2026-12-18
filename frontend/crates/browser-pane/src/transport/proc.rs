@@ -90,7 +90,7 @@ fn engine_command(
     cmd.arg("--socket")
         .arg(sock)
         .arg("--lang")
-        .arg(chromium_locale(opencode_i18n::locale().id()))
+        .arg(chromium_locale(coda_i18n::locale().id()))
         .env(profile::PROFILE_ENV, profile);
     // Redirect Unix `TMPDIR` before `exec` so libSystem, Foundation, AppKit, and Chromium's
     // `ProcessSingleton` never touch macOS `/var/folders` even before `main()` runs.

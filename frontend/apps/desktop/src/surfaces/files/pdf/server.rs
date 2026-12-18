@@ -407,7 +407,7 @@ fn ends_with_ignore_ascii_case(s: &str, suffix: &str) -> bool {
 }
 
 fn safe_url_filename(path: &str) -> String {
-    let base = opencode_kit::path::basename(path);
+    let base = coda_kit::path::basename(path);
     let mut clean: String = base
         .chars()
         .filter(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_'))

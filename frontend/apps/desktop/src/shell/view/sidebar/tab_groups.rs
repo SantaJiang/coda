@@ -8,7 +8,7 @@ use rune_kit::shell::TabOrientation;
 use super::*;
 use crate::popup::{self, Item, Menu, MenuButton as _};
 use crate::tabs::groups::{self as tg, Color as Hue, Group, Kind, Mode, RenameEvent, drag};
-use opencode_i18n::t;
+use coda_i18n::t;
 
 pub(crate) mod look;
 pub(crate) mod preview;
@@ -172,7 +172,7 @@ pub(super) fn list(s: &App, p: &Pal) -> El {
                 .chain_scroll_offset(crate::view::tab_preview::watch_scroll(s, crate::view::tab_preview::ScrollSurface::TabGroups));
             let scroll = session_view::scroller::scroller("tab-groups-scroll").build::<App>(p, viewport, sections);
             let clear = p.bg_deep.alpha(0.0);
-            let gutter = opencode_ui::scroller::gutter("tab-groups-scroll");
+            let gutter = coda_ui::scroller::gutter("tab-groups-scroll");
             let top_scrim = el()
                 .key("tab-groups-fade-top")
                 .pin(Some(0.0), Some(0.0), Some(gutter), None)
@@ -573,7 +573,7 @@ fn measure_geometry(s: &App) -> Option<drag::Geometry> {
         list_left: list_rect[0],
         list_top: top,
         list_width: list_rect[2],
-        rtl: opencode_i18n::direction() == opencode_i18n::Direction::Rtl,
+        rtl: coda_i18n::direction() == coda_i18n::Direction::Rtl,
         freeform: tg::effective_mode(s) == Mode::None,
         next_color: Some(next_color),
         blocks,

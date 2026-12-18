@@ -4,7 +4,7 @@ use std::collections::HashMap;
 use std::ops::Deref;
 use std::sync::Arc;
 
-use opencode_kit::model::{Model, ModelPromotion, ModelRef, ModelSpeed};
+use coda_kit::model::{Model, ModelPromotion, ModelRef, ModelSpeed};
 
 use super::{
     META_HAS_INPUT_COST, META_HAS_LIMIT, META_PAID, ParsedAgents, ParsedModels, ParsedProviders,

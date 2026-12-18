@@ -8,11 +8,11 @@ use std::rc::Rc;
 #[cfg(not(target_arch = "wasm32"))]
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use opencode_kit::servers::ServerKey;
-use opencode_plugin_runtime::bindings::{
+use coda_kit::servers::ServerKey;
+use coda_plugin_runtime::bindings::{
     RecordWithRaw, records::notification_spec as notif_keys, services::notifications as binding,
 };
-use opencode_plugin_spec as spec;
+use coda_plugin_spec as spec;
 #[cfg(not(target_arch = "wasm32"))]
 use rune::Tx;
 use rustc_hash::FxHashMap;
@@ -91,8 +91,8 @@ impl PluginNotifications {
 }
 
 /// Per-window kernel state slot for plugin notification `onClick` callbacks.
-pub static PLUGIN_NOTIFICATIONS: opencode_kernel::Slot<PluginNotifications> =
-    opencode_kernel::Slot::new();
+pub static PLUGIN_NOTIFICATIONS: coda_kernel::Slot<PluginNotifications> =
+    coda_kernel::Slot::new();
 
 thread_local! {
     /// Process-wide app-half notification `onClick` callbacks (pruned on `app_half::stop`).

@@ -2,10 +2,10 @@
 
 use std::time::Duration;
 
-use opencode_plugin_runtime::bindings::{
+use coda_plugin_runtime::bindings::{
     RecordWithRaw, TypedCompleter, records::http_request as http_req_keys, services::http as http_binding,
 };
-use opencode_plugin_spec as spec;
+use coda_plugin_spec as spec;
 
 use super::super::{Completer, Data, HostCtx, JsError, JsResult, bytes_of, map, json_to_data};
 

@@ -4,9 +4,9 @@ use std::borrow::Cow;
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use opencode_ui::palette::Pal;
-use opencode_ui::panel_chrome as chrome;
-use opencode_ui::style::{UI_MED, UI_SMALL};
+use coda_ui::palette::Pal;
+use coda_ui::panel_chrome as chrome;
+use coda_ui::style::{UI_MED, UI_SMALL};
 use rune::{Anim, Color, Direction, El, GrowthSpec, Span, Tx, col, icon, rich, row, text};
 use rune_theme_opencode::tree_icons;
 
@@ -43,7 +43,7 @@ pub fn filtered_files_view<H: FilesHost + 'static>(
             .grow(1.0)
             .px(16.0)
             .pt(18.0)
-            .child(text(opencode_i18n::t!("palette.empty")).font(UI_SMALL).color(p.muted));
+            .child(text(coda_i18n::t!("palette.empty")).font(UI_SMALL).color(p.muted));
     };
     let count = filtered.len();
     let matched_path: Option<String> = s
@@ -72,8 +72,8 @@ pub fn filtered_files_view<H: FilesHost + 'static>(
                 let highlighted = matched_path.as_deref().map_or(i == 0, |hp| hp == path);
                 let active = act_owned.as_deref() == Some(path.as_str());
                 let on = active || highlighted;
-                let trimmed = opencode_kit::path::trim(path);
-                let (dir, name) = opencode_kit::path::split(path);
+                let trimmed = coda_kit::path::trim(path);
+                let (dir, name) = coda_kit::path::split(path);
                 let (click_p, dbl_p) = (path.clone(), path.clone());
                 let t = tree_icons::file(name);
                 // `file-tree-v2-row` (`packages/gui-plugins/src/file/list.tsx:201-206`): 28 tall,
@@ -81,9 +81,9 @@ pub fn filtered_files_view<H: FilesHost + 'static>(
                 // `#6f6f6f` / `#a0a0a0`, selected or not), both `.text-12-medium`.
                 // Single head-elided rich text keeps the filename whole and flush against `dir/`
                 // instead of crushing `name` beside an un-shrunk directory prefix.
-                let shown = opencode_ui::one_line::one_line(trimmed).into_owned();
+                let shown = coda_ui::one_line::one_line(trimmed).into_owned();
                 let label = if !dir.is_empty() && !name.is_empty() {
-                    let dir_len = opencode_ui::one_line::one_line(dir).len();
+                    let dir_len = coda_ui::one_line::one_line(dir).len();
                     rich(shown.clone(), vec![Span::new(dir_len, shown.len()).color(pal.v1_text_base)])
                         .font(LIST_LABEL)
                         .color(pal.muted)
@@ -124,6 +124,6 @@ pub fn filtered_files_view<H: FilesHost + 'static>(
     // The filter's flat list isn't Pierre's tree: it scrolls in the sidebar's own viewport
     // (`padding: 4px 8px 12px; overflow: auto`, session-ui `session-review-v2.css`), with
     // `scrollbar.css`'s bar, so its rows reach the pane's 8 px inset.
-    let scroll = opencode_ui::scroller::scroller("files-filter-scroll").build::<H>(p, col().w_full().grow(1.0).min_h(0.0), list);
+    let scroll = coda_ui::scroller::scroller("files-filter-scroll").build::<H>(p, col().w_full().grow(1.0).min_h(0.0), list);
     col().w_full().grow(1.0).min_h(0.0).child(scroll)
 }

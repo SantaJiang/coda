@@ -5,7 +5,7 @@
 use std::cell::Cell;
 use std::collections::{HashMap, HashSet};
 
-use opencode_kit::model::{Inbox, Pending, Project, SessionInfo, Transcript};
+use coda_kit::model::{Inbox, Pending, Project, SessionInfo, Transcript};
 use rune::Tracked;
 
 use crate::App;
@@ -198,7 +198,7 @@ impl ServerData {
     pub(super) fn visit_user_message_ids(&self, visit: &mut impl FnMut(&str)) {
         for t in self.transcripts.values() {
             for m in &t.messages {
-                if let opencode_kit::model::Message::User { id, .. } = m {
+                if let coda_kit::model::Message::User { id, .. } = m {
                     visit(id);
                 }
             }
@@ -214,7 +214,7 @@ impl ServerData {
         &mut self,
         token: u64,
         win_id: &str,
-        server: &opencode_kit::servers::ServerKey,
+        server: &coda_kit::servers::ServerKey,
         states: &crate::session_state::States,
     ) -> bool {
         if !Tracked::untracked(&self.inboxes)

@@ -32,7 +32,7 @@ pub fn card_with<S: TimelineHost>(s: &S, p: &Pal, session: &str, c: &Call, defau
     let sub_font = if shell { TOOL_CODE } else { UI };
     let sub = subtitle(s, session, c);
     // The Failed tag at the line's end.
-    let tag = rune::text::measure(opencode_i18n::t!("ui.toolErrorCard.failed"), &[], UI_MED, None).0 + 12.0;
+    let tag = rune::text::measure(coda_i18n::t!("ui.toolErrorCard.failed"), &[], UI_MED, None).0 + 12.0;
     // Measured as the shut row lays it out: a subtitle it can't show whole moves into the body.
     let clipped = sub.as_deref().is_some_and(|t| {
         t.contains('\n') || {
@@ -53,7 +53,7 @@ pub fn card_with<S: TimelineHost>(s: &S, p: &Pal, session: &str, c: &Call, defau
     if let Some(badge) = super::codemode::repeat_badge(p, c.summary().repeat_count()) {
         words = words.child(badge);
     }
-    words = words.child(crate::activity::tag(p, opencode_i18n::t!("ui.toolErrorCard.failed"), true).key("failed"));
+    words = words.child(crate::activity::tag(p, coda_i18n::t!("ui.toolErrorCard.failed"), true).key("failed"));
     let button = row()
         .key(id.clone())
         .h(24.0)
@@ -61,7 +61,7 @@ pub fn card_with<S: TimelineHost>(s: &S, p: &Pal, session: &str, c: &Call, defau
         .shrink()
         .min_w(0.0)
         .role("button")
-        .label(opencode_i18n::t!("rune.tool.failed", tool = title))
+        .label(coda_i18n::t!("rune.tool.failed", tool = title))
         .expanded(open)
         .radius(4.0)
         .focus_default(p)
@@ -85,7 +85,7 @@ pub fn card_with<S: TimelineHost>(s: &S, p: &Pal, session: &str, c: &Call, defau
     let glyph = crate::copied::glyph_of(s, &copy_key, 16.0, p.text, &rune_theme_opencode::icons::COPY);
     let copy = crate::copied::icon_button::<S>(
         p, "copy", copy_key.clone(), crate::copied::is_copied(s, &copy_key),
-        opencode_i18n::t!("ui.toolErrorCard.copyError"), false, glyph, cleaned.clone(),
+        coda_i18n::t!("ui.toolErrorCard.copyError"), false, glyph, cleaned.clone(),
     );
     let copy = crate::style::hover_reveal(copy);
     // `tool-error-card.css:151-172`: a selection in the content is state-bg-danger under text-base,
@@ -123,12 +123,12 @@ pub fn shut_width<S: TimelineHost>(s: &S, session: &str, c: &Call) -> f32 {
 /// The tool's name, as its trigger says it.
 fn name(c: &Call) -> String {
     if c.is_script_error() {
-        return opencode_i18n::t!("ui.timeline.script.title").to_owned();
+        return coda_i18n::t!("ui.timeline.script.title").to_owned();
     }
     match c.name {
         // Named by what they did rather than the provider (`error-card.tsx`'s `titles`).
-        "websearch" => opencode_i18n::t!("ui.tool.searchWeb").to_owned(),
-        "webfetch" => opencode_i18n::t!("ui.tool.fetch").to_owned(),
+        "websearch" => coda_i18n::t!("ui.tool.searchWeb").to_owned(),
+        "webfetch" => coda_i18n::t!("ui.tool.fetch").to_owned(),
         "multiedit" => crate::turns::tool_title("edit").to_owned(),
         other => crate::turns::tool_title(other).to_owned(),
     }
@@ -155,7 +155,7 @@ fn subtitle<S: TimelineHost>(s: &S, session: &str, c: &Call) -> Option<String> {
         }
         "question" => match sum.input.questions_len().unwrap_or(0) {
             0 => return None,
-            n => format!("{n} {}", opencode_i18n::plural_text(opencode_i18n::plural_key!("ui.common.question"), n as u64)),
+            n => format!("{n} {}", coda_i18n::plural_text(coda_i18n::plural_key!("ui.common.question"), n as u64)),
         },
         "subagent" | "task" => non_empty(sum.input.description())?.to_owned(),
         _ => return None,
@@ -173,6 +173,6 @@ pub fn summary(tool: &str, cleaned: &str) -> String {
     let mut chars = head.chars();
     match chars.next() {
         Some(first) => first.to_uppercase().chain(chars).collect(),
-        None => opencode_i18n::t!("ui.toolErrorCard.failed").to_owned(),
+        None => coda_i18n::t!("ui.toolErrorCard.failed").to_owned(),
     }
 }

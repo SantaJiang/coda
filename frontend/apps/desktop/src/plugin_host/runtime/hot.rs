@@ -1,6 +1,6 @@
-//! Desktop hot-reload wrapper delegating to `opencode_plugin_runtime::hot`.
+//! Desktop hot-reload wrapper delegating to `coda_plugin_runtime::hot`.
 
-pub use opencode_plugin_runtime::hot::{Prepared, Watcher, prepare};
+pub use coda_plugin_runtime::hot::{Prepared, Watcher, prepare};
 
 use std::path::PathBuf;
 

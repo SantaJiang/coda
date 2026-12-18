@@ -174,7 +174,7 @@ cef="$cef_dir"
 if [ "$component" != "cef" ]; then
   cargo build --locked --release --bins
   bin=$(cargo metadata --no-deps --format-version 1 | jq -r .target_directory)/release
-  cef=$("$bin/opencode-browser-engine" --print-cef-dir)
+  cef=$("$bin/coda-browser-engine" --print-cef-dir)
 fi
 
 version=$(sed -n 's/^#define CEF_VERSION "\([0-9.]*\)+.*"/\1/p' "$cef/include/cef_version.h")
@@ -226,10 +226,10 @@ check_elf_glibc() {
 }
 
 if [ "$component" != "cef" ]; then
-  install -m755 "$bin/opencode-browser-engine" "$bin/opencode-browser-engine-helper" "$app/"
+  install -m755 "$bin/coda-browser-engine" "$bin/coda-browser-engine-helper" "$app/"
   if [ -n "${OPENCODE_RUNE_MAX_GLIBC:-}" ]; then
-    check_elf_glibc "$app/opencode-browser-engine" "$OPENCODE_RUNE_MAX_GLIBC"
-    check_elf_glibc "$app/opencode-browser-engine-helper" "$OPENCODE_RUNE_MAX_GLIBC"
+    check_elf_glibc "$app/coda-browser-engine" "$OPENCODE_RUNE_MAX_GLIBC"
+    check_elf_glibc "$app/coda-browser-engine-helper" "$OPENCODE_RUNE_MAX_GLIBC"
   fi
 fi
 
@@ -248,7 +248,7 @@ if [ "$component" != "wrapper" ]; then
     archive=$(jq -er .name "$cef/archive.json")
     tar -xOjf "$(dirname "$cef")/$archive" "${archive%.tar.bz2}/LICENSE.txt" > "$app/LICENSE.txt"
   fi
-  for locale in $(jq -r '.locales[].id' ../../crates/opencode-i18n/locales/locales.json); do
+  for locale in $(jq -r '.locales[].id' ../../crates/coda-i18n/locales/locales.json); do
     case $locale in en) locale=en-US;; zh) locale=zh-CN;; zht) locale=zh-TW;; no) locale=nb;; esac
     if [[ -f "$cef/locales/$locale.pak" ]]; then install -m644 "$cef/locales/$locale.pak" "$app/locales/"; fi
   done

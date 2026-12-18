@@ -1,4 +1,4 @@
-//! Spawns and communicates with the standalone `opencode-office-engine --stdio` sidecar process.
+//! Spawns and communicates with the standalone `coda-office-engine --stdio` sidecar process.
 //!
 //! Uses binary-framed stdio (`office-protocol`) with a 10-second `Hello` handshake deadline, RAII
 //! child cleanup on any early failure, lock-free `kill()`/`wait()`, and lossy non-UTF-8 stderr

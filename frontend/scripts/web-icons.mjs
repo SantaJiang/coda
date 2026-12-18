@@ -1,4 +1,4 @@
-// Exports the non-core provider marks and file-type badges omitted from `opencode-web` under
+// Exports the non-core provider marks and file-type badges omitted from `coda-web` under
 // `rune-theme-opencode/slim-web-icons` into static JSON packs (`provider-icons.json` and
 // `file-icons.json`) matching `register_provider_icons_json` and `register_file_icons_json`,
 // and validates every icon, alias chain, SVG fragment, and limit against `pack.rs`.

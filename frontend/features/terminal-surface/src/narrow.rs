@@ -2,13 +2,13 @@
 //! placement): a 49 pt bar of the session's terminals as panel tabs with `+` after them, over the
 //! selected terminal. Shown on a session with none, it starts the first.
 
-use opencode_i18n::t;
-use opencode_ui::keymap::TERMINAL_NEW;
+use coda_i18n::t;
+use coda_ui::keymap::TERMINAL_NEW;
 use rune::{Color, El, Tx, col, el, icon, row, text};
 use rune_theme_opencode::icons as ic;
-use opencode_ui::palette::Pal;
-use opencode_ui::style::{INSTANT, UI};
-use opencode_ui::tab::TabExt;
+use coda_ui::palette::Pal;
+use coda_ui::style::{INSTANT, UI};
+use coda_ui::tab::TabExt;
 
 use crate::{TerminalSurfaceHost, grid, ops, side_ops, touch_keys};
 
@@ -65,7 +65,7 @@ pub fn view<H: TerminalSurfaceHost + 'static>(s: &H, p: &Pal, sid: &str) -> El {
                 &wk,
                 Some(id),
                 size,
-                opencode_ui::scroller::device_scale(),
+                coda_ui::scroller::device_scale(),
                 !s.is_composer_focused(),
                 true,
             );
@@ -82,14 +82,14 @@ pub fn view<H: TerminalSurfaceHost + 'static>(s: &H, p: &Pal, sid: &str) -> El {
             .center()
             .child(text(t!("plugin.terminal.loading")).font(UI).color(p.muted)),
     };
-    let touch_bar = (opencode_ui::style::touch_controls() && ws.is_none_or(|w| w.failure.is_none()))
+    let touch_bar = (coda_ui::style::touch_controls() && ws.is_none_or(|w| w.failure.is_none()))
         .then(|| active.as_deref().map(|id| touch_keys::bar::<H>(s, p, &wk, id)))
         .flatten();
     frame_shell(p, bar_shell(p, tabs, add), body, touch_bar)
 }
 
 fn tab_shell(p: &Pal, id: &str, title: String, on: bool, close_btn: El) -> El {
-    let h = if opencode_ui::style::touch_controls() { 36.0 } else { 28.0 };
+    let h = if coda_ui::style::touch_controls() { 36.0 } else { 28.0 };
     row()
         .key(format!("narrow-terminal-tab-{id}"))
         .role("tab")
@@ -109,7 +109,7 @@ fn tab_shell(p: &Pal, id: &str, title: String, on: bool, close_btn: El) -> El {
 }
 
 fn close_button_shell(p: &Pal) -> El {
-    let sz = if opencode_ui::style::touch_controls() { 32.0 } else { 20.0 };
+    let sz = if coda_ui::style::touch_controls() { 32.0 } else { 20.0 };
     row()
         .key("close")
         .role("button")
@@ -122,7 +122,7 @@ fn close_button_shell(p: &Pal) -> El {
 }
 
 fn add_button_shell(p: &Pal) -> El {
-    let sz = if opencode_ui::style::touch_controls() { 40.0 } else { 28.0 };
+    let sz = if coda_ui::style::touch_controls() { 40.0 } else { 28.0 };
     row()
         .key("narrow-terminal-new")
         .role("button")

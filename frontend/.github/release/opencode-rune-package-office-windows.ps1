@@ -13,7 +13,7 @@ param(
 $ErrorActionPreference = 'Stop'
 
 $Bundle = 'OpenCode Office Engine'
-$ExpectedPE = @('opencode-office-engine.exe')
+$ExpectedPE = @('coda-office-engine.exe')
 
 function Assert-CleanBundle([string]$StageRoot) {
   $top = @(Get-ChildItem -LiteralPath $StageRoot -Force)
@@ -35,7 +35,7 @@ function Assert-CleanBundle([string]$StageRoot) {
   if (($rels -join "`n") -ne ($ExpectedPE -join "`n")) {
     throw "Office engine file allowlist mismatch in ${app}. Expected: [$($ExpectedPE -join ', ')]. Found: [$($rels -join ', ')]."
   }
-  $exePath = Join-Path $app 'opencode-office-engine.exe'
+  $exePath = Join-Path $app 'coda-office-engine.exe'
   $peBytes = [IO.File]::ReadAllBytes($exePath)
   if ($peBytes.Length -lt 0x100) { throw "$exePath is too small to be a valid PE image." }
   $peOff = [BitConverter]::ToInt32($peBytes, 0x3C)
@@ -78,7 +78,7 @@ if ($Mode -eq 'Unpack') {
   & $tarExe -xf $InputTar -C $stage
   if ($LASTEXITCODE -ne 0) { throw "Failed to unpack $InputTar." }
   $null = Assert-CleanBundle $stage
-  Write-Output "ok - unpacked office windows-$Arch (opencode-office-engine.exe verified)"
+  Write-Output "ok - unpacked office windows-$Arch (coda-office-engine.exe verified)"
   return
 }
 
@@ -90,7 +90,7 @@ New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 $name = "OpenCode-Office-Engine-$Version-windows-$Arch.tar.zst"
 $zst = Join-Path $OutDir $name
 if (Test-Path -LiteralPath $zst) { Remove-Item -Force -LiteralPath $zst }
-& $tarExe --format ustar --zstd --options 'zstd:compression-level=19' -cf $zst -C $stage "$Bundle/opencode-office-engine.exe"
+& $tarExe --format ustar --zstd --options 'zstd:compression-level=19' -cf $zst -C $stage "$Bundle/coda-office-engine.exe"
 if ($LASTEXITCODE -ne 0) { throw "Failed to archive $name." }
 $size = (Get-Item -LiteralPath $zst).Length
 $sha = (Get-FileHash -Algorithm SHA256 -LiteralPath $zst).Hash.ToLower()

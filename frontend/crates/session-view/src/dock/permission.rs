@@ -12,7 +12,7 @@
 //! goes and the next queued request (or the composer with its draft) takes its place
 //! (`permission-machine.ts`).
 
-use opencode_kit::model::Pending;
+use coda_kit::model::Pending;
 use rune::{El, TextStyle, Tx, col, el, icon, row, spacer, text};
 use rune_theme_opencode::icons as ic;
 
@@ -90,20 +90,20 @@ pub fn step(state: &mut QueueState, event: QueueEvent<'_>) -> bool {
 /// Desktop has none for `shell` (its key is still `bash`), so a command shows the tool's name.
 pub fn description(action: &str) -> Option<&'static str> {
     Some(match action {
-        "read" => opencode_i18n::t!("settings.permissions.tool.read.description"),
-        "edit" => opencode_i18n::t!("settings.permissions.tool.edit.description"),
-        "glob" => opencode_i18n::t!("settings.permissions.tool.glob.description"),
-        "grep" => opencode_i18n::t!("settings.permissions.tool.grep.description"),
-        "list" => opencode_i18n::t!("settings.permissions.tool.list.description"),
-        "bash" => opencode_i18n::t!("settings.permissions.tool.bash.description"),
-        "task" => opencode_i18n::t!("settings.permissions.tool.task.description"),
-        "skill" => opencode_i18n::t!("settings.permissions.tool.skill.description"),
-        "lsp" => opencode_i18n::t!("settings.permissions.tool.lsp.description"),
-        "todowrite" => opencode_i18n::t!("settings.permissions.tool.todowrite.description"),
-        "webfetch" => opencode_i18n::t!("settings.permissions.tool.webfetch.description"),
-        "websearch" => opencode_i18n::t!("settings.permissions.tool.websearch.description"),
-        "external_directory" => opencode_i18n::t!("settings.permissions.tool.external_directory.description"),
-        "doom_loop" => opencode_i18n::t!("settings.permissions.tool.doom_loop.description"),
+        "read" => coda_i18n::t!("settings.permissions.tool.read.description"),
+        "edit" => coda_i18n::t!("settings.permissions.tool.edit.description"),
+        "glob" => coda_i18n::t!("settings.permissions.tool.glob.description"),
+        "grep" => coda_i18n::t!("settings.permissions.tool.grep.description"),
+        "list" => coda_i18n::t!("settings.permissions.tool.list.description"),
+        "bash" => coda_i18n::t!("settings.permissions.tool.bash.description"),
+        "task" => coda_i18n::t!("settings.permissions.tool.task.description"),
+        "skill" => coda_i18n::t!("settings.permissions.tool.skill.description"),
+        "lsp" => coda_i18n::t!("settings.permissions.tool.lsp.description"),
+        "todowrite" => coda_i18n::t!("settings.permissions.tool.todowrite.description"),
+        "webfetch" => coda_i18n::t!("settings.permissions.tool.webfetch.description"),
+        "websearch" => coda_i18n::t!("settings.permissions.tool.websearch.description"),
+        "external_directory" => coda_i18n::t!("settings.permissions.tool.external_directory.description"),
+        "doom_loop" => coda_i18n::t!("settings.permissions.tool.doom_loop.description"),
         _ => return None,
     })
 }
@@ -328,7 +328,7 @@ pub fn origin<S: DockHost>(s: &S, request_session: &str) -> Option<String> {
     Some(
         s.dock_session_label(request_session)
             .filter(|label| !label.trim().is_empty())
-            .unwrap_or_else(|| opencode_i18n::t!("rune.session.chip.subagent").to_owned()),
+            .unwrap_or_else(|| coda_i18n::t!("rune.session.chip.subagent").to_owned()),
     )
 }
 
@@ -362,7 +362,7 @@ pub fn face<S: DockHost>(s: &S, p: &Pal) -> Option<Vec<El>> {
     // Intentional UX addition over official Desktop's `session-permission-dock.tsx` (which hides
     // queue depth and subagent origin): when multiple requests wait or a subagent asks, show a
     // compact `1 of N` counter and subagent label so identical cards remain distinguishable.
-    let queue_counter = (total > 1).then(|| opencode_i18n::t!("rune.permission.queue", current = 1, total = total));
+    let queue_counter = (total > 1).then(|| coda_i18n::t!("rune.permission.queue", current = 1, total = total));
     // What a reader hears on the card that takes focus when the request arrives (`speech.rs`):
     // origin (if subagent), what the tool does, then on what.
     let said = origin
@@ -381,7 +381,7 @@ pub fn face<S: DockHost>(s: &S, p: &Pal) -> Option<Vec<El>> {
         .gap(8.0)
         .center_y()
         .child(el().key("permission-icon").size(ICON_W, 20.0).center().child(icon(&ic::WARNING, 16.0).color(p.warning)))
-        .child(text(opencode_i18n::t!("notification.permission.title")).key("permission-title").font(TITLE).color(p.text).shrink())
+        .child(text(coda_i18n::t!("notification.permission.title")).key("permission-title").font(TITLE).color(p.text).shrink())
         .children(origin.map(|who| {
             row()
                 .key("permission-origin")
@@ -446,10 +446,10 @@ pub fn face<S: DockHost>(s: &S, p: &Pal) -> Option<Vec<El>> {
             row()
                 .key("permission-actions")
                 .gap(8.0)
-                .child(answer("perm-deny", opencode_i18n::t!("ui.permission.deny"), Variant::Ghost, "reject"))
+                .child(answer("perm-deny", coda_i18n::t!("ui.permission.deny"), Variant::Ghost, "reject"))
                 // `session-permission-dock.tsx:55` (`opencode#67687`): hide Allow always when `save` is empty.
-                .children(can_save.then(|| answer("perm-always", opencode_i18n::t!("ui.permission.allowAlways"), Variant::Neutral, "always")))
-                .child(answer("perm-once", opencode_i18n::t!("ui.permission.allowOnce"), Variant::Submit, "once")),
+                .children(can_save.then(|| answer("perm-always", coda_i18n::t!("ui.permission.allowAlways"), Variant::Neutral, "always")))
+                .child(answer("perm-once", coda_i18n::t!("ui.permission.allowOnce"), Variant::Submit, "once")),
         );
     // Its own card (`dock-prompt[data-kind="permission"]`): mask the tray edge behind the card
     // with an opaque `bg-base` 0.5 pt ring underneath `--v2-elevation-raised` (`composer/mod.rs:473`),

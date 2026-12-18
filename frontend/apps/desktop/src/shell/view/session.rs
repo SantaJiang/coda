@@ -84,8 +84,8 @@ pub(super) fn session_body(s: &App, p: &Pal, id: &str, page_key: &'static str, w
     let loading = s.loading_session(id);
     let opening_inert = s.opening.as_ref().is_some_and(|o| !o.loading());
     let opening_err = displayed.and_then(|shown| s.opening.as_ref().filter(|o| o.id == shown).and_then(|o| o.error()));
-    let palette_key = (p.theme, p.generation, p.dark, p.forced, p.readable, opencode_ui::readability::stamp());
-    let locale_id = opencode_i18n::locale().id();
+    let palette_key = (p.theme, p.generation, p.dark, p.forced, p.readable, coda_ui::readability::stamp());
+    let locale_id = coda_i18n::locale().id();
     let chrome_now = super::chrome::chrome();
     let device_scale = session_view::scroller::device_scale().to_bits();
     let hover_none = session_view::style::hover_none();
@@ -138,7 +138,7 @@ pub(super) fn session_body(s: &App, p: &Pal, id: &str, page_key: &'static str, w
             toggle_in_strip,
             (
                 session_view::style::touch_controls(),
-                opencode_kit::model::project_sandboxes_version(),
+                coda_kit::model::project_sandboxes_version(),
                 s.kernel.slots.version(&crate::new_worktree::NEW_WORKTREE),
                 crate::servers::version(),
                 chrome_target,
@@ -315,7 +315,7 @@ pub(super) fn session_body(s: &App, p: &Pal, id: &str, page_key: &'static str, w
             };
         // Only held content belongs to the tab we left. In particular a completed size refusal
         // contains real, selectable output and a working Copy preview action. Keep inner
-        // `.key("timeline-area")` intact for `opencode_ui::popover::layout_size("timeline-area")`
+        // `.key("timeline-area")` intact for `coda_ui::popover::layout_size("timeline-area")`
         // while `rune::region_with` keys the thin flex wrapper with `content_key`.
         let area = if opening_inert { area.inert() } else { area };
         col()
@@ -336,10 +336,10 @@ pub(super) fn session_body(s: &App, p: &Pal, id: &str, page_key: &'static str, w
                 .iter()
                 .find(|t| t.id == header_target && t.kind == crate::tabs::TabKind::Session && !t.title.is_empty())
         }).flatten().map(|t| {
-            opencode_kit::model::SessionInfo {
-                id: opencode_kit::model::SharedStr::from(t.id.as_str()),
+            coda_kit::model::SessionInfo {
+                id: coda_kit::model::SharedStr::from(t.id.as_str()),
                 title: Box::from(t.title.as_str()),
-                directory: opencode_kit::model::intern_directory(&t.directory),
+                directory: coda_kit::model::intern_directory(&t.directory),
                 ..Default::default()
             }
         });

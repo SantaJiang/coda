@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use opencode_feature_files::{
+use coda_feature_files::{
     FilesHost, data, ensure_file_loaded, ensure_workspace_files, file_find_step, filtered_files,
     filtered_sidebar_files, link_directory, open_link, open_reply_link, open_workspace_file,
     open_workspace_file_at, open_workspace_file_for_session, open_workspace_file_source,
@@ -223,7 +223,7 @@ impl App {
                 if !is_http {
                     if !agent && browser_policy::classify_app_link(&url, browser_policy::AppSchemeSource::Conversation).is_some() {
                         tx.copy(url.clone());
-                        crate::status_toast::say(self, opencode_i18n::t!("common.copied").to_owned(), String::new());
+                        crate::status_toast::say(self, coda_i18n::t!("common.copied").to_owned(), String::new());
                     }
                     return;
                 }

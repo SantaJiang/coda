@@ -1,8 +1,8 @@
 //! In-pane notices for blocked actions, pop-ups, and site permission requests.
 
 use browser_pane::{PermissionDecision, PermissionKind};
-use opencode_i18n::t;
-use opencode_ui::focus::FocusExt;
+use coda_i18n::t;
+use coda_ui::focus::FocusExt;
 use rune::{Anim, El, Tx, col, el, icon, row, text};
 use rune_kit::ButtonVariant;
 use rune_theme_opencode::icons as ic;

@@ -5,7 +5,7 @@ use std::collections::{HashMap, VecDeque};
 use std::hash::{Hash, Hasher};
 use std::rc::Rc;
 
-use opencode_kit::model::{Attachment, ToolPayload, ToolStatus};
+use coda_kit::model::{Attachment, ToolPayload, ToolStatus};
 
 use super::SyntheticTool;
 

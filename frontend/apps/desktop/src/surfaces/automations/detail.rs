@@ -3,10 +3,10 @@
 //! actions, calm neutral failure card with Fix in session, stacked Action/Arguments/Last output
 //! sections, and quiet footer metadata.
 
-use opencode_i18n::t;
-use opencode_kit::model::{AutomationAction, AutomationOutcome, AutomationStatus, AutomationTarget, AutomationTrigger};
-use opencode_ui::palette::{Pal, kit};
-use opencode_ui::widgets::button;
+use coda_i18n::t;
+use coda_kit::model::{AutomationAction, AutomationOutcome, AutomationStatus, AutomationTarget, AutomationTrigger};
+use coda_ui::palette::{Pal, kit};
+use coda_ui::widgets::button;
 use rune::{Direction, El, Tx, col, el, row, text};
 use rune_kit::{ButtonVariant, ControlSize};
 use serde_json::Value;

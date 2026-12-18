@@ -199,15 +199,15 @@ check_plist() {
     die "$plist CFBundleShortVersionString is not $ENGINE_VERSION."
 }
 
-check_plist "$app/Contents/Info.plist" "co.anomaly.opencode.browser-engine" "opencode-browser-engine"
+check_plist "$app/Contents/Info.plist" "co.anomaly.opencode.browser-engine" "coda-browser-engine"
 check_tree_safety "$app"
 
 expected_helpers=$(printf '%s\n' \
-  'Contents/Frameworks/opencode-browser-engine Helper (Alerts).app' \
-  'Contents/Frameworks/opencode-browser-engine Helper (GPU).app' \
-  'Contents/Frameworks/opencode-browser-engine Helper (Plugin).app' \
-  'Contents/Frameworks/opencode-browser-engine Helper (Renderer).app' \
-  'Contents/Frameworks/opencode-browser-engine Helper.app' | LC_ALL=C sort)
+  'Contents/Frameworks/coda-browser-engine Helper (Alerts).app' \
+  'Contents/Frameworks/coda-browser-engine Helper (GPU).app' \
+  'Contents/Frameworks/coda-browser-engine Helper (Plugin).app' \
+  'Contents/Frameworks/coda-browser-engine Helper (Renderer).app' \
+  'Contents/Frameworks/coda-browser-engine Helper.app' | LC_ALL=C sort)
 found_helpers=$(
   cd "$app" || exit 1
   find . -mindepth 1 -name '*.app' -print | sed 's|^\./||' | LC_ALL=C sort
@@ -219,7 +219,7 @@ fi
 
 check_helper() {
   local suffix=$1 id_suffix=$2
-  local hname="opencode-browser-engine $suffix"
+  local hname="coda-browser-engine $suffix"
   local happ="$app/Contents/Frameworks/$hname.app"
   [ -d "$happ" ] && [ ! -L "$happ" ] || die "Missing helper bundle: $hname.app"
   check_plist "$happ/Contents/Info.plist" "co.anomaly.opencode.browser-engine.$id_suffix" "$hname"
@@ -237,24 +237,24 @@ if [ "$component" = wrapper ]; then
   [ ! -e "$app/Contents/Frameworks/Chromium Embedded Framework.framework" ] ||
     die "Wrapper bundle must not contain Chromium Embedded Framework.framework."
   expected_macho=$(printf '%s\n' \
-    'Contents/Frameworks/opencode-browser-engine Helper (Alerts).app/Contents/MacOS/opencode-browser-engine Helper (Alerts)' \
-    'Contents/Frameworks/opencode-browser-engine Helper (GPU).app/Contents/MacOS/opencode-browser-engine Helper (GPU)' \
-    'Contents/Frameworks/opencode-browser-engine Helper (Plugin).app/Contents/MacOS/opencode-browser-engine Helper (Plugin)' \
-    'Contents/Frameworks/opencode-browser-engine Helper (Renderer).app/Contents/MacOS/opencode-browser-engine Helper (Renderer)' \
-    'Contents/Frameworks/opencode-browser-engine Helper.app/Contents/MacOS/opencode-browser-engine Helper' \
-    'Contents/MacOS/opencode-browser-engine' | LC_ALL=C sort)
+    'Contents/Frameworks/coda-browser-engine Helper (Alerts).app/Contents/MacOS/coda-browser-engine Helper (Alerts)' \
+    'Contents/Frameworks/coda-browser-engine Helper (GPU).app/Contents/MacOS/coda-browser-engine Helper (GPU)' \
+    'Contents/Frameworks/coda-browser-engine Helper (Plugin).app/Contents/MacOS/coda-browser-engine Helper (Plugin)' \
+    'Contents/Frameworks/coda-browser-engine Helper (Renderer).app/Contents/MacOS/coda-browser-engine Helper (Renderer)' \
+    'Contents/Frameworks/coda-browser-engine Helper.app/Contents/MacOS/coda-browser-engine Helper' \
+    'Contents/MacOS/coda-browser-engine' | LC_ALL=C sort)
   check_macho_allowlist "$app" "$expected_macho"
   echo "ok - verified OpenCode Browser Engine.app wrapper $ENGINE_VERSION ($arch; 6 allowlisted Mach-O files, 5 helper bundles)"
 else
   expected_macho=$(printf '%s\n' \
     'Contents/Frameworks/Chromium Embedded Framework.framework/Chromium Embedded Framework' \
     'Contents/Frameworks/Chromium Embedded Framework.framework/Libraries/libcef_sandbox.dylib' \
-    'Contents/Frameworks/opencode-browser-engine Helper (Alerts).app/Contents/MacOS/opencode-browser-engine Helper (Alerts)' \
-    'Contents/Frameworks/opencode-browser-engine Helper (GPU).app/Contents/MacOS/opencode-browser-engine Helper (GPU)' \
-    'Contents/Frameworks/opencode-browser-engine Helper (Plugin).app/Contents/MacOS/opencode-browser-engine Helper (Plugin)' \
-    'Contents/Frameworks/opencode-browser-engine Helper (Renderer).app/Contents/MacOS/opencode-browser-engine Helper (Renderer)' \
-    'Contents/Frameworks/opencode-browser-engine Helper.app/Contents/MacOS/opencode-browser-engine Helper' \
-    'Contents/MacOS/opencode-browser-engine' | LC_ALL=C sort)
+    'Contents/Frameworks/coda-browser-engine Helper (Alerts).app/Contents/MacOS/coda-browser-engine Helper (Alerts)' \
+    'Contents/Frameworks/coda-browser-engine Helper (GPU).app/Contents/MacOS/coda-browser-engine Helper (GPU)' \
+    'Contents/Frameworks/coda-browser-engine Helper (Plugin).app/Contents/MacOS/coda-browser-engine Helper (Plugin)' \
+    'Contents/Frameworks/coda-browser-engine Helper (Renderer).app/Contents/MacOS/coda-browser-engine Helper (Renderer)' \
+    'Contents/Frameworks/coda-browser-engine Helper.app/Contents/MacOS/coda-browser-engine Helper' \
+    'Contents/MacOS/coda-browser-engine' | LC_ALL=C sort)
   check_macho_allowlist "$app" "$expected_macho"
   echo "ok - verified OpenCode Browser Engine.app $ENGINE_VERSION ($arch; 8 allowlisted Mach-O files, 5 helper bundles)"
 fi
@@ -267,7 +267,7 @@ if [ "$component" = combined ]; then
   sign "$fw"
 fi
 for suffix in "Helper" "Helper (GPU)" "Helper (Renderer)" "Helper (Plugin)" "Helper (Alerts)"; do
-  sign --entitlements "$entitlements" "$app/Contents/Frameworks/opencode-browser-engine $suffix.app"
+  sign --entitlements "$entitlements" "$app/Contents/Frameworks/coda-browser-engine $suffix.app"
 done
 sign --entitlements "$entitlements" "$app"
 codesign --verify --deep --strict --verbose=2 "$app"

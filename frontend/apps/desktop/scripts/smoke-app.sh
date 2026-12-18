@@ -12,7 +12,7 @@ home=$(mktemp -d "${TMPDIR:-/tmp}/opencode-rune-smoke.XXXXXX")
 pid=
 trap '[ -z "$pid" ] || kill -KILL "$pid" 2>/dev/null || true; rm -rf "$home"' EXIT HUP INT TERM
 
-exe="$bundle/Contents/MacOS/opencode-desktop"
+exe="$bundle/Contents/MacOS/coda-desktop"
 [ -x "$exe" ] || { echo "Missing executable $exe" >&2; exit 1; }
 
 if [ "${OPENCODE_RUNE_SMOKE_HEADLESS:-0}" = "1" ]; then

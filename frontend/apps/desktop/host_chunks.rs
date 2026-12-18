@@ -82,7 +82,7 @@ fn write_if_changed(path: &std::path::Path, bytes: &[u8]) {
 }
 
 /// Precompiles all `wasm32`-reachable static host JS chunks in `apps/desktop/src/plugin_host/` to
-/// stripped `.psbc` bytecode so `opencode-web` evaluates them via `CompiledModule::from_bytes`
+/// stripped `.psbc` bytecode so `coda-web` evaluates them via `CompiledModule::from_bytes`
 /// without compiling JavaScript at runtime.
 fn emit_wasm_host_chunks(manifest_dir: &std::path::Path, out: &std::path::Path, code: &mut String) {
     use std::fmt::Write as _;

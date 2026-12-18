@@ -230,14 +230,14 @@ pub fn new_window(s: &App) -> Option<WindowHandle> {
 /// Opens (or focuses and navigates) the singleton popped-out Settings window
 /// (`packages/desktop/src/main/windows/index.ts` `openSettings`, `opencode#67759`).
 #[cfg(target_arch = "wasm32")]
-pub fn open_settings_window(_s: &App, _page: crate::settings::pages::Page, _server: opencode_kit::servers::ServerKey) -> bool {
+pub fn open_settings_window(_s: &App, _page: crate::settings::pages::Page, _server: coda_kit::servers::ServerKey) -> bool {
     false
 }
 
 /// Opens (or focuses and navigates) the singleton popped-out Settings window
 /// (`packages/desktop/src/main/windows/index.ts` `openSettings`, `opencode#67759`).
 #[cfg(not(target_arch = "wasm32"))]
-pub fn open_settings_window(s: &App, page: crate::settings::pages::Page, server: opencode_kit::servers::ServerKey) -> bool {
+pub fn open_settings_window(s: &App, page: crate::settings::pages::Page, server: coda_kit::servers::ServerKey) -> bool {
     if !s.persists() || s.window.id.is_empty() {
         return false;
     }
@@ -440,7 +440,7 @@ fn window(mut w: Window, frame: Option<Frame>) -> WindowSpec<App> {
                     }
                 }
             }
-            crate::plugin_host::dispose_window(s, opencode_plugin_spec::DisposeReason::Quit);
+            crate::plugin_host::dispose_window(s, coda_plugin_spec::DisposeReason::Quit);
             crate::plugin_host::aux_windows::close_all(s);
             crate::plugin_host::native::embeds::close_all(s);
             s.plugins.restarts.cancel_all();
@@ -470,9 +470,9 @@ fn window(mut w: Window, frame: Option<Frame>) -> WindowSpec<App> {
             crate::plugin_host::dispose_window(
                 s,
                 if is_quit {
-                    opencode_plugin_spec::DisposeReason::Quit
+                    coda_plugin_spec::DisposeReason::Quit
                 } else {
-                    opencode_plugin_spec::DisposeReason::WindowClose
+                    coda_plugin_spec::DisposeReason::WindowClose
                 },
             );
             crate::plugin_host::aux_windows::close_all(s);

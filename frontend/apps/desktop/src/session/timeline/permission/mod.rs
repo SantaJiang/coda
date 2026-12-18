@@ -1,19 +1,19 @@
-//! Desktop host adapter for `opencode-feature-timeline-extras::permission`
+//! Desktop host adapter for `coda-feature-timeline-extras::permission`
 //! (`features/timeline-extras`).
 
-pub use opencode_feature_timeline_extras::permission::*;
+pub use coda_feature_timeline_extras::permission::*;
 
 use std::time::Duration;
 
-use opencode_kit::client::Write;
-use opencode_kit::model::Pending;
-use opencode_kit::wire_error::WireError;
+use coda_kit::client::Write;
+use coda_kit::model::Pending;
+use coda_kit::wire_error::WireError;
 use rune::machine::Attempt;
 
 use crate::question::reply::Action;
 use crate::{App, Route, Source};
 
-pub(crate) static PERMISSION_SENT: opencode_kernel::Slot<Sent> = opencode_kernel::Slot::new();
+pub(crate) static PERMISSION_SENT: coda_kernel::Slot<Sent> = coda_kernel::Slot::new();
 
 impl PermissionHost for App {
     fn permission_sent(&self) -> &Sent {
@@ -68,7 +68,7 @@ impl PermissionHost for App {
     fn schedule_reply_timeout(&mut self, kind: ReplyTimeoutKind, id: String, attempt: Attempt, delay: Duration) {
         self.job_after(delay, move |_| {
             Box::new(move |s: &mut App, _: &mut rune::Tx| {
-                opencode_feature_timeline_extras::permission::reply_timed_out(s, kind, &id, attempt);
+                coda_feature_timeline_extras::permission::reply_timed_out(s, kind, &id, attempt);
             }) as crate::jobs::Apply
         });
     }
@@ -91,7 +91,7 @@ impl PermissionHost for App {
 
 impl App {
     pub fn permission_asked(&self) -> Option<Pending> {
-        opencode_feature_timeline_extras::permission::permission_asked(self)
+        coda_feature_timeline_extras::permission::permission_asked(self)
     }
 
     pub fn dock_face(&self) -> Option<String> {
@@ -103,20 +103,20 @@ impl App {
     }
 
     pub fn reply_permission(&mut self, id: &str, decision: &str) {
-        opencode_feature_timeline_extras::permission::reply_permission(self, id, decision);
+        coda_feature_timeline_extras::permission::reply_permission(self, id, decision);
     }
 
     pub(crate) fn send_form(&mut self, id: &str, action: Action) {
-        opencode_feature_timeline_extras::permission::send_form(self, id, action);
+        coda_feature_timeline_extras::permission::send_form(self, id, action);
     }
 
     pub(crate) fn reply_answered(&mut self, id: &str, result: Result<(), &str>) {
-        opencode_feature_timeline_extras::permission::reply_answered(self, id, result);
+        coda_feature_timeline_extras::permission::reply_answered(self, id, result);
     }
 }
 
 pub fn failed(s: &mut App, e: &WireError) -> bool {
-    opencode_feature_timeline_extras::permission::failed(s, e)
+    coda_feature_timeline_extras::permission::failed(s, e)
 }
 
 // The fixture session at rest; a bash permission arrives 0.6 s in (`--at 1.5` for a still).

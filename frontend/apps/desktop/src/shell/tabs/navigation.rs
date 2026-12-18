@@ -1,6 +1,6 @@
 //! Session navigation resolves every repeat, but opens only its final target per input batch.
 
-use opencode_kernel::{Feature, KernelBuilder, Slot};
+use coda_kernel::{Feature, KernelBuilder, Slot};
 use rune::{KeyEvent, Tracked, Tx};
 
 use super::actions::NavSurface;
@@ -97,7 +97,7 @@ impl App {
 
     /// Resolves a navigation UID (`Tab::uid` / `session_uid`) back to its `(server, session_id)`
     /// across open tabs, visible pins, and active-server sessions (including non-sidecar `~hash` UIDs).
-    fn resolve_session_uid(&self, uid: &str) -> Option<(opencode_kit::servers::ServerKey, String)> {
+    fn resolve_session_uid(&self, uid: &str) -> Option<(coda_kit::servers::ServerKey, String)> {
         if let Some(t) = self.tab(uid)
             && !t.is_draft()
         {

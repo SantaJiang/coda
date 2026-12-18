@@ -55,7 +55,7 @@ use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 use std::sync::Arc;
 
-use opencode_kit::model::{
+use coda_kit::model::{
     Attachment, Inbox, ModelRef, Notice, NoticeKind, Project, SessionCold, SessionInfo,
     SessionRare,
 };
@@ -99,9 +99,9 @@ pub(super) fn collect(app: &App, now: Instant, has_rune_rewind: bool) -> Breakdo
         .saturating_add(Tracked::untracked(&app.sidebar_inbox.branches).estimated_bytes(&mut seen_bytes))
         .saturating_add(srv.parked_branches);
     push("app.inbox", inbox_bytes);
-    push("app.model.interners", opencode_kit::model::interner_table_bytes());
-    push("app.model.user_files", opencode_kit::model::user_files_bytes(&mut seen_bytes));
-    push("app.kit.stores", opencode_kit::stores_estimated_bytes());
+    push("app.model.interners", coda_kit::model::interner_table_bytes());
+    push("app.model.user_files", coda_kit::model::user_files_bytes(&mut seen_bytes));
+    push("app.kit.stores", coda_kit::stores_estimated_bytes());
     push("app.net_trust", net_trust::estimated_bytes());
     push("app.servers.search", srv.search);
     push("app.servers.inboxes", srv.inboxes);
@@ -131,7 +131,7 @@ pub(super) fn collect(app: &App, now: Instant, has_rune_rewind: bool) -> Breakdo
     push("app.review", slots.try_untracked(&crate::review::REVIEW).map_or(0, |r| r.estimated_bytes()));
     // Strictly disjoint wrapper metadata + exclusively owned queued diff-side buffers;
     // `SyntaxSession` lexer arenas and raw-token scratch are reported under `rune.kit.syntax`.
-    push("app.code_view.syntax_pool_meta", opencode_code_view::syntax_pool_overhead_bytes());
+    push("app.code_view.syntax_pool_meta", coda_code_view::syntax_pool_overhead_bytes());
 
     #[cfg(not(target_arch = "wasm32"))]
     {
@@ -162,9 +162,9 @@ pub(super) fn collect(app: &App, now: Instant, has_rune_rewind: bool) -> Breakdo
     push("app.storage.cache", storage_cache);
     push("native.storage.sqlite", storage_sqlite);
     push("app.terminal", slots.try_untracked(&crate::terminal::TERMINAL).map_or(0, |t| t.estimated_bytes()));
-    push("app.ui.terminal_fonts", opencode_ui::terminal_font::interned_bytes());
-    push("app.ui.themes", opencode_ui::themes::estimated_bytes());
-    push("app.i18n", opencode_i18n::estimated_bytes());
+    push("app.ui.terminal_fonts", coda_ui::terminal_font::interned_bytes());
+    push("app.ui.themes", coda_ui::themes::estimated_bytes());
+    push("app.i18n", coda_i18n::estimated_bytes());
     push("app.project_icons", Tracked::untracked(&app.appearance_state.icons).estimated_bytes(&mut seen_bytes));
     push("app.diagrams", Tracked::untracked(&app.timeline_fx.diagram).estimated_bytes());
     push("app.turn_diffs", Tracked::untracked(&app.turn_diffs).estimated_bytes());
@@ -316,7 +316,7 @@ fn shrink_vm_cache<K: Eq + std::hash::Hash, V>(map: &mut HashMap<K, V>) {
 /// Returns the `app.plugins.*` rows in their stable export order.
 fn collect_plugins(app: &App, seen_bytes: &mut HashSet<usize>) -> [(&'static str, usize); 10] {
     use crate::plugin_host::ui::panel_cache::{AnswerEntry, AnswerKey, Listed, ListedKey, ListedKeyRef};
-    use opencode_plugin_spec::PanelTab;
+    use coda_plugin_spec::PanelTab;
 
     let plugins = Tracked::untracked(&app.plugins);
     let mut seen_halves: HashSet<usize> = HashSet::new();

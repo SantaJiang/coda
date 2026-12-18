@@ -9,7 +9,7 @@ mod activity;
 mod settings;
 mod warmth;
 
-use opencode_plugin_runtime::dormant::{Entry, Record, Wait};
+use coda_plugin_runtime::dormant::{Entry, Record, Wait};
 use rune::Tx;
 
 use super::dormant::{code_block_languages, doze, is_new_tab_slot, launcher_needs, shows_launchers};
@@ -32,7 +32,7 @@ impl super::dormant::Dormant {
     /// Approximate heap bytes retained by dormant contribution records, sleeping plugin buffers,
     /// catch-up event queues, warmth tables, and precompile metadata.
     pub(crate) fn estimated_bytes(&self) -> usize {
-        use opencode_plugin_runtime::dormant::json_value_bytes;
+        use coda_plugin_runtime::dormant::json_value_bytes;
 
         let mut total = self
             .records

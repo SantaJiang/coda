@@ -1,7 +1,7 @@
 //! What a path in inline code names on the server: a workspace file, an absolute file, or a
 //! machine's file.
 
-use opencode_kit::client::Server;
+use coda_kit::client::Server;
 
 use super::syntax::{file_link, is_absolute_link, path_line_suffix, strip_parent_prefix};
 use super::{Link, ReplyMatch, classify};
@@ -19,9 +19,9 @@ fn absolute_path_exists(srv: &Server, dir: &str, path: &str) -> bool {
         return browser_policy::verify_local_path(path).is_ok_and(|v| v.is_file);
     }
     // Lists the folder instead of reading the file, so a check moves no content.
-    let name = opencode_kit::path::basename(path);
-    crate::data::fetch_live_dir(srv, dir, opencode_kit::path::parent(path))
-        .is_some_and(|entries| entries.iter().any(|(p, is_dir)| !is_dir && opencode_kit::path::basename(p) == name))
+    let name = coda_kit::path::basename(path);
+    crate::data::fetch_live_dir(srv, dir, coda_kit::path::parent(path))
+        .is_some_and(|entries| entries.iter().any(|(p, is_dir)| !is_dir && coda_kit::path::basename(p) == name))
 }
 
 /// What a relative path names in the workspace (`findFileLink`): when `path` explicitly traverses
@@ -61,7 +61,7 @@ pub(crate) fn execute_check_code_path(srv: &Server, dir: &str, target: &str) -> 
     if crate::data::is_machine_file(target) {
         return machine_file_exists(srv, target);
     }
-    let parent = opencode_kit::path::parent(target);
+    let parent = coda_kit::path::parent(target);
     crate::data::fetch_live_dir(srv, dir, parent)
         .is_some_and(|entries| entries.iter().any(|(p, is_dir)| !is_dir && p == target))
 }
@@ -70,7 +70,7 @@ pub(crate) fn execute_check_code_path(srv: &Server, dir: &str, target: &str) -> 
 /// content, as for a local one). Uses `split_file` / `matches_entry` so POSIX literal backslashes
 /// stay intact and Windows filenames match case-insensitively (`opencode#68381`).
 fn machine_file_exists(srv: &Server, path: &str) -> bool {
-    let Some(target) = opencode_kit::machine_path::split_file(path) else { return false };
+    let Some(target) = coda_kit::machine_path::split_file(path) else { return false };
     srv.machine_files(&target.directory)
         .is_ok_and(|entries| entries.iter().any(|(e, is_dir)| !is_dir && target.matches_entry(e)))
 }
@@ -104,7 +104,7 @@ pub(super) fn resolve_reply_path(srv: &Server, dir: &str, home: &str, code: &str
     }
     if !is_absolute_link(&path) {
         // Reject unrooted Windows drive-relative paths (`C:foo.json`) from workspace search.
-        if opencode_kit::path::is_absolute(&path) {
+        if coda_kit::path::is_absolute(&path) {
             return None;
         }
         return match execute_resolve_code_link(srv, dir, &path)? {

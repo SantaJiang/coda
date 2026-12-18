@@ -6,8 +6,8 @@
 use std::cell::RefCell;
 use std::collections::BTreeMap;
 
-use opencode_i18n::t;
-use opencode_kernel::Slot;
+use coda_i18n::t;
+use coda_kernel::Slot;
 use rune::Tx;
 use rustc_hash::FxHashMap;
 use serde_json::{Value, json};

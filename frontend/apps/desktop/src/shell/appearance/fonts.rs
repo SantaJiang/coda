@@ -82,7 +82,7 @@ fn preset_is_commit_mono(family: &str) -> bool {
 }
 
 /// Returns `true` when `settings` selects Commit Mono for UI, code, or terminal text,
-/// matching `settings::families` and `opencode_ui::terminal_font::resolve_custom`
+/// matching `settings::families` and `coda_ui::terminal_font::resolve_custom`
 /// single-family and preset semantics.
 fn uses_commit_mono(settings: &Settings) -> bool {
     let ui_uses = if settings.ui_font_name.is_empty() {

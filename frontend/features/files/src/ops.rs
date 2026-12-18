@@ -1,8 +1,8 @@
 //! Non-generic workspace file operations over `&dyn FilesHost` / `&mut dyn FilesHost`:
 //! directory listing, file loading, opening files in tabs, sidebar filtering, search, and job execution.
 
-use opencode_code_view::prepared::Prior;
-use opencode_kit::client::Server;
+use coda_code_view::prepared::Prior;
+use coda_kit::client::Server;
 use rune::Tx;
 use rune::time::Instant;
 
@@ -133,8 +133,8 @@ pub(crate) fn step_and_spawn_refresh(
     spawn_dir_batch(host, srv, sid.to_owned(), directory, dirs, true, batch_gen);
 }
 
-fn is_doc_loaded(doc: &opencode_code_view::CodeDocState) -> bool {
-    !matches!(doc.content(), opencode_code_view::Content::Loading | opencode_code_view::Content::Failed { .. })
+fn is_doc_loaded(doc: &coda_code_view::CodeDocState) -> bool {
+    !matches!(doc.content(), coda_code_view::Content::Loading | coda_code_view::Content::Failed { .. })
 }
 
 fn insert_derived_previews(ws: &mut crate::SessionFiles, path: &str, text: &str) {
@@ -156,7 +156,7 @@ impl crate::FilesPane {
         &mut self,
         sid: &str,
         path: &str,
-        init: impl FnOnce(&mut opencode_code_view::CodeDocState),
+        init: impl FnOnce(&mut coda_code_view::CodeDocState),
         after: impl FnOnce(&mut crate::SessionFiles, Option<rune::Waker>),
     ) {
         self.reads.clear(sid, path);
@@ -444,8 +444,8 @@ pub fn start_read(host: &mut dyn FilesHost, sid: &str, path: &str, attempt: u64)
         let find = doc.and_then(|d| d.find_query());
         let mut prior = doc.map_or_else(|| Prior::initial(path), |d| d.prior());
         if let Some(&(start, end)) = ws.and_then(|w| w.pending_jump.get(path)) {
-            let lo = start.saturating_sub(opencode_code_view::CHUNK_LINES / 2).max(1);
-            let hi = end.max(start).saturating_add(opencode_code_view::CHUNK_LINES);
+            let lo = start.saturating_sub(coda_code_view::CHUNK_LINES / 2).max(1);
+            let hi = end.max(start).saturating_add(coda_code_view::CHUNK_LINES);
             prior.mounted = (lo, hi);
         }
         let forced_source = ws.is_some_and(|w| w.is_forced_source(path));

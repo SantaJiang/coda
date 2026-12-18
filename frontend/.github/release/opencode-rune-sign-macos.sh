@@ -42,13 +42,13 @@ fi
 # The bundle's code: the app's executable, plus any dylibs directly in Contents/Frameworks (the
 # executable split into libraries). Anything else that is Mach-O fails the release.
 found=$(cd "$app" && find . -type f -exec sh -c 'file -b "$1" | grep -q Mach-O && printf "%s\n" "${1#./}"' _ {} \; | LC_ALL=C sort)
-grep -Fxq Contents/MacOS/opencode-desktop <<< "$found" || die "$app_name.app has no Contents/MacOS/opencode-desktop."
+grep -Fxq Contents/MacOS/coda-desktop <<< "$found" || die "$app_name.app has no Contents/MacOS/coda-desktop."
 dylibs=()
 bundled_cli=""
 unexpected=""
 while IFS= read -r path; do
   case "$path" in
-    Contents/MacOS/opencode-desktop) ;;
+    Contents/MacOS/coda-desktop) ;;
     Contents/Resources/opencode-cli) bundled_cli="$path" ;;
     Contents/Frameworks/*.dylib)
       if [ "${path#Contents/Frameworks/}" = "${path##*/}" ]; then dylibs+=("$path"); else unexpected+=" $path"; fi

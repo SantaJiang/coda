@@ -14,7 +14,7 @@ const TICKET_REFRESH_MARGIN_MS: u64 = 60_000;
 /// (for paired-machine files, `opencode#68279`) or an authenticated `TempMediaFile` download.
 pub(crate) enum AuthVideoSource {
     Stream { url: String, expires_in: Option<std::time::Duration> },
-    Temp(opencode_kit::client::TempMediaFile),
+    Temp(coda_kit::client::TempMediaFile),
 }
 
 type AuthVideoDone = (String, String, u64, Result<AuthVideoSource, String>);
@@ -72,7 +72,7 @@ impl AuthVideoDownloads {
     /// Starts downloading an authenticated remote video if not already loading or failed.
     /// Returns `true` if a download is running (newly started or already in flight), or `false`
     /// if spawning failed or the video already failed and should fall back to `read_file`.
-    pub(crate) fn start(&mut self, server: &opencode_kit::client::Server, directory: &str, sid: &str, path: &str, waker: Option<rune::Waker>) -> bool {
+    pub(crate) fn start(&mut self, server: &coda_kit::client::Server, directory: &str, sid: &str, path: &str, waker: Option<rune::Waker>) -> bool {
         let AuthVideoEffect::Spawn { attempt } = self.step(sid, path, AuthVideoEvent::Start) else { return self.is_loading(sid, path) };
         let srv = server.clone();
         let (req, ext) = remote_read_request(directory, path);

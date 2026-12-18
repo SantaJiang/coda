@@ -3,7 +3,7 @@
 
 use std::collections::{HashMap, HashSet};
 
-use opencode_kit::model::Model;
+use coda_kit::model::Model;
 use super::{
     Offer, OfferFilter, PRESET_SLOTS, Preset, account_name, account_of, offer_of, offer_query, provider_display_name, same_preset,
     speed_for, speed_query, };
@@ -384,7 +384,7 @@ pub(super) fn group_rows<'a>(pk: &Pickers, valid: &[ValidPreset<'a>], rows: Vec<
 
 /// A search's hits, each with whether Desktop's own search finds it (`matchesModelSearch` in
 /// `providers/models/search.ts`: the query inside a name, an id or a provider). Those list alone.
-/// A model that only has the query's letters in order (`opencode_search::model_search`, a slip of
+/// A model that only has the query's letters in order (`coda_search::model_search`, a slip of
 /// the fingers) lists when nothing else does: this list keeps its providers' order, so it has no
 /// bottom to rank such a model to, and "glm" listed a Gemini among the GLMs.
 fn keep_named<T>(hits: Vec<(T, bool)>) -> Vec<T> {
@@ -569,7 +569,7 @@ pub fn entries<'a, S: PickerHost>(s: &'a S) -> Vec<Entry<'a>> {
         let offers = offers_list(pk, &valid);
         if !offers.is_empty() {
             out.push(Entry::Heading {
-                label: opencode_i18n::t!("model.presets.offers").to_owned(),
+                label: coda_i18n::t!("model.presets.offers").to_owned(),
                 count: Some(offers.len()),
             });
             for entry in offers.into_iter().take(OFFER_ROWS) {

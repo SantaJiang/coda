@@ -11,13 +11,13 @@
 //!   whose `rune.*` procwatch gauges retain freeze-time values).
 //! - Native builds capture the owned [`CaptureExport`] on the UI thread (`< 0.3 ms`) and stream
 //!   JSON off-thread via [`std::io::BufWriter`] using collision-free `create_new(true)` filenames.
-//! - `wasm32` builds serialize and trigger `opencode_kit::client::save_download` synchronously
+//! - `wasm32` builds serialize and trigger `coda_kit::client::save_download` synchronously
 //!   inside the click turn so Safari/Firefox preserve user-gesture download activation.
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
-use opencode_plugin_runtime::js::{Completer, Data, map};
+use coda_plugin_runtime::js::{Completer, Data, map};
 use rune::Tx;
 use rune::render::residency::LayerSurfacePools;
 use rune_perf_monitor::{CaptureExport, ExportMeta};
@@ -364,7 +364,7 @@ pub(super) fn start_native_export(app: &mut App, tx: &mut Tx) {
         let saved = if json.is_empty() {
             Err("Could not serialize performance trace".to_owned())
         } else {
-            opencode_kit::client::save_download(&filename, &json)
+            coda_kit::client::save_download(&filename, &json)
                 .map(|filename| SavedExport { filename })
         };
         drop(guard);
@@ -442,7 +442,7 @@ pub fn start_export(app: &App, done: Completer) {
         let saved = if json.is_empty() {
             Err("Could not serialize performance trace".to_owned())
         } else {
-            opencode_kit::client::save_download(&filename, &json)
+            coda_kit::client::save_download(&filename, &json)
         };
         drop(guard);
         done.complete(result_map(saved));

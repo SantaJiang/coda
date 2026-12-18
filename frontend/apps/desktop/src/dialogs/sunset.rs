@@ -8,11 +8,11 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, OnceLock};
 
-use opencode_i18n::t;
-use opencode_kernel::{AppOverlays, Feature, KernelBuilder, OverlayRegistration, Slot};
-use opencode_ui::dialog::DialogSize;
-use opencode_ui::palette::{Pal, kit};
-use opencode_ui::widgets::{self, DialogKind, Fit};
+use coda_i18n::t;
+use coda_kernel::{AppOverlays, Feature, KernelBuilder, OverlayRegistration, Slot};
+use coda_ui::dialog::DialogSize;
+use coda_ui::palette::{Pal, kit};
+use coda_ui::widgets::{self, DialogKind, Fit};
 use rune::machine::Effects;
 use rune::{Align, Cx, El, Key, KeyEvent, Pixels, SurfaceFit, TextStyle, Tx, col, el, icon, row, text};
 #[allow(deprecated)]
@@ -78,27 +78,27 @@ pub(crate) static SUNSET: Slot<SunsetSlot> = Slot::new();
 pub const fn download_url() -> &'static str {
     #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
     {
-        "https://opencode.ai/update/api/dev/desktop/opencode/opencode-desktop-mac-arm64.dmg"
+        "https://opencode.ai/update/api/dev/desktop/opencode/coda-desktop-mac-arm64.dmg"
     }
     #[cfg(all(target_os = "macos", target_arch = "x86_64"))]
     {
-        "https://opencode.ai/update/api/dev/desktop/opencode/opencode-desktop-mac-x64.dmg"
+        "https://opencode.ai/update/api/dev/desktop/opencode/coda-desktop-mac-x64.dmg"
     }
     #[cfg(all(target_os = "windows", target_arch = "x86_64"))]
     {
-        "https://opencode.ai/update/api/dev/desktop/opencode/opencode-desktop-win-x64.exe"
+        "https://opencode.ai/update/api/dev/desktop/opencode/coda-desktop-win-x64.exe"
     }
     #[cfg(all(target_os = "windows", target_arch = "aarch64"))]
     {
-        "https://opencode.ai/update/api/dev/desktop/opencode/opencode-desktop-win-arm64.exe"
+        "https://opencode.ai/update/api/dev/desktop/opencode/coda-desktop-win-arm64.exe"
     }
     #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
     {
-        "https://opencode.ai/update/api/dev/desktop/opencode/opencode-desktop-linux-x86_64.AppImage"
+        "https://opencode.ai/update/api/dev/desktop/opencode/coda-desktop-linux-x86_64.AppImage"
     }
     #[cfg(all(target_os = "linux", target_arch = "aarch64"))]
     {
-        "https://opencode.ai/update/api/dev/desktop/opencode/opencode-desktop-linux-arm64.AppImage"
+        "https://opencode.ai/update/api/dev/desktop/opencode/coda-desktop-linux-arm64.AppImage"
     }
     #[cfg(not(any(
         all(target_os = "macos", any(target_arch = "aarch64", target_arch = "x86_64")),

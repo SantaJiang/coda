@@ -4,7 +4,7 @@
 
 #![forbid(unsafe_code)]
 
-use opencode_ui::palette::Pal;
+use coda_ui::palette::Pal;
 use rune::{El, Spring, TextStyle, col, row, text};
 
 use crate::App;

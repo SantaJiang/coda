@@ -16,7 +16,7 @@ const out = process.argv[2]
 const playground = process.argv.includes("--playground")
 if (!out) throw new Error("usage: node scripts/web-page.mjs <built folder> [--playground]")
 const root = fileURLToPath(new URL("..", import.meta.url))
-const locales = join(root, "crates", "opencode-i18n", "locales")
+const locales = join(root, "crates", "coda-i18n", "locales")
 const SHARED = ["common.connect", "common.ok", "server.connect.link.expired"]
 const PAGE_MARKER = '<script id="page" type="application/json">{}</script>'
 const PRELOAD_MARKER = "<!-- modulepreload -->"
@@ -24,14 +24,14 @@ const WASM_PRELOAD_MARKER = "<!-- wasm-preload -->"
 const BODY_MARKER = "/* bounded-response-reader */"
 
 // Verify the packaged wasm bindings match the requested mode so -SkipCargo cannot mix
-// a production opencode_web.wasm with a playground HTML shell or vice versa.
+// a production coda_web.wasm with a playground HTML shell or vice versa.
 const appJs = readFileSync(join(out, "app.js"), "utf8")
 const hasPlaygroundExport = /\bexport\s+function\s+playground_mode\s*\(/.test(appJs)
 if (playground && !hasPlaygroundExport) {
   throw new Error("built wasm does not include the `playground` feature; rebuild with -Playground (without -SkipCargo)")
 }
 if (!playground && hasPlaygroundExport) {
-  throw new Error("built wasm includes the `playground` feature; rebuild default opencode-web without -Playground (without -SkipCargo)")
+  throw new Error("built wasm includes the `playground` feature; rebuild default coda-web without -Playground (without -SkipCargo)")
 }
 
 const files = (dir) =>

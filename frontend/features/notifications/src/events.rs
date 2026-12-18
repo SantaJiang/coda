@@ -25,7 +25,7 @@ fn decide(host: &dyn NotificationsHost, ty: &str, data: &Value, sid: &str, runni
             }
             let title = host.tab_title(sid)?;
             let body = if title.is_empty() {
-                opencode_i18n::t!("notification.session.error.fallbackDescription").to_owned()
+                coda_i18n::t!("notification.session.error.fallbackDescription").to_owned()
             } else {
                 title
             };
@@ -62,7 +62,7 @@ fn request(ty: &str, data: &Value, sid: &str) -> Option<(Kind, &'static str, Str
     }
     match form["metadata"]["kind"].as_str()? {
         "question" => Some((Kind::Question, Kind::Question.title(), session)),
-        "mcp-elicitation" => Some((Kind::Question, opencode_i18n::t!("notification.elicitation.title"), session)),
+        "mcp-elicitation" => Some((Kind::Question, coda_i18n::t!("notification.elicitation.title"), session)),
         "websearch.provider" => Some((Kind::Permission, Kind::Permission.title(), session)),
         _ => None,
     }

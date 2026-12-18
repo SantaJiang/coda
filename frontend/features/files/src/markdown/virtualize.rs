@@ -11,8 +11,8 @@ use std::hash::{DefaultHasher, Hash, Hasher};
 use std::ops::Range;
 use std::rc::Rc;
 
-use opencode_ui::palette::{Elevate as _, Pal};
-use opencode_ui::style::markdown_mark;
+use coda_ui::palette::{Elevate as _, Pal};
+use coda_ui::style::markdown_mark;
 use rune::{El, GrowthSpec, ScrollAnchor, TextSelection, Tx, col, el, memo};
 use rune_kit::markdown::{Block, Inline, parse_with};
 use rustc_hash::FxHashSet;
@@ -56,7 +56,7 @@ fn effective_read_width(slot: &VirtualSlot, page: bool) -> f32 {
         if vw <= 600.0 {
             vw - 48.0
         } else {
-            vw * 0.75 - opencode_ui::scroller::GUTTER * 0.25
+            vw * 0.75 - coda_ui::scroller::GUTTER * 0.25
         }
     } else {
         vw - 56.0
@@ -67,9 +67,9 @@ fn effective_read_width(slot: &VirtualSlot, page: bool) -> f32 {
 fn compute_env_stamp(p: &Pal) -> u64 {
     let mut h = DefaultHasher::new();
     (
-        opencode_ui::scroller::device_scale().to_bits(),
+        coda_ui::scroller::device_scale().to_bits(),
         p.readable,
-        opencode_ui::readability::stamp(),
+        coda_ui::readability::stamp(),
         rune::text::font_epoch(),
         rune_kit::mermaid::web_ready_generation(),
     )
@@ -85,7 +85,7 @@ fn compute_style_stamp(p: &Pal, env_stamp: u64) -> u64 {
         p.dark,
         p.forced,
         env_stamp,
-        opencode_i18n::locale().id(),
+        coda_i18n::locale().id(),
         crate::link_tip::version(),
         (rune_kit::syntax::web_ready_generation(), rune_kit::mermaid::web_ready_generation()),
     )
@@ -159,7 +159,7 @@ pub(super) fn build_body<H: FilesHost + 'static>(
         read_w,
     );
 
-    let base: Rc<str> = Rc::from(opencode_kit::path::parent(path));
+    let base: Rc<str> = Rc::from(coda_kit::path::parent(path));
     let found = slot.resolve_found(paths);
     let ctx = Rc::new(SharedRowCtx {
         sid: sid.to_owned(),
@@ -670,7 +670,7 @@ pub(super) fn wrap_scroller<H: FilesHost + 'static>(
         let column = if narrow {
             col().w_full().px(24.0)
         } else {
-            col().w_frac(0.75).px(opencode_ui::scroller::GUTTER * 0.125)
+            col().w_frac(0.75).px(coda_ui::scroller::GUTTER * 0.125)
         };
         let content = col()
             .w_full()
@@ -683,7 +683,7 @@ pub(super) fn wrap_scroller<H: FilesHost + 'static>(
         };
         // `scrollbar-gutter: stable` (`document-surface.css:23-26`): the bar's 8 pt gutter is there
         // whether or not the document overflows, inside the sheet's right edge.
-        let scroll = opencode_ui::scroller::scroller(key)
+        let scroll = coda_ui::scroller::scroller(key)
             .stable_gutter()
             .build::<H>(p, viewport, content);
         // `min-height: 100%`: the sheet runs to the view's foot however short the text.
@@ -735,7 +735,7 @@ pub(super) fn wrap_scroller<H: FilesHost + 'static>(
         Some(slot) => attach_scroll_recall::<H>(sid, path, slot, viewport, content),
         None => (viewport, content),
     };
-    opencode_ui::scroller::scroller(key).build::<H>(p, viewport, content)
+    coda_ui::scroller::scroller(key).build::<H>(p, viewport, content)
 }
 
 /// The rendered file's top edge: text scrolled up under the toolbar (or a page's sheet edge)

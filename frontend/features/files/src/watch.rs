@@ -13,8 +13,8 @@
 
 use std::collections::{BTreeSet, HashMap};
 
-use opencode_kit::client::Server;
-use opencode_search::query::percent_encode;
+use coda_kit::client::Server;
+use coda_search::query::percent_encode;
 use serde_json::json;
 
 use crate::{FilesHost, TreeLoadEvent, TreeRefresh, TreeRefreshEvent, shrink_if_empty};
@@ -29,7 +29,7 @@ pub struct WatchKey {
 
 impl WatchKey {
     fn new(server_base: &str, dir: &str, rel: &str) -> Self {
-        let win = opencode_kit::path::windows(dir);
+        let win = coda_kit::path::windows(dir);
         Self {
             server: normalize_server_base(server_base).to_owned(),
             dir: canonical_watch_part(dir, win),
@@ -55,7 +55,7 @@ fn normalize_server_base(base: &str) -> &str {
 }
 
 fn canonical_watch_part(part: &str, windows: bool) -> String {
-    let mut out = opencode_kit::path::trim(part).replace('\\', "/");
+    let mut out = coda_kit::path::trim(part).replace('\\', "/");
     if windows {
         out.make_ascii_lowercase();
     }
@@ -292,7 +292,7 @@ fn tool_may_mutate_files(data: &serde_json::Value) -> bool {
 const READ_ONLY_TOOLS: [&str; 10] = ["read", "glob", "grep", "list", "ls", "webfetch", "websearch", "todoread", "skill", "question"];
 
 fn same_directory(a: &str, b: &str) -> bool {
-    opencode_kit::path::contains(a, b) && opencode_kit::path::contains(b, a)
+    coda_kit::path::contains(a, b) && coda_kit::path::contains(b, a)
 }
 
 /// Refreshes (if visible) or marks stale (if hidden) every ready workspace tree matching
@@ -361,14 +361,14 @@ fn session_tracks_file(
 }
 
 fn same_outside_path(event_doc: &str, tab_path: &str) -> bool {
-    if crate::data::is_virtual(tab_path) || !opencode_kit::path::is_absolute(tab_path) {
+    if crate::data::is_virtual(tab_path) || !coda_kit::path::is_absolute(tab_path) {
         return false;
     }
     if tab_path == event_doc {
         return true;
     }
     let norm = crate::data::document_path(tab_path);
-    opencode_kit::path::same(event_doc, &norm)
+    coda_kit::path::same(event_doc, &norm)
 }
 
 /// `filesystem.changed`: an open file changed on disk (Desktop's `invalidateFromWatcher`,
@@ -394,7 +394,7 @@ pub fn changed(host: &mut dyn FilesHost, data: &serde_json::Value) {
     } else {
         super::data::document_path(file)
     };
-    let match_outside = opencode_kit::path::is_absolute(&file_doc)
+    let match_outside = coda_kit::path::is_absolute(&file_doc)
         && (file_doc.starts_with('/') || file_doc.as_bytes().get(2) == Some(&b'/'));
     let files = host.files();
     for (sid, ws) in files.sessions.iter() {
@@ -612,13 +612,13 @@ fn parse_watch_path(path: &str) -> Option<WatchPath> {
     if norm.is_empty() {
         return None;
     }
-    if opencode_kit::path::is_absolute(&norm) {
+    if coda_kit::path::is_absolute(&norm) {
         let rooted = norm.starts_with('/') || norm.as_bytes().get(2) == Some(&b'/');
         if !rooted {
             return None;
         }
-        let folder = opencode_kit::path::parent(&norm);
-        let name = opencode_kit::path::basename(&norm);
+        let folder = coda_kit::path::parent(&norm);
+        let name = coda_kit::path::basename(&norm);
         if folder.is_empty() || name.is_empty() || name == folder {
             return None;
         }

@@ -8,7 +8,7 @@ use std::time::Duration;
 use browser_pane::PreviewSpec;
 use browser_pane::policy::local_file_path;
 use browser_pane::policy::preview::relative_to_root;
-use opencode_kit::browser_rpc::{Command, Outcome, Tab, failure_code};
+use coda_kit::browser_rpc::{Command, Outcome, Tab, failure_code};
 use rune::Tx;
 use rune::time::Instant;
 use serde_json::Value;
@@ -772,7 +772,7 @@ fn resolve_workspace_preview(
         rel_in_roots(&local)?
     } else {
         let clean = trimmed.split(['?', '#']).next().unwrap_or(trimmed);
-        if opencode_kit::path::is_absolute(clean) {
+        if coda_kit::path::is_absolute(clean) {
             rel_in_roots(&clean.replace('\\', "/"))?
         } else {
             clean.to_owned()

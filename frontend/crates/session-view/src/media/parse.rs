@@ -4,8 +4,8 @@
 use std::collections::{HashMap, HashSet};
 use std::ops::Range;
 
-use opencode_kit::machine_path::is_machine_path;
-use opencode_kit::path::{basename, infer_home};
+use coda_kit::machine_path::is_machine_path;
+use coda_kit::path::{basename, infer_home};
 use pulldown_cmark::{Event, Options, Parser, Tag, TagEnd};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]

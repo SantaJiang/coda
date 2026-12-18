@@ -4,13 +4,13 @@ use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::Arc;
 
-use opencode_code_view::data::review::{
+use coda_code_view::data::review::{
     PreparedDiffPayloads, PreparedFullPayloads, PreparedReview, ReviewFetchScope, ReviewFileMeta,
     build_change_tree, collapsed_folders,
 };
-use opencode_code_view::diff::ACTIVE_FULL_TEXT_BYTES;
-use opencode_code_view::prepared::drop_off_ui;
-use opencode_code_view::{DiffDocState, ExpandMode, SharedFileDiffs};
+use coda_code_view::diff::ACTIVE_FULL_TEXT_BYTES;
+use coda_code_view::prepared::drop_off_ui;
+use coda_code_view::{DiffDocState, ExpandMode, SharedFileDiffs};
 use rune_kit::diff::{DiffMode, FileDiff};
 use rune_kit::{FileNode, TreeModel};
 

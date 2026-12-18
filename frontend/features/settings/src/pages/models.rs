@@ -6,17 +6,17 @@ use std::cell::OnceCell;
 use std::collections::HashSet;
 use std::hash::{DefaultHasher, Hash, Hasher};
 
-use opencode_i18n::t;
-use opencode_ui::focus::FocusExt;
-use opencode_ui::popup::{self, Item, Menu, PopupHost};
-use opencode_ui::widgets::{self, badge};
-use opencode_ui::model_paint::Event as PaintEvent;
+use coda_i18n::t;
+use coda_ui::focus::FocusExt;
+use coda_ui::popup::{self, Item, Menu, PopupHost};
+use coda_ui::widgets::{self, badge};
+use coda_ui::model_paint::Event as PaintEvent;
 use rune::{Align, Color, Cursor, Drag, El, Phase, PointerButton, Tx, col, el, icon, row, rule, text};
 use rune_kit::Switch;
 use rune_theme_opencode::icons as ic;
 use serde_json::{Value, json};
-use opencode_ui::palette::{Pal, kit};
-use opencode_kit::model::Model;
+use coda_ui::palette::{Pal, kit};
+use coda_kit::model::Model;
 
 use super::{NAME, NAME_REGULAR, catalog, filter_field, header_with, page, tab_no_results};
 use crate::host::{ProviderRow, SettingsHost};
@@ -159,7 +159,7 @@ impl Folds {
     fn save(s: &mut dyn SettingsHost, shut: HashSet<String>) {
         if let Some(server) = server(s) {
             let collapsed: serde_json::Map<String, Value> = shut.iter().map(|p| (p.clone(), Value::Bool(true))).collect();
-            opencode_platform::storage::update_json(stored::GLOBAL, KEY, |all| {
+            coda_platform::storage::update_json(stored::GLOBAL, KEY, |all| {
                 all.insert(server, json!({ "collapsed": collapsed }));
             });
         }
@@ -170,7 +170,7 @@ impl Folds {
 const KEY: &str = "settings-v2.models.providers";
 
 fn read() -> Value {
-    opencode_platform::storage::read_json(stored::GLOBAL, KEY).unwrap_or_else(|| json!({}))
+    coda_platform::storage::read_json(stored::GLOBAL, KEY).unwrap_or_else(|| json!({}))
 }
 
 /// The server the folds are kept for; none while nothing persists (headless, a fixture).
@@ -193,7 +193,7 @@ pub(super) fn group_models<'a>(models: &'a [Model], query: &str) -> Vec<(String,
     let mut ranked: Vec<((usize, String), &Model)> = models
         .iter()
         .filter(|m| !m.is_speed())
-        .filter(|m| query.is_empty() || opencode_search::model_search::score(query, &[m.group.as_ref(), m.name.as_ref(), m.id()]).is_some())
+        .filter(|m| query.is_empty() || coda_search::model_search::score(query, &[m.group.as_ref(), m.name.as_ref(), m.id()]).is_some())
         .map(|m| (rank(m), m))
         .collect();
     ranked.sort_by(|(ra, a), (rb, b)| ra.cmp(rb).then_with(|| rune::text::compare_names(&a.name, &b.name)));
@@ -238,7 +238,7 @@ fn consume_paint_click(s: &mut dyn SettingsHost) -> bool {
 fn paint_model_drag(s: &mut dyn SettingsHost, key: &str, shown: bool, d: &Drag, tx: &mut Tx) {
     let effect = match d.phase {
         Phase::Down => {
-            let mouse = tx.button() == PointerButton::Primary && !opencode_ui::style::touch_controls();
+            let mouse = tx.button() == PointerButton::Primary && !coda_ui::style::touch_controls();
             if !mouse {
                 let _ = s.settings_pages_mut().models_paint.step(PaintEvent::PointerIgnored);
                 return tx.live_only();
@@ -289,7 +289,7 @@ fn set_provider_visibility(s: &mut dyn SettingsHost, provider: &str, visible: bo
 
 pub fn view<H: SettingsHost + PopupHost + 'static>(s: &H, p: &Pal) -> El {
     let searching = !s.settings_pages().search.text.trim().is_empty();
-    let split = opencode_kit::model::split_free_models(groups(s));
+    let split = coda_kit::model::split_free_models(groups(s));
     let managed = console_group(s);
     let mut body = col()
         .key("settings-models")
@@ -374,7 +374,7 @@ fn section_header_trigger<H: SettingsHost + 'static>(
             el().size(20.0, 20.0)
                 .center()
                 // `.settings-models-group-chevron` (`provider-group.tsx:100`): default 16 pt `<Icon name="chevron-down" />`.
-                .child(opencode_ui::style::turn_icon(icon(&ic::CHEVRON_DOWN, 16.0).color(p.icon_muted), if open { 0.0 } else { -std::f32::consts::FRAC_PI_2 }).mirror_in_rtl()),
+                .child(coda_ui::style::turn_icon(icon(&ic::CHEVRON_DOWN, 16.0).color(p.icon_muted), if open { 0.0 } else { -std::f32::consts::FRAC_PI_2 }).mirror_in_rtl()),
         )
         .child(label);
     if searching {
@@ -467,8 +467,8 @@ fn console_provider_card<H: SettingsHost + PopupHost + 'static>(
         menu_open,
         rows_hash,
         super::pal_key(p),
-        opencode_i18n::locale().id(),
-        opencode_ui::style::settled_software(),
+        coda_i18n::locale().id(),
+        coda_ui::style::settled_software(),
     );
     rune::memo(key, version, || {
         build_console_provider_card(s, p, provider, models, open, searching, trailing_mb, anchor, menu_open)
@@ -507,7 +507,7 @@ fn build_console_provider_card<H: SettingsHost + PopupHost + 'static>(
         .child(widgets::provider_mark(provider, p.icon))
         .child(text(name).font(NAME).color(p.text).truncate().shrink().min_w(0.0))
         .child(
-            opencode_ui::style::turn_icon(
+            coda_ui::style::turn_icon(
                 icon(&ic::CHEVRON_DOWN, 14.0).color(p.icon_muted),
                 if open { 0.0 } else { -std::f32::consts::FRAC_PI_2 },
             )
@@ -603,8 +603,8 @@ fn group<H: SettingsHost + PopupHost + 'static>(
         menu_open,
         rows_hash,
         super::pal_key(p),
-        opencode_i18n::locale().id(),
-        opencode_ui::style::settled_software(),
+        coda_i18n::locale().id(),
+        coda_ui::style::settled_software(),
     );
     rune::memo(key, version, || {
         build_group(s, p, category, models, free, open, searching, anchor, menu_open)
@@ -662,7 +662,7 @@ fn model_row<H: SettingsHost + 'static>(s: &H, p: &Pal, m: &Model) -> El {
         &*m.name,
         shown,
         super::pal_key(p),
-        opencode_i18n::locale().id(),
+        coda_i18n::locale().id(),
     );
     rune::memo(row_key, version, || build_model_row::<H>(p, m, shown))
 }

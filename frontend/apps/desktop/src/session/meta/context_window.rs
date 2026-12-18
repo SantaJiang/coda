@@ -23,13 +23,13 @@ use std::time::Duration;
 use rune::time::Instant;
 use rustc_hash::FxHashMap;
 
-pub use opencode_kit::model::MessageStub as Stub;
-use opencode_kit::model::{MessageStubKind as Kind, SharedStr};
+pub use coda_kit::model::MessageStub as Stub;
+use coda_kit::model::{MessageStubKind as Kind, SharedStr};
 
 use crate::App;
 
 /// Oldest server message position `(time.created, id)` in `stubs`, matching server pagination
-/// order (`opencode_kit::model::parse_messages`).
+/// order (`coda_kit::model::parse_messages`).
 pub(crate) fn oldest_position(stubs: &[Stub]) -> Option<(i64, String)> {
     stubs
         .iter()

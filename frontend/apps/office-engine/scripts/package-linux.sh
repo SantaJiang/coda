@@ -49,7 +49,7 @@ version="$bo_ver.$revision"
 release_version="$bo_ver-$revision"
 
 OPENCODE_OFFICE_ENGINE_VERSION="$version" cargo build --release --locked --manifest-path "$engine/Cargo.toml"
-bin="$engine/target/release/opencode-office-engine"
+bin="$engine/target/release/coda-office-engine"
 [ -x "$bin" ] || { echo "Missing built binary $bin" >&2; exit 1; }
 
 work=$(mktemp -d)
@@ -89,20 +89,20 @@ check_elf_glibc() {
   echo "package-linux: $elf glibc ok (max GLIBC_${max_found:-none} <= GLIBC_$max_glibc, no libstdc++.so.6)" >&2
 }
 
-install -Dm755 "$bin" "$bundle/opencode-office-engine"
+install -Dm755 "$bin" "$bundle/coda-office-engine"
 if command -v strip >/dev/null 2>&1; then
-  strip --strip-unneeded "$bundle/opencode-office-engine"
+  strip --strip-unneeded "$bundle/coda-office-engine"
 fi
 if [ -n "${OPENCODE_RUNE_MAX_GLIBC:-}" ]; then
-  check_elf_glibc "$bundle/opencode-office-engine" "$OPENCODE_RUNE_MAX_GLIBC"
+  check_elf_glibc "$bundle/coda-office-engine" "$OPENCODE_RUNE_MAX_GLIBC"
 fi
-"$bundle/opencode-office-engine" --self-check
+"$bundle/coda-office-engine" --self-check
 
 name="OpenCode-Office-Engine-$version-linux-$arch.tar.zst"
 archive="$out/$name"
 rm -f "$archive"
 tar --format=ustar --numeric-owner --owner=0 --group=0 --mtime='UTC 2020-01-01' \
-  -C "$work" -cf - "OpenCode Office Engine/opencode-office-engine" | zstd -19 -T2 -o "$archive"
+  -C "$work" -cf - "OpenCode Office Engine/coda-office-engine" | zstd -19 -T2 -o "$archive"
 
 size=$(stat -c %s "$archive")
 sha=$(sha256sum "$archive" | awk '{print $1}')

@@ -1,9 +1,9 @@
 //! New navigation Tabs mode (side and top tabs with pins and manual groups from
 //! `navigation.groups`, `packages/app/src/shell/navigation/tabs.tsx`, `opencode#67793`).
 
-use opencode_i18n::t;
-use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::Pal;
+use coda_i18n::t;
+use coda_ui::focus::FocusExt;
+use coda_ui::palette::Pal;
 use rune::{El, TextStyle, Tx, col, el, icon, row, spacer, text};
 use rune_theme_opencode::icons as ic;
 use rustc_hash::FxHashSet;
@@ -170,7 +170,7 @@ pub fn vertical(s: &App, p: &Pal) -> El {
             tx.live_only();
             s.strip_laid_out(r);
         });
-    opencode_ui::scroller::scroller("nav-tabs-scroll").hidden(viewport, body)
+    coda_ui::scroller::scroller("nav-tabs-scroll").hidden(viewport, body)
 }
 
 /// Wraps a vertical `section_strip` in a height matching its measured `{key}-list` content.
@@ -180,7 +180,7 @@ pub fn vertical(s: &App, p: &Pal) -> El {
 fn sized_strip(s: &App, p: &Pal, key: &str, indices: &[usize]) -> El {
     let list_key = format!("{key}-list");
     // 28 pt scaled row + 3 pt vertical gap between rows + 16 pt default bottom scroll-fade padding.
-    let row_h = opencode_ui::palette::kit(p).text_size(28.0);
+    let row_h = coda_ui::palette::kit(p).text_size(28.0);
     let pitch = row_h + 3.0;
     let fallback = (indices.len() as f32 * pitch - 3.0).max(0.0) + 16.0;
     let h = rune::memo::layout_with(&list_key, |r| r[3])

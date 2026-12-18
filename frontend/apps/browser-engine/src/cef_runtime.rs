@@ -65,7 +65,7 @@ impl CefRuntime {
         let exe_str = std::env::current_exe()
             .ok()
             .and_then(|p| p.into_os_string().into_string().ok())
-            .unwrap_or_else(|| "opencode-browser-engine".into());
+            .unwrap_or_else(|| "coda-browser-engine".into());
         #[cfg(unix)]
         let c_exe = std::ffi::CString::new(exe_str).unwrap();
         #[cfg(unix)]
@@ -76,11 +76,11 @@ impl CefRuntime {
         let main_args = main_args_override.unwrap_or_else(|| cef::args::Args::new().as_main_args().clone());
 
         // Windows sandbox requires browser and subprocesses to share one executable (`bootstrap.exe`);
-        // macOS finds its helper apps by bundle convention; Linux uses `opencode-browser-engine-helper`.
+        // macOS finds its helper apps by bundle convention; Linux uses `coda-browser-engine-helper`.
         #[cfg(target_os = "linux")]
         let helper_path = std::env::current_exe()
             .ok()
-            .map(|exe| exe.with_file_name(format!("opencode-browser-engine-helper{}", std::env::consts::EXE_SUFFIX)))
+            .map(|exe| exe.with_file_name(format!("coda-browser-engine-helper{}", std::env::consts::EXE_SUFFIX)))
             .map(|helper| helper.to_string_lossy().into_owned());
         #[cfg(not(target_os = "linux"))]
         let helper_path: Option<String> = None;
@@ -210,7 +210,7 @@ wrap_app! {
         ext_except: Option<String>,
         // Windows only: anonymous non-inheritable pipe HANDLE pair for `--remote-debugging-pipe`.
         io_pipes: Option<String>,
-        // Linux only: verified sibling `opencode-browser-engine-helper` path, re-applied after
+        // Linux only: verified sibling `coda-browser-engine-helper` path, re-applied after
         // stripping untrusted `browser-subprocess-path` so Chromium never re-execs the browser
         // binary as its zygote (#683).
         browser_subprocess_path: Option<String>,
@@ -279,7 +279,7 @@ wrap_app! {
                 }
                 // Re-apply our verified Linux helper path after stripping untrusted switches; CEF
                 // puts `--browser-subprocess-path` on the command line before this callback, and
-                // leaving it stripped caused Chromium to re-exec `opencode-browser-engine` as its
+                // leaving it stripped caused Chromium to re-exec `coda-browser-engine` as its
                 // zygote and hang before `ready` (#683).
                 if let Some(helper) = &self.browser_subprocess_path {
                     cmd.append_switch_with_value(
@@ -475,7 +475,7 @@ wrap_app! {
             // `use_v8_signal_handler = false` to `v8::V8::EnableWebAssemblyTrapHandler`. V8 then
             // emits trap-based Wasm bounds checks without any `SIGSEGV` handler installed, so any
             // out-of-bounds Wasm linear memory access (such as Rune's Wasm warm-up workers) kills
-            // `opencode-browser-engine-helper` with `SIGSEGV` instead of throwing a catchable trap
+            // `coda-browser-engine-helper` with `SIGSEGV` instead of throwing a catchable trap
             // (#3590). Disabling `WebAssemblyTrapHandler` on Linux falls back to V8's spec-compliant
             // software bounds checks (Windows and macOS install V8's own trap handler directly).
             #[cfg(target_os = "linux")]

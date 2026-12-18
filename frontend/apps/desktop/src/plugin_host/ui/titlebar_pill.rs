@@ -15,7 +15,7 @@
 //! The open pill's insets are optical: the arrow's ink and the label's sit about as far from
 //! their ends, with a ~6 pt gap between them, so the glyph's cell is trimmed on its inner side.
 
-use opencode_ui::focus::FocusExt;
+use coda_ui::focus::FocusExt;
 use rune::{Curve, Easing, El, MotionIntent, Spring, Tx, el, row, text};
 
 #[path = "titlebar_pill_attention.rs"]
@@ -155,7 +155,7 @@ pub fn view(app: &App, p: &Pal, vertical: bool, pill: Pill, press: Option<impl F
     let rest_fill = mix_srgb(tint, p.bg_deep, if p.dark { 0.20 } else { 0.10 });
     let hover_fill = mix_srgb(tint, p.bg_deep, if p.dark { 0.25 } else { 0.14 });
     // `El::offset` and `El::ride_trailing` are physical (not mirrored by `Flow::Rtl`).
-    let rtl = opencode_i18n::direction() == opencode_i18n::Direction::Rtl;
+    let rtl = coda_i18n::direction() == coda_i18n::Direction::Rtl;
     let ride_trailing = !vertical && !rtl;
     let closed_x = if vertical == rtl { 4.0 } else { -4.0 };
     let key = pill.key;

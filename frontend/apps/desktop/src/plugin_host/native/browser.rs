@@ -13,12 +13,12 @@ use {
     crate::App,
     browser_pane::EngineStatus,
     devtools::{app_later, builtin_method, is_builtin_chrome, is_builtin_user, require_builtin_browser},
-    opencode_plugin_runtime::bindings::{Encoded, HostHandle, services::browser as binding},
-    opencode_plugin_runtime::js::{
+    coda_plugin_runtime::bindings::{Encoded, HostHandle, services::browser as binding},
+    coda_plugin_runtime::js::{
         Completer, Data, DirectArgs, HostCtx, JsError, JsResult, Val, arg_decode, data_to_val, map,
         method,
     },
-    opencode_plugin_spec as spec,
+    coda_plugin_spec as spec,
     rune::time::Instant,
     rune::{El, Ime, Tx, WakeKey, col},
     rune_psychoscript::NodeArgs,
@@ -275,8 +275,8 @@ pub fn build(ctx: &mut HostCtx<'_>, vmx: &Rc<Vmx>, obj: Val) -> JsResult<()> {
     cookies::service_methods(ctx, obj)?;
     extensions::service_methods(ctx, obj)?;
 
-    let raw_open = opencode_plugin_runtime::js::tracked_async_fn(ctx, "Browser.OpenAsync", open)?;
-    let open_wrapped = opencode_plugin_runtime::chunk::eval_call(
+    let raw_open = coda_plugin_runtime::js::tracked_async_fn(ctx, "Browser.OpenAsync", open)?;
+    let open_wrapped = coda_plugin_runtime::chunk::eval_call(
         ctx,
         "=Browser.OpenAsync",
         OPEN_ASYNC_WRAPPER,
@@ -296,7 +296,7 @@ pub fn build(ctx: &mut HostCtx<'_>, vmx: &Rc<Vmx>, obj: Val) -> JsResult<()> {
 /// its id (null without an engine for this platform).
 #[cfg(not(target_arch = "wasm32"))]
 fn open(ctx: &mut HostCtx<'_>, args: DirectArgs<'_>, done: Completer) -> JsResult<()> {
-    let spec: opencode_plugin_spec::BrowserOpenSpec = arg_decode(ctx, args, 0, "BrowserOpenSpec")?;
+    let spec: coda_plugin_spec::BrowserOpenSpec = arg_decode(ctx, args, 0, "BrowserOpenSpec")?;
     let scope = scope::TabScope::capture(ctx);
     app_later("Browser.OpenAsync", move |s, tx| {
         if s.browser_unsupported() {

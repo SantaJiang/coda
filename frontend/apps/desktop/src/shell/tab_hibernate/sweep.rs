@@ -3,7 +3,7 @@
 use std::collections::HashSet;
 use std::collections::hash_map::Entry;
 
-use opencode_kit::servers::ServerKey;
+use coda_kit::servers::ServerKey;
 use rune::Tracked;
 use rustc_hash::{FxHashMap, FxHashSet};
 
@@ -544,7 +544,7 @@ fn collect_protected(
     for p in Tracked::untracked(&s.pending) {
         if p.session() == "global" {
             if let Some(dir) = p.directory().filter(|d| !d.is_empty()) {
-                global_form_dirs.push(opencode_kit::path::trim(dir));
+                global_form_dirs.push(coda_kit::path::trim(dir));
             }
         } else if !p.session().is_empty() {
             chain(&mut busy, p.session());
@@ -566,11 +566,11 @@ fn collect_protected(
         } else if !global_form_dirs.is_empty()
             && let Some(sdir) = s
                 .session(sid)
-                .map(|i| opencode_kit::path::trim(&i.directory))
+                .map(|i| coda_kit::path::trim(&i.directory))
                 .filter(|d| !d.is_empty())
             && global_form_dirs
                 .iter()
-                .any(|fdir| opencode_kit::path::same(fdir, sdir))
+                .any(|fdir| coda_kit::path::same(fdir, sdir))
         {
             chain(&mut busy, sid);
         }
@@ -657,7 +657,7 @@ fn backfill_subagent_model(s: &mut App, sid: &str) {
     }
     let Some(model) = Tracked::untracked(&s.transcripts).get(sid).and_then(|t| {
         t.messages.iter().rev().find_map(|msg| match msg {
-            opencode_kit::model::Message::Assistant(a) => {
+            coda_kit::model::Message::Assistant(a) => {
                 a.model.as_ref().filter(|m| !m.id.is_empty()).cloned()
             }
             _ => None,
@@ -676,8 +676,8 @@ fn trim_media_after_evict(s: &App, active_ids: &FxHashSet<String>) {
     let mut active_refs = HashSet::new();
     let transcripts = Tracked::untracked(&s.transcripts);
     let inboxes = Tracked::untracked(&s.inboxes);
-    let check_user_files = opencode_kit::model::has_user_files();
-    let mut record = |files: &[opencode_kit::model::Attachment]| {
+    let check_user_files = coda_kit::model::has_user_files();
+    let mut record = |files: &[coda_kit::model::Attachment]| {
         for f in files {
             if let Some(hash) = &f.media {
                 active_refs.insert(hash.clone());
@@ -688,19 +688,19 @@ fn trim_media_after_evict(s: &App, active_ids: &FxHashSet<String>) {
         if let Some(t) = transcripts.get(sid) {
             for msg in &t.messages {
                 match msg {
-                    opencode_kit::model::Message::User { id, .. } if check_user_files => {
-                        record(&opencode_kit::model::user_files(id));
+                    coda_kit::model::Message::User { id, .. } if check_user_files => {
+                        record(&coda_kit::model::user_files(id));
                     }
-                    opencode_kit::model::Message::Assistant(a) => {
+                    coda_kit::model::Message::Assistant(a) => {
                         for p in &a.parts {
-                            if let opencode_kit::model::Part::Tool(tool) = p {
+                            if let coda_kit::model::Part::Tool(tool) = p {
                                 record(tool.files());
                             }
                         }
                     }
-                    opencode_kit::model::Message::Note { step, .. } => {
+                    coda_kit::model::Message::Note { step, .. } => {
                         for p in &step.parts {
-                            if let opencode_kit::model::Part::Tool(tool) = p {
+                            if let coda_kit::model::Part::Tool(tool) = p {
                                 record(tool.files());
                             }
                         }
@@ -711,7 +711,7 @@ fn trim_media_after_evict(s: &App, active_ids: &FxHashSet<String>) {
             if check_user_files {
                 for chunk in t.cold.chunks() {
                     for uid in chunk.user_ids() {
-                        record(&opencode_kit::model::user_files(uid.as_ref()));
+                        record(&coda_kit::model::user_files(uid.as_ref()));
                     }
                 }
             }

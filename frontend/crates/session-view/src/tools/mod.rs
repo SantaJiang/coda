@@ -34,7 +34,7 @@ use std::borrow::Cow;
 use std::collections::VecDeque;
 use std::hash::{Hash, Hasher};
 
-use opencode_kit::model::{ToolPayload, ToolStatus, ToolSummary};
+use coda_kit::model::{ToolPayload, ToolStatus, ToolSummary};
 use rune::{El, col, el, row, text};
 
 use crate::TimelineHost;
@@ -330,17 +330,17 @@ fn shell_message<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, c: &Call) -> El {
     let call = call.child(console::shell(s, p, cx, c));
     let sum = c.summary();
     let error = match sum.meta_status() {
-        Some("timeout") => opencode_i18n::t!("ui.tool.shell.timeout").to_string(),
-        Some("killed") => opencode_i18n::t!("ui.tool.shell.cancelled").to_string(),
+        Some("timeout") => coda_i18n::t!("ui.tool.shell.timeout").to_string(),
+        Some("killed") => coda_i18n::t!("ui.tool.shell.cancelled").to_string(),
         Some("exited") => match sum.exit().filter(|&e| e != 0) {
-            Some(code) => opencode_i18n::t!("ui.tool.shell.exit", code = code.to_string()).to_string(),
+            Some(code) => coda_i18n::t!("ui.tool.shell.exit", code = code.to_string()).to_string(),
             None => return call,
         },
         _ => return call,
     };
     let id = format!("{}-error", c.id);
     let cmd = sum.command().unwrap_or("");
-    let err_payload = ToolPayload::new(c.name, serde_json::json!({ "command": cmd }), opencode_kit::model::tool_error_metadata(&error));
+    let err_payload = ToolPayload::new(c.name, serde_json::json!({ "command": cmd }), coda_kit::model::tool_error_metadata(&error));
     let failed = Call::from_payload(&id, c.name, &ToolStatus::Error, &err_payload);
     // Desktop's card stays shut until pressed (`ToolErrorCard` without `defaultOpen`); the
     // command and its card are as wide as the wider of them.
@@ -368,7 +368,7 @@ fn cached_with<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, calls: &[Call], after_c
     let mut h = std::hash::DefaultHasher::new();
     let shimmer_knobs = cx.live.then(|| crate::knobs::working_shimmer_knobs(s.knobs()));
     let fold_knobs = (crate::disclosure::springing(s), s.knobs().get(&crate::disclosure::FOLD_SPEED).to_bits());
-    (cx.session, cx.live, cx.sticky.to_bits(), crate::scroller::device_scale().to_bits(), p.theme, p.generation, p.dark, opencode_i18n::locale().id(), [crate::style::hover_none(), s.reduced_motion(), s.software_decorative_reduced()], s.session_directory(cx.session), s.timeline_detail(), fold_knobs).hash(&mut h);
+    (cx.session, cx.live, cx.sticky.to_bits(), crate::scroller::device_scale().to_bits(), p.theme, p.generation, p.dark, coda_i18n::locale().id(), [crate::style::hover_none(), s.reduced_motion(), s.software_decorative_reduced()], s.session_directory(cx.session), s.timeline_detail(), fold_knobs).hash(&mut h);
     shimmer_knobs.hash(&mut h);
     let flatten = s.flatten_code_mode();
     let flat = s.full_codemode(cx.session) && !flatten;
@@ -763,5 +763,5 @@ pub(super) fn byte_lru_cache_bytes<K, V>(slot: &'static ByteLruSlot<K, V>) -> us
 
 /// "1 file", "3 files" (`ui.common.file`).
 pub fn files_count(n: usize) -> String {
-    format!("{n} {}", opencode_i18n::plural_text(opencode_i18n::plural_key!("ui.common.file"), n as u64))
+    format!("{n} {}", coda_i18n::plural_text(coda_i18n::plural_key!("ui.common.file"), n as u64))
 }

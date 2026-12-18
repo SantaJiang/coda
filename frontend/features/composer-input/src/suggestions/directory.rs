@@ -30,8 +30,8 @@ pub fn view<H: SuggestionsHost + 'static>(s: &H, p: &Pal, cx: &Cx<H>) -> Option<
         .collect();
     let spec = PopoverSpec {
         key: "directory",
-        label: opencode_i18n::t!("rune.composer.directories"),
-        empty: opencode_i18n::t!("ui.promptInput.noMatchingItems"),
+        label: coda_i18n::t!("rune.composer.directories"),
+        empty: coda_i18n::t!("ui.promptInput.noMatchingItems"),
         width,
         boundary: boundary(cx),
         search: None,

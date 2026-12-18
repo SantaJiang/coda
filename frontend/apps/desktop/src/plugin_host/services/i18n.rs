@@ -1,4 +1,4 @@
-//! Desktop `I18n` service adapter over `opencode_plugin_runtime::i18n`.
+//! Desktop `I18n` service adapter over `coda_plugin_runtime::i18n`.
 
 use std::rc::Rc;
 
@@ -8,14 +8,14 @@ use crate::plugin_host::plugin::Kind;
 use crate::plugin_host::vm::Vmx;
 
 pub fn build(ctx: &mut HostCtx<'_>, vmx: &Rc<Vmx>, obj: Val) -> JsResult<()> {
-    opencode_plugin_runtime::i18n::build(
+    coda_plugin_runtime::i18n::build(
         ctx,
         obj,
         vmx.half.catalogs.clone(),
         vmx.half.kind == Kind::Window,
         || cx::read(Dep::Locale),
     )?;
-    use opencode_plugin_runtime::bindings::services::i18n as binding;
+    use coda_plugin_runtime::bindings::services::i18n as binding;
     lazy_signals(ctx, vmx, obj, binding::SERVICE, binding::SIGNALS)
 }
 
@@ -24,7 +24,7 @@ pub fn build(ctx: &mut HostCtx<'_>, vmx: &Rc<Vmx>, obj: Val) -> JsResult<()> {
 pub fn locale_changed(app: &crate::App) {
     for (_, p) in app.plugins.running() {
         if let Some(script) = p.script() {
-            opencode_plugin_runtime::i18n::clear_vm(script);
+            coda_plugin_runtime::i18n::clear_vm(script);
         }
     }
     crate::plugin_host::bump_all_scopes();

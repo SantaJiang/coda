@@ -6,8 +6,8 @@
 
 use std::collections::VecDeque;
 
-use opencode_kit::client::Request;
-use opencode_kit::model::SessionInfo;
+use coda_kit::client::Request;
+use coda_kit::model::SessionInfo;
 use rustc_hash::{FxHashMap, FxHashSet};
 
 use crate::{App, Source};
@@ -121,7 +121,7 @@ thread_local! {
 #[derive(Default)]
 pub(crate) struct CostOnlyBumps;
 
-pub(crate) static COST_BUMPS: opencode_kernel::Slot<CostOnlyBumps> = opencode_kernel::Slot::new();
+pub(crate) static COST_BUMPS: coda_kernel::Slot<CostOnlyBumps> = coda_kernel::Slot::new();
 
 /// Non-cost structural version of a `sessions` cell given its `(Tracked::id, Tracked::version)`:
 /// advances on every non-cost mutation (and on any server checkout swap via `Tracked::id`), while

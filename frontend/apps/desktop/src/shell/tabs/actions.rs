@@ -1,4 +1,4 @@
-use opencode_kit::model::SessionInfo;
+use coda_kit::model::SessionInfo;
 use rune::Tx;
 use serde_json::Value;
 
@@ -125,7 +125,7 @@ impl App {
 
     /// Updates server visibility and immediately leaves any session/draft/preview on a hidden
     /// server (`packages/app/src/shell/tabs/tabs.tsx:373-398`, `opencode#67520`).
-    pub(crate) fn set_server_hidden_tx(&mut self, key: &opencode_kit::servers::ServerKey, hidden: bool, tx: &mut Tx) {
+    pub(crate) fn set_server_hidden_tx(&mut self, key: &coda_kit::servers::ServerKey, hidden: bool, tx: &mut Tx) {
         if hidden && !crate::servers::registry::can_hide(self, key) {
             return;
         }
@@ -137,7 +137,7 @@ impl App {
 
     /// Leaves any preview, session route, or draft route belonging to a hidden or disabled server.
     pub(crate) fn leave_hidden_server(&mut self, tx: &mut Tx) {
-        let excluded = |s: &App, key: &opencode_kit::servers::ServerKey| {
+        let excluded = |s: &App, key: &coda_kit::servers::ServerKey| {
             (key.is_sidecar() && crate::servers::local_server_disabled())
                 || crate::servers::registry::is_hidden(s, key)
         };
@@ -509,7 +509,7 @@ impl App {
         self.save_tabs();
     }
 
-    fn record_closed_or_dispose_tab(&mut self, tab: Tab, index: usize, group: Option<ClosedGroup>, was_shown: bool) -> Option<(opencode_kit::servers::ServerKey, String)> {
+    fn record_closed_or_dispose_tab(&mut self, tab: Tab, index: usize, group: Option<ClosedGroup>, was_shown: bool) -> Option<(coda_kit::servers::ServerKey, String)> {
         self.notify_tab_closed_groups(&tab);
         let (id, server) = (tab.id.clone(), tab.server.clone());
         match tab.kind {
@@ -530,7 +530,7 @@ impl App {
                 let now = *self.now_ms;
                 self.gestures.closed.push_draft(ClosedTab { tab, index, prompted: false, group }, now);
                 *self.gestures.tab_closed_ms = Some(now);
-                crate::undo::offer(self, opencode_i18n::t!("rune.undo.draftClosed"), crate::undo::Undoable::DraftTab { draft: id });
+                crate::undo::offer(self, coda_i18n::t!("rune.undo.draftClosed"), crate::undo::Undoable::DraftTab { draft: id });
                 None
             }
             // An empty one just goes.
@@ -542,7 +542,7 @@ impl App {
         }
     }
 
-    fn finish_close_tabs(&mut self, shown: bool, next: Option<String>, closed_sessions: impl IntoIterator<Item = (opencode_kit::servers::ServerKey, String)>, tx: &mut Tx) {
+    fn finish_close_tabs(&mut self, shown: bool, next: Option<String>, closed_sessions: impl IntoIterator<Item = (coda_kit::servers::ServerKey, String)>, tx: &mut Tx) {
         if shown {
             match next {
                 Some(next) => self.select_tab(&next, tx),
@@ -674,7 +674,7 @@ impl App {
     }
 
     /// Open window tabs in strip order as canonical pure-data descriptors.
-    pub(crate) fn tab_summaries(&self) -> Vec<opencode_runtime::TabSummary> {
+    pub(crate) fn tab_summaries(&self) -> Vec<coda_runtime::TabSummary> {
         self.tabs.iter().map(Tab::summary).collect()
     }
 

@@ -1,9 +1,9 @@
 //! Settings › Experimental (`settings/experimental/experimental.tsx`): Organize vertical sidebar,
 //! New question UI, and Rune's own Readability, Styled menus (macOS) and Snooze tabs; then the host's Developer section (Rewind).
 
-use opencode_i18n::{key, t};
-use opencode_ui::palette::Pal;
-use opencode_ui::popup::PopupHost;
+use coda_i18n::{key, t};
+use coda_ui::palette::Pal;
+use coda_ui::popup::PopupHost;
 use rune::{El, Tx, col};
 
 use super::{header, page};
@@ -57,8 +57,8 @@ fn pick_organize(s: &mut dyn SettingsHost, id: &str, tx: &mut Tx) {
 const fn exp_switch(
     target: &'static str,
     control: &'static str,
-    title: opencode_i18n::Key,
-    description: opencode_i18n::Key,
+    title: coda_i18n::Key,
+    description: coda_i18n::Key,
     get: fn(&Settings) -> bool,
     write: fn(&mut Settings, bool),
     keywords: &'static str,

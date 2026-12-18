@@ -4,7 +4,7 @@ use std::sync::Arc;
 use rune::{Cx, El, Image, Key, KeyEvent, Spring, SpringPair, SurfaceFit, Transition, Tx, el};
 use rune_kit::{ImageZoom, Preview};
 
-use opencode_kit::model::Attachment;
+use coda_kit::model::Attachment;
 
 use super::{Dragged, draggable};
 use crate::TimelineHost;
@@ -252,8 +252,8 @@ pub(crate) fn reply_strip<S: TimelineHost>(s: &S, target_id: &str) -> Option<Gal
                     reply_items.clear();
                 }
                 crate::timeline::RowContent::TurnText { message, part, .. } => {
-                    if let Some(opencode_kit::model::Message::Assistant(a)) = t.messages.get(*message)
-                        && let Some(opencode_kit::model::Part::Text { text: body }) = a.parts.get(*part)
+                    if let Some(coda_kit::model::Message::Assistant(a)) = t.messages.get(*message)
+                        && let Some(coda_kit::model::Part::Text { text: body }) = a.parts.get(*part)
                     {
                         let body_cow = body.as_cow();
                         let body = s
@@ -299,7 +299,7 @@ pub(crate) fn reply_strip<S: TimelineHost>(s: &S, target_id: &str) -> Option<Gal
                     if cfg.turn {
                         let idx = *reply as usize;
                         let range = crate::media::turn::turn_range(t, idx);
-                        let last_text = crate::timeline::parts::last_reply_text(&t.messages[idx]).filter(|p| p.may_have_tick()).map_or(std::borrow::Cow::Borrowed(""), opencode_kit::model::ProseText::as_cow);
+                        let last_text = crate::timeline::parts::last_reply_text(&t.messages[idx]).filter(|p| p.may_have_tick()).map_or(std::borrow::Cow::Borrowed(""), coda_kit::model::ProseText::as_cow);
                         if let Some(media) = crate::media::turn::turn_gallery_media(
                             crate::media::turn::turn_id(t, idx),
                             &t.messages[range],
@@ -373,7 +373,7 @@ fn push_media_images(
         {
             out.push(GalleryItem::Markdown {
                 id: crate::media::gallery::tile_id(gkey, path),
-                name: opencode_kit::path::basename(path).to_owned(),
+                name: coda_kit::path::basename(path).to_owned(),
                 directory: directory.map(str::to_owned),
                 src: resolved_src,
             });
@@ -399,15 +399,15 @@ fn push_attachments(
     }
 }
 
-fn find_tool_files<'a>(messages: &'a [opencode_kit::model::Message], tool_id: &str) -> Option<&'a [Attachment]> {
+fn find_tool_files<'a>(messages: &'a [coda_kit::model::Message], tool_id: &str) -> Option<&'a [Attachment]> {
     messages.iter().find_map(|m| {
         let step = match m {
-            opencode_kit::model::Message::Assistant(a) => Some(a),
-            opencode_kit::model::Message::Note { step, .. } => Some(&**step),
+            coda_kit::model::Message::Assistant(a) => Some(a),
+            coda_kit::model::Message::Note { step, .. } => Some(&**step),
             _ => None,
         };
         step?.parts.iter().find_map(|part| match part {
-            opencode_kit::model::Part::Tool(t) if &*t.id == tool_id => Some(t.files()),
+            coda_kit::model::Part::Tool(t) if &*t.id == tool_id => Some(t.files()),
             _ => None,
         })
     })
@@ -441,7 +441,7 @@ fn markdown_images(scope: &str, directory: Option<&str>, body: &str, out: &mut V
                     };
                     let id = format!("md-image:{place}:{nth}");
                     let name = if alt.is_empty() {
-                        opencode_i18n::t!("ui.imagePreview.alt").to_owned()
+                        coda_i18n::t!("ui.imagePreview.alt").to_owned()
                     } else {
                         alt
                     };
@@ -628,12 +628,12 @@ pub fn viewer<S: TimelineHost>(s: &S, p: &Pal, cx: &Cx<S>) -> Vec<El> {
     let preview = Preview::new(zoom::<S>, natural, image)
         .icons(&rune_theme_opencode::icons::MINUS, &rune_theme_opencode::icons::PLUS)
         .labels(
-            opencode_i18n::t!("ui.imagePreview.zoomOut"),
-            opencode_i18n::t!("ui.imagePreview.zoomToFit"),
-            opencode_i18n::t!("ui.imagePreview.zoomIn"),
-            opencode_i18n::t!("ui.common.close"),
+            coda_i18n::t!("ui.imagePreview.zoomOut"),
+            coda_i18n::t!("ui.imagePreview.zoomToFit"),
+            coda_i18n::t!("ui.imagePreview.zoomIn"),
+            coda_i18n::t!("ui.common.close"),
         )
-        .format_level(|n| opencode_i18n::percent(f64::from(n) / 100.0))
+        .format_level(|n| coda_i18n::percent(f64::from(n) / 100.0))
         .controls_transition(Transition::opacity().springs(fade))
         // A zoomed image keeps the arrow: official's grab and grabbing there
         // (`packages/ui/src/components/image-preview.css:134,139`) are reset to the default

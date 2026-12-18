@@ -112,7 +112,7 @@ fn stored_complete() -> Option<bool> {
     crate::storage::json(SETTINGS_NS, COMPLETE_KEY).and_then(|v| v.as_bool())
 }
 
-fn read_stored_from(st: &opencode_storage::Storage) -> Option<bool> {
+fn read_stored_from(st: &coda_storage::Storage) -> Option<bool> {
     st.state().json::<bool>(SETTINGS_NS, COMPLETE_KEY)
 }
 
@@ -285,7 +285,7 @@ pub(crate) fn first_launch(s: &mut App, tx: &mut Tx) {
     }
     let should_trigger = on_empty_home && only_sidecar;
     let directory = if should_trigger {
-        let Some(dir) = documents_dir().map(|d| d.join(opencode_i18n::t!("desktop.onboarding.defaultProject"))) else {
+        let Some(dir) = documents_dir().map(|d| d.join(coda_i18n::t!("desktop.onboarding.defaultProject"))) else {
             crate::view::splash::reveal_now(s, tx);
             return;
         };
@@ -325,7 +325,7 @@ pub(crate) fn first_launch(s: &mut App, tx: &mut Tx) {
                     for _ in dispatch(Event::FinishFailed { attempt }) {}
                     crate::status_toast::fail(
                         s,
-                        opencode_i18n::t!("common.requestFailed"),
+                        coda_i18n::t!("common.requestFailed"),
                         err.to_string(),
                     );
                     crate::view::splash::reveal_now(s, tx);

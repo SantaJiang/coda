@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 use std::hash::{DefaultHasher, Hash, Hasher};
 
-use opencode_kit::model::{Message, Transcript};
+use coda_kit::model::{Message, Transcript};
 use rune::{El, col};
 
 use super::{RowShell, hold_math_if, stream_key};

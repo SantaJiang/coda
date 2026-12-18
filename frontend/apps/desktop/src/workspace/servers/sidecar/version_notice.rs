@@ -3,7 +3,7 @@
 //! deduplicated per-window toast with a direct "Restart local server" action.
 //!
 //! Two explicit state machines separate process-wide service observations ([`GlobalState`]) from
-//! per-window toast presentation ([`WindowState`]), stored in `opencode_kernel::StateSlots`
+//! per-window toast presentation ([`WindowState`]), stored in `coda_kernel::StateSlots`
 //! ([`VERSION_NOTICE`]) with zero fields added to `crate::App`.
 
 #![forbid(unsafe_code)]
@@ -12,8 +12,8 @@ use std::cell::RefCell;
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use opencode_i18n::t;
-use opencode_kit::servers::ServerKey;
+use coda_i18n::t;
+use coda_kit::servers::ServerKey;
 use rune::{LiveRegion, Tx};
 
 use crate::App;
@@ -358,8 +358,8 @@ pub(crate) struct WindowNotice {
 }
 
 /// Per-window kernel state slot registered in `crate::kernel` (zero fields on `App`).
-pub(crate) static VERSION_NOTICE: opencode_kernel::Slot<RefCell<WindowNotice>> =
-    opencode_kernel::Slot::new();
+pub(crate) static VERSION_NOTICE: coda_kernel::Slot<RefCell<WindowNotice>> =
+    coda_kernel::Slot::new();
 
 enum WindowEvent<'a> {
     Sync(&'a GlobalState),
@@ -699,7 +699,7 @@ fn sync_window(s: &mut App, tx: &mut Tx, global: &GlobalState, generation: u64) 
                 record_status(s, &entry);
                 let _ = status_toast::show(s, entry, Some(status_toast::DURATION));
             }
-            opencode_kit::client::Server::wake_reconnects();
+            coda_kit::client::Server::wake_reconnects();
             crate::servers::health::nudge(s, &ServerKey::sidecar(), tx);
             tx.animated();
         }

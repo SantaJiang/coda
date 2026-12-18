@@ -68,7 +68,7 @@ pub fn sync_zoom(exclude_id: &str, level: f32) {
 
 /// Closes orphaned tabs belonging to deleted or replaced server `key` across every other open
 /// live window and syncs any open Edit server dialog there.
-pub fn sync_server_removed(exclude_id: &str, key: &opencode_kit::servers::ServerKey) {
+pub fn sync_server_removed(exclude_id: &str, key: &coda_kit::servers::ServerKey) {
     for_each_other_live_window(exclude_id, |app| {
         let key = key.clone();
         app.update(move |s, tx| {

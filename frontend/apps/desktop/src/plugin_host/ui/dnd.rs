@@ -1,5 +1,5 @@
 //! Reusable drag-and-drop host nodes (`ui.dragItem`, `ui.dropZone`, contract 1.15) backed by an
-//! explicit `DragState` state machine in a registered `opencode_kernel::Slot` and a `PLUGIN_TOP`
+//! explicit `DragState` state machine in a registered `coda_kernel::Slot` and a `PLUGIN_TOP`
 //! drop-indicator / live-offset ghost overlay.
 
 use std::cell::RefCell;
@@ -22,7 +22,7 @@ const GHOST_OFFSET_X: f32 = 12.0;
 const GHOST_OFFSET_Y: f32 = 10.0;
 
 /// Kernel slot holding this window's plugin drag-and-drop runtime state.
-pub(crate) static DRAG: opencode_kernel::Slot<DragRuntime> = opencode_kernel::Slot::new();
+pub(crate) static DRAG: coda_kernel::Slot<DragRuntime> = coda_kernel::Slot::new();
 
 struct ZoneEntry {
     plugin: Rc<str>,

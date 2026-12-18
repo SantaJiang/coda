@@ -14,8 +14,8 @@
 //!   the new car unrolls from `delay = 0.0` behind a `14 pt` linear edge locked to the gliding
 //!   neighbour's left edge — zero gap, zero doubling, zero renames.
 
-use opencode_ui::inline::InlineSwap;
-use opencode_ui::roll::SLIDE;
+use coda_ui::inline::InlineSwap;
+use coda_ui::roll::SLIDE;
 use rune::{Edge, Effect, El, Reveal, SpringPair, Transition, row, text};
 
 use super::Step;
@@ -535,7 +535,7 @@ impl Label {
 
     /// `ui.messagePart.tools.used` for `count` and `title`, cut where its count and title stand.
     fn used(count: usize, title: String) -> Label {
-        let text = opencode_i18n::plural!("ui.messagePart.tools.used", count, tools = title);
+        let text = coda_i18n::plural!("ui.messagePart.tools.used", count, tools = title);
         let at = text.find(&title).unwrap_or(text.len());
         let before = text[..at].trim();
         let after: Box<str> = text.get(at + title.len()..).unwrap_or("").trim().into();
@@ -591,14 +591,14 @@ impl Label {
 pub fn label(steps: &[Step]) -> Label {
     let notices = steps.iter().filter(|s| matches!(s, Step::Notice(_))).count();
     if notices > 0 {
-        return Label::counted(notices, opencode_i18n::plural!("ui.messagePart.context.notice", notices));
+        return Label::counted(notices, coda_i18n::plural!("ui.messagePart.context.notice", notices));
     }
     let is_thought = |s: &Step| matches!(s, Step::Thought { .. });
     let thoughts = steps.iter().enumerate().filter(|(i, s)| is_thought(s) && !(*i > 0 && is_thought(&steps[i - 1]))).count();
     if thoughts > 0 {
-        return Label::used(thoughts, opencode_i18n::plural!("ui.messagePart.context.thought", thoughts));
+        return Label::used(thoughts, coda_i18n::plural!("ui.messagePart.context.thought", thoughts));
     }
-    let updates = opencode_i18n::t!("ui.messagePart.context.updates");
+    let updates = coda_i18n::t!("ui.messagePart.context.updates");
     Label {
         count: None,
         title: Box::default(),

@@ -26,11 +26,11 @@ mod native {
     use std::hash::{Hash, Hasher};
     use std::rc::Rc;
 
-    use opencode_plugin_runtime::bindings::services::windows as win_binding;
-    use opencode_plugin_runtime::js::{
+    use coda_plugin_runtime::bindings::services::windows as win_binding;
+    use coda_plugin_runtime::js::{
         Data, HostCtx, JsError, JsFn, JsResult, Val, arg_str, arg_val, map, method,
     };
-    use opencode_plugin_spec as spec;
+    use coda_plugin_spec as spec;
     use rune::{AppHandle, Tx, WindowHandle};
     use rune_psychoscript::LogLevel;
 
@@ -80,7 +80,7 @@ mod native {
     }
 
     /// Per-parent-window kernel state slot for auxiliary plugin windows.
-    pub static AUX_MANAGER: opencode_kernel::Slot<AuxWindowManager> = opencode_kernel::Slot::new();
+    pub static AUX_MANAGER: coda_kernel::Slot<AuxWindowManager> = coda_kernel::Slot::new();
 
     fn entry_key(plugin: &str, id: &str) -> (Rc<str>, String) {
         (Rc::<str>::from(plugin), id.to_owned())
@@ -172,11 +172,11 @@ mod native {
         fn focus(&self, _ctx: &mut HostCtx<'_>, id: String) -> JsResult<()> {
             self.ask(WindowAction::Focus { id })
         }
-        fn list(&self, _ctx: &mut HostCtx<'_>) -> JsResult<opencode_plugin_runtime::bindings::Encoded<Vec<spec::WindowInfo>>> {
+        fn list(&self, _ctx: &mut HostCtx<'_>) -> JsResult<coda_plugin_runtime::bindings::Encoded<Vec<spec::WindowInfo>>> {
             cx::read(Dep::AuxWindows(self.0.clone()));
             with_app("Windows.List", |app| {
                 let (Some(mgr), Some(half)) = (app.kernel.slots.try_get(&AUX_MANAGER), app.plugins.half(&self.0)) else {
-                    return Ok(opencode_plugin_runtime::bindings::Encoded::Value(Vec::new()));
+                    return Ok(coda_plugin_runtime::bindings::Encoded::Value(Vec::new()));
                 };
                 let items: Vec<spec::WindowInfo> = half.contribs.borrow().windows.iter().map(|c| {
                     let entry = find_entry(mgr, &self.0, &c.spec.id);

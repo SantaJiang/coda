@@ -10,7 +10,7 @@ use std::collections::{HashMap, HashSet};
 use std::hash::Hash;
 use std::sync::{Arc, Mutex, OnceLock, PoisonError, Weak};
 
-use opencode_kit::model::{Model, ModelRef};
+use coda_kit::model::{Model, ModelRef};
 use rune::Tracked;
 use serde_json::Value;
 

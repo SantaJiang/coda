@@ -3,7 +3,7 @@
 //! folder as submenus (Copy branch name, Open in terminal; Copy path, Reveal, Open in), the
 //! session's changes, the server when it isn't this computer's only one, and Edit project.
 
-use opencode_kit::servers::ServerKey;
+use coda_kit::servers::ServerKey;
 use rune::Tx;
 use rune_theme_opencode::icons as ic;
 use rustc_hash::FxHashMap;
@@ -12,10 +12,10 @@ use super::location::TRIGGER;
 use crate::App;
 use crate::jobs::Apply;
 use crate::popup::{self, Item, Menu};
-use opencode_i18n::t;
+use coda_i18n::t;
 
 fn branch_key(server: &ServerKey, dir: &str) -> (ServerKey, String) {
-    (server.clone(), opencode_servers::home::same_directory_key(dir))
+    (server.clone(), coda_servers::home::same_directory_key(dir))
 }
 
 /// Each folder's branch, once read (`None` for a folder that isn't on one), and the recovery
@@ -118,14 +118,14 @@ fn reshow(s: &mut App, tx: &mut Tx) {
     }
 }
 
-fn show(s: &mut App, info: &opencode_kit::model::SessionInfo, tx: &mut Tx) {
+fn show(s: &mut App, info: &coda_kit::model::SessionInfo, tx: &mut Tx) {
     let server = crate::servers::runtime::active(s);
     let dir = s.queue.starts.directory(&info.id).unwrap_or(&info.directory).to_owned();
     let dir_key = branch_key(server, &dir);
     let project = s.project_for_session_in(info, &dir).cloned();
     let name = project.as_ref().map_or_else(|| crate::view::project_or_dir(None, &dir), |p| p.name.clone());
     let sid = info.id.clone();
-    let git = project.as_ref().is_some_and(|p| opencode_kit::model::project_git(&p.id)) || s.location.branches.get(&dir_key).is_some_and(Option::is_some);
+    let git = project.as_ref().is_some_and(|p| coda_kit::model::project_git(&p.id)) || s.location.branches.get(&dir_key).is_some_and(Option::is_some);
     let worktree = super::location::worktree_name(s, project.as_ref(), &dir);
     let child = info.parent.is_some();
 
@@ -162,7 +162,7 @@ fn show(s: &mut App, info: &opencode_kit::model::SessionInfo, tx: &mut Tx) {
             None => {
                 let base = project
                     .as_ref()
-                    .filter(|p| opencode_servers::home::same_directory_key(&p.directory) != dir_key.1)
+                    .filter(|p| coda_servers::home::same_directory_key(&p.directory) != dir_key.1)
                     .and_then(|p| s.location.branches.get(&branch_key(server, &p.directory)).cloned().flatten());
                 let line = match base {
                     Some(base) => format!("{} \u{b7} {}", t!("plugin.details.noBranch"), t!("plugin.details.basedOn", branch = base)),
@@ -238,7 +238,7 @@ fn changes_row(s: &App, sid: &str) -> Item {
     if s.live() {
         return match s.location.changes {
             Changes::Ready(0, ..) => item(t!("plugin.details.noChanges")),
-            Changes::Ready(n, a, d) => item(&opencode_i18n::plural!("ui.sessionTurn.diffs.changed", n)).diff(a, d),
+            Changes::Ready(n, a, d) => item(&coda_i18n::plural!("ui.sessionTurn.diffs.changed", n)).diff(a, d),
             Changes::Failed => item(t!("rune.review.readFailed")),
             _ => item(t!("plugin.details.loadingChanges")),
         };
@@ -248,7 +248,7 @@ fn changes_row(s: &App, sid: &str) -> Item {
         Some(r) if r.load.ready() => {
             let (added, removed) = r.totals();
             let n = r.meta.len();
-            item(&opencode_i18n::plural!("ui.sessionTurn.diffs.changed", n)).diff(added, removed)
+            item(&coda_i18n::plural!("ui.sessionTurn.diffs.changed", n)).diff(added, removed)
         }
         _ => item(t!("plugin.details.loadingChanges")),
     }
@@ -256,7 +256,7 @@ fn changes_row(s: &App, sid: &str) -> Item {
 
 /// Session details' Move session to (`SessionWorkspaceMenu`): the project's root, a new
 /// worktree, and its other worktrees; disabled while the session runs.
-fn move_menu(s: &App, project: &opencode_kit::model::Project, dir: &str, info: &opencode_kit::model::SessionInfo) -> Menu {
+fn move_menu(s: &App, project: &coda_kit::model::Project, dir: &str, info: &coda_kit::model::SessionInfo) -> Menu {
     let running = s.busy(&info.id);
     let norm = |d: &str| d.trim_end_matches(['/', '\\']).replace('\\', "/");
     let mut menu = Menu::new(t!("plugin.details.move.menu")).min_width(200.0).width(200.0).group(t!("plugin.details.move.menu"));
@@ -270,7 +270,7 @@ fn move_menu(s: &App, project: &opencode_kit::model::Project, dir: &str, info: &
     if !worktrees.is_empty() {
         let mut existing = Menu::new(t!("plugin.details.workspace.existing")).min_width(200.0).width(200.0).gap(0.0);
         for w in worktrees {
-            let name = opencode_kit::path::basename(w.trim_end_matches(['/', '\\'])).to_owned();
+            let name = coda_kit::path::basename(w.trim_end_matches(['/', '\\'])).to_owned();
             existing = existing.item(Item::new(format!("move-to:{w}"), name).icon(&ic::OUTLINE_WORKTREE).enabled(!running));
         }
         menu = menu.submenu_icon("move-existing", t!("plugin.details.workspace.existing"), &ic::OUTLINE_WORKTREE, existing);
@@ -331,15 +331,15 @@ fn copied(s: &mut App, value: &str, tx: &mut Tx) {
 /// The folder's row in the card (Desktop's `fileManagerApp(os).actionLabel`).
 #[cfg(target_os = "windows")]
 pub(crate) fn reveal_label() -> &'static str {
-    opencode_i18n::t!("session.header.reveal.fileExplorer")
+    coda_i18n::t!("session.header.reveal.fileExplorer")
 }
 #[cfg(target_os = "macos")]
 pub(crate) fn reveal_label() -> &'static str {
-    opencode_i18n::t!("session.header.reveal.finder")
+    coda_i18n::t!("session.header.reveal.finder")
 }
 #[cfg(not(any(target_os = "windows", target_os = "macos")))]
 pub(crate) fn reveal_label() -> &'static str {
-    opencode_i18n::t!("session.header.reveal.containingFolder")
+    coda_i18n::t!("session.header.reveal.containingFolder")
 }
 
 /// Error string returned by [`reveal`] when a verified local path does not exist on disk,

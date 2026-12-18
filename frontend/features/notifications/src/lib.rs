@@ -23,7 +23,7 @@ use std::collections::{HashSet, VecDeque};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, Once, Weak};
 
-use opencode_kit::servers::ServerKey;
+use coda_kit::servers::ServerKey;
 use rune::{Tx, Waker};
 
 pub use actions::{Ask, Choice, Outcome};
@@ -34,7 +34,7 @@ pub use extensions::{
 };
 pub use host::{NotificationReply, NotificationsHost};
 pub use plugin::{PLUGIN_CAP, PluginNotice, claim_plugin_notice, clear_plugin_notifications, post_plugin_os};
-pub use opencode_runtime::{NotifyKind, NotifyKind as Kind, NotifyKinds, NotifyKinds as Kinds};
+pub use coda_runtime::{NotifyKind, NotifyKind as Kind, NotifyKinds, NotifyKinds as Kinds};
 
 /// Desktop's `MAX_ACTIVE_NOTIFICATIONS`.
 pub const CAP: usize = 40;

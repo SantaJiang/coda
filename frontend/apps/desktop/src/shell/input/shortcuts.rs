@@ -1,6 +1,6 @@
 //! OpenCode Desktop's window-wide shortcuts: one declarative dispatch table (`packages/app`
 //! `tab-strip.tsx`, `use-session-commands.tsx`, `titlebar.tsx`, the View menu), tab stepping, and
-//! canonical zoom helpers re-exported from `opencode-runtime`.
+//! canonical zoom helpers re-exported from `coda-runtime`.
 //!
 //! Every static built-in shortcut lives once in [`TABLE`] tagged with its [`Phase`], browser-claim
 //! policy, and dispatch [`Target`]. Duplicate `Bind` entries fail to compile; `Target::Command`
@@ -8,8 +8,8 @@
 //! [`validate`].
 
 #[allow(unused_imports)]
-pub use opencode_runtime::ZOOM_LEVELS;
-pub use opencode_runtime::{ZOOM_MAX, ZOOM_MIN, step_zoom};
+pub use coda_runtime::ZOOM_LEVELS;
+pub use coda_runtime::{ZOOM_MAX, ZOOM_MIN, step_zoom};
 
 use rune::{KeyEvent, Tx};
 
@@ -208,7 +208,7 @@ fn dispatch(s: &mut App, entry: Entry, tx: &mut Tx) -> bool {
 
 /// Validates at start-up that every `Target::Command` row in [`TABLE`] matches a registered kernel
 /// command carrying the same `Bind::id()`.
-pub(crate) fn validate(commands: &opencode_kernel::CommandRegistry<App>) {
+pub(crate) fn validate(commands: &coda_kernel::CommandRegistry<App>) {
     for &entry in TABLE {
         if matches!(entry.target, Target::Command) {
             let bind_id = entry.bind.id();

@@ -3,7 +3,7 @@
 
 use super::*;
 use crate::layout_state::PeekEvent;
-use opencode_i18n::t;
+use coda_i18n::t;
 
 /// The peek's edge zone starts this far below the sidebar's top, clear of the traffic lights
 /// and the toggle (`sidebar-peek.ts`); the corridor reaches this far past the sidebar.

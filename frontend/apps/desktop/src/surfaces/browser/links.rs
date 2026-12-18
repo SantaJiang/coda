@@ -39,7 +39,7 @@ pub use self::review::AppLinkReview;
 
 fn copy_link_with_toast(app: &mut App, tx: &mut Tx, text: String) {
     tx.copy(text);
-    crate::status_toast::say(app, opencode_i18n::t!("common.copied").to_owned(), String::new());
+    crate::status_toast::say(app, coda_i18n::t!("common.copied").to_owned(), String::new());
 }
 
 impl App {
@@ -111,7 +111,7 @@ impl App {
             || trimmed.get(..8).is_some_and(|s| s.eq_ignore_ascii_case("https://"));
         if is_http {
             if is_http_with_credentials(trimmed) {
-                crate::status_toast::fail(self, opencode_i18n::t!("plugin.browser.refused.credentials").to_owned(), String::new());
+                crate::status_toast::fail(self, coda_i18n::t!("plugin.browser.refused.credentials").to_owned(), String::new());
                 return;
             }
             if destination_origin(trimmed).is_none() {
@@ -141,7 +141,7 @@ impl App {
                 if self.external_url_allowed_for_session(sid, trimmed) {
                     crate::open_in::open_external(tx, trimmed);
                 } else {
-                    crate::status_toast::fail(self, opencode_i18n::t!("rune.browser.menu.pageUnavailable").to_owned(), String::new());
+                    crate::status_toast::fail(self, coda_i18n::t!("rune.browser.menu.pageUnavailable").to_owned(), String::new());
                 }
             }
             return;

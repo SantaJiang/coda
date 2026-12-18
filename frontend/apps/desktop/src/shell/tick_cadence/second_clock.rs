@@ -44,8 +44,8 @@ pub(crate) struct SecondClock {
     observed_sec: Cell<Option<i64>>,
 }
 
-pub(crate) static NOW_MINUTE: opencode_kernel::Slot<Option<i64>> = opencode_kernel::Slot::new();
-pub(crate) static NOW_SECOND: opencode_kernel::Slot<SecondClock> = opencode_kernel::Slot::new();
+pub(crate) static NOW_MINUTE: coda_kernel::Slot<Option<i64>> = coda_kernel::Slot::new();
+pub(crate) static NOW_SECOND: coda_kernel::Slot<SecondClock> = coda_kernel::Slot::new();
 
 impl App {
     /// Wall clock floored to the current minute (epoch ms), tracked on `NOW_MINUTE` so relative-age

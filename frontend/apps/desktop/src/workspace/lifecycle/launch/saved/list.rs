@@ -20,7 +20,7 @@
 //!
 //! Written when the first reads land and as a window hides, closes or quits: never per event.
 
-use opencode_kit::model::{BrowserGrant, Project, SessionInfo};
+use coda_kit::model::{BrowserGrant, Project, SessionInfo};
 use rustc_hash::FxHashSet;
 use serde_json::{Value, json};
 
@@ -65,8 +65,8 @@ pub(crate) fn restore(s: &mut App) -> bool {
     else {
         return false;
     };
-    let projects = opencode_kit::model::parse_projects(&saved["projects"]);
-    let mut sessions = opencode_kit::model::parse_sessions(&saved["sessions"]);
+    let projects = coda_kit::model::parse_projects(&saved["projects"]);
+    let mut sessions = coda_kit::model::parse_sessions(&saved["sessions"]);
     if sessions.is_empty() {
         return false;
     }
@@ -121,7 +121,7 @@ pub(crate) fn evict(server_base: &str) {
     });
 }
 
-/// A session as the server lists it (`opencode_kit::model::parse_session` reads it back).
+/// A session as the server lists it (`coda_kit::model::parse_session` reads it back).
 fn session_json(x: &SessionInfo) -> Value {
     let mut time = json!({ "created": x.created, "updated": x.updated });
     for (key, at) in [("idle", x.idle), ("viewed", x.viewed), ("busy", x.busy), ("archived", x.archived())] {
@@ -155,26 +155,26 @@ fn session_json(x: &SessionInfo) -> Value {
     v
 }
 
-/// A project as the server lists it (`opencode_kit::project::parse_project` reads it back, with
+/// A project as the server lists it (`coda_kit::project::parse_project` reads it back, with
 /// what it keeps beside the list: its version control, sandboxes, name and start command).
 fn project_json(p: &Project) -> Value {
-    let meta = opencode_kit::model::project_meta(&p.id);
+    let meta = coda_kit::model::project_meta(&p.id);
     let small = |url: &str| if url.len() <= ICON_MAX { url } else { "" }.to_owned();
     let mut v = json!({
         "id": p.id,
         "worktree": p.directory,
         "time": { "active": p.active },
         "icon": { "url": small(&p.icon.url), "override": small(&p.icon.override_url), "color": p.icon.color },
-        "sandboxes": opencode_kit::model::project_sandboxes(&p.id),
+        "sandboxes": coda_kit::model::project_sandboxes(&p.id),
         "commands": { "start": meta.start },
     });
     if !meta.name.is_empty() {
         v["name"] = meta.name.into();
     }
     // `git`, or any other the server named: the list says only whether there is one.
-    if opencode_kit::model::project_git(&p.id) {
+    if coda_kit::model::project_git(&p.id) {
         v["vcs"] = "git".into();
-    } else if opencode_kit::project::directory_vcs(&p.directory) == Some(true) {
+    } else if coda_kit::project::directory_vcs(&p.directory) == Some(true) {
         v["vcs"] = "other".into();
     }
     v

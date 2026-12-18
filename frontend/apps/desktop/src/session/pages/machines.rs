@@ -1,7 +1,7 @@
-//! Thin adapter binding `opencode_runtime::machines::pages` to the desktop [`crate::Route`].
+//! Thin adapter binding `coda_runtime::machines::pages` to the desktop [`crate::Route`].
 
-pub use opencode_runtime::machines::pages::{
+pub use coda_runtime::machines::pages::{
     Bridge, BridgeEffect, BridgeEvent, HOLD, Histories, History, HistoryEffect, HistoryEvent, Key, LATEST, OpenEvent, Stall,
 };
 
-pub type Opening = opencode_runtime::machines::pages::Opening<crate::Route>;
+pub type Opening = coda_runtime::machines::pages::Opening<crate::Route>;

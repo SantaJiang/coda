@@ -3,7 +3,7 @@
 //! after they started, a Code Mode script runs in the background (another still in the
 //! foreground, which the capsule leaves out), and the capsule's list is open over the composer. O opens and closes it, R replays.
 
-use opencode_kit::model::SessionInfo;
+use coda_kit::model::SessionInfo;
 use rune::Play;
 
 use crate::App;
@@ -71,14 +71,14 @@ fn open(s: &mut App, _: &mut Play<App>) {
 
 /// Ends an `execute` call on `session` that moved job `job` to the background, running `code`.
 pub(crate) fn name_script(s: &mut App, session: &str, job: &str, code: &str) {
-    use opencode_kit::model::{Assistant, Message, Part, ToolStatus};
+    use coda_kit::model::{Assistant, Message, Part, ToolStatus};
     let Some(t) = s.transcripts.get_mut(session) else { return };
     let call = Part::tool(
         format!("call_{job}"),
         "execute",
         ToolStatus::Completed,
         Vec::new(),
-        opencode_kit::model::ToolPayload::new("execute", serde_json::json!({ "code": code }), serde_json::json!({ "jobID": job })),
+        coda_kit::model::ToolPayload::new("execute", serde_json::json!({ "code": code }), serde_json::json!({ "jobID": job })),
     );
     match t.messages.iter_mut().rev().find_map(|m| if let Message::Assistant(a) = m { Some(a) } else { None }) {
         Some(a) => {
@@ -101,14 +101,14 @@ pub fn run_thirty(s: &mut App) {
         let (created, idle) = if k % 3 == 2 { (*s.now_ms - ago * 40, Some(*s.now_ms - ago)) } else { (*s.now_ms - ago, None) };
         s.sessions.push(SessionInfo {
             id: id.as_str().into(),
-            parent: opencode_kit::model::intern_parent(&parent),
+            parent: coda_kit::model::intern_parent(&parent),
             project: from.project.clone(),
             directory: from.directory.share(),
             title: (*title).into(),
-            agent: opencode_kit::model::intern_agent_opt(agent),
+            agent: coda_kit::model::intern_agent_opt(agent),
             created,
             updated: *s.now_ms,
-            idle: opencode_kit::model::OptTimestamp::from_option(idle),
+            idle: coda_kit::model::OptTimestamp::from_option(idle),
             ..Default::default()
         });
         s.running.insert(id);

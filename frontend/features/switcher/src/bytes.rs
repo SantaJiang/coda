@@ -6,8 +6,8 @@
 
 use std::collections::HashSet;
 
-use opencode_kit::model::{Project, SessionInfo};
-use opencode_search::query::Highlight;
+use coda_kit::model::{Project, SessionInfo};
+use coda_search::query::Highlight;
 
 use crate::{Restore, Switcher, order, shown};
 

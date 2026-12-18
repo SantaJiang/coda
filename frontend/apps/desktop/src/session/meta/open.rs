@@ -1,4 +1,4 @@
-use opencode_kit::client::Request;
+use coda_kit::client::Request;
 use rune::Tx;
 
 use crate::pickers::PickerHost as _;
@@ -48,14 +48,14 @@ pub(crate) enum PendingRouteSideEffects {
     #[default]
     Idle,
     ArmedImmediate {
-        server: opencode_kit::servers::ServerKey,
+        server: coda_kit::servers::ServerKey,
         session: String,
         diff: DiffPrefetch,
         armed_at: f64,
         armed_view_run: u64,
     },
     Armed {
-        server: opencode_kit::servers::ServerKey,
+        server: coda_kit::servers::ServerKey,
         session: String,
         diff: DiffPrefetch,
         settle_at: f64,
@@ -64,14 +64,14 @@ pub(crate) enum PendingRouteSideEffects {
 
 enum SideEffectsEvent {
     ArmImmediate {
-        server: opencode_kit::servers::ServerKey,
+        server: coda_kit::servers::ServerKey,
         session: String,
         diff: DiffPrefetch,
         now: f64,
         view_run: u64,
     },
     Arm {
-        server: opencode_kit::servers::ServerKey,
+        server: coda_kit::servers::ServerKey,
         session: String,
         diff: DiffPrefetch,
         now: f64,
@@ -166,8 +166,8 @@ impl PendingRouteSideEffects {
     }
 }
 
-pub(crate) static PENDING_SIDE_EFFECTS: opencode_kernel::Slot<PendingRouteSideEffects> =
-    opencode_kernel::Slot::new();
+pub(crate) static PENDING_SIDE_EFFECTS: coda_kernel::Slot<PendingRouteSideEffects> =
+    coda_kernel::Slot::new();
 
 fn apply_side_effects_effect(s: &mut App, effect: SideEffectsEffect, tx: &mut Tx) -> bool {
     match effect {
@@ -200,7 +200,7 @@ fn apply_side_effects_effect(s: &mut App, effect: SideEffectsEffect, tx: &mut Tx
 /// Whether background route side effects are currently deferred for `(server, session)`.
 pub(crate) fn is_side_effects_armed(
     s: &App,
-    server: &opencode_kit::servers::ServerKey,
+    server: &coda_kit::servers::ServerKey,
     session: &str,
 ) -> bool {
     matches!(

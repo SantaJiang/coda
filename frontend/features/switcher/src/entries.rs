@@ -4,11 +4,11 @@ use std::collections::HashMap;
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::sync::Arc;
 
-use opencode_kit::model::SessionInfo;
-use opencode_kit::servers::ServerKey;
-use opencode_search::file_rank::{file_tab_path, parse_path_and_line};
-use opencode_search::query::{Highlight, cycle};
-use opencode_ui::keymap::Bind;
+use coda_kit::model::SessionInfo;
+use coda_kit::servers::ServerKey;
+use coda_search::file_rank::{file_tab_path, parse_path_and_line};
+use coda_search::query::{Highlight, cycle};
+use coda_ui::keymap::Bind;
 use rune::{Chord, Key, KeyEvent};
 
 use crate::{PaletteCommand, SwitcherHost, SwitcherMode, project_or_dir, quick_open, search_index, servers, session_index, shown};
@@ -130,7 +130,7 @@ fn matches_stamp(host: &dyn SwitcherHost) -> Option<MatchesStamp> {
     Some(MatchesStamp {
         mode: sw.mode,
         is_home: host.is_home(),
-        locale: opencode_i18n::locale().id(),
+        locale: coda_i18n::locale().id(),
         sessions_ver: host.sessions_version(),
         projects_ver: host.projects_version(),
         search_ver: host.session_search().version(),
@@ -457,7 +457,7 @@ pub(crate) fn matches_for(host: &dyn SwitcherHost, q: &str) -> Vec<Entry> {
     let command = |c: &PaletteCommand| Entry {
         hint: c.hint,
         chord: c.chord,
-        ..row(format!("command:{}", c.id), Action::Command(c.id), c.title.clone(), c.description.clone(), opencode_i18n::t!("palette.group.commands"))
+        ..row(format!("command:{}", c.id), Action::Command(c.id), c.title.clone(), c.description.clone(), coda_i18n::t!("palette.group.commands"))
     };
     if sw.mode == SwitcherMode::Commands {
         let q_lower = q.trim().to_lowercase();
@@ -465,9 +465,9 @@ pub(crate) fn matches_for(host: &dyn SwitcherHost, q: &str) -> Vec<Entry> {
     }
     let archived = sw.mode == SwitcherMode::Archived;
     let group = match () {
-        _ if archived => opencode_i18n::t!("sidebar.inbox.section.archived"),
-        _ if q.is_empty() => opencode_i18n::t!("palette.group.recentSessions"),
-        _ => opencode_i18n::t!("command.category.session"),
+        _ if archived => coda_i18n::t!("sidebar.inbox.section.archived"),
+        _ if q.is_empty() => coda_i18n::t!("palette.group.recentSessions"),
+        _ => coda_i18n::t!("command.category.session"),
     };
     let listed = Listed::of(sw.mode, q);
     // A project's tasks live in its inbox.
@@ -544,7 +544,7 @@ fn searched_sessions(host: &dyn SwitcherHost, q: &str, group: &'static str, list
 fn archived_entry(host: &dyn SwitcherHost) -> Option<Entry> {
     let all = host.palette_commands_arc();
     let c = all.iter().find(|c| c.id == ARCHIVED_SEARCH_ID)?;
-    let group = opencode_i18n::t!("sidebar.inbox.section.archived");
+    let group = coda_i18n::t!("sidebar.inbox.section.archived");
     Some(Entry { hint: c.hint, chord: c.chord, ..row(format!("command:{}", c.id), Action::Command(c.id), c.title.clone(), String::new(), group) })
 }
 
@@ -570,7 +570,7 @@ fn settings_entries(host: &dyn SwitcherHost, q: &str, value: &str) -> Vec<Entry>
         .chain(other.into_iter().take(need))
         .map(|e| {
             let description = if e.where_ == e.title { String::new() } else { e.where_ };
-            row(format!("setting:{}", e.id), Action::Setting(e.id), e.title, description, opencode_i18n::t!("palette.group.settings"))
+            row(format!("setting:{}", e.id), Action::Setting(e.id), e.title, description, coda_i18n::t!("palette.group.settings"))
         })
         .collect()
 }
@@ -610,7 +610,7 @@ fn found_files(host: &dyn SwitcherHost, q: &str) -> Vec<Entry> {
 }
 
 fn file_entry(path: String) -> Entry {
-    row(format!("file:{path}"), Action::File(path.clone()), path, String::new(), opencode_i18n::t!("palette.group.files"))
+    row(format!("file:{path}"), Action::File(path.clone()), path, String::new(), coda_i18n::t!("palette.group.files"))
 }
 
 /// A row with no project, chord or time that isn't an open or archived session.

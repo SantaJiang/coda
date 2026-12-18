@@ -343,7 +343,7 @@ pub(crate) fn icon_button_with<S: TimelineHost>(
     glyph: El,
     copy: impl Fn(&mut S) -> Option<String> + 'static,
 ) -> El {
-    let label = if done { opencode_i18n::t!("ui.message.copied") } else { idle_label };
+    let label = if done { coda_i18n::t!("ui.message.copied") } else { idle_label };
     let b = row()
         .key(slot_key)
         .role("button")

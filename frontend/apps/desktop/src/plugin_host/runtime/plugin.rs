@@ -8,11 +8,11 @@ use std::rc::Rc;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU32, Ordering};
 
-use opencode_plugin_spec::Manifest;
+use coda_plugin_spec::Manifest;
 use rune_psychoscript::{JsFn, JsVal, Script};
 
-pub use opencode_plugin_runtime::contribs::{Contrib, Contribs, Kind};
-pub use opencode_plugin_runtime::js::Resource;
+pub use coda_plugin_runtime::contribs::{Contrib, Contribs, Kind};
+pub use coda_plugin_runtime::js::Resource;
 
 use crate::plugin_host::cx::Dep;
 use crate::plugin_host::{Hot, Life, Origin, Tier, Trust};
@@ -58,11 +58,11 @@ pub struct Half {
     pub catalogs: Rc<RefCell<crate::plugin_host::Catalogs>>,
     /// Supervised processes (`Process.Spawn` and `Process.RunAsync`) owned by this half.
     #[cfg(not(target_arch = "wasm32"))]
-    pub procs: Rc<opencode_plugin_runtime::process::service::Procs>,
+    pub procs: Rc<coda_plugin_runtime::process::service::Procs>,
     /// Live client WebSockets (`WebSocket.Connect`) owned by this half.
-    pub sockets: Rc<opencode_plugin_runtime::websocket::WebSockets>,
+    pub sockets: Rc<coda_plugin_runtime::websocket::WebSockets>,
     /// Workspace-confined filesystem watchers (`Workspace.WatchPath`) owned by this half.
-    pub watchers: Rc<opencode_plugin_runtime::watcher::Watchers>,
+    pub watchers: Rc<coda_plugin_runtime::watcher::Watchers>,
     /// Last seen process-wide `App.HostWindowClosed` sequence watermark.
     pub host_window_closed_seq: Cell<u64>,
     /// Last seen process-wide `Workspace.Removed` sequence watermark.

@@ -1,6 +1,6 @@
 use super::*;
 use crate::session_menu::{Spot, Target};
-use opencode_i18n::t;
+use coda_i18n::t;
 use rune_kit::{ButtonVariant, ScrollBar, ScrollBarStyle};
 
 pub(crate) mod fold;
@@ -109,7 +109,7 @@ pub(super) fn shared_stamp(s: &App, p: &Pal) -> u64 {
     (
         super::shell_region_stamp(p),
         (super::project_servers_stamp(), crate::projects::home::store_version(), s.session_search.version()),
-        crate::plugin_host::ui::slots::slot_surfaces_version(s, opencode_plugin_spec::SlotName::HomeMain),
+        crate::plugin_host::ui::slots::slot_surfaces_version(s, coda_plugin_spec::SlotName::HomeMain),
         ["home-projects-scroll", "home-projects-menu-scroll", "home-search-list", "browse-projects-scroll"]
             .map(|k| session_view::scroller::gutter(k) > 0.0),
     )
@@ -126,7 +126,7 @@ pub(crate) fn home(s: &App, p: &Pal, [panel_w, panel_h]: [f32; 2], window: [f32;
     if s.project_navigation() { return browse::landing(s, p); }
     // One server that didn't answer shows the setup card, unless it answered HTTP 401 (`Signed out`);
     // with several servers, Home lists them. Skip for a disabled sidecar while switching to a remote.
-    let sidecar_auth = crate::servers::health::is_unauthorized(&opencode_kit::servers::ServerKey::sidecar());
+    let sidecar_auth = crate::servers::health::is_unauthorized(&coda_kit::servers::ServerKey::sidecar());
     let switching_from_disabled_local = local_disabled && crate::servers::runtime::active(s).is_sidecar();
     if crate::launch::offline(s) && !servers::grouped(s) && !sidecar_auth && !switching_from_disabled_local {
         return no_server_home(s, p);
@@ -174,7 +174,7 @@ pub(crate) fn home(s: &App, p: &Pal, [panel_w, panel_h]: [f32; 2], window: [f32;
         .focusable(true)
         .tab_index(-1)
         .role("region")
-        .label_static(opencode_i18n::t!("ui.scrollView.ariaLabel"))
+        .label_static(coda_i18n::t!("ui.scrollView.ariaLabel"))
         .no_focus_ring()
         .on_wheel(|s: &mut App, _, tx: &mut Tx| {
             list::on_home_wheel(s, tx);
@@ -295,12 +295,12 @@ fn sessions_column(s: &App, p: &Pal, selected: Option<&model::Project>, tier: Ti
     }
     // The focused server's list phase (`load-machine.ts`): placeholder rows while it connects, a
     // notice while it can't be reached, signs us out or is too old, or its list failed.
-    use opencode_servers::home_load::{Failure, ListView, Unavailable};
+    use coda_servers::home_load::{Failure, ListView, Unavailable};
     let list = match crate::projects::home::list_view(s) {
         ListView::Ready { .. } => list,
         ListView::Loading { skeleton } => {
             // A server that took the launch's connection and hasn't answered says so (`Link::Slow`).
-            let slow = matches!(crate::reconnect::link_of(s, crate::servers::runtime::active(s).as_str()), opencode_kit::servers::link::Link::Slow { .. });
+            let slow = matches!(crate::reconnect::link_of(s, crate::servers::runtime::active(s).as_str()), coda_kit::servers::link::Link::Slow { .. });
             let note = slow.then(|| rune::text(t!("rune.session.slowCopy").to_owned()).key("home-slow").font(crate::view::UI_SMALL).color(p.faint).mb(8.0));
             col().key("groups").w_full().children(note).children(skeleton.then(|| placeholder_rows(p, tier, show_project)))
         }
@@ -571,7 +571,7 @@ impl Parts {
 /// `HomeSessionLocation`: the worktree's folder and its branch, each after its icon, `gap-1.5`,
 /// at most 60% of the labels (`view.tsx:921-938`), appearing and hiding at once on hover or Alt-hold.
 fn location(s: &App, p: &Pal, ses: &SessionInfo, labels_w: f32) -> El {
-    let folder = opencode_kit::path::basename(&ses.directory);
+    let folder = coda_kit::path::basename(&ses.directory);
     let worktree = if folder.is_empty() { ses.directory.clone() } else { folder.to_owned() };
     let label = |v: String| text(v).font(HOME).color(p.muted).truncate().shrink().min_w(0.0);
     let mut l = row().key("location").max_w(labels_w * 0.6).shrink().min_w(0.0).gap(6.0).center_y().clip_x()
@@ -598,10 +598,10 @@ fn no_server_home(s: &App, p: &Pal) -> El {
     let addr = match (&s.launch.story_addr, &*s.source) {
         (Some(a), _) => a.as_str(),
         (None, crate::Source::Live { server, .. }) => server.base.as_str(),
-        (None, crate::Source::Fixture) => opencode_kit::client::DEFAULT_SERVER,
+        (None, crate::Source::Fixture) => coda_kit::client::DEFAULT_SERVER,
     };
     // Only the local default is a server to start; any other address is one to reach.
-    let local = addr == opencode_kit::client::DEFAULT_SERVER;
+    let local = addr == coda_kit::client::DEFAULT_SERVER;
     let checking = crate::launch::checking(s);
     let copy_key = "no-server-copy";
     let cmd_row = row()

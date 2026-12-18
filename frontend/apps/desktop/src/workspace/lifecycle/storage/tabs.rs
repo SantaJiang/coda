@@ -3,9 +3,9 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use opencode_storage::Lookup;
+use coda_storage::Lookup;
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_storage::WindowFrame;
+use coda_storage::WindowFrame;
 use serde_json::Value;
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -65,15 +65,15 @@ pub fn doc(key: &str) -> Lookup {
 /// Sets or removes a document (unchanged writes nothing). Drafts use the mmap journal first and
 /// only `commit_soon` when unjournaled; non-draft docs coalesce under `DOCS_MS` write-behind.
 pub fn set_doc(key: &str, value: Option<String>) {
-    let (rev, journaled) = opencode_storage::journal::record_journaled(key, value.as_deref());
-    put_doc(key, value, rev, opencode_storage::journal::is_draft_key(key) && !journaled);
+    let (rev, journaled) = coda_storage::journal::record_journaled(key, value.as_deref());
+    put_doc(key, value, rev, coda_storage::journal::is_draft_key(key) && !journaled);
 }
 
 /// A draft whose words a prompt takes (`send_failed`): removed without a journal record, since
 /// until the prompt's row is committed the words are only there. Returns the revision the row
-/// settles ([`opencode_storage::OutboxPut::clear_documents`]).
+/// settles ([`coda_storage::OutboxPut::clear_documents`]).
 pub fn hand_off_doc(key: &str) -> u64 {
-    let rev = opencode_storage::journal::latest(key);
+    let rev = coda_storage::journal::latest(key);
     put_doc(key, None, 0, true);
     rev
 }
@@ -131,7 +131,7 @@ pub fn forget_window(id: &str) {
 /// obsolete IndexedDB draft documents.
 #[cfg(target_arch = "wasm32")]
 pub fn forget_web_window(id: &str) {
-    let name = opencode_storage::window_namespace(id);
+    let name = coda_storage::window_namespace(id);
     let prefix = format!("{name}:");
     with(
         |s| {
@@ -181,7 +181,7 @@ pub(super) fn note_web_window_write(namespace: &str) {
 pub fn window_rows(id: &str) -> BTreeMap<String, Arc<str>> {
     #[cfg(not(target_arch = "wasm32"))]
     let _ = json_writer::drain();
-    let name = opencode_storage::window_namespace(id);
+    let name = coda_storage::window_namespace(id);
     with(
         |s| s.state().items(&name).unwrap_or_default().into_iter().collect(),
         |boot, queued| {

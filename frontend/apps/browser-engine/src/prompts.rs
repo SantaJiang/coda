@@ -120,7 +120,7 @@ pub struct TabPrompts {
     /// the agent acts again (official `policy.ts:121-125, 175-177` `control: "reclaimed"`).
     pub user_reclaimed: AtomicBool,
     /// Authoritative OS PID of this tab's current committed main-frame renderer process (`0` until
-    /// reported for the committed main frame by `opencode-browser-engine-helper`).
+    /// reported for the committed main frame by `coda-browser-engine-helper`).
     pub renderer_pid: AtomicU32,
     /// Renderer OS PID locked when `Tracing.start` succeeded on this tab (`0` when not tracing).
     pub trace_pid: AtomicU32,

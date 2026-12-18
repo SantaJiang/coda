@@ -308,9 +308,9 @@ pub fn should_retire_legacy_staged(entry_name: &str, path: &Path, ctx: &ReadySwe
     version_superseded_in_ctx(&cand_ver, ctx)
 }
 
-/// Reads `ProductVersion` (falling back to `FileVersion`) from `dir\opencode-desktop.dll` when
-/// present (packaged thin-launcher builds embed a frozen version in `opencode-desktop.exe` and
-/// the real release version in `opencode-desktop.dll`), falling back to `dir\opencode-desktop.exe`
+/// Reads `ProductVersion` (falling back to `FileVersion`) from `dir\coda-desktop.dll` when
+/// present (packaged thin-launcher builds embed a frozen version in `coda-desktop.exe` and
+/// the real release version in `coda-desktop.dll`), falling back to `dir\coda-desktop.exe`
 /// for single-exe builds without executing either binary or following symlinks/reparse points.
 pub fn bundle_version(dir: &Path) -> Option<String> {
     let dir_meta = std::fs::symlink_metadata(dir).ok()?;

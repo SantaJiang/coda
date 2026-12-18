@@ -3,7 +3,7 @@
 //! on Home), its workspace, the branch, the folder, and Edit project.
 
 use crate::popup::MenuButton as _;
-use opencode_ui::focus::FocusExt;
+use coda_ui::focus::FocusExt;
 use rune::{El, TextStyle, Tx, row, text};
 use rune_theme_opencode::icons as ic;
 
@@ -23,7 +23,7 @@ pub use super::location_card::Location;
 /// The trigger: the 16 pt project avatar, the project's name, and for a session in one of the
 /// project's worktrees a slash, the worktree glyph and its name, muted until hovered or open.
 /// `collapse` is the header's fit: 1 hides the worktree's name, 2 the project's too.
-pub fn trigger(s: &App, p: &Pal, project: Option<&opencode_kit::model::Project>, name: &str, worktree: Option<&str>, collapse: u8, launch: bool) -> El {
+pub fn trigger(s: &App, p: &Pal, project: Option<&coda_kit::model::Project>, name: &str, worktree: Option<&str>, collapse: u8, launch: bool) -> El {
     let open = s.popup.open_at(TRIGGER);
     let ink = if open { p.text } else { p.muted };
     let label = match worktree {
@@ -72,21 +72,21 @@ pub fn trigger(s: &App, p: &Pal, project: Option<&opencode_kit::model::Project>,
 /// The worktree a session in `dir` runs in, by its folder's name: one of the project's worktrees
 /// (its root left out) holding `dir` (`worktree()` in `SessionLocation`,
 /// `packages/app/src/session/session-identity-header.tsx:140-147`).
-pub fn worktree_name(s: &App, project: Option<&opencode_kit::model::Project>, dir: &str) -> Option<String> {
+pub fn worktree_name(s: &App, project: Option<&coda_kit::model::Project>, dir: &str) -> Option<String> {
     let project = project?;
-    if project.id == "global" || opencode_kit::path::same(opencode_kit::path::trim(&project.directory), opencode_kit::path::trim(dir)) {
+    if project.id == "global" || coda_kit::path::same(coda_kit::path::trim(&project.directory), coda_kit::path::trim(dir)) {
         return None;
     }
     // An exact match is necessarily the longest containing worktree (SessionLocation's
     // rule above). Preserve its server spelling; a subfolder still uses the full search.
     if let Some(worktree) = s.project_worktree_at(&project.id, dir)
-        && opencode_kit::path::same(opencode_kit::path::trim(&worktree), opencode_kit::path::trim(dir))
+        && coda_kit::path::same(coda_kit::path::trim(&worktree), coda_kit::path::trim(dir))
     {
-        return Some(opencode_kit::path::basename(&worktree).to_owned());
+        return Some(coda_kit::path::basename(&worktree).to_owned());
     }
     s.project_worktrees(&project.id, &project.directory)
         .into_iter()
-        .filter(|w| opencode_kit::path::contains(w, dir))
-        .max_by_key(|w| opencode_kit::path::trim(w).len())
-        .map(|w| opencode_kit::path::basename(&w).to_owned())
+        .filter(|w| coda_kit::path::contains(w, dir))
+        .max_by_key(|w| coda_kit::path::trim(w).len())
+        .map(|w| coda_kit::path::basename(&w).to_owned())
 }

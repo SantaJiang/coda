@@ -8,9 +8,9 @@
 
 use std::rc::Rc;
 
-use opencode_i18n::{key, t};
-use opencode_kit::servers::ServerKey;
-use opencode_ui::keymap::{self, Bind};
+use coda_i18n::{key, t};
+use coda_kit::servers::ServerKey;
+use coda_ui::keymap::{self, Bind};
 use rune::{Icon, Key, KeyEvent, TextEdit, Tx};
 
 use crate::host::{PluginSearchItem, SettingsHost};
@@ -232,8 +232,8 @@ fn build_index(s: &dyn SettingsHost, inputs: &cache::IndexInputs) -> Vec<Entry> 
         let id = format!("{}::{label}", page.id());
         out.push(entry(id, &page, &label, &label, None, keywords, "", true));
     }
-    let mut add = |page: Page, target: &str, title: opencode_i18n::Key, section: Option<opencode_i18n::Key>, description: Option<opencode_i18n::Key>, keywords: &str| {
-        let text = |key: opencode_i18n::Key| opencode_i18n::I18N.text(key);
+    let mut add = |page: Page, target: &str, title: coda_i18n::Key, section: Option<coda_i18n::Key>, description: Option<coda_i18n::Key>, keywords: &str| {
+        let text = |key: coda_i18n::Key| coda_i18n::I18N.text(key);
         let where_ = match (&page, section) {
             (Page::General, s) => format!("{} / {}", Page::General.label(), s.map_or(t!("settings.general.section.general"), text)),
             (_, Some(s)) => text(s).to_owned(),
@@ -429,9 +429,9 @@ fn plugin_entries(s: &dyn SettingsHost, items: &[PluginSearchItem], out: &mut Ve
 
 /// Handwritten rows whose controls are custom widgets rather than [`crate::PreferenceRow`]s
 /// (radio cards, scale sliders, font inputs, theme picker, server-scoped controls).
-type Row = (Page, &'static str, opencode_i18n::Key, Option<opencode_i18n::Key>, Option<opencode_i18n::Key>, &'static str);
+type Row = (Page, &'static str, coda_i18n::Key, Option<coda_i18n::Key>, Option<coda_i18n::Key>, &'static str);
 
-const TIMELINE: Option<opencode_i18n::Key> = Some(key!("settings.timeline.title"));
+const TIMELINE: Option<coda_i18n::Key> = Some(key!("settings.timeline.title"));
 
 const CUSTOM_ROWS: &[Row] = &[
     (Page::General, "settings-tab-layout", key!("settings.general.row.interfaceMode.title"), None, None, "top side tabs inbox sidebar mode layout vertical horizontal focus pro"),
@@ -506,7 +506,7 @@ pub fn rank(query: &str, items: Vec<Entry>) -> Vec<Entry> {
 /// A close fuzzy match on the title: its letters in order, mostly in runs (fuzzysort's 0.6).
 fn fuzzy(query: &str, title: &str) -> bool {
     let len = query.chars().filter(|c| !c.is_whitespace()).count() as i64;
-    opencode_search::model_search::score(query, &[title]).is_some_and(|s| s >= 18 * len)
+    coda_search::model_search::score(query, &[title]).is_some_and(|s| s >= 18 * len)
 }
 
 fn normalize_into(out: &mut String, value: &str) {

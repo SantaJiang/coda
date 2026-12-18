@@ -1,14 +1,14 @@
 //! Reading a link's text: its scheme, machine path, line suffix, percent escapes and path
 //! segments, and a heading's anchor.
 
-use opencode_kit::path::is_absolute;
+use coda_kit::path::is_absolute;
 
 use super::Link;
 
 /// `href` as a machine's file, at its lines (`:12`, `:12-20`, `#L12`). A relative link in a
 /// machine's file (`base` its folder) names a file beside it.
 pub(super) fn machine(href: &str, base: &str) -> Option<Link> {
-    use opencode_kit::machine_path::{canonical, is_machine_path, parse};
+    use coda_kit::machine_path::{canonical, is_machine_path, parse};
     // Only strip a trailing `#L…` line fragment so literal `#` characters in machine file names
     // (such as `gpu:/work/a#b.txt`) stay intact (`opencode#68381`).
     let (raw, frag_lines) = match href.rsplit_once('#').and_then(|(p, f)| Some((p, parse_l_fragment(f)?))) {

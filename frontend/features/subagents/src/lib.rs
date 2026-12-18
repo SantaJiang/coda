@@ -20,7 +20,7 @@ pub use marks::SubagentFailures;
 
 use std::collections::HashSet;
 
-use opencode_kit::model::{SessionInfo, Transcript};
+use coda_kit::model::{SessionInfo, Transcript};
 use rune::{Edge, Effect, El, KeyEvent, Reveal, SpringPair, Transition, Tx, col, el, row, text};
 use rune_knobs::Knobs;
 use session_view::focus::FocusExt;
@@ -61,7 +61,7 @@ pub struct SubagentModel {
 
 /// Object-safe host boundary for the subagents activity capsule, background shells, shell output
 /// followers, and subagent reply bar.
-pub trait SubagentsHost: opencode_kernel::AppEnv + opencode_kernel::AppFeedback {
+pub trait SubagentsHost: coda_kernel::AppEnv + coda_kernel::AppFeedback {
     /// Background shells state (tracked read).
     fn shells(&self) -> &Shells;
     /// Background shells state (tracked write — callers only invoke when mutating).
@@ -300,18 +300,18 @@ pub fn is_known_child(host: &dyn SubagentsHost, parent: &str, child: &str) -> bo
     }
     let Some(t) = host.transcript(parent) else { return false };
     t.messages.iter().any(|m| match m {
-        opencode_kit::model::Message::Assistant(a) => a.parts.iter().any(|p| {
-            matches!(p, opencode_kit::model::Part::Tool(tool)
+        coda_kit::model::Message::Assistant(a) => a.parts.iter().any(|p| {
+            matches!(p, coda_kit::model::Part::Tool(tool)
                 if matches!(tool.name.as_str(), "task" | "subagent")
                     && tool.payload.summary().meta_session_id() == Some(child))
         }),
-        opencode_kit::model::Message::Note { step, .. } => step.parts.iter().any(|p| {
-            matches!(p, opencode_kit::model::Part::Tool(tool)
+        coda_kit::model::Message::Note { step, .. } => step.parts.iter().any(|p| {
+            matches!(p, coda_kit::model::Part::Tool(tool)
                 if matches!(tool.name.as_str(), "task" | "subagent")
                     && tool.payload.summary().meta_session_id() == Some(child))
         }),
-        opencode_kit::model::Message::Notice(n) => {
-            matches!(&n.kind, opencode_kit::model::NoticeKind::Finished(f)
+        coda_kit::model::Message::Notice(n) => {
+            matches!(&n.kind, coda_kit::model::NoticeKind::Finished(f)
                 if f.subagent && f.child.as_deref() == Some(child))
         }
         _ => false,
@@ -680,13 +680,13 @@ fn build_subagent_row_shell(p: &Pal, it: &Running, name: String, model: Option<&
         .child(end_el);
     if let Some(m) = model {
         let mut tip = match &m.variant {
-            Some(v) => format!("{} {}", m.name, opencode_kit::model::capitalize(v)),
+            Some(v) => format!("{} {}", m.name, coda_kit::model::capitalize(v)),
             None => m.name.clone(),
         };
         if let Some(provider) = m.provider.as_deref().filter(|pr| !pr.is_empty() && !m.name.starts_with(*pr)) {
             tip = format!("{tip} · {provider}");
         }
-        let side = if opencode_i18n::direction() == opencode_i18n::Direction::Rtl { rune::Side::Right } else { rune::Side::Left };
+        let side = if coda_i18n::direction() == coda_i18n::Direction::Rtl { rune::Side::Right } else { rune::Side::Left };
         r = r.help(tip).help_side(side);
     }
     r

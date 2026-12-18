@@ -10,7 +10,7 @@
 use std::cell::Cell;
 use std::hash::{Hash, Hasher};
 
-use opencode_plugin_spec::{ContributionKind, MenuName, SlotName};
+use coda_plugin_spec::{ContributionKind, MenuName, SlotName};
 
 use super::{Overlay, feature, panels, plugin, ui};
 use crate::App;
@@ -258,7 +258,7 @@ fn surface_key_in_scope(key: &str, scope: SurfaceScope) -> bool {
 fn surfaces_version_for(app: &App, scope: SurfaceScope, include_titlebar_hover: bool) -> u64 {
     let plugins = rune::Tracked::untracked(&app.plugins);
     let mut h = std::hash::DefaultHasher::new();
-    (scope_epoch(scope), opencode_i18n::locale().id(), *app.appearance_state.reduced_motion).hash(&mut h);
+    (scope_epoch(scope), coda_i18n::locale().id(), *app.appearance_state.reduced_motion).hash(&mut h);
     if scope == SurfaceScope::Panels {
         crate::files::view::tree_width_generation().hash(&mut h);
     }

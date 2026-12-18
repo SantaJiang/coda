@@ -8,8 +8,8 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 use std::time::Duration;
 
-use opencode_kit::client::Server;
-use opencode_kit::integration::{Integration, location_query};
+use coda_kit::client::Server;
+use coda_kit::integration::{Integration, location_query};
 use rune::machine::Attempt;
 use rune::time::Instant;
 use rustc_hash::FxHashMap;
@@ -158,7 +158,7 @@ pub(super) fn resolve_reply(list: PickerList, value: Option<Value>) -> Option<Pr
     let catalog = match list {
         PickerList::Providers => PreparsedCatalog::Providers(crate::catalog::parse_providers(&list_val)),
         PickerList::Integrations => PreparsedCatalog::Integrations(crate::catalog::intern_integrations(
-            opencode_kit::integration::parse_integrations(&list_val),
+            coda_kit::integration::parse_integrations(&list_val),
         )),
         PickerList::Config | PickerList::Models | PickerList::Agents => PreparsedCatalog::None,
     };
@@ -168,8 +168,8 @@ pub(super) fn resolve_reply(list: PickerList, value: Option<Value>) -> Option<Pr
 /// Classifies whether a failed catalog read should be retried
 /// (`isRetryableCatalogError`, `packages/app/src/providers/catalog/retry.ts:11-31`, `opencode#68102`):
 /// retries timeouts, transport failures, 429, and 5xx faults; stops on 4xx or malformed responses.
-fn is_retryable_catalog_error(err: &opencode_kit::wire_error::WireError) -> bool {
-    use opencode_kit::wire_error::WireKind;
+fn is_retryable_catalog_error(err: &coda_kit::wire_error::WireError) -> bool {
+    use coda_kit::wire_error::WireKind;
     match &err.kind {
         WireKind::Unreachable(_) | WireKind::TimedOut | WireKind::Dropped(_) | WireKind::Tls(_) | WireKind::Other(_) => true,
         WireKind::Status { status, .. } => *status >= 500 || *status == 429,
@@ -297,7 +297,7 @@ impl<'a> JsonScanner<'a> {
     fn read_string(&mut self) -> Result<Cow<'a, str>, String> {
         let (start, end, escaped) = self.scan_string_end()?;
         if !escaped { return Ok(Cow::Borrowed(&self.src[start..end])); }
-        opencode_kit::json::from_str::<String>(&self.src[start - 1..self.pos]).map(Cow::Owned).map_err(json_err)
+        coda_kit::json::from_str::<String>(&self.src[start - 1..self.pos]).map(Cow::Owned).map_err(json_err)
     }
 
     fn consume_digits(&mut self) -> bool {
@@ -410,7 +410,7 @@ impl<'a> JsonScanner<'a> {
         self.skip_ws();
         let start = self.pos;
         self.skip_value(depth)?;
-        opencode_kit::json::from_str::<Value>(&self.src[start..self.pos]).map_err(json_err)
+        coda_kit::json::from_str::<Value>(&self.src[start..self.pos]).map_err(json_err)
     }
 
     pub(crate) fn read_opt_non_null_value(&mut self, depth: usize) -> Result<Option<Value>, String> {

@@ -175,7 +175,7 @@ fn controls(p: &Pal, lp: &Plugin, dev: bool) -> El {
     });
     let inspect = dev.then(|| {
         let id = id.clone();
-        let label = opencode_i18n::t!("rune.plugins.inspect");
+        let label = coda_i18n::t!("rune.plugins.inspect");
         row()
             .key(format!("plugin-inspect-{id}"))
             .role("button")
@@ -193,7 +193,7 @@ fn controls(p: &Pal, lp: &Plugin, dev: bool) -> El {
             .child(text(label).font(UI_MED).color(p.text))
     });
     let reload = matches!(lp.life, Life::Running(_) | Life::Errored { .. } | Life::Dormant).then(|| {
-        let label = opencode_i18n::t!("rune.plugins.reload");
+        let label = coda_i18n::t!("rune.plugins.reload");
         row()
             .key(format!("plugin-reload-{id}"))
             .role("button")

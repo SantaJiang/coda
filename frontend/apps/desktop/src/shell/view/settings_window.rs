@@ -2,7 +2,7 @@
 //! `SettingsWindowShell`, `opencode#67759`): custom drag titlebar on macOS (42 pt, centred label)
 //! and Windows / Rune-framed Linux (44 pt, start-aligned label), above the raised Settings surface.
 
-use opencode_i18n::t;
+use coda_i18n::t;
 use rune::{Cx, El, TextStyle, col, row, text};
 
 use crate::App;

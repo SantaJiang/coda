@@ -312,8 +312,8 @@ jobs:
           fi
           export OPENCODE_OFFICE_ENGINE_TRUST="sha256:$LINUX_OFFICE_SHA256"
           apps/desktop/scripts/set-crate-version.sh "$PWD" "$OPENCODE_RUNE_VERSION"
-          cargo build --locked -p opencode-desktop --profile release-quick
-          bash apps/desktop/scripts/package-linux.sh target/release-quick/opencode-desktop "$RUNNER_TEMP/linux"
+          cargo build --locked -p coda-desktop --profile release-quick
+          bash apps/desktop/scripts/package-linux.sh target/release-quick/coda-desktop "$RUNNER_TEMP/linux"
       - id: upload
         uses: ./.github/release/upload
         with:
@@ -431,7 +431,7 @@ jobs:
 
   # ---- Sign: release environment; only .github/release/ is checked out -------
 
-  # Authenticode-signs opencode-desktop.exe and every program and library of the install folders
+  # Authenticode-signs coda-desktop.exe and every program and library of the install folders
   # through Azure Artifact Signing, as OpenCode's and Hex's
   # release workflows do (GitHub OIDC into the release environment's AZURE_* values), then zips the
   # signed folders: the updater's windows-<arch> targets, which it checks against
@@ -755,8 +755,8 @@ jobs:
             }
           }
           $app = Join-Path $env:RUNNER_TEMP 'verify-zst-x64'
-          $reported = (& "$app/opencode-desktop.exe" --version | Out-String).Trim()
-          if ($reported -ne "opencode-rune $env:OPENCODE_RUNE_VERSION ($env:OPENCODE_RUNE_BUILD_CHANNEL)") { throw "opencode-desktop --version reported '$reported'." }
+          $reported = (& "$app/coda-desktop.exe" --version | Out-String).Trim()
+          if ($reported -ne "opencode-rune $env:OPENCODE_RUNE_VERSION ($env:OPENCODE_RUNE_BUILD_CHANNEL)") { throw "coda-desktop --version reported '$reported'." }
           "Windows: every program and library in the tar.zst and zip, and the setup, is signed by $publisher ($reported)." >> $env:GITHUB_STEP_SUMMARY
 
   # ---- Browser CEF runtime: build (only when CEF version in Cargo.lock changes) ----
@@ -1302,7 +1302,7 @@ jobs:
           probe=$(mktemp -d)
           trap 'rm -rf "$probe"' EXIT
           tar --zstd -xf "$RUNNER_TEMP/engine/OpenCode-Browser-Engine-$ENGINE_VERSION-linux-${{ matrix.arch }}.tar.zst" -C "$probe"
-          python3 .github/release/opencode-rune-verify-engine-sandbox.py linux "$probe/OpenCode Browser Engine/opencode-browser-engine"
+          python3 .github/release/opencode-rune-verify-engine-sandbox.py linux "$probe/OpenCode Browser Engine/coda-browser-engine"
           echo "Linux ${{ matrix.arch }} split wrapper + CEF (and combined archive): starts and loads a page (renderer sandbox state reported, not required)." >> "$GITHUB_STEP_SUMMARY"
       - id: upload
         if: ${{ always() && steps.package-linux.outcome == 'success' }}
@@ -1452,7 +1452,7 @@ jobs:
               -OutDir "$env:RUNNER_TEMP/out" `
               -Version $env:ENGINE_VERSION
 
-            foreach ($pe in 'opencode-browser-engine.exe', 'chrome_elf.dll', 'opencode-browser-engine.dll') {
+            foreach ($pe in 'coda-browser-engine.exe', 'chrome_elf.dll', 'coda-browser-engine.dll') {
               Copy-Item -LiteralPath "$env:RUNNER_TEMP/work/windows-$arch/OpenCode Browser Engine/$pe" -Destination "$env:RUNNER_TEMP/combined/windows-$arch/OpenCode Browser Engine/$pe" -Force
             }
           }
@@ -1641,17 +1641,17 @@ jobs:
             New-Item -ItemType Directory -Force -Path $dest | Out-Null
             & "$env:SystemRoot\System32\tar.exe" -xf $archive -C $dest
             if ($LASTEXITCODE -ne 0) { throw "Could not unpack $name." }
-            foreach ($bin in 'opencode-browser-engine.exe', 'chrome_elf.dll', 'opencode-browser-engine.dll') {
+            foreach ($bin in 'coda-browser-engine.exe', 'chrome_elf.dll', 'coda-browser-engine.dll') {
               if (-not (Test-Path -LiteralPath (Join-Path $dest "OpenCode Browser Engine/$bin"))) {
                 throw "$name lacks OpenCode Browser Engine/$bin."
               }
             }
-            $exePath = Join-Path $dest 'OpenCode Browser Engine/opencode-browser-engine.exe'
+            $exePath = Join-Path $dest 'OpenCode Browser Engine/coda-browser-engine.exe'
             $peBytes = [IO.File]::ReadAllBytes($exePath)
             $peOff = [BitConverter]::ToInt32($peBytes, 0x3C)
             $stackReserve = [BitConverter]::ToUInt64($peBytes, $peOff + 24 + 72)
             if ($stackReserve -lt 8388608) {
-              throw "$name opencode-browser-engine.exe has SizeOfStackReserve=$stackReserve (< 8 MiB)."
+              throw "$name coda-browser-engine.exe has SizeOfStackReserve=$stackReserve (< 8 MiB)."
             }
 
             $cname = "OpenCode-Browser-Engine-$env:ENGINE_VERSION-windows-$arch.tar.zst"
@@ -1661,7 +1661,7 @@ jobs:
             New-Item -ItemType Directory -Force -Path $cdest | Out-Null
             & "$env:SystemRoot\System32\tar.exe" -xf $carchive -C $cdest
             if ($LASTEXITCODE -ne 0) { throw "Could not unpack $cname." }
-            foreach ($bin in 'opencode-browser-engine.exe', 'chrome_elf.dll', 'opencode-browser-engine.dll', 'libcef.dll', 'dxcompiler.dll') {
+            foreach ($bin in 'coda-browser-engine.exe', 'chrome_elf.dll', 'coda-browser-engine.dll', 'libcef.dll', 'dxcompiler.dll') {
               if (-not (Test-Path -LiteralPath (Join-Path $cdest "OpenCode Browser Engine/$bin"))) {
                 throw "$cname lacks OpenCode Browser Engine/$bin."
               }
@@ -1737,9 +1737,9 @@ jobs:
           # 1. Verify legacy combined .app (sealed with CEF inside).
           /usr/bin/ditto -x -k "$czip" "$check/combined"
           capp="$check/combined/OpenCode Browser Engine.app"
-          [ -x "$capp/Contents/MacOS/opencode-browser-engine" ] || { echo "::error::Missing engine executable in $capp." >&2; exit 1; }
+          [ -x "$capp/Contents/MacOS/coda-browser-engine" ] || { echo "::error::Missing engine executable in $capp." >&2; exit 1; }
           [ -f "$capp/Contents/Frameworks/Chromium Embedded Framework.framework/Libraries/libcef_sandbox.dylib" ] || { echo "::error::Missing libcef_sandbox.dylib in $capp." >&2; exit 1; }
-          [ "$(lipo -archs "$capp/Contents/MacOS/opencode-browser-engine")" = "$expected_cpu" ] || { echo "::error::$capp arch mismatch." >&2; exit 1; }
+          [ "$(lipo -archs "$capp/Contents/MacOS/coda-browser-engine")" = "$expected_cpu" ] || { echo "::error::$capp arch mismatch." >&2; exit 1; }
           [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$capp/Contents/Info.plist")" = "$ENGINE_VERSION" ] || { echo "::error::$capp version mismatch." >&2; exit 1; }
           xcrun stapler validate "$capp"
           spctl --assess --type execute --verbose=2 "$capp"
@@ -1748,9 +1748,9 @@ jobs:
           # 2. Verify lightweight wrapper .app (no CEF embedded).
           /usr/bin/ditto -x -k "$zip" "$check/app"
           app="$check/app/OpenCode Browser Engine.app"
-          [ -x "$app/Contents/MacOS/opencode-browser-engine" ] || { echo "::error::Missing engine executable in $app." >&2; exit 1; }
+          [ -x "$app/Contents/MacOS/coda-browser-engine" ] || { echo "::error::Missing engine executable in $app." >&2; exit 1; }
           [ ! -e "$app/Contents/Frameworks/Chromium Embedded Framework.framework" ] || { echo "::error::Wrapper must not embed CEF framework." >&2; exit 1; }
-          actual_cpu=$(lipo -archs "$app/Contents/MacOS/opencode-browser-engine")
+          actual_cpu=$(lipo -archs "$app/Contents/MacOS/coda-browser-engine")
           [ "$actual_cpu" = "$expected_cpu" ] || { echo "::error::$app main binary arch is '$actual_cpu', expected '$expected_cpu'." >&2; exit 1; }
           [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")" = "$ENGINE_VERSION" ] || {
             echo "::error::$app is not version $ENGINE_VERSION." >&2; exit 1;
@@ -1782,7 +1782,7 @@ jobs:
             fw_dst="$app/Contents/Frameworks/Chromium Embedded Framework.framework"
             cp -cR "$fw_src" "$fw_dst" 2>/dev/null || cp -R "$fw_src" "$fw_dst"
             codesign --verify --deep --strict -R="anchor apple generic and certificate leaf[subject.OU] = \"$SEER_TEAM_ID\"" "$fw_dst"
-            python3 .github/release/opencode-rune-verify-engine-sandbox.py macos "$app/Contents/MacOS/opencode-browser-engine" --require-sandbox
+            python3 .github/release/opencode-rune-verify-engine-sandbox.py macos "$app/Contents/MacOS/coda-browser-engine" --require-sandbox
             echo "macOS arm64 split wrapper + APFS-cloned CEF framework (and sealed combined .app): sandbox verified (libcef_sandbox.dylib + sandbox_check=1)." >> "$GITHUB_STEP_SUMMARY"
           else
             echo "macOS x64 signed wrapper + sealed combined .app: static checks passed; live sandbox probe runs on arm64 (Intel runner has no usable GPU)." >> "$GITHUB_STEP_SUMMARY"
@@ -2340,7 +2340,7 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw "Could not unpack $name." }
           }
           .github/release/opencode-rune-verify-windows.ps1 -Folders $unpacked -Publisher $publisher
-          & "$unpacked/x64/OpenCode Office Engine/opencode-office-engine.exe" --self-check
+          & "$unpacked/x64/OpenCode Office Engine/coda-office-engine.exe" --self-check
           if ($LASTEXITCODE -ne 0) { throw 'Windows x64 office engine --self-check failed.' }
 
   verify-office-macos:
@@ -2369,16 +2369,16 @@ jobs:
           trap 'rm -rf "$check"' EXIT
           /usr/bin/ditto -x -k "$zip" "$check"
           app="$check/OpenCode Office Engine.app"
-          [ -x "$app/Contents/MacOS/opencode-office-engine" ] || { echo "::error::Missing office engine executable in $app." >&2; exit 1; }
+          [ -x "$app/Contents/MacOS/coda-office-engine" ] || { echo "::error::Missing office engine executable in $app." >&2; exit 1; }
           expected_cpu=$([ "${{ matrix.arch }}" = arm64 ] && echo arm64 || echo x86_64)
-          actual_cpu=$(lipo -archs "$app/Contents/MacOS/opencode-office-engine")
+          actual_cpu=$(lipo -archs "$app/Contents/MacOS/coda-office-engine")
           [ "$actual_cpu" = "$expected_cpu" ] || { echo "::error::$app arch is '$actual_cpu', expected '$expected_cpu'." >&2; exit 1; }
           [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")" = "$OFFICE_VERSION" ] || { echo "::error::$app CFBundleShortVersionString is not $OFFICE_VERSION." >&2; exit 1; }
           [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$app/Contents/Info.plist")" = "$OFFICE_VERSION" ] || { echo "::error::$app CFBundleVersion is not $OFFICE_VERSION." >&2; exit 1; }
           xcrun stapler validate "$app"
           spctl --assess --type execute --verbose=2 "$app"
           codesign --verify --deep --strict -R="anchor apple generic and identifier \"co.anomaly.opencode.office-engine\" and certificate leaf[subject.OU] = \"$SEER_TEAM_ID\" and notarized" "$app"
-          "$app/Contents/MacOS/opencode-office-engine" --self-check
+          "$app/Contents/MacOS/coda-office-engine" --self-check
 
   publish-office:
     needs: [plan, build-office-linux, sign-office-macos, verify-office-macos, sign-office-windows, verify-office-windows]

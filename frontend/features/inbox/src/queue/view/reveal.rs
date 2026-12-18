@@ -223,7 +223,7 @@ impl RowReveals {
                 FlightOwner::Full => return false,
                 FlightOwner::None => {}
             }
-            if parked || opencode_ui::style::hover_none() {
+            if parked || coda_ui::style::hover_none() {
                 return true;
             }
             if lifted {
@@ -232,7 +232,7 @@ impl RowReveals {
             return e.hovered || e.focused;
         }
         let _ = lifted;
-        parked || opencode_ui::style::hover_none()
+        parked || coda_ui::style::hover_none()
     }
 
     #[allow(clippy::too_many_arguments)]

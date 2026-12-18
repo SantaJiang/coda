@@ -6,7 +6,7 @@ use browser_pane::{
     ContextMenuCommand, DownloadSaveRequest, ExtensionMenuItem, ExtensionMenuItemKind,
     PageContextMenu, PageDiagnostic,
 };
-use opencode_i18n::t;
+use coda_i18n::t;
 use rune::{FileDialogOptions, Tx};
 
 use crate::App;

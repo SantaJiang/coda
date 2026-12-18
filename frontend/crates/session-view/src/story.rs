@@ -6,7 +6,7 @@
 
 use std::cell::RefCell;
 
-use opencode_kit::model::{Attachment, Message, Part, Transcript};
+use coda_kit::model::{Attachment, Message, Part, Transcript};
 use rune::{Cx, El, Key, KeyEvent, Play, TextEdit, Tx, Waker, col, el};
 use rune_knobs::Knobs;
 
@@ -19,7 +19,7 @@ use crate::palette::{Pal, pal};
 use crate::style::INSTANT;
 use crate::{TimelineHost, ViewState};
 
-pub const DIAGRAM_SRC: &str = "graph LR\n  Kit[opencode-kit] --> View[session-view]\n  View --> Desktop[opencode-desktop]\n  View --> Embed[embedder-app]\n";
+pub const DIAGRAM_SRC: &str = "graph LR\n  Kit[coda-kit] --> View[session-view]\n  View --> Desktop[coda-desktop]\n  View --> Embed[embedder-app]\n";
 
 /// Standalone read-only host state for scenes and stories.
 pub struct Host {
@@ -147,11 +147,11 @@ impl ComposerHost for Host {
         if text.is_empty() && self.files.is_empty() {
             return;
         }
-        let mid = opencode_kit::client::message_id();
+        let mid = coda_kit::client::message_id();
         let entry = Entry::of(&self.edit);
         let files = std::mem::take(&mut self.files);
         if !files.is_empty() {
-            opencode_kit::model::set_user_files(&mid, files);
+            coda_kit::model::set_user_files(&mid, files);
         }
         if let Some(t) = self.talk.borrow_mut().as_mut() {
             t.messages.push(Message::User { id: mid.clone(), text: text.into() });
@@ -329,9 +329,9 @@ pub fn arrive(s: &mut Host) {
     if let Some(t) = s.talk.borrow_mut().as_mut() {
         let seen = Seen::of(t);
         if let Some(Message::Assistant(a)) = t.messages.last_mut() {
-            a.completed = opencode_kit::model::OptTimestamp::some(at);
+            a.completed = coda_kit::model::OptTimestamp::some(at);
         }
-        t.messages.extend(opencode_kit::model::parse_messages(&serde_json::json!({"data": [
+        t.messages.extend(coda_kit::model::parse_messages(&serde_json::json!({"data": [
             {"id": "msg_m3", "type": "user", "time": {"created": at}, "text": "Nice. Does any embedder get it too?"},
         ]})));
         s.arrivals.landed(seen.as_ref(), t, s.clock);

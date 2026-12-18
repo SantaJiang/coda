@@ -180,7 +180,7 @@ impl Look {
     }
 }
 
-pub use opencode_ui::scroller::Place;
+pub use coda_ui::scroller::Place;
 
 impl Ends {
     fn sync_far(&self, id: &str, far: bool) -> bool {
@@ -684,7 +684,7 @@ pub fn over_scroll_counted<S: TimelineHost>(s: &S, p: &Pal, id: &str, scroll_fad
     // capsule and doesn't move 2 pt when one comes or goes.
     let mut activity = row().key("activity-lane").w_full().max_w(crate::style::dock_w()).min_h(chip_height()).center_y();
     if !quiet {
-        activity = activity.animate_layout().animated_changes().motion(opencode_ui::roll::SLIDE);
+        activity = activity.animate_layout().animated_changes().motion(coda_ui::roll::SLIDE);
     }
     // `.shrink().min_w(0.0)` keeps own pills at `flex-shrink: 0` while allowing plugin pills
     // (`.shrink().min_w(0.0)`) inside `pill_group` to shrink cleanly at narrow widths.
@@ -721,7 +721,7 @@ pub fn over_scroll_counted<S: TimelineHost>(s: &S, p: &Pal, id: &str, scroll_fad
             } else {
                 let effective_lift = if collision { lift.max(styles::crowded_lift()) } else { lift };
                 let centred = row().key("jump-centre").pin(Some(0.0), None, Some(0.0), Some(styles::LIFT_DEFAULT))
-                    .center().live_offset(look.centre_lift.smooth_with(opencode_ui::roll::SLIDE)).child(button);
+                    .center().live_offset(look.centre_lift.smooth_with(coda_ui::roll::SLIDE)).child(button);
                 (activity, Some(centred), GAP, Some(styles::LIFT_DEFAULT - effective_lift))
             }
         }
@@ -763,7 +763,7 @@ pub fn over_scroll_counted<S: TimelineHost>(s: &S, p: &Pal, id: &str, scroll_fad
                 .pin(Some(0.0), None, Some(0.0), Some(GAP))
                 .px(DOCK_SIDE)
                 .center()
-                .live_offset(look.lane_lift.smooth_with(opencode_ui::roll::SLIDE))
+                .live_offset(look.lane_lift.smooth_with(coda_ui::roll::SLIDE))
                 .child(activity),
         )
         .children(overlay)

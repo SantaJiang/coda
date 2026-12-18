@@ -10,7 +10,7 @@ use super::*;
 use crate::popup::{self, Item, Menu, MenuButton as _};
 use crate::session_menu::{Spot, Target, preferences};
 use crate::tabs::pins::{self, HiddenMark, PinColor, PinGroup, PinItem, PinRef};
-use opencode_i18n::t;
+use coda_i18n::t;
 use session_view::style::{DOT, DOT_BADGE, Dot, dot_color, status_dot};
 
 /// `sessions-stack` (`packages/ui/src/icons/catalog.ts:393`): Home's glyph in every layout
@@ -137,13 +137,13 @@ pub(crate) fn vertical_with_nav(s: &App, p: &Pal, divider: bool, nav_order: &[St
     let _ = &*s.appearance_state.icons;
     let menus = s.kernel.slots.get(&crate::session_menu::MENUS);
     let ctx = VerticalPinCtx {
-        pal_key: (p.theme, p.generation, p.dark, p.forced, p.readable, opencode_ui::readability::stamp()),
+        pal_key: (p.theme, p.generation, p.dark, p.forced, p.readable, coda_ui::readability::stamp()),
         icons_ver: (
             rune::Tracked::id(&s.appearance_state.icons),
             rune::Tracked::version(&s.appearance_state.icons),
         ),
         scale_bits: session_view::scroller::device_scale().to_bits(),
-        locale_id: opencode_i18n::locale().id(),
+        locale_id: coda_i18n::locale().id(),
         hover_none: session_view::style::hover_none(),
         show_hints: crate::tab_hints::shown(s),
         menu_on: menus.on.as_ref(),

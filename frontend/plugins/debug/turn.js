@@ -57,7 +57,7 @@ function tokensPerSecond(messages, index, legacy) {
         if (s.type === "assistant") {
             steps += 1;
             // Count from first streamed token (`packages/util/src/session-turn.ts:48`,
-            // `crates/opencode-kit/src/model/turn.rs:23`), falling back to `created`.
+            // `crates/coda-kit/src/model/turn.rs:23`), falling back to `created`.
             const a = time(s, "streamed");
             const b = time(s, "firstToken") ?? time(s, "created");
             if (a != null && b != null) {

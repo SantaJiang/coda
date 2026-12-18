@@ -9,8 +9,8 @@ use std::collections::hash_map::Entry;
 use std::sync::mpsc::{Receiver, TryRecvError};
 use std::time::Duration;
 
-use opencode_kit::model::{ColdChunk, Transcript};
-use opencode_kit::servers::ServerKey;
+use coda_kit::model::{ColdChunk, Transcript};
+use coda_kit::servers::ServerKey;
 use rune::Tracked;
 use rune::time::Instant;
 use rustc_hash::FxHashMap;

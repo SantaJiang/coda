@@ -23,13 +23,13 @@ thread_local! {
 
 /// Puts installed family `name` (empty for none) before the terminal's default face.
 ///
-/// Delegates to `opencode_ui::terminal_font::resolve_custom` so built-ins borrow static literals,
+/// Delegates to `coda_ui::terminal_font::resolve_custom` so built-ins borrow static literals,
 /// installed families canonicalize and deduplicate without a breaking entry cap, and unresolvable
 /// names fall back without leaking memory.
 pub fn set_custom_font(name: &str) {
-    CUSTOM.set(opencode_ui::terminal_font::resolve_custom(
+    CUSTOM.set(coda_ui::terminal_font::resolve_custom(
         name,
-        opencode_ui::terminal_font::ResolveMode::Committed,
+        coda_ui::terminal_font::ResolveMode::Committed,
     ));
 }
 

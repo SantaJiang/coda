@@ -1,11 +1,11 @@
-//! Desktop host adapter for `opencode-feature-find` (`features/find`).
+//! Desktop host adapter for `coda-feature-find` (`features/find`).
 
-pub use opencode_feature_find::*;
+pub use coda_feature_find::*;
 
 use std::borrow::Cow;
 
-use opencode_kernel::{CommandEntry, EscapeLayer, Feature, KernelBuilder, Slot};
-use opencode_kit::model::Transcript;
+use coda_kernel::{CommandEntry, EscapeLayer, Feature, KernelBuilder, Slot};
+use coda_kit::model::Transcript;
 use rune::{KeyEvent, Tx};
 use session_view::disclosure::Disclosures;
 
@@ -41,7 +41,7 @@ impl FindHost for App {
     }
 
     fn session_revert(&self, session: &str) -> Option<&str> {
-        self.session_untracked(session).and_then(opencode_kit::model::SessionInfo::revert)
+        self.session_untracked(session).and_then(coda_kit::model::SessionInfo::revert)
     }
 
     fn is_session_stopped(&self, session: &str) -> bool {
@@ -174,7 +174,7 @@ impl Feature<App> for FindFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "find",
-                opencode_i18n::key!("rune.command.session.find"),
+                coda_i18n::key!("rune.command.session.find"),
                 crate::commands::order::FIND,
                 |s, tx| s.open_find(tx),
             )

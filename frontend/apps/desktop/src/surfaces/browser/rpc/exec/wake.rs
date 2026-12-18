@@ -3,7 +3,7 @@
 
 use std::time::Duration;
 
-use opencode_kit::browser_rpc::{Command, Outcome, failure_code};
+use coda_kit::browser_rpc::{Command, Outcome, failure_code};
 use rune::time::Instant;
 use serde_json::Value;
 
@@ -482,7 +482,7 @@ pub fn on_tab_hibernated(app: &mut App, host_id: u64) {
 }
 
 /// Immediately drops any live or stashed desktop captures owned by closed tab `host_id` to
-/// `0 B` and offloads their `Vec<u8>` buffers via `opencode_ui::drop_off_ui`. Scans
+/// `0 B` and offloads their `Vec<u8>` buffers via `coda_ui::drop_off_ui`. Scans
 /// `st.sessions` directly in addition to `preserved_captures` so captures restored before
 /// `sync_tabs` registers `host_to_wire` / `router` are never stranded.
 pub fn on_tab_closed(app: &mut App, host_id: u64) {

@@ -4,14 +4,14 @@
 use std::cell::RefCell;
 use std::sync::{Arc, Weak};
 
-use opencode_ui::keymap::{logo_held, modifier_label};
+use coda_ui::keymap::{logo_held, modifier_label};
 use rune::{
     Anim, Cursor, Drag, El, KeyEvent, Phase, PointerButton, PointerEvent, RegionToken, Spring,
     TextStyle, Transition, Tx, WheelEvent, el, icon, row, text,
 };
-use opencode_ui::style::composer_fill;
-use opencode_ui::palette::Pal;
-use opencode_ui::style::OUTLINE_QUOTE;
+use coda_ui::style::composer_fill;
+use coda_ui::palette::Pal;
+use coda_ui::style::OUTLINE_QUOTE;
 use terminal::{
     GhosttyKey, GridPoint, KeyInput, MouseBtn, MouseInput, MouseKind, ScrollOp, ScrollbarSnapshot,
     SelectionOp, TerminalSnapshot,
@@ -750,8 +750,8 @@ fn quote_button_shell(p: &Pal) -> El {
     row()
         .key("quote-add")
         .role("button")
-        .label_static(opencode_i18n::t!("session.quote.add"))
-        .help(opencode_i18n::t!("session.quote.addWithoutComment"))
+        .label_static(coda_i18n::t!("session.quote.add"))
+        .help(coda_i18n::t!("session.quote.addWithoutComment"))
         .help_keys([modifier_label(rune::ChordMod::Alt)])
         .h(24.0)
         .px(9.0)
@@ -761,14 +761,14 @@ fn quote_button_shell(p: &Pal) -> El {
         .hover(p.hover)
         .press(p.pressed)
         .child(icon(&OUTLINE_QUOTE, 16.0).color(p.text))
-        .child(text(opencode_i18n::t!("session.quote.add")).font(QUOTE_BUTTON).color(p.text))
+        .child(text(coda_i18n::t!("session.quote.add")).font(QUOTE_BUTTON).color(p.text))
 }
 
 fn quote_toolbar_shell(p: &Pal, button: El) -> El {
     row()
         .key("quote-toolbar")
         .role("toolbar")
-        .label_static(opencode_i18n::t!("session.quote.actions"))
+        .label_static(coda_i18n::t!("session.quote.actions"))
         .padding(2.0)
         .gap(2.0)
         .center_y()

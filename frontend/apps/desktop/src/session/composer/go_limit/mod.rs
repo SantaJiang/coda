@@ -16,8 +16,8 @@ mod view;
 use std::cell::Cell;
 use std::collections::HashSet;
 
-use opencode_kernel::{Feature, KernelBuilder, Slot};
-use opencode_kit::model::{
+use coda_kernel::{Feature, KernelBuilder, Slot};
+use coda_kit::model::{
     GoAction, GoActionKind, GoFundingSource, GoProduct, GoReason, GoWindow, Message, ModelRef,
     NoticeKind, decode_go_limit_legacy, decode_go_refusal, has_raw_go_action, legacy_go_link,
 };
@@ -452,7 +452,7 @@ pub(crate) fn dock_stamp(s: &App) -> Option<(u64, i64, bool)> {
     Some((s.kernel.slots.version(&GO_LIMIT), s.now_minute_ms(), has_free_model(s)))
 }
 
-fn is_listed_free_model(s: &App, m: &opencode_kit::model::Model) -> bool {
+fn is_listed_free_model(s: &App, m: &coda_kit::model::Model) -> bool {
     let pk = &s.composer_ext.pickers;
     let cat = &*pk.catalog;
     let connected = cat.provider_order.is_empty() || cat.provider_order.iter().any(|p| p.as_str() == m.provider());

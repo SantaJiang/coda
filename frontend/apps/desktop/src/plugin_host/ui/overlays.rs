@@ -134,10 +134,10 @@ fn dialog_card_at(app: &App, p: &Pal, win: [f32; 2]) -> Option<(&'static str, El
     let found = app.plugins.list[i].half.contribs.borrow().dialogs.iter().find(|c| c.spec.id == open.id).map(|c| (c.key, c.spec.clone(), c.f("render").cloned()));
     let (key, spec, Some(f)) = found? else { return None };
     let size = match spec.size {
-        Some(opencode_plugin_spec::DialogSize::Tall) => DialogSize::Tall,
-        Some(opencode_plugin_spec::DialogSize::Large) => DialogSize::Large,
-        Some(opencode_plugin_spec::DialogSize::XLarge) => DialogSize::XLarge,
-        Some(opencode_plugin_spec::DialogSize::Fullscreen) => DialogSize::Fullscreen,
+        Some(coda_plugin_spec::DialogSize::Tall) => DialogSize::Tall,
+        Some(coda_plugin_spec::DialogSize::Large) => DialogSize::Large,
+        Some(coda_plugin_spec::DialogSize::XLarge) => DialogSize::XLarge,
+        Some(coda_plugin_spec::DialogSize::Fullscreen) => DialogSize::Fullscreen,
         _ => DialogSize::Normal,
     };
     // A tall one is `<Dialog size="tall" fit>` (`site-chooser.tsx:356`): as tall as its content up
@@ -179,7 +179,7 @@ fn dialog_card_at(app: &App, p: &Pal, win: [f32; 2]) -> Option<(&'static str, El
 
 /// Which modal overlay layer the currently open plugin dialog belongs to (defaulting to
 /// `DialogLayer::Elevated` when omitted on `DialogSpec`).
-fn dialog_layer(app: &App) -> Option<opencode_plugin_spec::DialogLayer> {
+fn dialog_layer(app: &App) -> Option<coda_plugin_spec::DialogLayer> {
     let open = app.plugins.dialog.as_ref()?;
     let (i, _) = app.plugins.running().find(|(_, pl)| pl.half.id == open.plugin)?;
     let layer = app.plugins.list[i]
@@ -191,7 +191,7 @@ fn dialog_layer(app: &App) -> Option<opencode_plugin_spec::DialogLayer> {
         .find(|c| c.spec.id == open.id)?
         .spec
         .layer
-        .unwrap_or(opencode_plugin_spec::DialogLayer::Elevated);
+        .unwrap_or(coda_plugin_spec::DialogLayer::Elevated);
     Some(layer)
 }
 
@@ -206,9 +206,9 @@ fn dialog_view(app: &App, p: &Pal, cx: &rune::Cx<App>) -> Vec<El> {
     crate::widgets::modal(&["plugin-dialog-modal-", key].concat(), p, card, top)
 }
 
-/// Renders the open plugin dialog only when its declared [`opencode_plugin_spec::DialogLayer`]
+/// Renders the open plugin dialog only when its declared [`coda_plugin_spec::DialogLayer`]
 /// matches `target`.
-pub fn dialog_view_in(app: &App, p: &Pal, cx: &rune::Cx<App>, target: opencode_plugin_spec::DialogLayer) -> Vec<El> {
+pub fn dialog_view_in(app: &App, p: &Pal, cx: &rune::Cx<App>, target: coda_plugin_spec::DialogLayer) -> Vec<El> {
     if dialog_layer(app) != Some(target) {
         return Vec::new();
     }

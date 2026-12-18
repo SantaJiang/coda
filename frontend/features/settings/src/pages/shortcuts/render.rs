@@ -1,7 +1,7 @@
-use opencode_i18n::t;
-use opencode_ui::focus::FocusExt;
-use opencode_ui::keymap::{Section, sequence};
-use opencode_ui::palette::Pal;
+use coda_i18n::t;
+use coda_ui::focus::FocusExt;
+use coda_ui::keymap::{Section, sequence};
+use coda_ui::palette::Pal;
 use rune::{Chord, El, TextStyle, Tx, col, icon, row, text};
 use rune_theme_opencode::icons as ic;
 
@@ -145,8 +145,8 @@ pub fn view<H: SettingsHost + 'static>(s: &H, p: &Pal) -> El {
                 slice
                     .iter()
                     .filter(|e| {
-                        opencode_search::model_search::score(&query, &[&e.title]).is_some()
-                            || e.bindings.sequences().iter().any(|seq| opencode_search::model_search::score(&query, &[&label(seq.chords())]).is_some())
+                        coda_search::model_search::score(&query, &[&e.title]).is_some()
+                            || e.bindings.sequences().iter().any(|seq| coda_search::model_search::score(&query, &[&label(seq.chords())]).is_some())
                     })
                     .collect(),
             )
@@ -189,7 +189,7 @@ pub fn view<H: SettingsHost + 'static>(s: &H, p: &Pal) -> El {
 }
 
 fn controls<H: SettingsHost + 'static>(p: &Pal, capture: &Capture, e: &Entry) -> El {
-    use opencode_ui::keycap::{self, Size as KeycapSize, Tone as KeycapTone};
+    use coda_ui::keycap::{self, Size as KeycapSize, Tone as KeycapTone};
     let recording = capture.recording() == Some(e.id.as_str());
     let prefix = if recording { label(capture.prefix()) } else { String::new() };
     let first = e.first();
@@ -272,11 +272,11 @@ fn leader_section<H: SettingsHost + 'static>(s: &H, p: &Pal, query: &str) -> Opt
     let chord = s.settings().terminal_leader_key();
     let keys = chord.map(|c| label(&[c])).unwrap_or_default();
     if !query.is_empty() {
-        let matched = opencode_search::model_search::score(query, &[title]).is_some()
-            || opencode_search::model_search::score(query, &[description]).is_some()
-            || opencode_search::model_search::score(query, &["leader terminal prefix"]).is_some()
-            || (!keys.is_empty() && opencode_search::model_search::score(query, &[&keys]).is_some())
-            || (keys.is_empty() && opencode_search::model_search::score(query, &[off]).is_some());
+        let matched = coda_search::model_search::score(query, &[title]).is_some()
+            || coda_search::model_search::score(query, &[description]).is_some()
+            || coda_search::model_search::score(query, &["leader terminal prefix"]).is_some()
+            || (!keys.is_empty() && coda_search::model_search::score(query, &[&keys]).is_some())
+            || (keys.is_empty() && coda_search::model_search::score(query, &[off]).is_some());
         if !matched {
             return None;
         }
@@ -307,7 +307,7 @@ fn leader_section<H: SettingsHost + 'static>(s: &H, p: &Pal, query: &str) -> Opt
 }
 
 fn leader_controls<H: SettingsHost + 'static>(s: &H, p: &Pal, title: &str, chord: Option<Chord>, keys: &str) -> El {
-    use opencode_ui::keycap::{self, Size as KeycapSize, Tone as KeycapTone};
+    use coda_ui::keycap::{self, Size as KeycapSize, Tone as KeycapTone};
     let recording = s.settings_pages().shortcuts.capture.recording() == Some(LEADER_KEY_ID);
     let (a11y_words, content, compact_pad) = if recording {
         let w = t!("settings.shortcuts.pressKeys").to_owned();

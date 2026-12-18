@@ -22,8 +22,8 @@ pub mod snooze;
 pub mod strip_motion;
 pub(crate) mod undo_history;
 
-use opencode_servers::tabs as doc;
-use opencode_kit::servers::{ServerKey, TabKey};
+use coda_servers::tabs as doc;
+use coda_kit::servers::{ServerKey, TabKey};
 
 use crate::Route;
 
@@ -109,8 +109,8 @@ impl Tab {
     }
 
     /// Pure-data descriptor shared with feature crates (`projects`, `session-menu`).
-    pub fn summary(&self) -> opencode_runtime::TabSummary {
-        opencode_runtime::TabSummary {
+    pub fn summary(&self) -> coda_runtime::TabSummary {
+        coda_runtime::TabSummary {
             uid: self.uid(),
             id: self.id.clone(),
             directory: self.directory.clone(),
@@ -170,12 +170,12 @@ fn fnv(text: &str) -> u32 {
 /// a fixed-height sidebar row.
 pub fn draft_title(raw: Option<&str>) -> String {
     raw.and_then(|text| {
-        text.split(opencode_ui::style::is_line_break).find_map(|line| {
+        text.split(coda_ui::style::is_line_break).find_map(|line| {
             let trimmed = line.trim();
-            (!trimmed.is_empty()).then(|| opencode_ui::style::collapse_inline_whitespace(trimmed))
+            (!trimmed.is_empty()).then(|| coda_ui::style::collapse_inline_whitespace(trimmed))
         })
     })
-    .unwrap_or_else(|| opencode_i18n::t!("command.session.new").to_owned())
+    .unwrap_or_else(|| coda_i18n::t!("command.session.new").to_owned())
 }
 
 /// A tab's label: drafts, sessions still starting and untitled sessions all read "Session", as
@@ -185,9 +185,9 @@ pub fn tab_title(title: &str) -> String {
     let trimmed = title.trim();
     let fallback = ["New session - ", "Child session - "].iter().any(|p| trimmed.strip_prefix(p).is_some_and(is_iso_stamp));
     if trimmed.is_empty() || fallback {
-        opencode_i18n::t!("session.tab.session").into()
+        coda_i18n::t!("session.tab.session").into()
     } else {
-        opencode_ui::style::single_line_title(trimmed, opencode_i18n::t!("session.tab.session")).into_owned()
+        coda_ui::style::single_line_title(trimmed, coda_i18n::t!("session.tab.session")).into_owned()
     }
 }
 
@@ -207,7 +207,7 @@ fn is_iso_stamp(s: &str) -> bool {
 
 /// A fresh draft id, unique as a session id is (Desktop uses a UUID).
 pub fn draft_id() -> String {
-    let id = opencode_kit::client::session_id();
+    let id = coda_kit::client::session_id();
     format!("draft_{}", id.strip_prefix("ses_").unwrap_or(&id))
 }
 
@@ -394,7 +394,7 @@ pub fn load_projects_for_key(key: &ServerKey, server_base: &str) -> Option<Vec<S
             }
             // Legacy address-keyed fallback for non-sidecar servers: never read sidecar's "local".
             let fallback = ServerKey::new(server_base).scope();
-            (fallback.as_str() != opencode_kit::servers::ServerScope::LOCAL && fallback != primary)
+            (fallback.as_str() != coda_kit::servers::ServerScope::LOCAL && fallback != primary)
                 .then(|| v["usedProjectIDs"].get(fallback.as_str()))
                 .flatten()
         })?
@@ -405,18 +405,18 @@ pub fn load_projects_for_key(key: &ServerKey, server_base: &str) -> Option<Vec<S
 /// The scope Desktop keys a server's projects by (`ServerKey::scope`): the app's own server's
 /// is `local`.
 fn scope(server: &str) -> String {
-    let key = if crate::servers::runtime::own_server().is_some_and(|s| s.base == server) || server == opencode_kit::client::DEFAULT_SERVER { ServerKey::sidecar() } else { ServerKey::new(server) };
+    let key = if crate::servers::runtime::own_server().is_some_and(|s| s.base == server) || server == coda_kit::client::DEFAULT_SERVER { ServerKey::sidecar() } else { ServerKey::new(server) };
     key.scope().to_string()
 }
 
 /// Desktop's tabs for its own sidecar server (the local `:4096` service) from the window it
 /// wrote last, read once into a fresh profile's first window after the first frame. Read-only
-/// and in process (`opencode_storage::native::seed`): the newest of Desktop's databases (its
+/// and in process (`coda_storage::native::seed`): the newest of Desktop's databases (its
 /// production, Beta and Dev builds).
 pub fn from_beta() -> Option<Vec<Tab>> {
-    let (tabs, info) = opencode_storage::desktop_recent_tabs(&crate::dirs::official())?;
+    let (tabs, info) = coda_storage::desktop_recent_tabs(&crate::dirs::official())?;
     // Desktop's rows are already in the mixed-server shape; its own sidecar's tabs are this app's.
-    let beta = opencode_servers::migration::window::from_beta(&tabs, &info);
+    let beta = coda_servers::migration::window::from_beta(&tabs, &info);
     let list = beta.tabs.iter().flatten().filter(|t| matches!(t, doc::Tab::Session(s) if s.server.is_sidecar())).map(|t| Tab::from_doc(t, beta.info(&t.key()))).collect();
     Some(list)
 }

@@ -2,7 +2,7 @@
 
 use std::rc::Rc;
 
-use opencode_kit::client::Incoming;
+use coda_kit::client::Incoming;
 
 use crate::App;
 use crate::events::Heard;
@@ -93,7 +93,7 @@ pub fn heard(
         matches!(m, Incoming::ToolProgress { raw_metadata, .. } if raw_metadata.len() >= LARGE_DROP_BYTES)
             || matches!(m, Incoming::Event { ty, .. } if ty == "session.tool.progress")
     }) {
-        opencode_ui::drop_off_ui(dropped);
+        coda_ui::drop_off_ui(dropped);
     }
 
     let mut applied: Vec<Rc<Heard>> = Vec::new();

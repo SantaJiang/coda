@@ -10,7 +10,7 @@
 
 use std::cell::Cell;
 
-use opencode_kernel::Slot;
+use coda_kernel::Slot;
 use rune::{Tx, WakeKey};
 
 use crate::App;

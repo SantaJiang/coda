@@ -1,7 +1,7 @@
 //! Memoized and unmemoized row builders for delivered user prompts (`RowContent::User`) and
 //! undelivered steers (`RowContent::Pending`, `RowContent::PendingFooter`).
 
-use opencode_kit::model::{self, Message, Transcript};
+use coda_kit::model::{self, Message, Transcript};
 use rune::{El, col};
 
 use super::RowShell;
@@ -35,7 +35,7 @@ fn prompt_viewport<S: TimelineHost>(
     if fold_user
         && defer_badges
         && !crate::user_markdown::active_on(body)
-        && (!opencode_kit::mention::user_mentions(id).is_empty() || body.contains("ses_"))
+        && (!coda_kit::mention::user_mentions(id).is_empty() || body.contains("ses_"))
     {
         0.0 // deferred to `user_bubble` against badge-expanded `shown`
     } else if fold_user && crate::fold::needs_viewport(body) {
@@ -89,7 +89,7 @@ fn unmemoized_prompt_fold<S: TimelineHost>(s: &S, session: &str, id: &str, body:
 fn can_memo_prompt<S: TimelineHost>(s: &S, id: &str, text: &str) -> bool {
     !s.user_menu_open_on(id)
         && model::user_comments(id).is_empty()
-        && opencode_kit::mention::user_mentions(id).is_empty()
+        && coda_kit::mention::user_mentions(id).is_empty()
         && !text.contains("ses_")
 }
 
@@ -121,7 +121,7 @@ impl RowSpec {
         if s.user_glow_at(id).is_some()
             || s.user_menu_open_on(id)
             || !model::user_comments(id).is_empty()
-            || !opencode_kit::mention::user_mentions(id).is_empty()
+            || !coda_kit::mention::user_mentions(id).is_empty()
             || text.may_have_session_id()
         {
             return None;

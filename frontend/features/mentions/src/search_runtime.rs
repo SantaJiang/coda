@@ -1,7 +1,7 @@
 //! Drive mention searches and apply the replies from the active server.
 
-use opencode_kit::model;
-use opencode_search::query::percent_encode;
+use coda_kit::model;
+use coda_search::query::percent_encode;
 use rune::Tx;
 
 use crate::list::upsert_sessions;

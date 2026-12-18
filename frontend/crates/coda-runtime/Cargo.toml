@@ -1,0 +1,19 @@
+[package]
+name = "coda-runtime"
+version = "0.0.1"
+description = "Headless runtime primitives and explicit state machines for OpenCode Rune hosts"
+edition = "2024"
+license.workspace = true
+publish = false
+
+[dependencies]
+http = "1"
+coda-i18n = { path = "../coda-i18n" }
+coda-kit = { path = "../coda-kit" }
+rune.workspace = true
+rustc-hash.workspace = true
+serde = { version = "1", features = ["derive"] }
+serde_json.workspace = true
+
+[lints]
+workspace = true

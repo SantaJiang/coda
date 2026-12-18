@@ -10,8 +10,8 @@ use std::sync::Arc;
 use rune::{El, GrowthSpec, ScrollSpec, TextHighlight, Tx, col, el, icon, row, text};
 use rune_kit::ScrollBar;
 use rune_theme_opencode::icons as ic;
-use opencode_ui::palette::Pal;
-use opencode_ui::style::{UI, UI_MED, UI_SMALL};
+use coda_ui::palette::Pal;
+use coda_ui::style::{UI, UI_MED, UI_SMALL};
 
 use super::delimited::{Table, cell_key, row_key, scroll_key};
 
@@ -51,9 +51,9 @@ pub(crate) fn view<H: 'static>(
             doc.total_rows,
             doc.columns,
             (pal.theme, pal.generation, pal.dark, pal.readable),
-            opencode_ui::readability::stamp(),
+            coda_ui::readability::stamp(),
             rune::text::font_epoch(),
-            opencode_i18n::locale().id(),
+            coda_i18n::locale().id(),
             find_stamp,
         )
             .hash(&mut h);
@@ -75,7 +75,7 @@ pub(crate) fn view<H: 'static>(
                 rune::memo(memo_key, (row_ver_base, n), || {
                     if n == doc.shown() {
                         return row().role("note").h(ROW_H).px(16.0).center_y().child(
-                            text(opencode_i18n::t!(
+                            text(coda_i18n::t!(
                                 "plugin.file.view.table.truncated",
                                 shown = doc.shown().saturating_sub(1),
                                 total = doc.total_rows.saturating_sub(1)
@@ -93,8 +93,8 @@ pub(crate) fn view<H: 'static>(
                             let copy = el()
                                 .key("copy")
                                 .role("button")
-                                .label_static(opencode_i18n::t!("plugin.file.view.table.copyCell"))
-                                .help(opencode_i18n::t!("plugin.file.view.table.copyCell"))
+                                .label_static(coda_i18n::t!("plugin.file.view.table.copyCell"))
+                                .help(coda_i18n::t!("plugin.file.view.table.copyCell"))
                                 .size(24.0, 24.0)
                                 .radius(4.0)
                                 .center()
@@ -157,5 +157,5 @@ pub(crate) fn view<H: 'static>(
         .scroll(ScrollSpec { stick_bottom: false })
         .scroll_xy()
         .child(rows)
-        .scroll_bar_styled(opencode_ui::scroller::native_bar(p))
+        .scroll_bar_styled(coda_ui::scroller::native_bar(p))
 }

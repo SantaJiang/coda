@@ -49,7 +49,7 @@ pub fn compact_field_scroller<H: 'static>(p: &Pal, key: &'static str, min_h: f32
 pub(super) fn alert_shell(p: &Pal, failed: bool) -> Option<El> {
     failed.then(|| {
         row().key("quote-comment-failed").role("alert").w_full().px(12.0).pb(12.0)
-            .child(text(opencode_i18n::t!("session.quote.sendFailed")).font(ALERT).color(p.text).wrap())
+            .child(text(coda_i18n::t!("session.quote.sendFailed")).font(ALERT).color(p.text).wrap())
     })
 }
 
@@ -96,15 +96,15 @@ pub fn compact_action_shell(p: &Pal, cfg: CompactAction<'_>) -> (El, bool) {
 
 pub(super) fn action_shell(host: &dyn QuoteHost, p: &Pal, empty: bool, alternate: bool, sending: bool, key: u64) -> (El, bool) {
     let primary_label = if !saved(host, key).trim().is_empty() {
-        opencode_i18n::t!("common.save")
+        coda_i18n::t!("common.save")
     } else if !empty {
-        opencode_i18n::t!("session.quote.addComment")
+        coda_i18n::t!("session.quote.addComment")
     } else {
-        opencode_i18n::t!("session.quote.done")
+        coda_i18n::t!("session.quote.done")
     };
     compact_action_shell(p, CompactAction {
         key: "quote-comment-submit", empty, alternate, sending, available: host.can_send_quote(),
-        primary_label, alt_label: delivery(host), alt_keys: [opencode_i18n::t!("common.key.ctrl").to_owned(), "⏎".to_owned()],
+        primary_label, alt_label: delivery(host), alt_keys: [coda_i18n::t!("common.key.ctrl").to_owned(), "⏎".to_owned()],
     })
 }
 

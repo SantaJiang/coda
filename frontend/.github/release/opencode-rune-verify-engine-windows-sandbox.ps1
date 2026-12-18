@@ -6,7 +6,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 
-$exe = Join-Path $EngineDir 'opencode-browser-engine.exe'
+$exe = Join-Path $EngineDir 'coda-browser-engine.exe'
 if (-not (Test-Path -LiteralPath $exe)) { throw "Missing engine executable at $exe." }
 
 & icacls $EngineDir /grant '*S-1-15-2-2:(OI)(CI)(RX)' /grant '*S-1-15-2-1:(OI)(CI)(RX)' /T /Q

@@ -59,13 +59,13 @@ pub struct TerminalTheme {
 
 impl Default for TerminalTheme {
     fn default() -> Self {
-        Self::opencode_dark()
+        Self::coda_dark()
     }
 }
 
 impl TerminalTheme {
     /// OpenCode Desktop's dark fallback (`#191515` bg, `#d4d4d4` fg) + balanced ANSI 16 seeds.
-    pub fn opencode_dark() -> Self {
+    pub fn coda_dark() -> Self {
         Self {
             dark: true,
             bg: Rgb::new(0x19, 0x15, 0x15),
@@ -94,7 +94,7 @@ impl TerminalTheme {
     }
 
     /// OpenCode Desktop's light fallback (`#fcfcfc` bg, `#211e1e` fg) + readable light ANSI 16 seeds.
-    pub fn opencode_light() -> Self {
+    pub fn coda_light() -> Self {
         Self {
             dark: false,
             bg: Rgb::new(0xfc, 0xfc, 0xfc),

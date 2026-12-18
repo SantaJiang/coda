@@ -10,7 +10,7 @@
 use std::cell::RefCell;
 use std::collections::VecDeque;
 
-use opencode_kit::model::{Message, Transcript};
+use coda_kit::model::{Message, Transcript};
 
 use super::lru::sync_opt_str;
 

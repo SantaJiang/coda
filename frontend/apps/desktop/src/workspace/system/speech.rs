@@ -17,7 +17,7 @@ use rune::{LiveRegion, Tracked, Tx};
 use serde_json::Value;
 
 use crate::App;
-use opencode_kit::model::{Message, Part, Pending};
+use coda_kit::model::{Message, Part, Pending};
 
 /// The least time between two tools said for one run, in seconds.
 const TOOL_GAP: f64 = 4.0;
@@ -79,7 +79,7 @@ pub struct Speech {
     mode: Mode,
 }
 
-pub(crate) static SPEECH: opencode_kernel::Slot<Speech> = opencode_kernel::Slot::new();
+pub(crate) static SPEECH: coda_kernel::Slot<Speech> = coda_kernel::Slot::new();
 
 #[derive(Debug, Default)]
 enum Mode {
@@ -266,7 +266,7 @@ impl Output {
                 let words = if lines.len() <= OUTPUT_LINES {
                     lines.join(". ")
                 } else {
-                    opencode_i18n::t!("rune.a11y.terminal.output", count = lines.len(), last = lines.last().map_or("", String::as_str))
+                    coda_i18n::t!("rune.a11y.terminal.output", count = lines.len(), last = lines.last().map_or("", String::as_str))
                 };
                 *self = Self::Watching { terminal, input, seen };
                 Some(OutputEffect::Say(words))
@@ -322,7 +322,7 @@ pub fn step(turn: Turn, heard: Heard) -> (Turn, Option<Say>) {
     let polite = |words: String| Some(Say { words, how: LiveRegion::Polite });
     let assertive = |words: String| Some(Say { words, how: LiveRegion::Assertive });
     match (turn, heard) {
-        (_, Heard::Started { session }) => (Turn::Working { session, said: None, tools: Vec::new() }, polite(opencode_i18n::t!("rune.a11y.working").to_owned())),
+        (_, Heard::Started { session }) => (Turn::Working { session, said: None, tools: Vec::new() }, polite(coda_i18n::t!("rune.a11y.working").to_owned())),
         (Turn::Working { session, said, mut tools }, Heard::ToolInputStarted { session: s, id, name }) if s == session => {
             tools.push((id, name));
             (Turn::Working { session, said, tools }, None)
@@ -336,21 +336,21 @@ pub fn step(turn: Turn, heard: Heard) -> (Turn, Option<Say>) {
         }
         (Turn::Working { session, .. }, Heard::Succeeded { session: s, reply }) if s == session => {
             let words = match reply {
-                Some(r) => opencode_i18n::t!("rune.a11y.replied", reply = r),
-                None => opencode_i18n::t!("rune.a11y.done").to_owned(),
+                Some(r) => coda_i18n::t!("rune.a11y.replied", reply = r),
+                None => coda_i18n::t!("rune.a11y.done").to_owned(),
             };
             (Turn::Idle, polite(words))
         }
         (Turn::Working { session, .. }, Heard::Failed { session: s, error }) if s == session => {
-            let error = error.unwrap_or_else(|| opencode_i18n::t!("notification.session.error.fallbackDescription").to_owned());
-            (Turn::Idle, assertive(opencode_i18n::t!("rune.a11y.failed", error = error)))
+            let error = error.unwrap_or_else(|| coda_i18n::t!("notification.session.error.fallbackDescription").to_owned());
+            (Turn::Idle, assertive(coda_i18n::t!("rune.a11y.failed", error = error)))
         }
         (Turn::Working { session, .. }, Heard::Interrupted { session: s }) if s == session => {
-            (Turn::Idle, polite(opencode_i18n::t!("rune.a11y.stopped").to_owned()))
+            (Turn::Idle, polite(coda_i18n::t!("rune.a11y.stopped").to_owned()))
         }
         (turn, Heard::AskedElsewhere { words }) => (turn, assertive(words)),
         (turn, Heard::Elsewhere { title, failed }) => {
-            let words = if failed { opencode_i18n::t!("sidebar.inbox.announce.failed", title = title) } else { opencode_i18n::t!("sidebar.inbox.announce.done", title = title) };
+            let words = if failed { coda_i18n::t!("sidebar.inbox.announce.failed", title = title) } else { coda_i18n::t!("sidebar.inbox.announce.done", title = title) };
             (turn, polite(words))
         }
         (turn, _) => (turn, None),
@@ -579,7 +579,7 @@ fn dock_request(app: &App) -> Option<(String, String, String)> {
     let form = session_view::dock::question::asking(app)?;
     let field = form.fields.first();
     let ask = field.map(|f| if f.description.is_empty() { f.title.as_str() } else { f.description.as_str() }).unwrap_or("");
-    Some((form.id.clone(), format!("{}. {ask}", opencode_i18n::t!("notification.question.title")), session_view::dock::question::initial_focus(app)))
+    Some((form.id.clone(), format!("{}. {ask}", coda_i18n::t!("notification.question.title")), session_view::dock::question::initial_focus(app)))
 }
 
 fn join_queued(mut queued: Vec<Say>) -> String {
@@ -600,7 +600,7 @@ fn join_queued(mut queued: Vec<Say>) -> String {
 
 /// "Permission required. Run shell commands. git push origin main".
 fn permission_words(action: &str, target: Option<&str>) -> String {
-    let title = opencode_i18n::t!("notification.permission.title");
+    let title = coda_i18n::t!("notification.permission.title");
     let what = session_view::dock::permission::description(action).unwrap_or_else(|| crate::turns::tool_title(action));
     let parts = [title, what, target.unwrap_or("")];
     let mut cap = 0usize;
@@ -664,7 +664,7 @@ fn hear(app: &App, ty: &str, data: &Value, sid: &str) -> Option<Heard> {
         }
         "form.created" if !open && family_eligible() => {
             let title = app.session(sid).map(|s| s.title.clone()).unwrap_or_default();
-            Heard::AskedElsewhere { words: opencode_i18n::t!("sidebar.inbox.announce.input", title = title) }
+            Heard::AskedElsewhere { words: coda_i18n::t!("sidebar.inbox.announce.input", title = title) }
         }
         _ => return None,
     })

@@ -8,7 +8,7 @@
 use std::cell::Cell;
 use std::hash::{DefaultHasher, Hash, Hasher};
 
-use opencode_kernel::Slot;
+use coda_kernel::Slot;
 use rune::{El, RetainedRegion, Transition, col};
 
 /// Per-window isolated [`RetainedRegion`] handle for the session composer body.
@@ -64,7 +64,7 @@ fn pending_requests_stamp(s: &App) -> u64 {
         )
             .hash(&mut h);
         match p {
-            opencode_kit::model::Pending::Permission {
+            coda_kit::model::Pending::Permission {
                 action,
                 resources,
                 message,
@@ -84,7 +84,7 @@ fn pending_requests_stamp(s: &App) -> u64 {
                 )
                     .hash(&mut h);
             }
-            opencode_kit::model::Pending::Form {
+            coda_kit::model::Pending::Form {
                 directory,
                 title,
                 fields,
@@ -169,7 +169,7 @@ pub(in crate::shell::view) fn selected_model_badge(s: &App) -> Option<(u64, Opti
 /// skipping `Direction::Rtl` where `matched_crop` anchors cropped children to physical `x = 0`).
 pub(in crate::shell::view) fn composer_launch_token(s: &App) -> Option<&str> {
     if !session_view::TimelineHost::smooth_timeline(s)
-        || opencode_i18n::direction() == opencode_i18n::Direction::Rtl
+        || coda_i18n::direction() == coda_i18n::Direction::Rtl
     {
         return None;
     }
@@ -232,7 +232,7 @@ fn composer_attachments_stamp(s: &App, session_id: Option<&str>) -> u64 {
     for f in &attach.files {
         (
             crate::attachments::identity(f),
-            opencode_kit::prompt::inline_attachment_key(f),
+            coda_kit::prompt::inline_attachment_key(f),
             f.name.as_str(),
             f.mime.as_str(),
             f.bytes.len(),
@@ -243,7 +243,7 @@ fn composer_attachments_stamp(s: &App, session_id: Option<&str>) -> u64 {
     attach.paths.len().hash(&mut h);
     for p in &attach.paths {
         (
-            opencode_kit::prompt::path_attachment_key(&p.path),
+            coda_kit::prompt::path_attachment_key(&p.path),
             p.name.as_str(),
             p.path.as_str(),
             p.mime.as_str(),
@@ -306,7 +306,7 @@ fn composer_body_hash(s: &App, p: &Pal, pending_stamp: u64, chrome_stamp: u64) -
     // Native desktop never uses the touch composer dock (`packages/app/src/composer/editor/editor.tsx:121-124`).
     let touch = cfg!(target_arch = "wasm32") && session_view::style::touch_controls();
     let touch_server_ver = touch.then(|| (crate::servers::runtime::version(), crate::servers::health::version()));
-    let kb = opencode_ui::style::keyboard_inset();
+    let kb = coda_ui::style::keyboard_inset();
     let kb_bits = if kb > 0.0 { kb.to_bits() } else { 0 };
     let selected = s.selection();
     let presets = s.picker_model_presets();
@@ -329,11 +329,11 @@ fn composer_body_hash(s: &App, p: &Pal, pending_stamp: u64, chrome_stamp: u64) -
     let active_option = session_view::TimelineHost::assistive(s).then(|| s.composer_active_option());
     let mut h = DefaultHasher::new();
     (
-        (p.theme, p.generation, p.dark, p.forced, p.readable, opencode_ui::readability::stamp()),
-        opencode_i18n::locale().id(),
+        (p.theme, p.generation, p.dark, p.forced, p.readable, coda_ui::readability::stamp()),
+        coda_i18n::locale().id(),
         session_view::style::dock_w().to_bits(),
         (touch, session_view::style::hover_none(), session_view::style::settled_software(), touch_server_ver, kb_bits),
-        (s.narrow(), s.layout.narrow.sm(), opencode_ui::style::a11y_active()),
+        (s.narrow(), s.layout.narrow.sm(), coda_ui::style::a11y_active()),
         session_view::scroller::device_scale().to_bits(),
         crate::keymap::overrides::version(),
         (crate::speech::listening(s), dictation_stamp(s), s.settings.spellcheck),
@@ -427,8 +427,8 @@ pub(in crate::shell::view) fn composer_dock_hash(
     // `model_badge_stamp_for`, so skip the duplicate `selected_model_badge` lookup when present.
     let selected_badge = (!is_child && body_hash.is_none()).then(|| selected_model_badge(s));
     let inputs = (
-        (p.theme, p.generation, p.dark, p.forced, p.readable, opencode_ui::readability::stamp()),
-        opencode_i18n::locale().id(),
+        (p.theme, p.generation, p.dark, p.forced, p.readable, coda_ui::readability::stamp()),
+        coda_i18n::locale().id(),
         session_view::style::dock_w().to_bits(),
         composer_surfaces_ver,
         pill_tip_ver,

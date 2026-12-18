@@ -157,7 +157,7 @@ fn background(s: &mut App, tx: &mut Tx) {
         "input": { "command": HEREDOC, "description": "Check which overnight tasks landed", "background": true },
         "metadata": { "shellID": "sh_named" },
     } });
-    let step = opencode_kit::model::parse_messages(&json!({ "data": [
+    let step = coda_kit::model::parse_messages(&json!({ "data": [
         { "id": "msg_story_named", "type": "assistant", "time": { "completed": 2 }, "content": [call] },
     ] }));
     let id = sid(s);
@@ -172,7 +172,7 @@ fn background(s: &mut App, tx: &mut Tx) {
 /// Three consecutive silent watch wakes (`Notice` + settled `Thought` + `Idle`) after a normal
 /// tool call and reply: folds into one `3 Notices` group rather than 6 alternating rows.
 fn silent_wakes(s: &mut App, open: bool) {
-    use opencode_kit::model::{Assistant, Message, Notice, NoticeKind, Part, ToolPayload, ToolStatus};
+    use coda_kit::model::{Assistant, Message, Notice, NoticeKind, Part, ToolPayload, ToolStatus};
     let id = sid(s);
     s.running.remove(&id);
     if open {

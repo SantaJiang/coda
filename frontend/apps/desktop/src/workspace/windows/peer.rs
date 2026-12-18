@@ -26,8 +26,8 @@ use std::collections::{HashMap, HashSet, VecDeque};
 use std::rc::Rc;
 use std::sync::{Arc, Mutex};
 
-use opencode_kit::client::{EventHub, EventReceiver, Incoming};
-use opencode_kit::model::{Inbox, Pending, Project, SessionInfo, Transcript};
+use coda_kit::client::{EventHub, EventReceiver, Incoming};
+use coda_kit::model::{Inbox, Pending, Project, SessionInfo, Transcript};
 use rune::Tracked;
 
 mod heard;

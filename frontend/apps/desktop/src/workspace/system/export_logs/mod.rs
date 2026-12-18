@@ -46,7 +46,7 @@ mod zip;
 
 #[cfg(target_arch = "wasm32")]
 mod web {
-    use opencode_kernel::Slot;
+    use coda_kernel::Slot;
 
     use crate::App;
 
@@ -72,8 +72,8 @@ mod native {
     use std::path::{Path, PathBuf};
     use std::sync::mpsc::{self, TryRecvError};
 
-    use opencode_i18n::t;
-    use opencode_kernel::Slot;
+    use coda_i18n::t;
+    use coda_kernel::Slot;
 
     use super::archive::{ExportInputs, write_archive};
     use super::diagnostics;

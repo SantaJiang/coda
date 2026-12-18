@@ -4,7 +4,7 @@
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::sync::Arc;
 
-use opencode_kit::model::{Message, Part};
+use coda_kit::model::{Message, Part};
 use rune::Tx;
 use rune_kit::search::Fold;
 
@@ -397,7 +397,7 @@ fn copy_rows(s: &dyn FindHost, current: &str, key: &CopyKey, copying: Copying, l
                     push(&mut next, &mut hash, &mut copied_bytes, &a.id, n, kind, &text_cow);
                 }
             }
-            Message::User { id, text } if !text.is_blank() || !opencode_kit::model::user_comments(id).is_empty() => {
+            Message::User { id, text } if !text.is_blank() || !coda_kit::model::user_comments(id).is_empty() => {
                 let text_cow = text.as_cow();
                 if user_md && session_view::user_markdown::has_markdown(&text_cow) {
                     push(&mut next, &mut hash, &mut copied_bytes, id, 0, Kind::UserMarkdown, &text_cow);

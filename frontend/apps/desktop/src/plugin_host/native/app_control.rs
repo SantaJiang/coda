@@ -4,7 +4,7 @@
 //! connections, and [`call`] answers them before a plugin's, so they work in a window whose
 //! plugins never started.
 
-use opencode_kit::client_mcp::{McpCall, McpResult, McpTool};
+use coda_kit::client_mcp::{McpCall, McpResult, McpTool};
 use rune::Tx;
 use serde_json::{Map, Value, json};
 

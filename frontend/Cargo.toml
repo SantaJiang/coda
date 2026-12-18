@@ -43,18 +43,18 @@ members = [
     "crates/hex-client",
     "crates/net-trust",
     "crates/office-protocol",
-    "crates/opencode-code-view",
-    "crates/opencode-i18n",
-    "crates/opencode-kernel",
-    "crates/opencode-kit",
-    "crates/opencode-platform",
-    "crates/opencode-plugin-runtime",
-    "crates/opencode-plugin-spec",
-    "crates/opencode-runtime",
-    "crates/opencode-search",
-    "crates/opencode-servers",
-    "crates/opencode-storage",
-    "crates/opencode-ui",
+    "crates/coda-code-view",
+    "crates/coda-i18n",
+    "crates/coda-kernel",
+    "crates/coda-kit",
+    "crates/coda-platform",
+    "crates/coda-plugin-runtime",
+    "crates/coda-plugin-spec",
+    "crates/coda-runtime",
+    "crates/coda-search",
+    "crates/coda-servers",
+    "crates/coda-storage",
+    "crates/coda-ui",
     "crates/otlp-lite",
     "crates/project-icon",
     "crates/rune-drive",
@@ -75,7 +75,7 @@ license = "MIT"
 [workspace.dependencies]
 # Explicit cross-target Rune features (omitting `embedded-fonts` since the app registers its own faces;
 # desktop-only features `accessibility`, `dbus`, `metal-backend`, `svg`, `x11` and macOS `ogg-audio`
-# are enabled under `cfg(not(target_arch = "wasm32"))` in `apps/desktop/Cargo.toml` so `opencode-web`
+# are enabled under `cfg(not(target_arch = "wasm32"))` in `apps/desktop/Cargo.toml` so `coda-web`
 # uses browser-native SVG/Canvas 2D icons without linking `resvg`/`usvg`).
 rune = { git = "https://github.com/anomalyco/rune", rev = "d1bc8097ac0fc9231a1e20c6ba032f9107046232", default-features = false, features = ["hunspell", "media"] }
 rune-core = { git = "https://github.com/anomalyco/rune", rev = "d1bc8097ac0fc9231a1e20c6ba032f9107046232", default-features = false }
@@ -163,7 +163,7 @@ opt-level = 3
 opt-level = 3
 [profile.dev.package.crc32fast]
 opt-level = 3
-[profile.dev.package.opencode-search]
+[profile.dev.package.coda-search]
 opt-level = 3
 [profile.dev.package.memchr]
 opt-level = 3

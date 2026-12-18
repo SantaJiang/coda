@@ -6,9 +6,9 @@
 use std::cell::RefCell;
 use std::time::Duration;
 
-use opencode_kit::client::Write;
-use opencode_kit::model::{Delivery, InboxItem, Message, Transcript};
-use opencode_ui::prompt_history::Entry;
+use coda_kit::client::Write;
+use coda_kit::model::{Delivery, InboxItem, Message, Transcript};
+use coda_ui::prompt_history::Entry;
 
 pub(super) use super::machine::Operation;
 use super::store::{self, Forward, Mail, Store};
@@ -77,7 +77,7 @@ pub fn open_outbox(host: &mut dyn SendFailedHost) {
         if wake_now && let Some(w) = waker { w(); }
         return;
     }
-    if let Some(prev) = host.unsent_untracked().store.server() { opencode_storage::release_outbox_lease(prev); }
+    if let Some(prev) = host.unsent_untracked().store.server() { coda_storage::release_outbox_lease(prev); }
     *host.unsent_mut() = Log::default();
     if !host.persists() { return; }
     let window = host.window_id().to_owned();
@@ -221,10 +221,10 @@ pub fn show_outbox(host: &mut dyn SendFailedHost) {
                 Some(at) => inbox.insert_at(at, item),
                 None => inbox.upsert(item),
             }
-            opencode_kit::model::set_user_files(&s.id, s.files.clone());
-            opencode_kit::mention::set_user_path_attachments(&s.id, s.paths.clone());
+            coda_kit::model::set_user_files(&s.id, s.files.clone());
+            coda_kit::mention::set_user_path_attachments(&s.id, s.paths.clone());
             if let Some(p) = &s.prompt {
-                opencode_kit::model::set_user_comments(&s.id, p.comments.clone());
+                coda_kit::model::set_user_comments(&s.id, p.comments.clone());
             }
             continue;
         }
@@ -242,9 +242,9 @@ pub fn show_outbox(host: &mut dyn SendFailedHost) {
                 Some(at) => t.messages.insert(at, msg),
                 None => t.messages.push(msg),
             }
-            opencode_kit::model::set_user_files(&s.id, s.files.clone());
+            coda_kit::model::set_user_files(&s.id, s.files.clone());
             if let Some(p) = &s.prompt {
-                opencode_kit::model::set_user_comments(&s.id, p.comments.clone());
+                coda_kit::model::set_user_comments(&s.id, p.comments.clone());
             }
         }
     }
@@ -380,7 +380,7 @@ fn enqueue_prompt_as(host: &mut dyn SendFailedHost, mut sent: Sent, write: Write
     };
     let (id, session) = (sent.id.clone(), sent.session.clone());
     host.unsent_mut().note(sent);
-    opencode_platform::telemetry::send_receipt(&session, &id, "saved", 0);
+    coda_platform::telemetry::send_receipt(&session, &id, "saved", 0);
     pump_outbox(host);
     // Not its turn (offline, or behind another): its row holds it until it is.
     if host.unsent().state(&id) == Some(State::Waiting)
@@ -506,7 +506,7 @@ fn release_lease_if_idle(host: &dyn SendFailedHost) {
         s.journaled && matches!(s.phase, Phase::Waiting { .. } | Phase::Sending { .. } | Phase::Unconfirmed { .. })
     });
     if !active {
-        opencode_storage::release_outbox_lease(server);
+        coda_storage::release_outbox_lease(server);
     }
 }
 
@@ -517,13 +517,13 @@ pub fn pump_outbox(host: &mut dyn SendFailedHost) -> bool {
     crate::queue::restore::retire_restores(host);
     if host.is_reconnect_down() || matches!(host.unsent().store, Store::Reading { .. }) || !host.live_allow_send() {
         if let Some(server) = host.unsent_untracked().store.server() {
-            opencode_storage::release_outbox_lease(server);
+            coda_storage::release_outbox_lease(server);
         }
         return false;
     }
     let Some(writer) = host.live_writer() else {
         if let Some(server) = host.unsent_untracked().store.server() {
-            opencode_storage::release_outbox_lease(server);
+            coda_storage::release_outbox_lease(server);
         }
         return false;
     };
@@ -550,7 +550,7 @@ pub fn pump_outbox(host: &mut dyn SendFailedHost) -> bool {
     };
     if let Some(ref server) = leased_server {
         let wake = host.waker().map(|w| Box::new(move || w()) as Box<dyn FnOnce() + Send>);
-        if opencode_storage::acquire_outbox_lease(server, wake) != opencode_storage::OutboxLease::Held {
+        if coda_storage::acquire_outbox_lease(server, wake) != coda_storage::OutboxLease::Held {
             return false;
         }
     }
@@ -579,7 +579,7 @@ pub fn pump_outbox(host: &mut dyn SendFailedHost) -> bool {
         }
     }
     if let Some(ref server) = leased_server {
-        opencode_storage::release_outbox_lease(server);
+        coda_storage::release_outbox_lease(server);
     }
     changed
 }
@@ -776,7 +776,7 @@ fn edit_in_composer(host: &mut dyn SendFailedHost, s: Sent) {
             }
         }
     }
-    if !opencode_ui::style::touch_controls() {
+    if !coda_ui::style::touch_controls() {
         host.composer_mut().focused = true;
     }
 }

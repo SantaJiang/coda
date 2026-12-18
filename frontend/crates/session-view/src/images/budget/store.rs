@@ -5,7 +5,7 @@ use std::collections::HashSet;
 use std::rc::Rc;
 use std::sync::{Arc, Mutex};
 
-use opencode_kit::model::Attachment;
+use coda_kit::model::Attachment;
 use rustc_hash::FxHashMap;
 
 use crate::images::cache::{self, shrink_store_tables};

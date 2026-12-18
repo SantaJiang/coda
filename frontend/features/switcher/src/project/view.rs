@@ -1,14 +1,14 @@
 //! The project/worktree/branch switcher dialog view (`new-session/location/dialog.tsx`):
 //! `<Dialog size="large" fit>` on `bg-base` with `--v2-elevation-overlay` and 12 pt corners.
 
-use opencode_i18n::t;
-use opencode_ui::dialog as dlg;
-use opencode_ui::focus::FocusExt as _;
-use opencode_ui::keycap::{self, Size as KeycapSize, Tone as KeycapTone};
-use opencode_ui::keymap::Bind;
-use opencode_ui::palette::Pal;
-use opencode_ui::style::UI;
-use opencode_ui::widgets::DialogSize;
+use coda_i18n::t;
+use coda_ui::dialog as dlg;
+use coda_ui::focus::FocusExt as _;
+use coda_ui::keycap::{self, Size as KeycapSize, Tone as KeycapTone};
+use coda_ui::keymap::Bind;
+use coda_ui::palette::Pal;
+use coda_ui::style::UI;
+use coda_ui::widgets::DialogSize;
 use rune::{Cx, Direction, El, PointerEvent, Tx, el, icon, row, text};
 use rune_theme_opencode::icons as ic;
 

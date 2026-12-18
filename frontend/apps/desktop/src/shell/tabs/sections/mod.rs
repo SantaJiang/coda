@@ -15,7 +15,7 @@ use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use opencode_kernel::{EscapeLayer, Feature, KernelBuilder, OverlayRegistration, Slot};
+use coda_kernel::{EscapeLayer, Feature, KernelBuilder, OverlayRegistration, Slot};
 use rune::{KeyEvent, Live as RuneLive, ScrollPos, Tx};
 
 pub use model::{Doc, Drop, Entry, Laid, Section};
@@ -224,7 +224,7 @@ pub(crate) fn listed_uids(s: &App) -> Vec<String> {
 /// Reads the window's sections row (from the boot packet at launch), pruning closed tabs and
 /// upgrading pre-`v: 2` rows in place without hoisting sections above loose tabs.
 pub fn restore(s: &mut App) {
-    let ns = opencode_storage::window_namespace(&s.window.id);
+    let ns = coda_storage::window_namespace(&s.window.id);
     let saved = crate::storage::json(&ns, ROW);
     let mut doc = saved.as_ref().map(Doc::from_json).unwrap_or_default();
     let uids: Vec<String> = s.tabs.iter().map(Tab::uid).collect();

@@ -1,5 +1,5 @@
 // OpenCode plugin contract 1.19: TypeScript ambient declarations for Psychoscript JS plugins.
-// Generated from crates/opencode-plugin-spec/contract.json by `cargo run -p opencode-plugin-spec -- --write`. Do not edit.
+// Generated from crates/coda-plugin-spec/contract.json by `cargo run -p coda-plugin-spec -- --write`. Do not edit.
 // Type-check plugins with `tsc --noEmit -p plugins/tsconfig.json`.
 
 // Semantic tokens ---------------------------------------------------------------------------------

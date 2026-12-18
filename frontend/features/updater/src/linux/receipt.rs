@@ -411,7 +411,7 @@ pub fn sync_installed_receipt(updates: &Path, appimage: &Path, running_version: 
         fs::remove_file(updates.join(INSTALLED_RECEIPT)).ok();
         fs::remove_file(updates.join(LEGACY_INSTALLED_RECEIPT)).ok();
         if engine::read_installed_sha(&r.version).as_deref() == Some(r.sha256.as_str()) {
-            opencode_platform::storage::write_json(
+            coda_platform::storage::write_json(
                 engine::NAMESPACE,
                 "rune.installedRelease",
                 &serde_json::Value::Null,

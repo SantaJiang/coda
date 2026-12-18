@@ -1,6 +1,6 @@
 //! Work that keeps a window or process-wide plugin half alive.
 
-use opencode_plugin_runtime::dormant::{Record, Wait};
+use coda_plugin_runtime::dormant::{Record, Wait};
 
 use super::super::{app_half, plugin};
 use crate::App;
@@ -46,7 +46,7 @@ pub(in super::super) fn route_on_non_ready_server_cover(app: &App, id: &str, rec
         && crate::plugin_host::server_sources::all().into_iter().any(|(plugin, _, rec)| {
             plugin == id
                 && rec.id == server_id
-                && rec.state != opencode_plugin_spec::ServerState::Ready
+                && rec.state != coda_plugin_spec::ServerState::Ready
                 && source_has_cover(app, id, &rec.source, record)
         })
 }
@@ -55,7 +55,7 @@ pub(in super::super) fn route_on_non_ready_server_cover(app: &App, id: &str, rec
 fn source_starting(id: &str) -> bool {
     crate::plugin_host::server_sources::all()
         .into_iter()
-        .any(|(plugin, _, rec)| plugin == id && rec.state == opencode_plugin_spec::ServerState::Starting)
+        .any(|(plugin, _, rec)| plugin == id && rec.state == coda_plugin_spec::ServerState::Starting)
 }
 
 fn any_app_half(id: &str, mut pred: impl FnMut(&app_half::AppHalf) -> bool) -> bool {
@@ -192,7 +192,7 @@ pub(super) fn busy(app: &App, i: usize, id: &str) -> bool {
         } else {
             source_active(id)
         };
-    // `opencode_plugin_runtime::contracts::CONTRACTS` is thread-local: if this window's VM is the
+    // `coda_plugin_runtime::contracts::CONTRACTS` is thread-local: if this window's VM is the
     // active provider of any `Kind::Window` contract (e.g. `review.*`, `browser.chrome`), keep it
     // awake while another live window exists so sleeping it cannot withdraw a sibling window's
     // contract. Non-provider VMs sleep freely because `lifecycle::stop` withdraws only `vm`.

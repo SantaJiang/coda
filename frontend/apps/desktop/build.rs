@@ -18,8 +18,8 @@ fn main() {
     println!("cargo:rustc-check-cfg=cfg(disk_builtins)");
     // A packaged macOS app carries its fonts and sounds as files in its bundle (`system::bundle`):
     // `build-app.sh` sets the variable and copies the files. On Windows, `OPENCODE_RUNE_BUNDLE_ASSETS=1`
-    // only externalizes non-English locales in `crates/opencode-i18n` (`i18n/` beside the exe); fonts
-    // stay demand-paged inside `opencode-desktop.dll` so Windows neither grows private heap RAM nor
+    // only externalizes non-English locales in `crates/coda-i18n` (`i18n/` beside the exe); fonts
+    // stay demand-paged inside `coda-desktop.dll` so Windows neither grows private heap RAM nor
     // holds open file-mapping locks during updates.
     println!("cargo:rustc-check-cfg=cfg(bundle_assets)");
     println!("cargo:rerun-if-env-changed=OPENCODE_RUNE_BUNDLE_ASSETS");
@@ -61,16 +61,16 @@ fn main() {
     // `--release` build is one too, so what it measures is what ships. Debug builds keep their
     // console for logs.
     if env("OPENCODE_RUNE_BUILD_CHANNEL").is_some_and(|c| c != "local") || env("PROFILE").as_deref() == Some("release") {
-        println!("cargo:rustc-link-arg-bin=opencode-desktop=/SUBSYSTEM:WINDOWS");
-        println!("cargo:rustc-link-arg-bin=opencode-desktop=/ENTRY:mainCRTStartup");
+        println!("cargo:rustc-link-arg-bin=coda-desktop=/SUBSYSTEM:WINDOWS");
+        println!("cargo:rustc-link-arg-bin=coda-desktop=/ENTRY:mainCRTStartup");
     }
     // System DLLs a first frame doesn't call load on first use instead of before `main`: the
     // loader maps every static import first (43 DLLs, about 14,100 µs on a Windows dev box; comctl32 alone
     // 2,800). The delay-load helper resolves each on its first call.
     for dll in DELAY_LOADED {
-        println!("cargo:rustc-link-arg-bin=opencode-desktop=/DELAYLOAD:{dll}");
+        println!("cargo:rustc-link-arg-bin=coda-desktop=/DELAYLOAD:{dll}");
     }
-    println!("cargo:rustc-link-arg-bin=opencode-desktop=delayimp.lib");
+    println!("cargo:rustc-link-arg-bin=coda-desktop=delayimp.lib");
     // The main thread reserves 8 MiB of stack, as macOS and Linux give a main thread; Windows'
     // default is 1 MiB. Layout recurses once per nesting level (about 14 KB a Markdown list level
     // in a release build), so a reply nested 60 deep overflowed 1 MiB and closed the app. Only
@@ -78,7 +78,7 @@ fn main() {
     // in .cargo/config.toml so it holds for every profile and for builds that set RUSTFLAGS (the
     // PGO recording does), and only for this executable.
     if env("CARGO_CFG_TARGET_ENV").as_deref() == Some("msvc") {
-        println!("cargo:rustc-link-arg-bin=opencode-desktop=/STACK:8388608");
+        println!("cargo:rustc-link-arg-bin=coda-desktop=/STACK:8388608");
     }
     // The exe's icon (Explorer, the taskbar, Alt+Tab, a pinned shortcut), version and manifest.
     let title = env("OPENCODE_RUNE_WINDOW_TITLE").unwrap_or_else(|| win_install::default_name(env("OPENCODE_RUNE_BUILD_CHANNEL").as_deref()).into());
@@ -185,9 +185,9 @@ fn embed_js_plugins(manifest_dir: &std::path::Path, out: &std::path::Path, wasm:
             println!("cargo:rerun-if-changed={}", toml.display());
             let manifest_src = std::fs::read_to_string(&toml)
                 .unwrap_or_else(|e| panic!("read built-in plugin manifest {id}/plugin.toml: {e}"));
-            let manifest: opencode_plugin_spec::Manifest = toml_edit::de::from_str(&manifest_src)
+            let manifest: coda_plugin_spec::Manifest = toml_edit::de::from_str(&manifest_src)
                 .unwrap_or_else(|e| panic!("parse built-in plugin manifest {id}/plugin.toml: {e}"));
-            if !manifest.os.is_empty() && !manifest.os.contains(&opencode_plugin_spec::Platform::Web) {
+            if !manifest.os.is_empty() && !manifest.os.contains(&coda_plugin_spec::Platform::Web) {
                 continue;
             }
             let json = serde_json::to_string(&manifest)
@@ -202,7 +202,7 @@ fn embed_js_plugins(manifest_dir: &std::path::Path, out: &std::path::Path, wasm:
         files.sort_unstable();
         if wasm {
             // Browser (`wasm32`) builds pack English (`"en"`) plugin catalogs alone, matching
-            // `crates/opencode-i18n` stripping non-English app locales from the Wasm module.
+            // `crates/coda-i18n` stripping non-English app locales from the Wasm module.
             files.retain(|(rel, _)| {
                 let Some(name) = rel.strip_prefix("locales/").and_then(|s| s.strip_suffix(".json")) else {
                     return true;
@@ -290,7 +290,7 @@ fn embed_js_plugins(manifest_dir: &std::path::Path, out: &std::path::Path, wasm:
                 continue;
             }
             // On wasm32, replace raw `plugin.toml` with its build-time serialized
-            // `plugin.manifest.json` so `opencode-plugin-runtime` omits `toml_edit` / `winnow`.
+            // `plugin.manifest.json` so `coda-plugin-runtime` omits `toml_edit` / `winnow`.
             if wasm && rel == "plugin.toml" {
                 continue;
             }
@@ -509,7 +509,7 @@ fn catalog_table(locales: &[(String, std::path::PathBuf)]) -> Vec<u8> {
 /// The build's commit (`OPENCODE_RUNE_COMMIT`) and `.rdata` provenance stamp
 /// (`OPENCODE_RUNE_BUILD_STAMP`). Resolved from git only in release or packaged builds (or when
 /// `OPENCODE_RUNE_COMMIT` is set explicitly), so local dev builds never watch `.git/HEAD` and
-/// don't recompile `opencode-desktop` on every commit, rebase, or checkout.
+/// don't recompile `coda-desktop` on every commit, rebase, or checkout.
 fn embed_build_commit(manifest_dir: &std::path::Path, stamped: bool) {
     println!("cargo:rerun-if-env-changed=OPENCODE_RUNE_COMMIT");
     #[allow(clippy::disallowed_methods)]

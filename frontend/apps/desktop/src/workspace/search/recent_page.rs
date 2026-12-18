@@ -8,8 +8,8 @@ use std::hash::{Hash, Hasher};
 use std::sync::Arc;
 use std::time::Duration;
 use rune::time::Instant;
-use opencode_kit::client::Request;
-use opencode_kit::model::{OptTimestamp, SessionInfo, SharedStr};
+use coda_kit::client::Request;
+use coda_kit::model::{OptTimestamp, SessionInfo, SharedStr};
 use serde_json::Value;
 use crate::{App, Source};
 
@@ -217,7 +217,7 @@ const PARKED_NO_TAB_MAX_SESSIONS: usize = 250;
 
 /// Ceiling on unread root session pinning outside `SESSION_INDEX_LIMIT` so large historical unread
 /// backlogs cannot pin unbounded rows in `ServerData::sessions`.
-const MAX_UNREAD_ROOT_PINS: usize = opencode_kit::client::SESSION_INDEX_LIMIT;
+const MAX_UNREAD_ROOT_PINS: usize = coda_kit::client::SESSION_INDEX_LIMIT;
 
 #[derive(Clone, Copy)]
 struct PrunePolicy {
@@ -323,7 +323,7 @@ impl App {
     pub(crate) fn sessions_listed(&mut self, mut list: Vec<SessionInfo>) {
         let prev_listed: HashSet<Arc<str>> = self.recent_page.entries.keys().cloned().collect();
         let incoming_len = list.len();
-        let complete = incoming_len < opencode_kit::client::SESSION_INDEX_LIMIT;
+        let complete = incoming_len < coda_kit::client::SESSION_INDEX_LIMIT;
         let viewed: HashMap<Arc<str>, OptTimestamp> = self.sessions.iter().map(|s| (s.id.clone_arc(), s.viewed)).collect();
         for info in &mut list {
             if let Some((existing_id, &old)) = viewed.get_key_value(info.id.as_str()) {
@@ -366,7 +366,7 @@ impl App {
     /// `memory_reclaim` (`Maintenance` / `FullRest`) and tab close without bumping tracked cells
     /// when nothing is evicted. Caps 0-tab parked servers at `250` root sessions while preserving
     /// 100% of open tabs, their subagent trees, pins, running sessions, and archived-peek rows.
-    fn clean_reclaim_stamp(&self, here: &opencode_kit::servers::ServerKey, win_id: &str, parked_zero_tab: bool) -> CleanReclaimStamp {
+    fn clean_reclaim_stamp(&self, here: &coda_kit::servers::ServerKey, win_id: &str, parked_zero_tab: bool) -> CleanReclaimStamp {
         let mut h = rustc_hash::FxHasher::default();
         let cv = |id: u64, ver: u64| (id, ver);
         (
@@ -477,7 +477,7 @@ impl App {
     /// whenever `list.len()` exceeds [`MAX_RETAINED_SESSIONS`]. Skips trimming during the brief
     /// multi-window startup gap while a sibling window has not yet reported its shown tabs/route.
     fn prune_stale_sessions(
-        &self, here: &opencode_kit::servers::ServerKey, incoming_len: usize, verify: &[String], list: &mut Vec<SessionInfo>,
+        &self, here: &coda_kit::servers::ServerKey, incoming_len: usize, verify: &[String], list: &mut Vec<SessionInfo>,
     ) {
         let Some(keep) = self.compute_session_keep_mask(here, incoming_len, verify, list, PrunePolicy::listed()) else { return };
         let mut i = 0usize;
@@ -486,7 +486,7 @@ impl App {
 
     fn compute_session_keep_mask(
         &self,
-        here: &opencode_kit::servers::ServerKey,
+        here: &coda_kit::servers::ServerKey,
         incoming_len: usize,
         verify: &[String],
         list: &[SessionInfo],

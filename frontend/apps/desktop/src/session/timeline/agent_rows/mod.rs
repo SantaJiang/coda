@@ -1,17 +1,17 @@
-//! Desktop host adapter for `opencode-feature-timeline-extras::agent_rows`
+//! Desktop host adapter for `coda-feature-timeline-extras::agent_rows`
 //! (`features/timeline-extras`).
 
-pub use opencode_feature_timeline_extras::agent_rows::*;
+pub use coda_feature_timeline_extras::agent_rows::*;
 
 use std::collections::HashSet;
 
-use opencode_kit::model::{SessionInfo, ToolStatus, Transcript};
+use coda_kit::model::{SessionInfo, ToolStatus, Transcript};
 use rune::Tx;
 use serde_json::Value;
 
 use crate::App;
 
-pub(crate) static AGENT_ROWS: opencode_kernel::Slot<Live> = opencode_kernel::Slot::new();
+pub(crate) static AGENT_ROWS: coda_kernel::Slot<Live> = coda_kernel::Slot::new();
 
 impl AgentRowsHost for App {
     fn agent_rows(&self) -> &Live {
@@ -36,13 +36,13 @@ impl AgentRowsHost for App {
 
     fn child_job_running(&self, child: &str) -> bool {
         self.running_jobs_untracked().any(|j| {
-            matches!(&j.kind, opencode_kit::model::JobKind::Subagent { child_session_id, .. } if child_session_id == child)
+            matches!(&j.kind, coda_kit::model::JobKind::Subagent { child_session_id, .. } if child_session_id == child)
         })
     }
 
     fn child_job_of(&self, parent: &str) -> Option<&str> {
         self.running_jobs_untracked().find_map(|j| match &j.kind {
-            opencode_kit::model::JobKind::Subagent { child_session_id, .. } if j.session_id == parent => Some(child_session_id.as_str()),
+            coda_kit::model::JobKind::Subagent { child_session_id, .. } if j.session_id == parent => Some(child_session_id.as_str()),
             _ => None,
         })
     }
@@ -62,28 +62,28 @@ impl AgentRowsHost for App {
 
 impl App {
     pub fn note_agent(&mut self, ty: &str, data: &Value, sid: &str) -> bool {
-        opencode_feature_timeline_extras::agent_rows::note_agent(self, ty, data, sid)
+        coda_feature_timeline_extras::agent_rows::note_agent(self, ty, data, sid)
     }
 
     pub(crate) fn forget_agent_steps(&mut self, child: &str) {
-        opencode_feature_timeline_extras::agent_rows::forget_agent_steps(self, child);
+        coda_feature_timeline_extras::agent_rows::forget_agent_steps(self, child);
     }
 
     pub fn agent_run(&self, parent: &str, call: &str, child: Option<&str>, status: &ToolStatus) -> Run {
-        opencode_feature_timeline_extras::agent_rows::agent_run(self, parent, call, child, status)
+        coda_feature_timeline_extras::agent_rows::agent_run(self, parent, call, child, status)
     }
 
     pub fn run_started(&self, child: &str, call: Option<i64>) -> i64 {
-        opencode_feature_timeline_extras::agent_rows::run_started(self, child, call)
+        coda_feature_timeline_extras::agent_rows::run_started(self, child, call)
     }
 
     pub fn run_clock(&self) -> i64 {
-        opencode_feature_timeline_extras::agent_rows::run_clock(self)
+        coda_feature_timeline_extras::agent_rows::run_clock(self)
     }
 }
 
 pub fn poll(s: &mut App, tx: &mut Tx) -> bool {
-    opencode_feature_timeline_extras::agent_rows::poll(s, tx)
+    coda_feature_timeline_extras::agent_rows::poll(s, tx)
 }
 
 #[cfg(not(target_arch = "wasm32"))]

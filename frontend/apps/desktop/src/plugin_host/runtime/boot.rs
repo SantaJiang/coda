@@ -17,8 +17,8 @@ pub(super) use later::{adopt_asked_later, adopt_later_for_session, has_ready_ask
 use later::visible_session_tab_plugins;
 #[cfg(target_arch = "wasm32")]
 pub(crate) use page_later::PageLater;
-pub(crate) use opencode_plugin_runtime::boot::{Boot, BootEffect, BootEvent, Doze};
-use opencode_plugin_spec::Manifest;
+pub(crate) use coda_plugin_runtime::boot::{Boot, BootEffect, BootEvent, Doze};
+use coda_plugin_spec::Manifest;
 use rune::{Tx, Waker};
 
 use super::{app_half, dormant, first_screen, hot, plugin, sources};
@@ -156,7 +156,7 @@ pub(super) type SaveRecordCallback = Box<dyn FnOnce(&mut App, &mut Tx, Result<()
 /// Writes plugin `id`'s record (its off switch and the files it's trusted for) as the window holds
 /// it, in one durable commit; `then` gets how it went, on this window's thread.
 pub(super) fn save_record(app: &App, id: &str, then: Option<SaveRecordCallback>) {
-    let record = opencode_storage::PluginRecord {
+    let record = coda_storage::PluginRecord {
         enabled: app.plugins.disabled.contains(id).then_some(false),
         trusted: app.plugins.trusted.get(id).cloned(),
     };
@@ -196,7 +196,7 @@ fn start_later(app: &mut App) {
     let needs_store = |tier: Tier, id: &str, m: &Manifest| {
         tier != Tier::Bundled
             || (id == "terminal" && has_terminal_tab)
-            || (!m.stores.is_empty() && !opencode_storage::is_lazy_plugin_namespace(&opencode_storage::plugin_namespace(id)))
+            || (!m.stores.is_empty() && !coda_storage::is_lazy_plugin_namespace(&coda_storage::plugin_namespace(id)))
     };
     let ids: Vec<String> = app
         .plugins
@@ -723,5 +723,5 @@ fn folders_read(app: &mut App) {
 }
 
 fn runs_here(m: &Manifest) -> bool {
-    opencode_plugin_runtime::boot::runs_here(m, services::app::channel())
+    coda_plugin_runtime::boot::runs_here(m, services::app::channel())
 }

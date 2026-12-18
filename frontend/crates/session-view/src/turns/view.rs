@@ -139,7 +139,7 @@ fn draw_group<S: TimelineHost>(
             }
         });
     if (live || super::label_settle::is_settling(s, key)) && s.smooth_timeline() && !s.reduced_motion() {
-        trigger = trigger.animate_layout().animated_changes().motion(opencode_ui::roll::SLIDE);
+        trigger = trigger.animate_layout().animated_changes().motion(coda_ui::roll::SLIDE);
     }
     // A card of files or an expanded thought in the group holds headers that stick under this one
     // (Desktop's `--sticky-accordion-top`, `message-part.css:1330-1332`, `opencode#65246`).
@@ -240,7 +240,7 @@ fn draw_group<S: TimelineHost>(
                         let text_live = live
                             && j + 1 == count
                             && at.get(i).and_then(|l| match messages.get(l.entry as usize) {
-                                Some(opencode_kit::model::Message::Assistant(a)) => Some((l.part as usize, a)),
+                                Some(coda_kit::model::Message::Assistant(a)) => Some((l.part as usize, a)),
                                 _ => None,
                             }).is_some_and(|(pi, a)| a.completed.is_none() && pi + 1 == a.parts.len());
                         if text_live { fade } else { 0.0 }

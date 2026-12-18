@@ -301,7 +301,7 @@ pub(super) fn code_card<S: TimelineHost>(
         p,
         c.source,
         key,
-        opencode_i18n::t!("ui.message.copy"),
+        coda_i18n::t!("ui.message.copy"),
         copied,
     );
     let actions = if c.open {
@@ -343,9 +343,9 @@ pub(super) fn code_card<S: TimelineHost>(
 /// The 24 pt ghost button that toggles soft-wrapping for one code block (`markdown.tsx:240-264`).
 fn wrap_button<S: TimelineHost>(p: &Pal, key: String, wrapped: bool, wrap_default: bool) -> El {
     let label = if wrapped {
-        opencode_i18n::t!("ui.message.unwrapLines")
+        coda_i18n::t!("ui.message.unwrapLines")
     } else {
-        opencode_i18n::t!("ui.message.wrapLines")
+        coda_i18n::t!("ui.message.wrapLines")
     };
     row()
         .key("wrap")

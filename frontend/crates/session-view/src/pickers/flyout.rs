@@ -5,7 +5,7 @@
 //! once, 160 pt wide, 6 pt past the dialog's edge (`LIST.inset + 6 pt` from the row's end) with its first option level with the row
 //! (`placeFlyout`, `select-dialog-machine.ts:348-359`).
 
-use opencode_kit::model::{effort_label, is_default_effort};
+use coda_kit::model::{effort_label, is_default_effort};
 use rune::{Align, Color, El, Side, TextStyle, Transition, Tx, col, el, icon, row, text};
 use rune_theme_opencode::icons as ic;
 
@@ -87,7 +87,7 @@ pub fn view<S: PickerHost>(s: &S, p: &Pal) -> Option<El> {
     // A model without efforts still lists Default, its only option.
     for effort in std::iter::once(String::new()).chain(model.variants.iter().filter(|v| !is_default_effort(v)).cloned()) {
         let default = is_default_effort(&effort);
-        let label = if default { opencode_i18n::t!("common.default").to_owned() } else { effort_label(&effort) };
+        let label = if default { coda_i18n::t!("common.default").to_owned() } else { effort_label(&effort) };
         flyout_w = flyout_w.max(row_chrome + measure(&label, UI) + pop::SLOT);
         let id = format!("effort-{}", if default { "default" } else { effort.as_str() });
         let is_checked = if default { is_default_effort(&now) } else { effort == now };
@@ -97,7 +97,7 @@ pub fn view<S: PickerHost>(s: &S, p: &Pal) -> Option<El> {
         list = list.child(item::<S>(p, lit, &id, "menuitemradio", Some(is_checked), &label, indicator, move |s: &mut S, tx: &mut Tx| s.choose_effort(&key, &effort, tx)));
     }
     list = list.child(separator(p, "effort-separator"));
-    let favorite = if pk.prefs.is_favorite(flyout) { opencode_i18n::t!("dialog.model.unfavorite") } else { opencode_i18n::t!("dialog.model.favorite") };
+    let favorite = if pk.prefs.is_favorite(flyout) { coda_i18n::t!("dialog.model.unfavorite") } else { coda_i18n::t!("dialog.model.favorite") };
     let fav_caps = crate::keymap::Bind::Favorite.keycaps();
     flyout_w = flyout_w.max(row_chrome + measure(favorite, UI) + crate::keycap::chord_width(&fav_caps, crate::keycap::Size::Sm));
     let key = flyout.to_owned();
@@ -110,14 +110,14 @@ pub fn view<S: PickerHost>(s: &S, p: &Pal) -> Option<El> {
     }));
     list = list.child(separator(p, "details-separator"));
     let context = pk.catalog.limits.get(&model.key).copied().unwrap_or(0);
-    let summary = opencode_i18n::t!("model.details.summary", provider = &*model.group, context = compact(context));
+    let summary = coda_i18n::t!("model.details.summary", provider = &*model.group, context = compact(context));
     flyout_w = flyout_w.max(2.0 * (12.0 + MENU.inset) + measure(&summary, STATS));
     let max_w = rune::memo::layout("picker-model-scrim")
         .filter(|r| r[2] > 0.0)
         .map_or(MAX_W, |r| MAX_W.min((r[2] - 2.0 * MARGIN).max(0.0)));
     let flyout_w = flyout_w.ceil().clamp(W.min(max_w), max_w);
     list = list.child(details(p, model, summary));
-    let menu = super::hover::flyout::<S>(pop::surface::<S>(p, MENU, "effort-flyout", opencode_i18n::t!("ui.promptInput.chooseVariant")).w(flyout_w).child(list));
+    let menu = super::hover::flyout::<S>(pop::surface::<S>(p, MENU, "effort-flyout", coda_i18n::t!("ui.promptInput.chooseVariant")).w(flyout_w).child(list));
     let mut placed = menu.anchored("effort-anchor", Side::Right, Align::Start, GAP).anchored_round();
     // Match Official `placeFlyout` (`select-dialog-machine.ts:554-572`): keep full flyout width
     // and slide inward over the dialog layer when neither side has room (instead of shrinking
@@ -134,7 +134,7 @@ pub fn view<S: PickerHost>(s: &S, p: &Pal) -> Option<El> {
 fn slide_inward_dx(w: f32) -> Option<f32> {
     let row = rune::memo::layout("effort-anchor")?;
     let layer = rune::memo::layout("picker-model-scrim")?;
-    let rtl = opencode_i18n::direction() == opencode_i18n::Direction::Rtl;
+    let rtl = coda_i18n::direction() == coda_i18n::Direction::Rtl;
     let (l_left, l_right) = (layer[0], layer[0] + layer[2]);
     let end = if rtl { row[0] - GAP - w } else { row[0] + row[2] + GAP };
     let start = if rtl { row[0] + row[2] + GAP } else { row[0] - GAP - w };
@@ -198,12 +198,12 @@ fn keycaps(p: &Pal, caps: Vec<String>, lit: bool) -> El {
 /// window, then what it reads and whether it calls tools, 12 pt in, 8 above and below.
 fn details(p: &Pal, model: &super::Model, summary: String) -> El {
     let abilities: Vec<&str> = model.inputs.iter().map(|i| match i {
-        "text" => opencode_i18n::t!("model.details.input.text"),
-        "image" => opencode_i18n::t!("model.details.input.image"),
-        "pdf" => opencode_i18n::t!("model.details.input.pdf"),
-        "audio" => opencode_i18n::t!("model.details.input.audio"),
-        _ => opencode_i18n::t!("model.details.input.video"),
-    }).chain(model.tools().then(|| opencode_i18n::t!("model.details.tools"))).collect();
+        "text" => coda_i18n::t!("model.details.input.text"),
+        "image" => coda_i18n::t!("model.details.input.image"),
+        "pdf" => coda_i18n::t!("model.details.input.pdf"),
+        "audio" => coda_i18n::t!("model.details.input.audio"),
+        _ => coda_i18n::t!("model.details.input.video"),
+    }).chain(model.tools().then(|| coda_i18n::t!("model.details.tools"))).collect();
     // `select-dialog.css:229-231` (`padding: 2px` on `[data-scrollable]`) + `details.tsx:151` (`px-3 py-2`).
     col().key("effort-details").w_full().px(12.0 + MENU.inset).py(8.0)
         .child(text(summary).key("summary").font(STATS).color(p.muted).wrap())

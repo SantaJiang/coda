@@ -1,6 +1,6 @@
 //! Main-session focus owns its shortcuts immediately, including between queued input events.
 
-use opencode_kernel::KernelBuilder;
+use coda_kernel::KernelBuilder;
 
 use crate::App;
 use super::{CloseTabGuardEvent, SIDE, SideFocusEvent};

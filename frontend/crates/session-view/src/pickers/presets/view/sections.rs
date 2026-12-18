@@ -46,7 +46,7 @@ pub(super) fn list_section<S: PickerHost>(
     let mut body = col()
         .key("model-presets-list")
         .role("listbox")
-        .label_static(opencode_i18n::t!("model.presets.label"))
+        .label_static(coda_i18n::t!("model.presets.label"))
         .w_full()
         .padding(4.0);
 
@@ -57,7 +57,7 @@ pub(super) fn list_section<S: PickerHost>(
                 .w_full()
                 .px(10.0)
                 .py(7.0)
-                .child(text(opencode_i18n::t!("dialog.model.empty")).font(ROW_TEXT).color(p.faint)),
+                .child(text(coda_i18n::t!("dialog.model.empty")).font(ROW_TEXT).color(p.faint)),
         );
     } else {
         let mut total_h = 8.0_f32;
@@ -149,12 +149,12 @@ pub(super) fn list_section<S: PickerHost>(
                 }
                 Entry::Moved => {
                     body = flush_gap(body, &mut skipped);
-                    let note = opencode_i18n::t!("model.presets.speeds.note");
+                    let note = coda_i18n::t!("model.presets.speeds.note");
                     let kbd = tune::kbd_chip(p, &keys_label(&[alt_label(), "F"]));
                     let dismiss = el()
                         .key("model-presets-dismiss")
                         .role("button")
-                        .label_static(opencode_i18n::t!("common.dismiss"))
+                        .label_static(coda_i18n::t!("common.dismiss"))
                         .tab_index(-1)
                         .preserve_focus_on_press(true)
                         .size(20.0, 20.0)
@@ -213,9 +213,9 @@ pub(super) fn list_section<S: PickerHost>(
                     };
                     let sp_name = speed_name(Some(speed));
                     let msg = if *count > 0 {
-                        opencode_i18n::plural!("model.presets.speeds.found", *count, speed = sp_name)
+                        coda_i18n::plural!("model.presets.speeds.found", *count, speed = sp_name)
                     } else {
-                        opencode_i18n::t!("model.presets.speeds.none", speed = sp_name)
+                        coda_i18n::t!("model.presets.speeds.none", speed = sp_name)
                     };
                     body = body.child(note_banner(p, "model-presets-found", speed_icon(p, bolts), msg));
                     y += PRESET_BANNER_EST_H;
@@ -224,12 +224,12 @@ pub(super) fn list_section<S: PickerHost>(
                     body = flush_gap(body, &mut skipped);
                     let msg = if *count > 0 {
                         if *free {
-                            opencode_i18n::plural!("model.presets.offers.free", *count)
+                            coda_i18n::plural!("model.presets.offers.free", *count)
                         } else {
-                            opencode_i18n::plural!("model.presets.offers.any", *count)
+                            coda_i18n::plural!("model.presets.offers.any", *count)
                         }
                     } else {
-                        opencode_i18n::t!("model.presets.offers.none").to_owned()
+                        coda_i18n::t!("model.presets.offers.none").to_owned()
                     };
                     body = body.child(note_banner(p, "model-presets-offered", icon(&STAR, 16.0).color(p.icon_muted), msg));
                     y += PRESET_BANNER_EST_H;

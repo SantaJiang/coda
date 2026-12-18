@@ -19,7 +19,7 @@
 //! Written with the saved session list (`saved_list`): when the first reads land and as a
 //! window hides, closes or quits.
 
-use opencode_kit::model::ModelRef;
+use coda_kit::model::ModelRef;
 use serde_json::{Value, json};
 
 use crate::App;
@@ -83,7 +83,7 @@ pub(crate) fn save(s: &App) {
     let mut agents: Vec<&String> = catalog.agent_models.keys().collect();
     agents.sort();
     agents.into_iter().filter_map(|a| catalog.agent_models.get(a)).cloned().for_each(&mut want);
-    let paid = |m: &opencode_kit::model::Model| catalog.paid.contains(&m.key);
+    let paid = |m: &coda_kit::model::Model| catalog.paid.contains(&m.key);
     let models: Vec<Value> = wanted
         .iter()
         .take(MODELS)

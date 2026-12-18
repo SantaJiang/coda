@@ -3,7 +3,7 @@
 
 use std::collections::hash_map::Entry;
 
-use opencode_kit::servers::ServerKey;
+use coda_kit::servers::ServerKey;
 use rustc_hash::{FxHashMap, FxHashSet};
 
 use crate::App;
@@ -138,7 +138,7 @@ fn active_root_id(s: &App, here: &ServerKey) -> Option<String> {
     }
 }
 
-fn lookup_session<'a>(s: &'a App, here: &ServerKey, server: &ServerKey, id: &str) -> Option<&'a opencode_kit::model::SessionInfo> {
+fn lookup_session<'a>(s: &'a App, here: &ServerKey, server: &ServerKey, id: &str) -> Option<&'a coda_kit::model::SessionInfo> {
     (server == here).then(|| s.session(id).or_else(|| s.inbox_archived().iter().find(|a| a.id == id))).flatten()
 }
 

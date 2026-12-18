@@ -9,7 +9,7 @@ export function checkVersions(root: string) {
     .match(/^version\s*=\s*"([^"]+)"/m)?.[1]
   const lock = fs
     .readFileSync(path.join(root, "frontend", "Cargo.lock"), "utf8")
-    .match(/\[\[package\]\]\s+name = "opencode-desktop"\s+version = "([^"]+)"/)?.[1]
+    .match(/\[\[package\]\]\s+name = "coda-desktop"\s+version = "([^"]+)"/)?.[1]
   if (!/^\d+\.\d+\.\d+$/.test(cargo ?? "") || lock !== cargo)
     throw new Error(`版本号不一致：cargo=${cargo} lock=${lock}`)
   return cargo as string

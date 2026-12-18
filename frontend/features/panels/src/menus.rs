@@ -3,10 +3,10 @@
 use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
 
-use opencode_ui::keymap::{self, Bind};
-use opencode_ui::palette::Pal;
-use opencode_ui::popover::{self, MENU, Opt};
-use opencode_ui::style::UI;
+use coda_ui::keymap::{self, Bind};
+use coda_ui::palette::Pal;
+use coda_ui::popover::{self, MENU, Opt};
+use coda_ui::style::UI;
 use rune::present::{PopulatedRange, RetainedLayerId, RetainedLayerSpec, ScrollConfig};
 use rune::{Align, Anim, El, Icon, Key, KeyEvent, PointerPress, ScrollSpec, Side, Tx, col, el, icon, row, text};
 use rune_knobs::Knobs;
@@ -365,8 +365,8 @@ fn launcher_layer_id(
         &reg.view_session,
         new_tab_id,
         (p.theme, p.generation, p.dark),
-        opencode_i18n::locale().id(),
-        opencode_ui::keymap::overrides::version(),
+        coda_i18n::locale().id(),
+        coda_ui::keymap::overrides::version(),
         (
             vp_w.to_bits(),
             vp_h.to_bits(),
@@ -472,7 +472,7 @@ pub fn context_menus<H: PanelsHost + 'static>(host: &H, p: &Pal) -> Vec<El> {
                         p,
                         "side-tab-menu-open-out",
                         None,
-                        opencode_i18n::t!("plugin.browser.menu.openPage"),
+                        coda_i18n::t!("plugin.browser.menu.openPage"),
                         &[],
                         url.is_some(),
                         move |s: &mut H, tx: &mut Tx| on_tab_menu_open_out(s, id, tx),
@@ -481,7 +481,7 @@ pub fn context_menus<H: PanelsHost + 'static>(host: &H, p: &Pal) -> Vec<El> {
                         p,
                         "side-tab-menu-copy-url",
                         None,
-                        opencode_i18n::t!("plugin.browser.link.copy"),
+                        coda_i18n::t!("plugin.browser.link.copy"),
                         &[],
                         copy.is_some(),
                         move |s: &mut H, tx: &mut Tx| on_tab_menu_copy_url(s, copy.as_deref(), tx),
@@ -493,7 +493,7 @@ pub fn context_menus<H: PanelsHost + 'static>(host: &H, p: &Pal) -> Vec<El> {
                     p,
                     "side-tab-menu-close",
                     None,
-                    opencode_i18n::t!("common.closeTab"),
+                    coda_i18n::t!("common.closeTab"),
                     &[],
                     meta.can_close,
                     move |s: &mut H, tx: &mut Tx| on_tab_menu_close(s, &tk, tx),
@@ -502,7 +502,7 @@ pub fn context_menus<H: PanelsHost + 'static>(host: &H, p: &Pal) -> Vec<El> {
                     p,
                     "side-tab-menu-close-others",
                     None,
-                    opencode_i18n::t!("session.tab.closeOthers"),
+                    coda_i18n::t!("session.tab.closeOthers"),
                     &[],
                     has_others,
                     move |s: &mut H, tx: &mut Tx| on_tab_menu_close_list(s, &others, tx),
@@ -516,7 +516,7 @@ pub fn context_menus<H: PanelsHost + 'static>(host: &H, p: &Pal) -> Vec<El> {
                     has_after,
                     move |s: &mut H, tx: &mut Tx| on_tab_menu_close_list(s, &after, tx),
                 ));
-            let menu = popover::surface::<H>(p, MENU, "side-tab-menu", opencode_i18n::t!("common.key.tab"))
+            let menu = popover::surface::<H>(p, MENU, "side-tab-menu", coda_i18n::t!("common.key.tab"))
                 .min_w(160.0)
                 .on_drawn_layout_tx(|s: &mut H, r, tx: &mut Tx| {
                     s.side_untracked().drawn_rects.menu.set(Some(r));
@@ -542,8 +542,8 @@ pub fn context_menus<H: PanelsHost + 'static>(host: &H, p: &Pal) -> Vec<El> {
                 let mut o = Opt::new(key, desc.title.clone()).role("menuitem").active(lit);
                 o = o.lead(icon(&desc.icon, popover::SLOT).color(p.icon_muted));
                 if !caps.is_empty() {
-                    let tone = if lit { opencode_ui::keycap::Tone::Selected } else { opencode_ui::keycap::Tone::Row };
-                    o = o.trailing(opencode_ui::keycap::chord(p, &caps, opencode_ui::keycap::Size::Md, tone).key("hint"));
+                    let tone = if lit { coda_ui::keycap::Tone::Selected } else { coda_ui::keycap::Tone::Row };
+                    o = o.trailing(coda_ui::keycap::chord(p, &caps, coda_ui::keycap::Size::Md, tone).key("hint"));
                 }
                 let row = popover::option_tx::<H>(
                     p,
@@ -557,7 +557,7 @@ pub fn context_menus<H: PanelsHost + 'static>(host: &H, p: &Pal) -> Vec<El> {
                 );
                 rows = rows.child(row);
             }
-            let menu = popover::surface::<H>(p, MENU, "side-add-menu", opencode_i18n::t!("session.tab.add"))
+            let menu = popover::surface::<H>(p, MENU, "side-add-menu", coda_i18n::t!("session.tab.add"))
                 .min_w(220.0)
                 .focusable(true)
                 .tab_index(-1)
@@ -609,10 +609,10 @@ fn tab_menu_meta(host: &dyn PanelsHost, target_key: &str) -> TabMenuMeta {
                 .collect()
         })
         .unwrap_or_default();
-    let after_label = if opencode_i18n::direction() == opencode_i18n::Direction::Rtl {
-        opencode_i18n::t!("common.closeTabsToLeft")
+    let after_label = if coda_i18n::direction() == coda_i18n::Direction::Rtl {
+        coda_i18n::t!("common.closeTabsToLeft")
     } else {
-        opencode_i18n::t!("common.closeTabsToRight")
+        coda_i18n::t!("common.closeTabsToRight")
     };
     let browser = split_panel_key(target_key)
         .filter(|(plugin, _)| *plugin == "browser")
@@ -647,7 +647,7 @@ fn menu_scrim<H: PanelsHost + 'static>(close: fn(&mut dyn PanelsHost)) -> El {
         .press_focuses_below()
         .on_press(move |s: &mut H, tx: &mut Tx| close_menu_layer(s, close, tx))
         .on_secondary_press(move |s: &mut H, _: PointerPress, tx: &mut Tx| close_menu_layer(s, close, tx));
-    if opencode_ui::popup::PRESS_ON_DOWN {
+    if coda_ui::popup::PRESS_ON_DOWN {
         scrim.press_on_down()
     } else {
         scrim
@@ -670,7 +670,7 @@ fn menu_row<H: PanelsHost + 'static>(
         o = o.lead(icon(glyph, popover::SLOT).color(p.icon_muted));
     }
     if !caps.is_empty() {
-        o = o.trailing(opencode_ui::keycap::chord(p, caps, opencode_ui::keycap::Size::Md, opencode_ui::keycap::Tone::Row).key("hint"));
+        o = o.trailing(coda_ui::keycap::chord(p, caps, coda_ui::keycap::Size::Md, coda_ui::keycap::Tone::Row).key("hint"));
     }
     popover::option::<H>(p, MENU, o, |_| {}, pick)
         .hover(p.row_active)

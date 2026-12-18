@@ -4,7 +4,7 @@
 mod rows;
 mod sections;
 
-use opencode_kit::model::{Model, effort_label};
+use coda_kit::model::{Model, effort_label};
 use rune::{Align, Color, El, KeyPlatform, Spring, TextStyle, Transition, Tx, col, el, icon, row, text};
 
 use super::actions::set_view;
@@ -55,8 +55,8 @@ fn maker_icon(p: &Pal, pk: &crate::pickers::Pickers, model: &Model) -> El {
     // maker's "so a model looks the same whichever provider serves it".
     let glyph = maker_of(model.id(), fam)
         .or_else(|| (model.provider() == "claude-agent").then_some("anthropic"))
-        .and_then(|maker| opencode_ui::provider_mark::icon_for(maker, None, None))
-        .unwrap_or_else(|| opencode_ui::provider_mark::mark(&model.key));
+        .and_then(|maker| coda_ui::provider_mark::icon_for(maker, None, None))
+        .unwrap_or_else(|| coda_ui::provider_mark::mark(&model.key));
     el().key("preset-icon")
         .size(16.0, 16.0)
         .center()
@@ -130,7 +130,7 @@ pub fn trigger<S: PickerHost>(s: &S, p: &Pal, chevron: bool) -> El {
         button = button
             .help(Kind::Model.choose_label())
             .help_above()
-            .help_keys(opencode_ui::keymap::Bind::Model.keycaps());
+            .help_keys(coda_ui::keymap::Bind::Model.keycaps());
     }
     button.on_press(|s: &mut S, tx: &mut Tx| {
         let pointer = !tx.by_keys() && !tx.focus_visible() && tx.focused() == Some(Kind::Model.key());
@@ -223,7 +223,7 @@ pub fn layer<S: PickerHost>(s: &S, p: &Pal) -> Vec<El> {
     let surface = col()
         .key("model-presets")
         .role("menu")
-        .label_static(opencode_i18n::t!("model.presets.label"))
+        .label_static(coda_i18n::t!("model.presets.label"))
         .w(menu_w)
         .radius(8.0)
         .fill(p.layer1)
@@ -260,12 +260,12 @@ fn search_header<S: PickerHost>(
     active_desc: String,
 ) -> El {
     let placeholder = if view == PresetView::All && !single {
-        opencode_i18n::t!("model.presets.searchAll")
+        coda_i18n::t!("model.presets.searchAll")
     } else {
-        opencode_i18n::t!("dialog.model.search.placeholder")
+        coda_i18n::t!("dialog.model.search.placeholder")
     };
     let field = pop::search_field(p, "model-presets-search", &s.pickers().search, placeholder)
-        .label_static(opencode_i18n::t!("dialog.model.search.placeholder"))
+        .label_static(coda_i18n::t!("dialog.model.search.placeholder"))
         .active_descendant(active_desc)
         .pl(12.0)
         .on_edit(|s: &mut S| &mut s.pickers_mut().search)
@@ -279,7 +279,7 @@ fn search_header<S: PickerHost>(
         .on_input_key(|s: &mut S, ev, tx| s.picker_key(ev, tx));
 
     let count = (!query.is_empty()).then(|| {
-        let label = opencode_i18n::plural!("model.presets.count", row_count);
+        let label = coda_i18n::plural!("model.presets.count", row_count);
         text(label).key("model-presets-count").font(COUNT).color(p.faint)
     });
 
@@ -308,14 +308,14 @@ fn search_header<S: PickerHost>(
     let views = row()
         .key("model-presets-views")
         .role("group")
-        .label_static(opencode_i18n::t!("model.presets.view"))
+        .label_static(coda_i18n::t!("model.presets.view"))
         .gap(2.0)
         .padding(2.0)
         .radius(6.0)
         .fill(p.bg_base)
         .box_shadow(Pal::ring_in(p.border_muted))
-        .child(tab_btn("view-presets", opencode_i18n::t!("model.presets.view.presets"), PresetView::Presets))
-        .child(tab_btn("view-all", opencode_i18n::t!("model.presets.view.all"), PresetView::All));
+        .child(tab_btn("view-presets", coda_i18n::t!("model.presets.view.presets"), PresetView::Presets))
+        .child(tab_btn("view-all", coda_i18n::t!("model.presets.view.all"), PresetView::All));
 
     row()
         .key("model-presets-field")

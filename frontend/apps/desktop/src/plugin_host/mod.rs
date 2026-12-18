@@ -1,5 +1,5 @@
 //! `PluginHost`: plugins as PsychoScript (CommonJS JavaScript) source and a `plugin.toml` against
-//! the engine-agnostic contract (`opencode-plugin-spec`), run on `rune-psychoscript`, one VM per plugin half.
+//! the engine-agnostic contract (`coda-plugin-spec`), run on `rune-psychoscript`, one VM per plugin half.
 //!
 //! - **Two hosts.** A window's [`PluginHost`] (`WindowPluginHost`) runs every plugin's window
 //!   half, `init.js`; the process's `AppPluginHost` ([`app_half`]) runs each `app.js` once,
@@ -27,8 +27,8 @@ mod scopes;
 pub mod services;
 pub(crate) mod ui;
 
-#[cfg(not(target_arch = "wasm32"))] pub use opencode_plugin_runtime::process;
-pub use opencode_plugin_runtime::{catalogs, flyout, icons, images, machines, tasks};
+#[cfg(not(target_arch = "wasm32"))] pub use coda_plugin_runtime::process;
+pub use coda_plugin_runtime::{catalogs, flyout, icons, images, machines, tasks};
 
 pub use bridge::{commands, console, cx, project_request, requests, server_sources, servers, stores};
 pub(crate) use bridge::contrib;
@@ -240,7 +240,7 @@ pub struct PluginHost {
     /// Last idle/bucketed `app.side_width(laid_w)` across active horizontal divider drags for `Dep::SideWidth`.
     pub(crate) drag_side_width: Cell<Option<f32>>,
     /// In-flight MCP tool calls owned by this window's plugin VMs, with their deadlines.
-    pub(crate) mcp_calls: RefCell<HashMap<u64, (opencode_kit::client_mcp::McpCall, rune::time::Instant)>>,
+    pub(crate) mcp_calls: RefCell<HashMap<u64, (coda_kit::client_mcp::McpCall, rune::time::Instant)>>,
     /// Next MCP tool call id for this window.
     pub(crate) next_mcp_call: Cell<u64>,
     /// Server events plugins listen for, waiting for the next poll: `(server_id, ty, data)`.
@@ -468,10 +468,10 @@ fn has_running_listener(app: &App, ty: &str) -> bool {
 pub(crate) fn drop_arc_value_off_ui(val: std::sync::Arc<serde_json::Value>) {
     const LARGE_VALUE_DROP_BYTES: usize = 16 * 1024;
     if let Some(inner) = std::sync::Arc::into_inner(val)
-        && opencode_kit::json::value_heap_bytes_capped(&inner, LARGE_VALUE_DROP_BYTES)
+        && coda_kit::json::value_heap_bytes_capped(&inner, LARGE_VALUE_DROP_BYTES)
             >= LARGE_VALUE_DROP_BYTES
     {
-        opencode_ui::drop_off_ui(inner);
+        coda_ui::drop_off_ui(inner);
     }
 }
 

@@ -1,12 +1,12 @@
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_kit::model::Message;
+use coda_kit::model::Message;
 
 #[cfg(any(not(target_arch = "wasm32"), feature = "web-preview"))]
 use crate::{App, Route};
 
 #[cfg(any(not(target_arch = "wasm32"), feature = "web-preview"))]
 pub(crate) fn open_scene(s: &mut App) {
-    opencode_ui::readability::reset_table_look();
+    coda_ui::readability::reset_table_look();
     let id = s.fixture_run.fixture["open"].as_str().map(str::to_owned).or_else(|| s.sessions.first().map(|x| x.id.to_string()));
     if let Some(id) = id {
         *s.route = Route::here(id.clone());
@@ -64,13 +64,13 @@ pub(crate) fn seed_subagents(
     let (project, directory) = s
         .session(parent)
         .map(|from| (from.project.clone(), from.directory.share()))
-        .unwrap_or_else(|| (Default::default(), opencode_kit::model::intern_directory(&s.default_dir)));
-    let agent = opencode_kit::model::intern_agent_opt(agent);
+        .unwrap_or_else(|| (Default::default(), coda_kit::model::intern_directory(&s.default_dir)));
+    let agent = coda_kit::model::intern_agent_opt(agent);
     for &(id, title, created, updated) in specs {
         if !s.sessions.iter().any(|info| info.id == id) {
-            s.sessions.push(opencode_kit::model::SessionInfo {
+            s.sessions.push(coda_kit::model::SessionInfo {
                 id: id.into(),
-                parent: opencode_kit::model::intern_parent(parent),
+                parent: coda_kit::model::intern_parent(parent),
                 project: project.clone(),
                 directory: directory.share(),
                 title: title.into(),
@@ -257,10 +257,10 @@ rune_register::register!(SCENE_LIST: Scene = [
         let id = crate::stories::sid(s);
         let msg_id = "msg_quote_long_selector";
         let selector = r#"div.tp-x.3.py-2\.5 > div.flex.items-center > a.p-1\.5.min-w-\[44px\] > span.material-symbols-outlined"#;
-        opencode_kit::model::set_user_comments(
+        coda_kit::model::set_user_comments(
             msg_id,
             vec![
-                opencode_kit::model::NoteComment {
+                coda_kit::model::NoteComment {
                     origin: "browser".into(),
                     label: "Selected element".into(),
                     title: Some(selector.into()),
@@ -271,7 +271,7 @@ rune_register::register!(SCENE_LIST: Scene = [
                     ..Default::default()
                 }
                 .into(),
-                opencode_kit::model::FileComment {
+                coda_kit::model::FileComment {
                     path: "packages/session-ui/src/components/navigation/header_action_toolbar_button_layout.tsx".into(),
                     lines: Some((118, 142)),
                     comment: "Keep the icon alignment consistent with the toolbar button styles.".into(),
@@ -286,10 +286,10 @@ rune_register::register!(SCENE_LIST: Scene = [
                     id: msg_id.into(),
                     text: "Normal paragraph text in the same user bubble wraps cleanly across multiple lines while the attached browser element selector and file reference below truncate inside the bubble width.".into(),
                 },
-                Message::Assistant(opencode_kit::model::Assistant {
+                Message::Assistant(coda_kit::model::Assistant {
                     id: "msg_quote_long_selector_reply".into(),
                     completed: Some(1).into(),
-                    parts: vec![opencode_kit::model::Part::Text {
+                    parts: vec![coda_kit::model::Part::Text {
                         text: "Updated the button alignment and verified the 44px minimum target size.".into(),
                     }]
                     .into(),

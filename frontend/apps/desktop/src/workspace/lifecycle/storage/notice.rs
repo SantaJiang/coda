@@ -20,11 +20,11 @@ pub(super) enum Opened {
 }
 
 impl Opened {
-    pub(super) fn of(report: opencode_storage::BootReport) -> Opened {
+    pub(super) fn of(report: coda_storage::BootReport) -> Opened {
         #[cfg(not(target_arch = "wasm32"))]
         SEED_DEFERRED.get_or_init(|| report.import.seeded_error.is_some() && !report.import.seeded_failed_final);
         match (report.error, report.damaged) {
-            (Some(why), _) if why == opencode_storage::IN_USE => Opened::InUse,
+            (Some(why), _) if why == coda_storage::IN_USE => Opened::InUse,
             (Some(why), _) => Opened::Memory(why),
             (None, Some(kept)) => Opened::Fresh(kept),
             (None, None) => {
@@ -66,7 +66,7 @@ pub enum Notice {
     /// The file came free and still holds what the windows show, or writes that failed succeed
     /// again: changes are saved again.
     Saving,
-    /// Writes to the database fail (`opencode_storage::write_trouble`): what changes stays in memory
+    /// Writes to the database fail (`coda_storage::write_trouble`): what changes stays in memory
     /// and is written once a write succeeds. `full` when the disk is full, else the failure's words.
     NotSaving { full: bool, why: String },
     /// Some Official Desktop drafts could not be migrated (missing chunk/attachment blob).
@@ -147,17 +147,17 @@ impl BootNotice {
 enum WriteStatus { Saving, Failed, DiskFull }
 
 impl WriteStatus {
-    fn step(&mut self, trouble: Option<opencode_storage::WriteTrouble>) -> Option<Notice> {
+    fn step(&mut self, trouble: Option<coda_storage::WriteTrouble>) -> Option<Notice> {
         let next = match &trouble {
             None => Self::Saving,
-            Some(opencode_storage::WriteTrouble::Failed(_)) => Self::Failed,
-            Some(opencode_storage::WriteTrouble::DiskFull) => Self::DiskFull,
+            Some(coda_storage::WriteTrouble::Failed(_)) => Self::Failed,
+            Some(coda_storage::WriteTrouble::DiskFull) => Self::DiskFull,
         };
         if next == *self { return None; }
         let was = std::mem::replace(self, next);
         match trouble {
-            Some(opencode_storage::WriteTrouble::DiskFull) => Some(Notice::NotSaving { full: true, why: String::new() }),
-            Some(opencode_storage::WriteTrouble::Failed(why)) => Some(Notice::NotSaving { full: false, why }),
+            Some(coda_storage::WriteTrouble::DiskFull) => Some(Notice::NotSaving { full: true, why: String::new() }),
+            Some(coda_storage::WriteTrouble::Failed(why)) => Some(Notice::NotSaving { full: false, why }),
             None if was != Self::Saving => Some(Notice::Saving),
             None => None,
         }
@@ -176,7 +176,7 @@ pub(super) fn told() -> MutexGuard<'static, Told> { TOLD.lock().unwrap_or_else(s
 /// What the windows must be told about their state, once: the first window to take it says so.
 /// A run in memory by design (headless, fixtures) has nothing to tell.
 pub fn take_notice() -> Option<Notice> {
-    let trouble_gen = opencode_storage::write_trouble_generation();
+    let trouble_gen = coda_storage::write_trouble_generation();
     if !BOOT_NOTICE_PENDING.load(Ordering::Acquire)
         && SEEN_TROUBLE_GEN.load(Ordering::Acquire) == trouble_gen
     {
@@ -188,8 +188,8 @@ pub fn take_notice() -> Option<Notice> {
     }
     // Writes that start or stop failing, told once each way (by the first window to poll).
     // Sample generation before `write_trouble()` so any concurrent transition is seen next poll.
-    let observed_gen = opencode_storage::write_trouble_generation();
-    let notice = t.writes.step(opencode_storage::write_trouble());
+    let observed_gen = coda_storage::write_trouble_generation();
+    let notice = t.writes.step(coda_storage::write_trouble());
     SEEN_TROUBLE_GEN.store(observed_gen, Ordering::Release);
     notice
 }

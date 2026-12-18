@@ -6,7 +6,7 @@ edition.workspace = true
 license.workspace = true
 
 [dependencies]
-opencode-kit = { path = "../opencode-kit" }
+coda-kit = { path = "../coda-kit" }
 rune.workspace = true
 serde_json.workspace = true
 

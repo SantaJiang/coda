@@ -133,7 +133,7 @@ pub struct HoldKey {
 }
 
 /// Host state and callbacks required by Hex voice dictation in the composer.
-pub trait DictationHost: opencode_kernel::AppEnv {
+pub trait DictationHost: coda_kernel::AppEnv {
     fn dictation(&self) -> &Dictation;
     fn dictation_mut(&mut self) -> &mut Dictation;
     /// Mutable access to the composer text editor for inserting dictated words at the caret.

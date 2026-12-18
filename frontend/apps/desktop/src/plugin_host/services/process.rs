@@ -1,4 +1,4 @@
-//! Desktop `Process` service adapter over `opencode_plugin_runtime::process::service`.
+//! Desktop `Process` service adapter over `coda_plugin_runtime::process::service`.
 
 use std::rc::Rc;
 
@@ -12,14 +12,14 @@ use crate::plugin_host::vm::Vmx;
 /// login-shell environment on GUI launches.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn init_resolver() {
-    opencode_plugin_runtime::process::set_resolver(resolve_program);
+    coda_plugin_runtime::process::set_resolver(resolve_program);
 }
 
 #[cfg(target_arch = "wasm32")]
 pub fn init_resolver() {}
 
 #[cfg(not(target_arch = "wasm32"))]
-fn resolve_program(program: &str) -> Option<opencode_plugin_runtime::process::Resolved> {
+fn resolve_program(program: &str) -> Option<coda_plugin_runtime::process::Resolved> {
     if is_bare_opencode(program) {
         let (command, env) = crate::servers::sidecar::resolve_cli_command();
         let (resolved_program, prefix_args) = match command {
@@ -29,7 +29,7 @@ fn resolve_program(program: &str) -> Option<opencode_plugin_runtime::process::Re
             }
             _ => (program.to_owned(), Vec::new()),
         };
-        return Some(opencode_plugin_runtime::process::Resolved {
+        return Some(coda_plugin_runtime::process::Resolved {
             program: resolved_program,
             prefix_args,
             base_env: Some(env.into_iter().collect()),
@@ -37,14 +37,14 @@ fn resolve_program(program: &str) -> Option<opencode_plugin_runtime::process::Re
     }
     #[cfg(windows)]
     if let Some(wsl) = resolve_wsl(program) {
-        return Some(opencode_plugin_runtime::process::Resolved {
+        return Some(coda_plugin_runtime::process::Resolved {
             program: wsl,
             prefix_args: Vec::new(),
             base_env: None,
         });
     }
     let env = crate::servers::sidecar::login_env()?;
-    Some(opencode_plugin_runtime::process::Resolved {
+    Some(coda_plugin_runtime::process::Resolved {
         program: program.to_owned(),
         prefix_args: Vec::new(),
         base_env: Some(env.into_iter().collect()),
@@ -76,7 +76,7 @@ fn is_bare_opencode(program: &str) -> bool {
 pub fn build(ctx: &mut HostCtx<'_>, vmx: &Rc<Vmx>, obj: Val) -> JsResult<()> {
     init_resolver();
     let v_vm = vmx.clone();
-    opencode_plugin_runtime::process::service::build(
+    coda_plugin_runtime::process::service::build(
         ctx,
         obj,
         super::spec_half(vmx.half.kind),

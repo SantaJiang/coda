@@ -6,8 +6,8 @@
 #     libcef.dll, dxcompiler.dll, resources, locales — no Cargo build required)
 #   -Component Wrapper:
 #     <out>\OpenCode-Browser-Engine-Wrapper-<version>-windows-<arch>.tar.zst (target windows-<arch>-wrapper;
-#     stack-patched bootstrap.exe as opencode-browser-engine.exe, chrome_elf.dll, and
-#     opencode-browser-engine.dll so CEF's CheckDllCodeSigning leaf-cert thumbprint matches across all 3 PEs)
+#     stack-patched bootstrap.exe as coda-browser-engine.exe, chrome_elf.dll, and
+#     coda-browser-engine.dll so CEF's CheckDllCodeSigning leaf-cert thumbprint matches across all 3 PEs)
 #
 # Nothing here signs or publishes. With a publisher trust rule, every .exe and .dll in the stage
 # folder is signed between a -StageOnly run and an -ArchiveOnly run.
@@ -132,7 +132,7 @@ if (-not (Test-Path $archiveJson)) {
 
 # 2. The engine client DLL (skipped for -Component Cef).
 if ($Component -ne 'Cef' -and -not $SkipBuild) {
-  Write-Host "Building opencode-browser-engine $Version ($($T.Triple))"
+  Write-Host "Building coda-browser-engine $Version ($($T.Triple))"
   $cargoArgs = @('build', '--release', '--locked', '--manifest-path', (Join-Path $Engine 'Cargo.toml'), '--lib', '--target', $T.Triple, '--target-dir', $TargetDir)
   $rustflags = $env:RUSTFLAGS
   $env:RUSTFLAGS = '-C target-feature=+crt-static -C link-arg=/NODEFAULTLIB:libucrt.lib -C link-arg=/DEFAULTLIB:ucrt.lib'
@@ -155,7 +155,7 @@ New-Item -ItemType Directory -Force $app | Out-Null
 $locales = @()
 if ($Component -ne 'Wrapper') {
   New-Item -ItemType Directory -Force (Join-Path $app 'locales') | Out-Null
-  $appLocales = (Get-Content -Raw (Join-Path $Repo 'crates\opencode-i18n\locales\locales.json') | ConvertFrom-Json).locales.id
+  $appLocales = (Get-Content -Raw (Join-Path $Repo 'crates\coda-i18n\locales\locales.json') | ConvertFrom-Json).locales.id
   $alias = @{ en = 'en-US'; zh = 'zh-CN'; zht = 'zh-TW'; no = 'nb' }
   $locales = @($appLocales | ForEach-Object { if ($alias[$_]) { $alias[$_] } else { $_ } } |
     Where-Object { Test-Path (Join-Path $cefDir "locales\$_.pak") } | Sort-Object -Unique)
@@ -164,19 +164,19 @@ if ($Component -ne 'Wrapper') {
 }
 if ($Component -ne 'Cef') {
   # CEF's CheckDllCodeSigning requires exact leaf-cert SHA-1 thumbprint equality across
-  # opencode-browser-engine.exe (bootstrap.exe), chrome_elf.dll, and opencode-browser-engine.dll,
+  # coda-browser-engine.exe (bootstrap.exe), chrome_elf.dll, and coda-browser-engine.dll,
   # so all three are packaged and signed together in Wrapper (and Combined).
-  $engineExe = Join-Path $app 'opencode-browser-engine.exe'
+  $engineExe = Join-Path $app 'coda-browser-engine.exe'
   Copy-Item (Join-Path $cefDir 'bootstrap.exe') $engineExe
   Patch-BootstrapStack $engineExe
   Copy-Item (Join-Path $cefDir 'chrome_elf.dll') $app
-  Copy-Item (Join-Path $bin 'opencode_browser_engine.dll') (Join-Path $app 'opencode-browser-engine.dll')
+  Copy-Item (Join-Path $bin 'coda_browser_engine.dll') (Join-Path $app 'coda-browser-engine.dll')
 }
 
 $entries = switch ($Component) {
-  'Combined' { @($cefRuntimeFiles + @('chrome_elf.dll', 'opencode-browser-engine.exe', 'opencode-browser-engine.dll') + ($locales | ForEach-Object { "locales/$_.pak" })) }
+  'Combined' { @($cefRuntimeFiles + @('chrome_elf.dll', 'coda-browser-engine.exe', 'coda-browser-engine.dll') + ($locales | ForEach-Object { "locales/$_.pak" })) }
   'Cef'      { @($cefRuntimeFiles + ($locales | ForEach-Object { "locales/$_.pak" })) }
-  'Wrapper'  { @('opencode-browser-engine.exe', 'chrome_elf.dll', 'opencode-browser-engine.dll') }
+  'Wrapper'  { @('coda-browser-engine.exe', 'chrome_elf.dll', 'coda-browser-engine.dll') }
 }
 $entries = @($entries | ForEach-Object { "OpenCode Browser Engine/$_" })
 if ($StageOnly) {
@@ -188,9 +188,9 @@ if ($StageOnly) {
   New-Item -ItemType Directory -Force $Out | Out-Null
   $app = Join-Path $stage 'OpenCode Browser Engine'
   $order = switch ($Component) {
-    'Combined' { @('libcef.dll', 'dxcompiler.dll', 'resources.pak', 'icudtl.dat', 'chrome_elf.dll', 'chrome_200_percent.pak', 'v8_context_snapshot.bin', 'chrome_100_percent.pak', 'CREDITS.html', 'LICENSE.txt', 'opencode-browser-engine.exe', 'opencode-browser-engine.dll') }
+    'Combined' { @('libcef.dll', 'dxcompiler.dll', 'resources.pak', 'icudtl.dat', 'chrome_elf.dll', 'chrome_200_percent.pak', 'v8_context_snapshot.bin', 'chrome_100_percent.pak', 'CREDITS.html', 'LICENSE.txt', 'coda-browser-engine.exe', 'coda-browser-engine.dll') }
     'Cef'      { @('libcef.dll', 'dxcompiler.dll', 'resources.pak', 'icudtl.dat', 'chrome_200_percent.pak', 'v8_context_snapshot.bin', 'chrome_100_percent.pak', 'CREDITS.html', 'LICENSE.txt') }
-    'Wrapper'  { @('opencode-browser-engine.exe', 'chrome_elf.dll', 'opencode-browser-engine.dll') }
+    'Wrapper'  { @('coda-browser-engine.exe', 'chrome_elf.dll', 'coda-browser-engine.dll') }
   }
   $locales = if ($Component -ne 'Wrapper' -and (Test-Path (Join-Path $app 'locales'))) {
     @(Get-ChildItem (Join-Path $app 'locales') -Filter *.pak | Sort-Object Name)

@@ -5,7 +5,7 @@
 use super::*;
 use crate::popup::{self, Item, Menu, MenuButton as _};
 use crate::session_menu::{Spot, Target};
-use opencode_i18n::t;
+use coda_i18n::t;
 use session_view::style::{DOT, Dot, status_dot};
 
 /// A collapsible section's title (`text-[12px] font-medium`) and a group's (`text-[13px]`, 440).
@@ -20,7 +20,7 @@ const BUTTON: TextStyle = TextStyle::new(13.0, 440.0).lh(20.0).tracking(-0.04);
 
 /// What a session row shows (`ProjectSessionRow`'s props).
 pub(super) struct SessionRow<'a> {
-    pub server: &'a opencode_kit::servers::ServerKey,
+    pub server: &'a coda_kit::servers::ServerKey,
     pub session: &'a SessionInfo,
     pub active: bool,
     pub open_tab: bool,
@@ -57,8 +57,8 @@ pub(super) fn session_row(s: &App, p: &Pal, key: String, r: SessionRow) -> El {
         use std::hash::{Hash, Hasher};
         let mut h = std::hash::DefaultHasher::new();
         (
-            (p.theme, p.generation, p.dark, p.forced, p.readable, opencode_ui::readability::stamp()),
-            opencode_i18n::locale().id(),
+            (p.theme, p.generation, p.dark, p.forced, p.readable, coda_ui::readability::stamp()),
+            coda_i18n::locale().id(),
             session_view::scroller::device_scale().to_bits(),
             session_view::style::hover_none(),
             icons_ver,
@@ -139,7 +139,7 @@ pub(super) enum Lead<'a> {
 /// The label toggles the group; at its end a collapsed group counts its open tabs, and a
 /// project's pencil (shown on hover, over the count) starts a session there.
 #[allow(clippy::too_many_arguments)]
-pub(super) fn group_header(s: &App, p: &Pal, key: &str, label: String, lead: Lead, section: bool, first: bool, collapsed: bool, open: usize, new_session: Option<(String, opencode_kit::servers::ServerKey)>, project_menu: Option<(String, opencode_kit::servers::ServerKey)>) -> El {
+pub(super) fn group_header(s: &App, p: &Pal, key: &str, label: String, lead: Lead, section: bool, first: bool, collapsed: bool, open: usize, new_session: Option<(String, coda_kit::servers::ServerKey)>, project_menu: Option<(String, coda_kit::servers::ServerKey)>) -> El {
     let toggle_key = key.to_owned();
     let glyph = match lead {
         Lead::Project(proj) => crate::icons::badge(s, p, Some(proj), &proj.name),
@@ -282,8 +282,8 @@ pub(crate) struct SidebarTopAnchors {
     pub recent: TopAnchor,
 }
 
-pub(crate) static SIDEBAR_TOP_ANCHORS: opencode_kernel::Slot<SidebarTopAnchors> =
-    opencode_kernel::Slot::new();
+pub(crate) static SIDEBAR_TOP_ANCHORS: coda_kernel::Slot<SidebarTopAnchors> =
+    coda_kernel::Slot::new();
 
 /// Binds `viewport` to its [`TopAnchor`] slot before `Scroller::hidden` / `Scroller::build`:
 /// disables scroll anchoring while `PinnedTop` (`scrollY <= 0.5`) and re-enables it once `Free`,

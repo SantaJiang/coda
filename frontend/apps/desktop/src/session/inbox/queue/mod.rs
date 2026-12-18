@@ -1,6 +1,6 @@
-//! Desktop host adapter for `opencode-feature-inbox::queue` (`features/inbox`).
+//! Desktop host adapter for `coda-feature-inbox::queue` (`features/inbox`).
 
-pub use opencode_feature_inbox::queue::*;
+pub use coda_feature_inbox::queue::*;
 
 #[cfg(not(target_arch = "wasm32"))]
 mod story;
@@ -8,12 +8,12 @@ mod story;
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 
-use opencode_feature_inbox::send_failed::SendFailedHost;
-use opencode_kernel::{EscapeLayer, Feature, KernelBuilder, Slot};
-use opencode_kit::client::{PathAttachment, Prompt, Write};
-use opencode_kit::model::{Attachment, Delivery, Inbox, PromptComment, Transcript};
-use opencode_kit::servers::ServerKey;
-use opencode_kit::wire_error::WireError;
+use coda_feature_inbox::send_failed::SendFailedHost;
+use coda_kernel::{EscapeLayer, Feature, KernelBuilder, Slot};
+use coda_kit::client::{PathAttachment, Prompt, Write};
+use coda_kit::model::{Attachment, Delivery, Inbox, PromptComment, Transcript};
+use coda_kit::servers::ServerKey;
+use coda_kit::wire_error::WireError;
 use rune::{KeyEvent, TextEdit, Tx};
 
 use crate::{App, Route, Source};
@@ -294,11 +294,11 @@ impl QueueHost for App {
         self.composer_ext.attach.paths = paths;
     }
 
-    fn composer_context(&self) -> &[opencode_runtime::ContextFile] {
+    fn composer_context(&self) -> &[coda_runtime::ContextFile] {
         &self.composer_ext.attach.context
     }
 
-    fn set_composer_context(&mut self, context: Vec<opencode_runtime::ContextFile>) {
+    fn set_composer_context(&mut self, context: Vec<coda_runtime::ContextFile>) {
         self.composer_ext.attach.context = context;
     }
 
@@ -382,7 +382,7 @@ impl QueueHost for App {
     }
 
     fn has_staged_revert(&self, session: &str) -> bool {
-        self.session_untracked(session).is_some_and(opencode_kit::model::SessionInfo::has_revert)
+        self.session_untracked(session).is_some_and(coda_kit::model::SessionInfo::has_revert)
     }
 
     fn dock_shown(&self) -> bool {
@@ -410,7 +410,7 @@ impl QueueHost for App {
     }
 
     fn offer_undo_removed(&mut self, session: &str, removed: Removed) {
-        crate::undo::offer(self, opencode_i18n::t!("rune.undo.queueRemoved"), crate::undo::Undoable::Unqueued { session: session.to_owned(), removed });
+        crate::undo::offer(self, coda_i18n::t!("rune.undo.queueRemoved"), crate::undo::Undoable::Unqueued { session: session.to_owned(), removed });
     }
 
     fn queue_can_wait(&self, session: &str) -> bool {
@@ -494,7 +494,7 @@ impl App {
             .entry(session.to_owned())
             .or_default()
             .begin_list_read(owner);
-        if r.send(opencode_kit::client::Request::Inbox { session: session.to_owned(), since }).is_ok() {
+        if r.send(coda_kit::client::Request::Inbox { session: session.to_owned(), since }).is_ok() {
             true
         } else {
             if let Some(ib) = self.inboxes.get_mut(session) {
@@ -686,8 +686,8 @@ impl App {
         &self,
         session: &str,
     ) -> Option<(
-        opencode_runtime::SavedDraft,
-        Vec<opencode_runtime::ContextFile>,
+        coda_runtime::SavedDraft,
+        Vec<coda_runtime::ContextFile>,
         session_view::composer::mode::Mode,
     )> {
         if !crate::restore::composer_holds(self, session) {
@@ -705,8 +705,8 @@ impl App {
             session_view::composer::mode::Mode::Normal
         };
         Some((
-            opencode_runtime::SavedDraft {
-                entry: opencode_runtime::Entry {
+            coda_runtime::SavedDraft {
+                entry: coda_runtime::Entry {
                     text: stash.entry.text.clone(),
                     pills: stash.entry.pills.clone(),
                 },

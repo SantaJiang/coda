@@ -5,7 +5,7 @@
 //! compact UTF-8 JSON bytes and one monotonic `content_id`. Dead `Weak` entries are swept on every
 //! new insert so evicted or disconnected servers leak zero memory.
 //!
-//! Storing compact UTF-8 bytes (compressed via `opencode-kit`'s shared `ColdStr` zstd/deflate
+//! Storing compact UTF-8 bytes (compressed via `coda-kit`'s shared `ColdStr` zstd/deflate
 //! contexts when `>= 512 B`) instead of live `serde_json::Value` (`preserve_order` `IndexMap`)
 //! trees avoids keeping tens of thousands of pointer-heavy DOM allocations resident after parsing.
 //! `Providers`, `Models`, and `Agents` are additionally slimmed in fixed key order to the exact
@@ -22,7 +22,7 @@ use std::hash::{Hash, Hasher};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, OnceLock, PoisonError, Weak};
 
-use opencode_kit::model::ReasoningText;
+use coda_kit::model::ReasoningText;
 use rustc_hash::FxHashMap;
 use serde_json::{Number, Value};
 
@@ -46,7 +46,7 @@ fn next_content_id() -> u64 {
 struct InternedBytes {
     kind: u8,
     /// Compact UTF-8 slim JSON payload; payloads `>= 512 B` are `zstd -1` compressed on native
-    /// (`flate2` fast deflate on `wasm32`) using `opencode-kit`'s shared `ColdStr` TLS contexts
+    /// (`flate2` fast deflate on `wasm32`) using `coda-kit`'s shared `ColdStr` TLS contexts
     /// (released on worker idle by `release_tls_zstd_contexts`).
     payload: ReasoningText,
     content_id: u64,

@@ -4,11 +4,11 @@
 
 use std::collections::{BTreeSet, HashMap};
 
-use opencode_feature_tab_groups::{Rename, RenameEffect, RenameEvent};
-use opencode_i18n::t;
-use opencode_kit::servers::ServerKey;
-use opencode_ui::palette::Pal;
-use opencode_ui::popup::{Item, Menu};
+use coda_feature_tab_groups::{Rename, RenameEffect, RenameEvent};
+use coda_i18n::t;
+use coda_kit::servers::ServerKey;
+use coda_ui::palette::Pal;
+use coda_ui::popup::{Item, Menu};
 use rune::{Color, El, Key, TextEdit, TextStyle, Tx, row};
 use rustc_hash::FxHashSet;
 use serde_json::{Value, json};
@@ -359,7 +359,7 @@ pub(crate) fn poll_rename(s: &mut App, tx: &mut Tx) -> bool {
 /// Inline text input rendered inside a manual group header while renaming.
 pub fn rename_field(p: &Pal, field: &TextEdit, style: TextStyle) -> El {
     let style = style.lh(style.line_px().max(20.0));
-    let input = opencode_ui::style::field(field, style)
+    let input = coda_ui::style::field(field, style)
         .key(RENAME_FIELD)
         .label(t!("navigation.tabGroup.name"))
         .placeholder(t!("navigation.tabGroup.name"), p.faint)
@@ -403,7 +403,7 @@ pub fn rename_field(p: &Pal, field: &TextEdit, style: TextStyle) -> El {
 pub fn new_group_for(s: &mut App, key: String) -> Option<String> {
     let mut created = None;
     update(s, |doc| {
-        let id = opencode_kit::client::session_id();
+        let id = coda_kit::client::session_id();
         let group = NavGroup {
             id: id.clone(),
             name: doc.next_name(),
@@ -473,7 +473,7 @@ fn reveal_grouped(s: &mut App, key: &str, group_id: &str, tx: &mut Tx) {
         }
         crate::tabs::actions::NavSurface::NewNavTabs
             if s.settings.new_navigation.tab_position
-                == opencode_feature_settings::new_navigation::TabPosition::Side =>
+                == coda_feature_settings::new_navigation::TabPosition::Side =>
         {
             let mut buf = String::new();
             let uid = s

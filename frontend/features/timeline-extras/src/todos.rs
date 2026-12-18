@@ -8,7 +8,7 @@ use std::collections::HashMap;
 use std::rc::Rc;
 use std::time::Duration;
 
-use opencode_kit::model::{Message, Part, ToolPart, ToolStatus, Transcript};
+use coda_kit::model::{Message, Part, ToolPart, ToolStatus, Transcript};
 use rune::{El, Icon, Shape, TextStyle, Tween, Tx, canvas, col, el, icon, row, text};
 use rune_knobs::Knobs;
 use serde_json::Value;
@@ -37,7 +37,7 @@ impl Todo {
 }
 
 /// Object-safe host boundary for the todo pill and floating plan list over the composer.
-pub trait TodosHost: opencode_kernel::AppEnv {
+pub trait TodosHost: coda_kernel::AppEnv {
     fn is_session_running(&self, id: &str) -> bool;
     /// Transcript for session `id` (untracked read preferred to avoid unrelated rebuilds).
     fn transcript(&self, id: &str) -> Option<&Transcript>;
@@ -437,7 +437,7 @@ fn words_width(todos: &[Todo]) -> f32 {
 /// "2 of 5 todos done", the pill's and list's name for screen readers (`todo-pill.tsx:31`).
 fn label(todos: &[Todo]) -> String {
     let done = todos.iter().filter(|t| t.status == Status::Completed).count();
-    opencode_i18n::plural!("session.todo.label", todos.len(), done = done)
+    coda_i18n::plural!("session.todo.label", todos.len(), done = done)
 }
 
 /// Toggles the todo plan popover, notifies sibling popovers, and reveals the active todo.
@@ -473,7 +473,7 @@ fn pill_shell(host: &dyn TodosHost, p: &Pal, id: &str) -> Option<El> {
         let hairline = rune::Shadow { spread: 0.5, color: p.border, inset: true, ..rune::Shadow::default() };
         chip = chip.child(
             row().key(format!("todo-more-{id}")).h(16.0).px(4.0).center().radius(2.0).fill(p.layer2).box_shadow(hairline)
-                .child(text(opencode_i18n::t!("session.todo.moreInProgress", count = more)).dir(rune::Direction::Ltr).font(BADGE).color(p.muted)),
+                .child(text(coda_i18n::t!("session.todo.moreInProgress", count = more)).dir(rune::Direction::Ltr).font(BADGE).color(p.muted)),
         );
     }
     Some(chip)

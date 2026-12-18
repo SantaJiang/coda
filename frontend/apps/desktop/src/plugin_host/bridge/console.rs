@@ -1,12 +1,12 @@
-//! Desktop Studio console adapter over `opencode_plugin_runtime::console`.
+//! Desktop Studio console adapter over `coda_plugin_runtime::console`.
 
-pub use opencode_plugin_runtime::console::{Line, clear, clear_for, eval_here, lines_for, push, reloaded, version};
+pub use coda_plugin_runtime::console::{Line, clear, clear_for, eval_here, lines_for, push, reloaded, version};
 
 use crate::App;
 
 /// Every line as typed `ConsoleLine` records, oldest first.
-pub fn lines(app: &App) -> Vec<opencode_plugin_spec::ConsoleLine> {
-    opencode_plugin_runtime::console::line_records_with(|plugin| {
+pub fn lines(app: &App) -> Vec<coda_plugin_spec::ConsoleLine> {
+    coda_plugin_runtime::console::line_records_with(|plugin| {
         app.plugins.list.iter().find(|p| p.manifest.id == plugin)?.origin.dir()
     })
 }
@@ -21,5 +21,5 @@ pub fn eval(app: &App, plugin: &str, source: &str) -> Result<String, String> {
         .find(|p| p.manifest.id == plugin)
         .and_then(crate::plugin_host::Plugin::script)
         .ok_or_else(|| format!("{plugin} isn't running in this window"))?;
-    super::cx::enter(app, || opencode_plugin_runtime::console::eval_script(script, source))
+    super::cx::enter(app, || coda_plugin_runtime::console::eval_script(script, source))
 }

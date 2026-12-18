@@ -1,12 +1,12 @@
 //! Pure path normalization, display, truncation, root, and parent helpers for the remote folder
 //! picker (`workspaces/selection/domain.ts`).
 
-use opencode_kit::servers::fs::{absolute_path, canonical};
+use coda_kit::servers::fs::{absolute_path, canonical};
 
 /// `inferHomeDirectory`: `/Users/<you>`, `/home/<you>`, `/root` or `C:/Users/<you>` that `dir`
 /// starts with.
 pub(crate) fn infer_home(dir: &str) -> String {
-    canonical(&opencode_kit::path::infer_home(dir))
+    canonical(&coda_kit::path::infer_home(dir))
 }
 
 pub(super) fn is_windows_drive(p: &str) -> bool {
@@ -19,7 +19,7 @@ fn is_bare_drive(p: &str) -> bool {
 }
 
 pub(super) fn is_windows_path(p: &str) -> bool {
-    opencode_kit::path::windows(p)
+    coda_kit::path::windows(p)
 }
 
 /// `pickerAbsoluteInput`: `~` and `~/…` from home (falling back to `base` when `home` is

@@ -43,8 +43,8 @@ pub(super) fn connected_bases_version() -> u64 {
     CONNECTED_BASES_VER.load(Ordering::Relaxed)
 }
 
-use opencode_kit::browser_rpc::{AbortHandle, AttachOutcome, RpcCallError};
-use opencode_kit::client::PluginEndpoint;
+use coda_kit::browser_rpc::{AbortHandle, AttachOutcome, RpcCallError};
+use coda_kit::client::PluginEndpoint;
 use rune::Waker;
 
 use super::WorkerMsg;

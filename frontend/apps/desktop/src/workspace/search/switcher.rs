@@ -1,16 +1,16 @@
-//! Desktop host adapter for `opencode-feature-switcher` (`features/switcher`).
+//! Desktop host adapter for `coda-feature-switcher` (`features/switcher`).
 
-pub use opencode_feature_switcher::*;
+pub use coda_feature_switcher::*;
 
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::sync::Arc;
 
-use opencode_kernel::{CommandEntry, Feature, KernelBuilder, OverlayRegistration, Slot};
-use opencode_kit::client::Server;
-use opencode_kit::model::{Project, SessionInfo};
-use opencode_kit::servers::ServerKey;
+use coda_kernel::{CommandEntry, Feature, KernelBuilder, OverlayRegistration, Slot};
+use coda_kit::client::Server;
+use coda_kit::model::{Project, SessionInfo};
+use coda_kit::servers::ServerKey;
 use rune::{El, KeyEvent, Tracked, Tx, Waker};
 use session_view::palette::Pal;
 
@@ -153,7 +153,7 @@ fn palette_command_stamp(app: &App) -> PaletteCommandStamp {
         ],
         plugins_hash: pl_h.finish(),
         keymap: crate::keymap::overrides::version(),
-        locale: opencode_i18n::locale().id(),
+        locale: coda_i18n::locale().id(),
         flags,
     }
 }
@@ -282,7 +282,7 @@ impl SwitcherHost for App {
     }
 
     fn server_health_failed(&self, key: &ServerKey) -> bool {
-        opencode_servers::health::is_failed(crate::servers::health::get(key).as_ref())
+        coda_servers::health::is_failed(crate::servers::health::get(key).as_ref())
     }
 
     fn remote_server_seeds(&mut self, archived: bool) -> Vec<RemoteSeed> {
@@ -400,7 +400,7 @@ impl SwitcherHost for App {
     }
 
     fn unarchive_session(&mut self, id: String) -> bool {
-        self.write(opencode_kit::client::Write::Unarchive(id))
+        self.write(coda_kit::client::Write::Unarchive(id))
     }
 
     fn unarchive_row(&mut self, server: &ServerKey, id: &str) -> bool {
@@ -639,7 +639,7 @@ impl Feature<App> for SwitcherFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "select-project",
-                opencode_i18n::key!("session.new.project.search"),
+                coda_i18n::key!("session.new.project.search"),
                 crate::commands::order::SELECT_PROJECT,
                 |s, tx| s.toggle_project_switcher(tx),
             )
@@ -648,7 +648,7 @@ impl Feature<App> for SwitcherFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "sessions",
-                opencode_i18n::key!("command.session.search"),
+                coda_i18n::key!("command.session.search"),
                 crate::commands::order::SESSIONS,
                 |s, tx| s.open_session_search(tx),
             )
@@ -659,7 +659,7 @@ impl Feature<App> for SwitcherFeature {
         // it's picked (`SwitcherMode::Archived`).
         builder.add_command(CommandEntry::<App>::from_key(
             crate::switcher::ARCHIVED_SEARCH_ID,
-            opencode_i18n::key!("rune.command.session.archived"),
+            coda_i18n::key!("rune.command.session.archived"),
             crate::commands::order::SESSIONS_ARCHIVED,
             |s, tx| s.open_archived_search(tx),
         ));
@@ -667,7 +667,7 @@ impl Feature<App> for SwitcherFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "quick.open",
-                opencode_i18n::key!("command.quickOpen"),
+                coda_i18n::key!("command.quickOpen"),
                 crate::commands::order::QUICK_OPEN,
                 |s, tx| s.open_quick_open(tx),
             )
@@ -676,7 +676,7 @@ impl Feature<App> for SwitcherFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 crate::commands::SEARCH,
-                opencode_i18n::key!("command.commands.search"),
+                coda_i18n::key!("command.commands.search"),
                 crate::commands::order::COMMANDS,
                 |s, tx| s.open_command_search(tx),
             )
@@ -686,11 +686,11 @@ impl Feature<App> for SwitcherFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "file.open",
-                opencode_i18n::key!("command.file.open"),
+                coda_i18n::key!("command.file.open"),
                 crate::commands::order::FILE_OPEN,
                 |s, tx| s.open_file_search(tx),
             )
-            .describe(opencode_i18n::key!("palette.search.placeholder"))
+            .describe(coda_i18n::key!("palette.search.placeholder"))
             .bind_id(Bind::FileOpen.id())
             .slash("open")
             .when(App::in_root_session),

@@ -1,5 +1,5 @@
 [package]
-name = "opencode-rune-setup"
+name = "coda-rune-setup"
 version = "0.0.1"
 description = "OpenCode (Rune)'s Windows setup: one click installs the app for the user, with no administrator"
 edition.workspace = true

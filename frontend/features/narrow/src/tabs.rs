@@ -2,7 +2,7 @@
 //! place of Home, Search and the tab strip, showing the open tab's avatar, title and the tab
 //! count, which opens a drawer of every tab, New session, Home, Settings and Help.
 
-use opencode_i18n::t;
+use coda_i18n::t;
 use rune::{El, Icon, PointerPress, TextStyle, Tx, col, el, icon, row, text};
 
 /// `sessions-stack` (`packages/ui/src/icons/catalog.ts:393`, `titlebar.tsx:796,879`, `opencode#66594`).
@@ -12,10 +12,10 @@ static SESSIONS_STACK: Icon = Icon {
     body: r#"<path d="M3.5 3.5H12.5M1.5 5.5V12.5H14.5V5.5H12.5H3.5H1.5Z" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>"#,
 };
 use rune_theme_opencode::icons as ic;
-use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::{Pal, kit};
-use opencode_ui::style::{INSTANT, activity_ring, tab_busy_glyph};
-use opencode_ui::tab::TabExt;
+use coda_ui::focus::FocusExt;
+use coda_ui::palette::{Pal, kit};
+use coda_ui::style::{INSTANT, activity_ring, tab_busy_glyph};
+use coda_ui::tab::TabExt;
 
 use crate::host::{NarrowHost, NarrowTab, NarrowTabStatus};
 use crate::machine::TabsEvent;
@@ -161,7 +161,7 @@ pub fn drawer<H: NarrowHost + 'static>(s: &H, p: &Pal) -> El {
         .gap(8.0)
         .min_h(0.0)
         // The drawer's vertical tab strip: no bar, as Desktop hides it (`no-scrollbar`, `tab-strip.tsx:629`).
-        .child(opencode_ui::scroller::scroller("narrow-tabs-scroll").hidden(col().w_full().shrink().min_h(0.0), tabs))
+        .child(coda_ui::scroller::scroller("narrow-tabs-scroll").hidden(col().w_full().shrink().min_h(0.0), tabs))
         .child(new.w_full())
         .child(
             col()
@@ -178,7 +178,7 @@ pub fn drawer<H: NarrowHost + 'static>(s: &H, p: &Pal) -> El {
 /// A drawer button: 28 tall (44 tall under `touch_controls()`, matching `tab_row`),
 /// `px-2 gap-2`, 6 pt corners, `glyph` at `size` and `label`.
 fn button(key: &str, washed: Option<rune::Color>, glyph: &'static rune::Icon, size: f32, label: &str, ink: rune::Color, glyph_ink: rune::Color) -> El {
-    let h = if opencode_ui::style::touch_controls() { 44.0 } else { 28.0 };
+    let h = if coda_ui::style::touch_controls() { 44.0 } else { 28.0 };
     row()
         .key(key.to_owned())
         .role("button")

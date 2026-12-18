@@ -4,14 +4,14 @@
 //!
 //! Windows 10 and 11 Task Manager groups background processes under an application row by walking
 //! live parent-child process ancestry (`TaskManagerDataLayer.dll!BaseAggregationManager::GroupByAncestry`).
-//! When `opencode-desktop.exe` spawns `coda-backend.exe serve --service` directly, `coda-backend.exe`
+//! When `coda-desktop.exe` spawns `coda-backend.exe serve --service` directly, `coda-backend.exe`
 //! and every MCP server it spawns (`python.exe`, `uv.exe`, `bun.exe`, browser helpers, etc.) remain
-//! live descendants of `opencode-desktop.exe` and are rolled into the `OpenCode (Rune)` app row
+//! live descendants of `coda-desktop.exe` and are rolled into the `OpenCode (Rune)` app row
 //! (~2+ GB attributed to the UI process).
 //!
 //! Passing `CREATE_NEW_PROCESS_GROUP`, `CREATE_BREAKAWAY_FROM_JOB`, or `DETACHED_PROCESS` alone
 //! does not break Task Manager's parent-PID ancestry walk while the parent process is still alive.
-//! Instead, `opencode-desktop.exe` spawns a short-lived copy of itself with [`FLAG`] using a
+//! Instead, `coda-desktop.exe` spawns a short-lived copy of itself with [`FLAG`] using a
 //! bounded two-phase single-owner protocol:
 //!
 //! 1. **Pre-launch gate:** the helper waits (bounded) on its `stdin` pipe for [`START_TOKEN`]
@@ -30,7 +30,7 @@
 //!
 //! This module uses only `std` + four `kernel32` calls (`GetStdHandle`, `SetHandleInformation`,
 //! `PeekNamedPipe`, `WaitForSingleObject`) so `apps/desktop-thin` mounts it directly with zero
-//! crate dependencies and exits before calling `LoadLibraryW("opencode-desktop.dll")`.
+//! crate dependencies and exits before calling `LoadLibraryW("coda-desktop.dll")`.
 
 use std::ffi::{OsStr, OsString};
 use std::io::{self, Write};

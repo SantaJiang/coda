@@ -212,7 +212,7 @@ pub fn handle<S: PickerHost>(s: &mut S, ev: &KeyEvent, tx: &mut Tx) -> bool {
     }
 
     // Left/Right step effort when the search caret is at the edge it points toward (RTL-aware).
-    let rtl = opencode_i18n::direction() == opencode_i18n::Direction::Rtl;
+    let rtl = coda_i18n::direction() == coda_i18n::Direction::Rtl;
     let up = if rtl { Key::Left } else { Key::Right };
     let down = if rtl { Key::Right } else { Key::Left };
     if ev.key == up || ev.key == down {

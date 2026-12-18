@@ -1,5 +1,5 @@
 //! Shared macOS Mach-port IPC wire layout, constants, and RAII send-right guard for the
-//! out-of-band `IOSurface` GPU frame lane (`opencode-feature-office` <-> `opencode-office-engine`).
+//! out-of-band `IOSurface` GPU frame lane (`coda-feature-office` <-> `coda-office-engine`).
 
 use std::mem::size_of;
 

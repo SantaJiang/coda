@@ -25,8 +25,8 @@ use browser_pane::policy::preview::{
 };
 use browser_pane::protocol::RemoteScope;
 use browser_pane::{EngineStatus, PreviewSpec};
-use opencode_kit::client::PreviewAbort;
-use opencode_servers::ServerKey;
+use coda_kit::client::PreviewAbort;
+use coda_servers::ServerKey;
 
 use super::PLUGIN;
 use crate::App;
@@ -37,7 +37,7 @@ use crate::panels::{SessionPane, panel_key};
 /// concurrent-fetch counter.
 pub(crate) struct PreviewTabBinding {
     pub server_key: ServerKey,
-    pub server: opencode_kit::client::Server,
+    pub server: coda_kit::client::Server,
     pub directory: Option<String>,
     pub generation: u64,
     pub alive: Arc<AtomicBool>,
@@ -70,7 +70,7 @@ impl App {
 
     /// Resolves `(ServerKey, Server)` strictly for `sid` (never substituting `active` for a parked
     /// session). Only falls back to `active` when `sid` is `None`.
-    pub(crate) fn preview_server_for(&self, sid: Option<&str>) -> Option<(ServerKey, opencode_kit::client::Server)> {
+    pub(crate) fn preview_server_for(&self, sid: Option<&str>) -> Option<(ServerKey, coda_kit::client::Server)> {
         if let Some(id) = sid {
             let key = crate::servers::runtime::session_server_key(self, id)
                 .or_else(|| crate::surfaces::browser::rpc::server_for_session(self, id))?;
@@ -258,11 +258,11 @@ impl App {
     /// (features/files/src/data.rs), even on the local sidecar. Never add their parent
     /// to the browser's roots or let a pasted URL or a tool request mint this grant.
     pub(crate) fn outside_html_preview(&self, sid: &str, path: &str) -> Option<(String, PreviewSpec)> {
-        let root = opencode_kit::path::parent(path);
-        let document = opencode_kit::path::basename(path);
+        let root = coda_kit::path::parent(path);
+        let document = coda_kit::path::basename(path);
         let windows = root_is_windows(root);
         if !self.opens_as_page(path)
-            || !opencode_kit::path::is_absolute(path)
+            || !coda_kit::path::is_absolute(path)
             || browser_pane::policy::is_unc_or_device_path_for(path, windows)
             || !preview_path_valid(document, windows)
             || !preview_allowed(root, document, document, true, None)

@@ -1,10 +1,10 @@
-//! Desktop host adapter for `opencode-feature-timeline-extras::todos`
+//! Desktop host adapter for `coda-feature-timeline-extras::todos`
 //! (`features/timeline-extras`) and kernel registration for `TimelineExtrasFeature`.
 
-pub use opencode_feature_timeline_extras::todos::*;
+pub use coda_feature_timeline_extras::todos::*;
 
-use opencode_kernel::{CommandEntry, CommandTitle, EscapeLayer, Feature, KernelBuilder, Slot};
-use opencode_kit::model::Transcript;
+use coda_kernel::{CommandEntry, CommandTitle, EscapeLayer, Feature, KernelBuilder, Slot};
+use coda_kit::model::Transcript;
 use rune::{El, Tx};
 use rune_knobs::Knobs;
 use session_view::palette::Pal;
@@ -37,7 +37,7 @@ impl TodosHost for App {
     }
 
     fn session_revert(&self, id: &str) -> Option<&str> {
-        self.session_untracked(id).and_then(opencode_kit::model::SessionInfo::revert)
+        self.session_untracked(id).and_then(coda_kit::model::SessionInfo::revert)
     }
 
     fn knobs(&self) -> &Knobs {
@@ -71,20 +71,20 @@ impl TodosHost for App {
 
 impl App {
     pub fn shown_todos(&self, id: &str) -> Vec<Todo> {
-        opencode_feature_timeline_extras::todos::shown_todos(self, id)
+        coda_feature_timeline_extras::todos::shown_todos(self, id)
     }
 }
 
 pub fn sync(s: &mut App, now: f64, tx: &mut Tx) -> bool {
-    opencode_feature_timeline_extras::todos::sync(s, now, tx)
+    coda_feature_timeline_extras::todos::sync(s, now, tx)
 }
 
 pub fn pill(s: &App, p: &Pal, id: &str) -> Option<El> {
-    opencode_feature_timeline_extras::todos::pill::<App>(s, p, id)
+    coda_feature_timeline_extras::todos::pill::<App>(s, p, id)
 }
 
 pub fn panel(s: &App, p: &Pal, id: &str) -> Option<El> {
-    opencode_feature_timeline_extras::todos::panel::<App>(s, p, id)
+    coda_feature_timeline_extras::todos::panel::<App>(s, p, id)
 }
 
 /// Kernel feature registration for session timeline extras (`todos` and `agent_rows`).
@@ -100,7 +100,7 @@ impl Feature<App> for TimelineExtrasFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "auto-accept",
-                opencode_i18n::key!("command.permissions.autoaccept.enable"),
+                coda_i18n::key!("command.permissions.autoaccept.enable"),
                 crate::commands::order::AUTO_ACCEPT,
                 |s, tx| s.toggle_auto_accept(tx),
             )
@@ -112,9 +112,9 @@ impl Feature<App> for TimelineExtrasFeature {
                             .and_then(|id| s.session(id).and_then(|i| s.project_for_session(i)))
                             .is_some(),
                 ) {
-                    (true, _) => opencode_i18n::key!("command.permissions.autoaccept.disable"),
-                    (false, true) => opencode_i18n::key!("command.permissions.autoaccept.project"),
-                    (false, false) => opencode_i18n::key!("command.permissions.autoaccept.enable"),
+                    (true, _) => coda_i18n::key!("command.permissions.autoaccept.disable"),
+                    (false, true) => coda_i18n::key!("command.permissions.autoaccept.project"),
+                    (false, false) => coda_i18n::key!("command.permissions.autoaccept.enable"),
                 })
             })
             .bind_id(Bind::AutoAccept.id())
@@ -127,7 +127,7 @@ impl Feature<App> for TimelineExtrasFeature {
             .register_slot(&crate::question::QUESTION)
             .register_slot(&crate::permission::PERMISSION_SENT);
         builder.register_overlay(
-            opencode_kernel::OverlayRegistration::<App>::new("overlay.todos")
+            coda_kernel::OverlayRegistration::<App>::new("overlay.todos")
                 .with_render(crate::overlays::layer::SURFACE_POPOVER, |s, cx| {
                     let p = &crate::palette::pal(s.dark(cx));
                     if let crate::Route::Session { id, .. } = &*s.route

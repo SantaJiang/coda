@@ -4,7 +4,7 @@ pub mod audio;
 
 use std::path::Path;
 
-use opencode_kit::model::{Attachment, Message, Transcript};
+use coda_kit::model::{Attachment, Message, Transcript};
 use rune::{ClipboardContent, El, Live, ScrollPos, SurfaceFit, Transition, Tx, col, el, icon, row, text};
 use rune_theme_opencode::icons as ic;
 
@@ -80,7 +80,7 @@ pub fn from_path(path: &Path) -> Result<Attachment, String> {
     Ok(Attachment { mime: mime.into(), name, bytes: bytes.into(), media: None })
 }
 
-pub use opencode_kit::prompt::{attachment_inputs as inputs, path_lines};
+pub use coda_kit::prompt::{attachment_inputs as inputs, path_lines};
 
 /// Whether the clipboard carries rich text (plain text plus RTF), as Word, Excel and other Office
 /// apps put beside a rendered image. Browsers' "Copy image" can put plain text and HTML beside
@@ -216,13 +216,13 @@ pub fn try_attach_pasted_image<S: ComposerHost>(
         return PasteOutcome::Unhandled;
     }
     if bytes.len() > MAX_BYTES {
-        let title = opencode_i18n::t!("rune.attach.failed");
-        let desc = opencode_i18n::t!("desktop.picker.error.sizeLimit", limit = MAX_BYTES >> 20);
+        let title = coda_i18n::t!("rune.attach.failed");
+        let desc = coda_i18n::t!("desktop.picker.error.sizeLimit", limit = MAX_BYTES >> 20);
         s.composer_paste_rejected(title, &desc);
         return PasteOutcome::Rejected;
     }
     if !s.composer_accepts_images() {
-        let title = opencode_i18n::t!("rune.attach.failed");
+        let title = coda_i18n::t!("rune.attach.failed");
         s.composer_paste_rejected(title, "The selected model does not support image attachments.");
         return PasteOutcome::Rejected;
     }
@@ -336,7 +336,7 @@ pub(super) fn launch_prompt<S: crate::TimelineHost>(
     tx: &mut Tx,
 ) {
     let gate = s.working_state().fades.launch(local);
-    let refs = opencode_kit::mention::user_path_attachments(local);
+    let refs = coda_kit::mention::user_path_attachments(local);
     for (i, r) in refs.iter().enumerate() {
         tx.launch_gated(
             format!("attachments-strip/path-{}", r.path),
@@ -344,7 +344,7 @@ pub(super) fn launch_prompt<S: crate::TimelineHost>(
             gate.clone(),
         );
     }
-    let files = opencode_kit::model::user_files(local);
+    let files = coda_kit::model::user_files(local);
     for (i, f) in files.iter().enumerate().filter(|(_, f)| !f.is_image()) {
         tx.launch_gated(
             format!("attachments-strip/chip-{}", identity(f)),
@@ -364,8 +364,8 @@ pub(super) fn launch_prompt<S: crate::TimelineHost>(
             .and_then(|i| i.items.iter().find(|i| i.id == local))
             .is_some_and(|i| !i.text.trim().is_empty());
     let has_bubble = has_text
-        || !opencode_kit::model::user_comments(local).is_empty()
-        || (refs.is_empty() && files.is_empty() && opencode_kit::model::user_secrets(local).is_empty());
+        || !coda_kit::model::user_comments(local).is_empty()
+        || (refs.is_empty() && files.is_empty() && coda_kit::model::user_secrets(local).is_empty());
     if has_bubble {
         tx.launch_gated(from, format!("u-{local}/bubble"), gate);
     }
@@ -414,7 +414,7 @@ pub fn chips<S: ComposerHost>(s: &S, p: &Pal) -> Option<El> {
         Some(key) => card.matched(key),
         None => card,
     };
-    let chip_fade = opencode_ui::popover::motion::slide(s.knobs());
+    let chip_fade = coda_ui::popover::motion::slide(s.knobs());
     let focus_ring = rune::Shadow { spread: 2.0, color: p.v2.border_focus, ..rune::Shadow::default() };
     // Chips come and go as the composer's height is already animating; their own exit must not
     // fade in place for 180 ms under Reduce Motion and overlap the row that takes their place.
@@ -428,7 +428,7 @@ pub fn chips<S: ComposerHost>(s: &S, p: &Pal) -> Option<El> {
         .children(quotes);
     for f in files {
         let id = identity(f);
-        let att_key = opencode_kit::prompt::inline_attachment_key(f);
+        let att_key = coda_kit::prompt::inline_attachment_key(f);
         let active = active_att.as_deref() == Some(att_key.as_str());
         let store = s.media_store();
         let (w, body) = match store.image_sized(f, 160.0).filter(|img| img.error().is_none()) {
@@ -458,7 +458,7 @@ pub fn chips<S: ComposerHost>(s: &S, p: &Pal) -> Option<El> {
     }
     for f in paths {
         let gone = f.path.clone();
-        let att_key = opencode_kit::prompt::path_attachment_key(&f.path);
+        let att_key = coda_kit::prompt::path_attachment_key(&f.path);
         let active = active_att.as_deref() == Some(att_key.as_str());
         let remove = remove_button(p, &f.name, 160.0, move |s: &mut S| s.composer_remove_path_attachment(&gone));
         // Official wraps composer file cards in `<Tooltip value={file.path} placement="top">` (`editor.tsx:848`).
@@ -468,7 +468,7 @@ pub fn chips<S: ComposerHost>(s: &S, p: &Pal) -> Option<El> {
     // An upload's card and its cancel (`editor.tsx:880-899`).
     for (id, name, percent) in uploading {
         let gone = id.clone();
-        let cancel = remove_button(p, &name, 160.0, move |s: &mut S| s.composer_cancel_upload(&gone)).label_static(opencode_i18n::t!("ui.promptInput.cancelUpload"));
+        let cancel = remove_button(p, &name, 160.0, move |s: &mut S| s.composer_cancel_upload(&gone)).label_static(coda_i18n::t!("ui.promptInput.cancelUpload"));
         r = r.child(el().key(format!("uploading-{id}")).hover_group_focus().hover_motion(crate::style::INSTANT, crate::style::INSTANT).child(upload_card(p, &name, percent)).child(cancel));
     }
     r = r.children(secrets);
@@ -524,7 +524,7 @@ pub fn remove_button<S: 'static>(
     el()
         .key("remove")
         .role("button")
-        .label_static(opencode_i18n::t!("ui.promptInput.removeAttachment"))
+        .label_static(coda_i18n::t!("ui.promptInput.removeAttachment"))
         .absolute(w - 12.0, -4.0)
         .size(16.0, 16.0)
         .radius(8.0)
@@ -545,7 +545,7 @@ fn thumb_flight(att_epoch: u64, id: &str) -> El {
         .size(THUMB.0, THUMB.1)
         .radius(6.0)
         .matched(format!("composer-att-{att_epoch}-{id}"))
-        .matched_motion(opencode_ui::roll::SLIDE)
+        .matched_motion(coda_ui::roll::SLIDE)
 }
 
 fn with_alt_mention<S: super::ComposerHost>(el: El, alt_held: bool, att_key: &str) -> El {
@@ -602,19 +602,19 @@ fn card_icon_subtitle(p: &Pal, glyph: &'static rune::Icon, label: String) -> El 
 
 /// Card for a path-referenced attachment: directories (`application/x-directory`) render a
 /// folder glyph beside the localized `Folder` subtitle; files use [`card`] with [`type_label`].
-pub fn path_card(p: &Pal, r: &opencode_kit::prompt::PathAttachment) -> El {
-    if r.mime != opencode_kit::prompt::DIRECTORY_MIME {
+pub fn path_card(p: &Pal, r: &coda_kit::prompt::PathAttachment) -> El {
+    if r.mime != coda_kit::prompt::DIRECTORY_MIME {
         return card(p, &r.name, type_label(&r.name));
     }
-    card_frame(p, p.hover, &r.name, card_icon_subtitle(p, &ic::FOLDER, opencode_i18n::t!("deepLink.open.folder").to_owned()))
+    card_frame(p, p.hover, &r.name, card_icon_subtitle(p, &ic::FOLDER, coda_i18n::t!("deepLink.open.folder").to_owned()))
 }
 
 /// Card for an attached write-only environment secret (`editor.tsx:957-983`, `message-content.tsx:539-548`).
 /// `base_surface` uses the composer's `surface="base"` fill; timeline cards use `p.hover`.
-pub fn secret_card(p: &Pal, name: &str, scope: opencode_kit::model::EnvSecretScope, base_surface: bool) -> El {
+pub fn secret_card(p: &Pal, name: &str, scope: coda_kit::model::EnvSecretScope, base_surface: bool) -> El {
     let label = match scope {
-        opencode_kit::model::EnvSecretScope::Project => opencode_i18n::t!("ui.secret.card.project"),
-        opencode_kit::model::EnvSecretScope::Global => opencode_i18n::t!("ui.secret.card.global"),
+        coda_kit::model::EnvSecretScope::Project => coda_i18n::t!("ui.secret.card.project"),
+        coda_kit::model::EnvSecretScope::Global => coda_i18n::t!("ui.secret.card.global"),
     };
     let fill = if base_surface && !p.dark { p.bg_base } else { p.hover };
     card_frame(p, fill, name, card_icon_subtitle(p, &ic::LOCK, label.to_owned()))
@@ -638,7 +638,7 @@ pub fn upload_card(p: &Pal, title: &str, percent: u32) -> El {
         .gap(4.0)
         .center_y()
         .child(progress_circle(p, percent))
-        .child(text(opencode_i18n::t!("ui.promptInput.uploading", percent = percent)).font(CARD_SUBTITLE).color(p.muted).truncate_fade());
+        .child(text(coda_i18n::t!("ui.promptInput.uploading", percent = percent)).font(CARD_SUBTITLE).color(p.muted).truncate_fade());
     card_frame(p, p.hover, title, subtitle)
 }
 
@@ -693,10 +693,10 @@ pub fn context_card(p: &Pal, title: &str, icon: El, label: String) -> El {
 /// Desktop's `typeLabel` (`message-file.ts`): a source file's language by its extension, any
 /// other extension in capitals, and File without one (a dotfile has none).
 pub fn type_label(name: &str) -> String {
-    let base = opencode_kit::path::basename(name);
+    let base = coda_kit::path::basename(name);
     let ext = match base.rfind('.') {
         Some(i) if i > 0 => base[i + 1..].to_ascii_lowercase(),
-        _ => return opencode_i18n::t!("ui.common.file").into(),
+        _ => return coda_i18n::t!("ui.common.file").into(),
     };
     if ext == "pdf" {
         return "PDF".into();

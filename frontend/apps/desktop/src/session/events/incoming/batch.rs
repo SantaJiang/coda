@@ -8,7 +8,7 @@ use std::collections::{HashMap, HashSet, VecDeque};
 use std::rc::Rc;
 use std::time::Duration;
 
-use opencode_kit::servers::ServerKey;
+use coda_kit::servers::ServerKey;
 use rune::Tx;
 
 use super::{react_heard, reply};
@@ -183,7 +183,7 @@ struct StreamBacklog {
     slice: Cell<StreamSliceState>,
 }
 
-static STREAM_BACKLOG: opencode_kernel::Slot<StreamBacklog> = opencode_kernel::Slot::new();
+static STREAM_BACKLOG: coda_kernel::Slot<StreamBacklog> = coda_kernel::Slot::new();
 
 /// Advances the frame-shared [`StreamSliceState`] at `tick::poll` entry: resets only when `now`
 /// advances to a new frame (`now.to_bits()` changes), preserving the remaining `800 µs` slice

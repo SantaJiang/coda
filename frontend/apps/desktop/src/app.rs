@@ -4,10 +4,10 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::mpsc::{Receiver, Sender};
 
-use opencode_kernel::Slot;
-use opencode_kit::client::{DEFAULT_SERVER, Request, Server, Write};
-use opencode_kit::model::{Inbox, Message, Pending, Project, SessionInfo, Transcript};
-use opencode_kit::servers::ServerKey;
+use coda_kernel::Slot;
+use coda_kit::client::{DEFAULT_SERVER, Request, Server, Write};
+use coda_kit::model::{Inbox, Message, Pending, Project, SessionInfo, Transcript};
+use coda_kit::servers::ServerKey;
 use rune::{KeyEvent, TextEdit, Tracked, Tx, Waker};
 
 use crate::pickers::PickerHost as _;
@@ -30,7 +30,7 @@ pub(crate) static FIXTURE: &str = include_str!("../assets/fixture.json");
 #[cfg(all(target_arch = "wasm32", not(feature = "web-preview")))]
 pub(crate) static FIXTURE: &str = "";
 
-pub use opencode_runtime::TabStatus;
+pub use coda_runtime::TabStatus;
 
 #[derive(Default)]
 pub enum Source {
@@ -78,7 +78,7 @@ pub(crate) static AGENT_HOVER: Slot<Option<(String, String)>> = Slot::new();
 pub struct App {
     /// Decoupled shell kernel registries (lifecycle scheduler, tracked feature slots, overlays,
     /// and commands).
-    pub kernel: opencode_kernel::Kernel<App>,
+    pub kernel: coda_kernel::Kernel<App>,
     pub source: rune::Tracked<Source>,
     pub(crate) inbox: rune::Tracked<Option<servers::runtime::InboxRx>>,
     pub(crate) pages: rune::Tracked<session_pages::State>,
@@ -328,7 +328,7 @@ impl App {
     }
 
     /// Initializes an unsaved built-in fixture world on the live `streaming` scene for the
-    /// opt-in zero-backend browser playground (`opencode-web --features playground`).
+    /// opt-in zero-backend browser playground (`coda-web --features playground`).
     #[cfg(all(target_arch = "wasm32", feature = "web-preview"))]
     pub(crate) fn new_preview() -> App {
         rune::marks::mark("state.load");
@@ -353,14 +353,14 @@ impl App {
 
     #[cfg(any(not(target_arch = "wasm32"), feature = "web-preview"))]
     pub(crate) fn load_fixture(&mut self, src: &str) {
-        let (v, transcripts) = opencode_kit::model::parse_fixture_json(src).unwrap_or_else(|e| panic!("fixture JSON: {e}"));
+        let (v, transcripts) = coda_kit::model::parse_fixture_json(src).unwrap_or_else(|e| panic!("fixture JSON: {e}"));
         self.composer_ext.pickers.load(&v);
         self.kernel.slots.get_mut(&crate::mentions::MENTIONS).load(&v);
         self.kernel.slots.get_mut(&crate::add_menu::ADD_MENU).slash.load_fixture(crate::slash::commands(&v["commands"]));
         *self.fixture_run.base_ms = v["now"].as_i64().unwrap_or(0);
         *self.now_ms = *self.fixture_run.base_ms;
-        *self.projects = opencode_kit::model::parse_projects(&v["projects"]);
-        *self.sessions = opencode_kit::model::parse_sessions(&v["sessions"]);
+        *self.projects = coda_kit::model::parse_projects(&v["projects"]);
+        *self.sessions = coda_kit::model::parse_sessions(&v["sessions"]);
         for (id, messages) in transcripts {
             self.transcripts.insert(id.clone(), Transcript::new(id, messages));
         }
@@ -691,7 +691,7 @@ impl App {
 
     fn last_settled_message<'a>(&self, t: &'a Transcript) -> Option<&'a Message> {
         t.messages.iter().rev().find(|m| {
-            !matches!(m, Message::Notice(n) if !matches!(n.kind, opencode_kit::model::NoticeKind::Idle))
+            !matches!(m, Message::Notice(n) if !matches!(n.kind, coda_kit::model::NoticeKind::Idle))
                 && !matches!(
                     self.unsent.state(m.id()),
                     Some(send_failed::State::Waiting | send_failed::State::Unconfirmed | send_failed::State::Failed),

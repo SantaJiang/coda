@@ -22,11 +22,11 @@ mkdir -p "$CEF_PATH"
 
 TARGET_DIR="${CARGO_TARGET_DIR:-$(cd "$SCRIPT_DIR/../../.." && pwd)/target/browser-engine}"
 
-echo "Building opencode-browser-engine (--release)..."
+echo "Building coda-browser-engine (--release)..."
 cargo build -j 4 --release --manifest-path "$MANIFEST" --target-dir "$TARGET_DIR" --bins
 
-MAIN_BIN="$TARGET_DIR/release/opencode-browser-engine"
-HELPER_BIN="$TARGET_DIR/release/opencode-browser-engine-helper"
+MAIN_BIN="$TARGET_DIR/release/coda-browser-engine"
+HELPER_BIN="$TARGET_DIR/release/coda-browser-engine-helper"
 CEF_DIR="$("$MAIN_BIN" --print-cef-dir)"
 
 STAGE="$DEST_ROOT.staging.$$"
@@ -34,16 +34,16 @@ APP="$STAGE/OpenCode Browser Engine.app"
 rm -rf "$STAGE"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Frameworks" "$APP/Contents/Resources"
 
-cp "$MAIN_BIN" "$APP/Contents/MacOS/opencode-browser-engine"
+cp "$MAIN_BIN" "$APP/Contents/MacOS/coda-browser-engine"
 
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-  <key>CFBundleName</key><string>opencode-browser-engine</string>
+  <key>CFBundleName</key><string>coda-browser-engine</string>
   <key>CFBundleDisplayName</key><string>OpenCode Browser Engine</string>
   <key>CFBundleIdentifier</key><string>co.anomaly.opencode.browser-engine</string>
-  <key>CFBundleExecutable</key><string>opencode-browser-engine</string>
+  <key>CFBundleExecutable</key><string>coda-browser-engine</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleVersion</key><string>$ENGINE_VERSION</string>
   <key>CFBundleShortVersionString</key><string>$ENGINE_VERSION</string>
@@ -68,7 +68,7 @@ find "$APP/Contents/Frameworks/Chromium Embedded Framework.framework/Resources" 
 SIGN_ID="${MAC_APP_SIGN:--}"
 
 for SUFFIX in "Helper" "Helper (GPU)" "Helper (Renderer)" "Helper (Plugin)" "Helper (Alerts)"; do
-  HNAME="opencode-browser-engine $SUFFIX"
+  HNAME="coda-browser-engine $SUFFIX"
   HAPP="$APP/Contents/Frameworks/$HNAME.app"
   mkdir -p "$HAPP/Contents/MacOS"
   cp "$HELPER_BIN" "$HAPP/Contents/MacOS/$HNAME"

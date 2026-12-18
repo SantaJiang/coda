@@ -2,12 +2,12 @@
 //! live hover/keyboard theme preview (`packages/app/src/settings/appearance/theme-picker-machine.ts`,
 //! `theme-picker.tsx`, `theme-picker.css`, `opencode#67752`).
 
-use opencode_i18n::t;
-use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::{Elevate as _, Pal};
-use opencode_ui::popover;
-use opencode_ui::theme_swatch;
-use opencode_ui::themes;
+use coda_i18n::t;
+use coda_ui::focus::FocusExt;
+use coda_ui::palette::{Elevate as _, Pal};
+use coda_ui::popover;
+use coda_ui::theme_swatch;
+use coda_ui::themes;
 use rune::{Align, Color, Cursor, El, EscapeBand, Key, KeyEvent, Side, TextEdit, TextStyle, Transition, Tx, col, el, icon, row, rule, text};
 use rune_theme_opencode::icons as ic;
 
@@ -167,19 +167,19 @@ pub fn trigger<H: SettingsHost + 'static>(s: &H, p: &Pal, committed_id: &str, co
         })
         .child(theme_swatch::view(p, swatch))
         .child(text(committed_name.to_owned()).font(TRIGGER_TEXT).color(p.text).truncate())
-        .child(opencode_ui::style::turn_icon(
+        .child(coda_ui::style::turn_icon(
             icon(&ic::CHEVRON_DOWN, 14.0).color(p.icon_muted).ml(-2.0),
             if open { std::f32::consts::PI } else { 0.0 },
         ));
     if let Some((scrim, placed)) = popover_portals(s, p) {
         btn = btn
-            .portal(opencode_ui::portal::POPOVERS, scrim)
-            .portal(opencode_ui::portal::POPOVERS, placed);
+            .portal(coda_ui::portal::POPOVERS, scrim)
+            .portal(coda_ui::portal::POPOVERS, placed);
     }
     btn
 }
 
-/// Dismiss scrim and anchored theme picker listbox portaled into `opencode_ui::portal::POPOVERS`.
+/// Dismiss scrim and anchored theme picker listbox portaled into `coda_ui::portal::POPOVERS`.
 fn popover_portals<H: SettingsHost + 'static>(s: &H, p: &Pal) -> Option<(El, El)> {
     let State::Open { query, active_id, .. } = &s.settings_pages().theme_picker else {
         return None;
@@ -301,8 +301,8 @@ fn popover_portals<H: SettingsHost + 'static>(s: &H, p: &Pal) -> Option<(El, El)
             list = list.child(opt);
         }
         // Matches `<MenuScroll>` in `packages/app/src/settings/appearance/theme-picker.tsx`.
-        opencode_ui::scroller::scroller("settings-theme-picker-scroll")
-            .bar(opencode_ui::scroller::Bar::MenuScroll)
+        coda_ui::scroller::scroller("settings-theme-picker-scroll")
+            .bar(coda_ui::scroller::Bar::MenuScroll)
             .build::<H>(
                 p,
                 col().w_full().max_h(312.0).shrink().min_h(0.0),

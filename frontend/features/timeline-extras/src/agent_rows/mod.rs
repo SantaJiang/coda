@@ -7,7 +7,7 @@ use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::hash::{Hash, Hasher};
 
-use opencode_kit::model::{Assistant, Message, Part, SessionInfo, Transcript};
+use coda_kit::model::{Assistant, Message, Part, SessionInfo, Transcript};
 use rune::{Tx, WakeKey};
 use serde_json::Value;
 
@@ -24,7 +24,7 @@ const ENDS: usize = 16;
 
 /// Object-safe host boundary for live subagent row tracking, steered-call windowing, and
 /// shared whole-second run-clock ticking.
-pub trait AgentRowsHost: opencode_kernel::AppEnv {
+pub trait AgentRowsHost: coda_kernel::AppEnv {
     fn agent_rows(&self) -> &Live;
     fn agent_rows_mut(&mut self) -> &mut Live;
 
@@ -295,7 +295,7 @@ pub fn step_of(name: &str, input: &Value) -> String {
     let get = |k: &str| input[k].as_str().map(str::to_owned);
     let target = match name {
         "shell" | "bash" => get("description").or_else(|| get("command")),
-        "read" | "write" | "edit" => get("filePath").or_else(|| get("path")).map(|p| opencode_kit::path::basename(&p).to_owned()),
+        "read" | "write" | "edit" => get("filePath").or_else(|| get("path")).map(|p| coda_kit::path::basename(&p).to_owned()),
         "grep" | "glob" => get("pattern"),
         "task" | "subagent" => get("description"),
         "webfetch" => get("url"),
@@ -305,13 +305,13 @@ pub fn step_of(name: &str, input: &Value) -> String {
     format_step_target(name, target.as_deref())
 }
 
-pub fn step_of_summary(name: &str, sum: &opencode_kit::model::ToolSummary) -> String {
+pub fn step_of_summary(name: &str, sum: &coda_kit::model::ToolSummary) -> String {
     let base;
     let target = match name {
         "shell" | "bash" => sum.input.description().or_else(|| sum.input.command()),
         "read" | "write" | "edit" => match sum.input.raw_file_or_path() {
             Some(p) => {
-                base = opencode_kit::path::basename(p).to_owned();
+                base = coda_kit::path::basename(p).to_owned();
                 Some(base.as_str())
             }
             None => None,
@@ -353,7 +353,7 @@ pub fn note_agent(host: &mut dyn AgentRowsHost, ty: &str, data: &Value, sid: &st
     }
     let step = match ty {
         "session.tool.called" => step_of(data["name"].as_str().unwrap_or(""), &data["input"]),
-        "session.reasoning.started" => opencode_i18n::t!("ui.sessionTurn.status.thinking").to_owned(),
+        "session.reasoning.started" => coda_i18n::t!("ui.sessionTurn.status.thinking").to_owned(),
         "session.execution.started" => {
             return host.agent_rows_mut().step(LiveEvent::ExecutionStarted { sid: sid.to_owned(), now_ms });
         }

@@ -1,17 +1,17 @@
-//! Desktop host adapter for `opencode-feature-workspace-tools::fulltext`
+//! Desktop host adapter for `coda-feature-workspace-tools::fulltext`
 //! (`features/workspace-tools`).
 
-pub use opencode_feature_workspace_tools::fulltext::*;
+pub use coda_feature_workspace_tools::fulltext::*;
 
 use std::collections::HashSet;
 use std::sync::Arc;
 
-use opencode_kit::model::{Project, SessionInfo};
-use opencode_storage::Storage;
+use coda_kit::model::{Project, SessionInfo};
+use coda_storage::Storage;
 
 use crate::App;
 
-pub(crate) static FULLTEXT: opencode_kernel::Slot<Surfaces> = opencode_kernel::Slot::new();
+pub(crate) static FULLTEXT: coda_kernel::Slot<Surfaces> = coda_kernel::Slot::new();
 
 /// Approximate heap bytes retained by [`FULLTEXT`] across the palette and Home surfaces
 /// (`Shown::Rows`), deduplicating shared `Arc<[Row]>` buffers and session interner handles via
@@ -112,18 +112,18 @@ impl FulltextHost for App {
 
 impl App {
     pub(crate) fn indexing_history(&self, which: Surface) -> bool {
-        opencode_feature_workspace_tools::fulltext::indexing_history(self, which)
+        coda_feature_workspace_tools::fulltext::indexing_history(self, which)
     }
 
     pub(crate) fn poll_fulltext(&mut self) -> bool {
-        opencode_feature_workspace_tools::fulltext::poll_fulltext(self)
+        coda_feature_workspace_tools::fulltext::poll_fulltext(self)
     }
 
     pub(crate) fn fulltext_rows(&self, which: Surface) -> &[Row] {
-        opencode_feature_workspace_tools::fulltext::fulltext_rows(self, which)
+        coda_feature_workspace_tools::fulltext::fulltext_rows(self, which)
     }
 
     pub(crate) fn fulltext_row(&self, which: Surface, id: &str) -> Option<(Arc<[Row]>, usize)> {
-        opencode_feature_workspace_tools::fulltext::fulltext_row(self, which, id)
+        coda_feature_workspace_tools::fulltext::fulltext_row(self, which, id)
     }
 }

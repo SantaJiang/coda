@@ -35,7 +35,7 @@ use std::rc::Rc;
 use std::time::Duration;
 
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_plugin_runtime::js::{Data, HostCtx, JsError, JsResult};
+use coda_plugin_runtime::js::{Data, HostCtx, JsError, JsResult};
 #[cfg(not(target_arch = "wasm32"))]
 use rune::time::Instant;
 #[cfg(not(target_arch = "wasm32"))]

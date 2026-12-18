@@ -7,7 +7,7 @@
 
 use std::collections::{BTreeMap, HashSet};
 
-use opencode_kit::model::{Message, Transcript};
+use coda_kit::model::{Message, Transcript};
 use rune::{Color, El, Transition, el, icon};
 use serde_json::Value;
 use session_view::activity::tiles::{self, TileKind};
@@ -198,7 +198,7 @@ fn note_failed(
         return false;
     }
     let info = host.session_info(id);
-    let revert = info.and_then(opencode_kit::model::SessionInfo::revert);
+    let revert = info.and_then(coda_kit::model::SessionInfo::revert);
     let busy = info.and_then(|i| i.busy.get());
     if !failed(host, revert, busy) {
         return false;
@@ -284,7 +284,7 @@ fn is_subagent_failed(host: &dyn SubagentsHost, id: &str) -> bool {
     if !host.running_sessions().contains(id) && info.and_then(|i| i.outcome_str()) == Some("failed") {
         return true;
     }
-    let revert = info.and_then(opencode_kit::model::SessionInfo::revert);
+    let revert = info.and_then(coda_kit::model::SessionInfo::revert);
     let busy = info.and_then(|i| i.busy.get());
     host.transcript(id).is_some_and(|t| transcript_failed(t, revert, busy))
 }

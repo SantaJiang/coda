@@ -124,7 +124,7 @@ pub enum Waiting {
 pub fn status<S: TimelineHost>(s: &S, run: SessionRunState) -> &'static str {
     match run.activity() {
         Some(LiveActivity::Preparing(words)) => words,
-        activity => s.working_state().label.unwrap_or_else(|| activity.map_or(opencode_i18n::t!("session.timeline.status.working"), LiveActivity::words)),
+        activity => s.working_state().label.unwrap_or_else(|| activity.map_or(coda_i18n::t!("session.timeline.status.working"), LiveActivity::words)),
     }
 }
 
@@ -246,7 +246,7 @@ impl Working {
     }
 
     pub fn label(&self) -> &'static str {
-        self.label.unwrap_or(opencode_i18n::t!("session.timeline.status.working"))
+        self.label.unwrap_or(coda_i18n::t!("session.timeline.status.working"))
     }
     /// When `session`'s run started, while the host counts it live; the sweep keeps its rhythm
     /// from then.
@@ -724,7 +724,7 @@ pub fn row<S: TimelineHost>(s: &S, p: &Pal, session: &str, live: bool, words: &'
     };
     // Each face keeps a stable key (`{key}.f{p}`): outgoing faces retain their synchronized
     // shimmer as they roll through the top mask instead of flashing dark on frame 0.
-    opencode_ui::drum::Drum::new(format!("status/{key}"), words, font, p.muted)
+    coda_ui::drum::Drum::new(format!("status/{key}"), words, font, p.muted)
         .reduced(quiet)
         .face(&|w, is_live| label_str(s, p, session, live, is_live, w))
         .build()

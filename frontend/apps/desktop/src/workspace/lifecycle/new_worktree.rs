@@ -1,11 +1,11 @@
-//! Desktop host adapter for `opencode-feature-workspace-tools::new_worktree`
+//! Desktop host adapter for `coda-feature-workspace-tools::new_worktree`
 //! (`features/workspace-tools`) and kernel registration for `WorkspaceToolsFeature`.
 
-pub use opencode_feature_workspace_tools::new_worktree::*;
+pub use coda_feature_workspace_tools::new_worktree::*;
 
-use opencode_kernel::{CommandEntry, Feature, KernelBuilder, Slot};
-use opencode_kit::client::{Prompt, Request, Write};
-use opencode_kit::model::Project;
+use coda_kernel::{CommandEntry, Feature, KernelBuilder, Slot};
+use coda_kit::client::{Prompt, Request, Write};
+use coda_kit::model::Project;
 use rune::{El, KeyEvent, Tx};
 use session_view::palette::Pal;
 
@@ -121,72 +121,72 @@ impl NewWorktreeHost for App {
 
 impl App {
     pub fn draft_creates(&self) -> bool {
-        opencode_feature_workspace_tools::new_worktree::draft_creates(self)
+        coda_feature_workspace_tools::new_worktree::draft_creates(self)
     }
 
     pub(crate) fn draft_base(&self) -> Option<&str> {
-        opencode_feature_workspace_tools::new_worktree::draft_base(self)
+        coda_feature_workspace_tools::new_worktree::draft_base(self)
     }
 
     pub(crate) fn set_draft_base(&mut self, base: Option<String>) {
-        opencode_feature_workspace_tools::new_worktree::set_draft_base(self, base);
+        coda_feature_workspace_tools::new_worktree::set_draft_base(self, base);
     }
 
     pub fn choose_new_worktree(&mut self, project: &str, directory: String) {
-        opencode_feature_workspace_tools::new_worktree::choose_new_worktree(self, project, directory);
+        coda_feature_workspace_tools::new_worktree::choose_new_worktree(self, project, directory);
     }
 
     pub(crate) fn draft_location_key(&mut self, ev: &KeyEvent, tx: &mut Tx) -> bool {
-        opencode_feature_workspace_tools::new_worktree::draft_location_key(self, ev, tx)
+        coda_feature_workspace_tools::new_worktree::draft_location_key(self, ev, tx)
     }
 
     pub(crate) fn note_existing_worktree(&mut self, project: &str, dir: String) {
-        opencode_feature_workspace_tools::new_worktree::note_existing_worktree(self, project, dir);
+        coda_feature_workspace_tools::new_worktree::note_existing_worktree(self, project, dir);
     }
 
     pub(crate) fn note_destination(&mut self, dir: &str, place: &str) {
-        opencode_feature_workspace_tools::new_worktree::note_destination(self, dir, place);
+        coda_feature_workspace_tools::new_worktree::note_destination(self, dir, place);
     }
 
     pub(crate) fn apply_default_destination(&mut self) {
-        opencode_feature_workspace_tools::new_worktree::apply_default_destination(self);
+        coda_feature_workspace_tools::new_worktree::apply_default_destination(self);
     }
 
     pub(crate) fn forget_new_worktree(&mut self) {
-        opencode_feature_workspace_tools::new_worktree::forget_new_worktree(self);
+        coda_feature_workspace_tools::new_worktree::forget_new_worktree(self);
     }
 
     pub(crate) fn start_write(&self, session: String, prompt: Prompt) -> Write {
-        opencode_feature_workspace_tools::new_worktree::start_write(self, session, prompt)
+        coda_feature_workspace_tools::new_worktree::start_write(self, session, prompt)
     }
 
     pub fn project_worktrees(&self, project: &str, root: &str) -> Vec<String> {
-        opencode_feature_workspace_tools::new_worktree::project_worktrees(self, project, root)
+        coda_feature_workspace_tools::new_worktree::project_worktrees(self, project, root)
     }
 
     pub(crate) fn project_worktree_at(&self, project: &str, dir: &str) -> Option<String> {
-        opencode_feature_workspace_tools::new_worktree::worktree_at(self, project, dir)
+        coda_feature_workspace_tools::new_worktree::worktree_at(self, project, dir)
     }
 
     pub(crate) fn has_worktree_at(&self, project: &Project, dir: &str) -> bool {
-        opencode_feature_workspace_tools::new_worktree::has_worktree_at(self, project, dir)
+        coda_feature_workspace_tools::new_worktree::has_worktree_at(self, project, dir)
     }
 
     pub fn list_worktrees(&self, project: &str) {
-        opencode_feature_workspace_tools::new_worktree::list_worktrees(self, project);
+        coda_feature_workspace_tools::new_worktree::list_worktrees(self, project);
     }
 
     pub(crate) fn worktrees_listed(&mut self, project: String, directories: Vec<String>, managed: Vec<String>) {
-        opencode_feature_workspace_tools::new_worktree::worktrees_listed(self, project, directories, managed);
+        coda_feature_workspace_tools::new_worktree::worktrees_listed(self, project, directories, managed);
     }
 
     /// The worktrees OpenCode made for `project` (Settings > Worktrees).
     pub fn managed_worktrees(&self, project: &str) -> Vec<String> {
-        opencode_feature_workspace_tools::new_worktree::managed_worktrees(self, project)
+        coda_feature_workspace_tools::new_worktree::managed_worktrees(self, project)
     }
 
     pub(crate) fn worktree_updated(&self, project: &str) {
-        opencode_feature_workspace_tools::new_worktree::worktree_updated(self, project);
+        coda_feature_workspace_tools::new_worktree::worktree_updated(self, project);
     }
 
     /// Ensures the active session's Git project has its worktree inventory listed and refreshed
@@ -199,12 +199,12 @@ impl App {
         let Some(info) = self.session(session_id) else { return };
         let dir = self.queue.starts.directory(&info.id).unwrap_or(&info.directory);
         let Some(project) = self.project_for_session_in(info, dir) else { return };
-        if project.id == "global" || !opencode_kit::model::project_git(&project.id) {
+        if project.id == "global" || !coda_kit::model::project_git(&project.id) {
             return;
         }
         let pid = project.id.clone();
         let root = project.directory.clone();
-        let in_root = opencode_kit::path::same(opencode_kit::path::trim(&root), opencode_kit::path::trim(dir));
+        let in_root = coda_kit::path::same(coda_kit::path::trim(&root), coda_kit::path::trim(dir));
         let known = in_root || crate::view::location::worktree_name(self, Some(project), dir).is_some();
         if !self.new_worktree().is_listed(&pid) {
             self.list_worktrees(&pid);
@@ -219,7 +219,7 @@ impl App {
             let listed = if srv.write("POST", "/api/worktree/refresh", Some(body)).is_ok() {
                 srv.get(&format!("/api/worktree?projectID={}", crate::switcher::encode(&pid)))
                     .ok()
-                    .map(|v| (opencode_kit::model::parse_worktrees(&v, &root), opencode_kit::model::parse_managed_worktrees(&v, &root)))
+                    .map(|v| (coda_kit::model::parse_worktrees(&v, &root), coda_kit::model::parse_managed_worktrees(&v, &root)))
             } else {
                 None
             };
@@ -241,7 +241,7 @@ impl App {
             return;
         }
         let raw_dir = self.draft_dir();
-        let dir = opencode_kit::path::trim(raw_dir.trim());
+        let dir = coda_kit::path::trim(raw_dir.trim());
         if dir.is_empty() {
             return;
         }
@@ -249,10 +249,10 @@ impl App {
         if let Some(pid) = self
             .projects
             .iter()
-            .find(|p| opencode_kit::path::same(opencode_kit::path::trim(&p.directory), dir) || self.has_worktree_at(p, dir))
+            .find(|p| coda_kit::path::same(coda_kit::path::trim(&p.directory), dir) || self.has_worktree_at(p, dir))
             .map(|p| p.id.as_str())
         {
-            if pid == "global" || !opencode_kit::model::project_git(pid) {
+            if pid == "global" || !coda_kit::model::project_git(pid) {
                 return;
             }
             let nw = self.kernel.slots.untracked(&NEW_WORKTREE);
@@ -284,16 +284,16 @@ impl App {
                         return;
                     }
                     let root = if loc.canonical.is_empty() { &loc.project_directory } else { &loc.canonical };
-                    if !root.is_empty() && !opencode_kit::path::same(opencode_kit::path::trim(root), opencode_kit::path::trim(&dir_owned)) {
-                        opencode_kit::model::add_project_sandbox(&loc.project_id, dir_owned.clone());
+                    if !root.is_empty() && !coda_kit::path::same(coda_kit::path::trim(root), coda_kit::path::trim(&dir_owned)) {
+                        coda_kit::model::add_project_sandbox(&loc.project_id, dir_owned.clone());
                     }
                     if s.project(&loc.project_id).is_none() {
                         s.send_request(Request::Projects);
-                    } else if opencode_kit::model::project_git(&loc.project_id) && !s.new_worktree().is_listed(&loc.project_id) {
+                    } else if coda_kit::model::project_git(&loc.project_id) && !s.new_worktree().is_listed(&loc.project_id) {
                         s.list_worktrees(&loc.project_id);
                     }
                     if matches!(*s.route, Route::Draft(_))
-                        && opencode_kit::path::same(opencode_kit::path::trim(s.draft_dir()), opencode_kit::path::trim(&dir_owned))
+                        && coda_kit::path::same(coda_kit::path::trim(s.draft_dir()), coda_kit::path::trim(&dir_owned))
                     {
                         s.touch_project(&loc.project_id);
                     }
@@ -310,35 +310,35 @@ impl App {
     }
 
     pub(crate) fn branches_listed(&mut self, directory: &str, search: &str, branches: Option<Vec<String>>) -> bool {
-        opencode_feature_workspace_tools::new_worktree::branches_listed(self, directory, search, branches)
+        coda_feature_workspace_tools::new_worktree::branches_listed(self, directory, search, branches)
     }
 
     pub fn open_branch_picker(&mut self, tx: &mut Tx) {
-        opencode_feature_workspace_tools::new_worktree::open_branch_picker(self, tx);
+        coda_feature_workspace_tools::new_worktree::open_branch_picker(self, tx);
     }
 
     pub fn close_branch_picker(&mut self, tx: &mut Tx) {
-        opencode_feature_workspace_tools::new_worktree::close_branch_picker(self, tx);
+        coda_feature_workspace_tools::new_worktree::close_branch_picker(self, tx);
     }
 
     pub(crate) fn poll_branch_picker(&mut self, now: f64, tx: &mut Tx) -> bool {
         self.ensure_draft_worktrees();
-        opencode_feature_workspace_tools::new_worktree::poll_branch_picker(self, now, tx)
+        coda_feature_workspace_tools::new_worktree::poll_branch_picker(self, now, tx)
     }
 }
 
 pub fn trigger(s: &App, p: &Pal, current: &str) -> El {
-    opencode_feature_workspace_tools::new_worktree::trigger::<App>(s, p, current)
+    coda_feature_workspace_tools::new_worktree::trigger::<App>(s, p, current)
 }
 
 pub fn picker(s: &App, p: &Pal) -> Option<[El; 2]> {
-    opencode_feature_workspace_tools::new_worktree::picker::<App>(s, p)
+    coda_feature_workspace_tools::new_worktree::picker::<App>(s, p)
 }
 
 #[cfg(not(target_arch = "wasm32"))]
 rune_register::register!(crate::scenes::SCENE_LIST: crate::scenes::Scene = [
     ("worktree-draft", |s| {
-        let Some(project) = opencode_kit::model::parse_project(&serde_json::json!({
+        let Some(project) = coda_kit::model::parse_project(&serde_json::json!({
             "id":"rune", "name":"Rune", "canonical":"/workspace/rune", "vcs":"git"
         })) else { return };
         s.projects.push(project.clone());
@@ -349,7 +349,7 @@ rune_register::register!(crate::scenes::SCENE_LIST: crate::scenes::Scene = [
 ]);
 
 fn git_draft(s: &App) -> bool {
-    matches!(*s.route, Route::Draft(_)) && s.draft_project().is_some_and(|p| opencode_kit::model::project_git(&p.id))
+    matches!(*s.route, Route::Draft(_)) && s.draft_project().is_some_and(|p| coda_kit::model::project_git(&p.id))
 }
 
 /// Kernel feature registration for new-worktree branch picker, client MCP, and Home session search.
@@ -371,7 +371,7 @@ impl Feature<App> for WorkspaceToolsFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "session.location.select",
-                opencode_i18n::key!("session.location.worktree"),
+                coda_i18n::key!("session.location.worktree"),
                 crate::commands::order::SESSION_LOCATION_SELECT,
                 |s, tx| s.open_git_location(false, tx),
             )
@@ -381,7 +381,7 @@ impl Feature<App> for WorkspaceToolsFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "session.branch.choose",
-                opencode_i18n::key!("command.session.branch.choose"),
+                coda_i18n::key!("command.session.branch.choose"),
                 crate::commands::order::SESSION_BRANCH_CHOOSE,
                 |s, tx| s.open_git_location(true, tx),
             )
@@ -389,7 +389,7 @@ impl Feature<App> for WorkspaceToolsFeature {
             .when(git_draft),
         );
         builder.register_overlay(
-            opencode_kernel::OverlayRegistration::<App>::new("overlay.worktree_picker")
+            coda_kernel::OverlayRegistration::<App>::new("overlay.worktree_picker")
                 .with_render(crate::overlays::layer::SURFACE_POPOVER, |s, cx| {
                     let p = &crate::palette::pal(s.dark(cx));
                     picker(s, p).into_iter().flatten().collect()

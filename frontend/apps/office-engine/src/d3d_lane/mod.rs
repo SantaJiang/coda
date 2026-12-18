@@ -1,4 +1,4 @@
-//! Cross-process GPU frame producer lanes for `opencode-office-engine`:
+//! Cross-process GPU frame producer lanes for `coda-office-engine`:
 //! - Windows: same-adapter D3D12 shared texture + per-slot `ID3D12Fence` (`win.rs`, `dx12.rs`).
 //! - macOS: Metal `IOSurface` transferred via Mach port rights (`mac.rs`, `iosurface.rs`).
 //! - Linux / other targets: zero-unsafe fallback stub keeping the RGBA8 stdio byte pipe.

@@ -5,7 +5,7 @@ use std::borrow::Borrow;
 use std::cell::{Cell, RefCell};
 use std::hash::{Hash, Hasher};
 
-use opencode_kit::model::{Message, Part};
+use coda_kit::model::{Message, Part};
 use rustc_hash::FxHashMap;
 
 use crate::{Running, SubagentsHost, ancestors, descends, jobs};
@@ -198,7 +198,7 @@ fn scan_subagent_calls(messages: &[Message], from: usize, out: &mut Vec<CachedSu
         for p in &a.parts {
             if let Part::Tool(t) = p
                 && matches!(t.name.as_str(), "task" | "subagent")
-                && !(t.status == opencode_kit::model::ToolStatus::Error && t.payload.summary().meta_session_id().is_none())
+                && !(t.status == coda_kit::model::ToolStatus::Error && t.payload.summary().meta_session_id().is_none())
                 && let Some(child) = t.payload.summary().subagent_session()
             {
                 let agent = t.payload.summary().agent_or_subagent_type();

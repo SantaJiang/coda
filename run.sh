@@ -171,4 +171,4 @@ echo "==> 启动 Coda 桌面（Rune，dev-fast profile）"
 # sidecar 接入（CODA_SERVER_URL / 自行拉起后端）在迁移阶段 3 完成。
 export OPENCODE_SERVER_URL="http://127.0.0.1:$PORT"
 cd "$FRONTEND"
-"$CARGO" run --profile dev-fast -p opencode-desktop --no-default-features --features knobs
+"$CARGO" run --profile dev-fast -p coda-desktop --no-default-features --features knobs

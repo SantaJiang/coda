@@ -11,7 +11,7 @@
 //!   store row (`{"enabled": bool}`) that `plugins/updater/init.js` reads and watches.
 //! - The **Check now** / **Install and restart** button mirrors `action.ts` (`Check now` disabled
 //!   while `state_view` is `None` / `View::Starting`; `Updates unavailable` disabled when `disabled`;
-//!   enabled actions wake `updater` when possible or invoke `opencode_feature_updater::{check_with,
+//!   enabled actions wake `updater` when possible or invoke `coda_feature_updater::{check_with,
 //!   install_with}` directly with the same loading/outcome toasts).
 
 use rune::{El, Tx};
@@ -36,7 +36,7 @@ pub(super) fn maybe_push(app: &App, p: &Pal, sections: &mut Vec<El>) {
 fn updater_phase(app: &App) -> Option<&'static str> {
     #[cfg(not(target_arch = "wasm32"))]
     {
-        opencode_feature_updater::state_view(app).map(|v| v.phase)
+        coda_feature_updater::state_view(app).map(|v| v.phase)
     }
     #[cfg(target_arch = "wasm32")]
     {
@@ -68,7 +68,7 @@ fn log_omission(app: &App, no_plugins: bool, disabled: bool) {
 }
 
 fn msg(key: &str, fallback: &str) -> String {
-    let lang = opencode_i18n::locale().id();
+    let lang = coda_i18n::locale().id();
     crate::plugin_host::sources::builtin_message("updater", lang, key)
         .unwrap_or(fallback)
         .to_owned()
@@ -111,7 +111,7 @@ fn install_on_quit_enabled() -> bool {
 /// package-manager text `action.ts` shows.
 fn disabled_description(error: Option<&str>) -> String {
     #[cfg(not(target_arch = "wasm32"))]
-    if error == Some(opencode_feature_updater::ISOLATED) {
+    if error == Some(coda_feature_updater::ISOLATED) {
         return msg("check.isolated", "Updates are off in this isolated run (RUNE_DIRS_ROOT).");
     }
     let _ = error;
@@ -121,7 +121,7 @@ fn disabled_description(error: Option<&str>) -> String {
 fn updater_error(app: &App) -> Option<String> {
     #[cfg(not(target_arch = "wasm32"))]
     {
-        opencode_feature_updater::state_view(app).and_then(|v| v.error)
+        coda_feature_updater::state_view(app).and_then(|v| v.error)
     }
     #[cfg(target_arch = "wasm32")]
     {
@@ -169,8 +169,8 @@ fn view(app: &App, p: &Pal) -> El {
         crate::plugin_host::services::store::store_changed("updater", "releaseNotes");
         rune::Tracked::touch(&s.plugins);
     });
-    let kit = opencode_ui::palette::kit(p);
-    let mut btn = opencode_ui::widgets::button(btn_label.clone(), rune_kit::ButtonVariant::Neutral).disabled(run.is_none());
+    let kit = coda_ui::palette::kit(p);
+    let mut btn = coda_ui::widgets::button(btn_label.clone(), rune_kit::ButtonVariant::Neutral).disabled(run.is_none());
     if busy {
         // `ui.button`'s `loading`: the 14 pt loader before the words, in their colour.
         let k_spin = kit.clone();
@@ -201,7 +201,7 @@ fn view(app: &App, p: &Pal) -> El {
         let mut auto_sw = rune_kit::Switch::new(auto_on)
             .web()
             .disabled(pref_disabled)
-            .build(&opencode_ui::palette::kit(p))
+            .build(&coda_ui::palette::kit(p))
             .key("auto-check-switch")
             .padding(4.0)
             .labelled_by("title")
@@ -211,7 +211,7 @@ fn view(app: &App, p: &Pal) -> El {
                 let next = !auto_on;
                 crate::plugin_host::stores::set("plugin.updater", "autoCheck", format!("{{\"enabled\":{next}}}"));
                 crate::plugin_host::services::store::store_changed("updater", "autoCheck");
-                opencode_feature_updater::set_auto_check(next);
+                coda_feature_updater::set_auto_check(next);
                 rune::Tracked::touch(&s.plugins);
             });
         }
@@ -219,7 +219,7 @@ fn view(app: &App, p: &Pal) -> El {
         let lit_auto = crate::settings::search::reveal_of(app, "settings-auto-check");
         rows.push(crate::settings::pages::revealed(p, lit_auto, 20.0, auto_row));
 
-        if cfg!(any(target_os = "macos", windows)) || opencode_feature_updater::supports_install_on_quit(app) {
+        if cfg!(any(target_os = "macos", windows)) || coda_feature_updater::supports_install_on_quit(app) {
             let quit_disabled = pref_disabled || phase == Some("download-required");
             let quit_on = !quit_disabled && install_on_quit_enabled();
             let quit_title = msg("installOnQuit.title", "Install updates on quit");
@@ -230,7 +230,7 @@ fn view(app: &App, p: &Pal) -> El {
             let mut quit_sw = rune_kit::Switch::new(quit_on)
                 .web()
                 .disabled(quit_disabled)
-                .build(&opencode_ui::palette::kit(p))
+                .build(&coda_ui::palette::kit(p))
                 .key("install-on-quit-switch")
                 .padding(4.0)
                 .labelled_by("title")
@@ -240,7 +240,7 @@ fn view(app: &App, p: &Pal) -> El {
                     let next = !quit_on;
                     crate::plugin_host::stores::set("plugin.updater", "installOnQuit", format!("{{\"enabled\":{next}}}"));
                     crate::plugin_host::services::store::store_changed("updater", "installOnQuit");
-                    opencode_feature_updater::set_install_on_quit(next);
+                    coda_feature_updater::set_install_on_quit(next);
                     rune::Tracked::touch(&s.plugins);
                 });
             }
@@ -264,7 +264,7 @@ fn run_action(s: &mut App, tx: &mut Tx, action: &'static str) {
         #[cfg(not(target_arch = "wasm32"))]
         "install" => {
             let deliver = s.deliverer();
-            opencode_feature_updater::install_with(s, move |err| {
+            coda_feature_updater::install_with(s, move |err| {
                 let Some(err) = err else { return };
                 deliver(Box::new(move |app: &mut App, tx: &mut Tx| {
                     tx.instant();

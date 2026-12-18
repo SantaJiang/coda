@@ -1,11 +1,11 @@
 //! Settings > Preferences > Navigation section while the New navigation experiment is enabled
 //! (`packages/app/src/shell/navigation/settings-page.tsx`, `opencode#67793`, `opencode#67795`).
 
-use opencode_i18n::{key, t};
-use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::Pal;
-use opencode_ui::popup::{self, Item, Menu, MenuButton as _, PopupHost};
-use opencode_ui::style::UI_SMALL;
+use coda_i18n::{key, t};
+use coda_ui::focus::FocusExt;
+use coda_ui::palette::Pal;
+use coda_ui::popup::{self, Item, Menu, MenuButton as _, PopupHost};
+use coda_ui::style::UI_SMALL;
 use rune::{Align, Color, El, Key, TextEdit, Tx, icon, row, text};
 use rune_theme_opencode::icons as ic;
 
@@ -19,7 +19,7 @@ use crate::new_navigation::{
 use crate::preferences::{self, ChoiceCurrent, ChoiceWrite, PreferenceKey, PreferencePage, PreferenceRow, RowDescription, map_options};
 use crate::{Settings, change_settings, setting, setting_at};
 
-const NAV_SECTION: opencode_i18n::Key = key!("navigation.page.title");
+const NAV_SECTION: coda_i18n::Key = key!("navigation.page.title");
 
 fn nav_tabs(st: &Settings, _: &dyn SettingsHost) -> bool {
     st.new_navigation_enabled() && st.new_navigation.mode == NavMode::Tabs
@@ -166,7 +166,7 @@ fn show_days_input<H: SettingsHost + 'static>(s: &H, p: &Pal) -> El {
         .border(0.5, p.border_muted)
         .fill(p.layer2)
         .child(
-            opencode_ui::style::field(edit, UI_SMALL)
+            coda_ui::style::field(edit, UI_SMALL)
                 .key("settings-navigation-show-days-input")
                 .single_line()
                 .spellcheck(false)

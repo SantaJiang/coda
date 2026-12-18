@@ -16,8 +16,8 @@ use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
 use std::sync::Arc;
 
-use opencode_search::{SlabFind, SlabMatch};
-use opencode_ui::palette::Pal;
+use coda_search::{SlabFind, SlabMatch};
+use coda_ui::palette::Pal;
 use rune::present::{PopulatedRange, RetainedLayerId, RetainedLayerSpec, ScrollConfig};
 use rune::{Color, El, GrowthSpec, ScrollSpec, Span, TextHighlight, TextStyle, Tx, col, el, row, text};
 use rune_kit::ScrollBar;
@@ -392,8 +392,8 @@ pub fn pose_layer_id(
         doc_rev,
         Arc::as_ptr(page).addr(),
         (p.theme, p.generation, p.dark),
-        opencode_i18n::locale().id(),
-        opencode_i18n::direction() == opencode_i18n::Direction::Rtl,
+        coda_i18n::locale().id(),
+        coda_i18n::direction() == coda_i18n::Direction::Rtl,
         scale.to_bits(),
     )
         .hash(&mut h);
@@ -464,7 +464,7 @@ pub(crate) fn view<H: 'static>(
             .fill(p.bg_base)
             .scroll(ScrollSpec { stick_bottom: false })
             .child(content)
-            .scroll_bar_styled(opencode_ui::scroller::native_bar(p));
+            .scroll_bar_styled(coda_ui::scroller::native_bar(p));
     };
 
     // Certified `PoseOnly` vertical scroll (`R1-W2a` / `C7-3` Phase 1):
@@ -485,7 +485,7 @@ pub(crate) fn view<H: 'static>(
         .scroll(ScrollSpec { stick_bottom: false })
         .child(content)
         .retained_layer(spec)
-        .scroll_bar_styled(opencode_ui::scroller::native_bar(p));
+        .scroll_bar_styled(coda_ui::scroller::native_bar(p));
     col()
         .key(format!("{scroll_key}-view"))
         .w_full()

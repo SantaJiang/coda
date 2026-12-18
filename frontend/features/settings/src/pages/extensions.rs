@@ -6,14 +6,14 @@
 
 use std::collections::HashSet;
 
-use opencode_i18n::t;
-use opencode_kit::integration::McpServer;
-use opencode_kit::model::{PluginInfo, SkillInfo};
-use opencode_kit::servers::ServerKey;
-use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::{Pal, kit};
-use opencode_ui::popup::PopupHost;
-use opencode_ui::widgets;
+use coda_i18n::t;
+use coda_kit::integration::McpServer;
+use coda_kit::model::{PluginInfo, SkillInfo};
+use coda_kit::servers::ServerKey;
+use coda_ui::focus::FocusExt;
+use coda_ui::palette::{Pal, kit};
+use coda_ui::popup::PopupHost;
+use coda_ui::widgets;
 use rune::{El, TextStyle, Tx, col, icon, row, rule, text};
 use rune_kit::{ButtonVariant, ControlSize};
 use rune_theme_opencode::icons as ic;

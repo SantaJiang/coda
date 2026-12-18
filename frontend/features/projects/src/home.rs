@@ -1,7 +1,7 @@
 //! Home across servers (`home/model.ts`, `home/projects/controller.tsx`,
 //! `home/sessions/load-machine.ts`):
 //! - **Selection:** which server Home focuses and which of its used projects is selected, run by
-//!   MS-1's [`opencode_kit::servers::home`] machine against the servers Home lists. The window
+//!   MS-1's [`coda_kit::servers::home`] machine against the servers Home lists. The window
 //!   works against the selected server while Home shows (`servers::runtime::desired`).
 //! - **Servers:** each listed server's name, badge, health and used projects, read once a poll
 //!   ([`Home::servers`]) for the projects column, and each one's collapse state and whether it's
@@ -21,13 +21,13 @@ pub use polling::{list_view, poll, retry};
 use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
 
-use opencode_kit::model::Project;
-use opencode_kit::servers::ServerKey;
-use opencode_platform::storage;
-use opencode_servers::ServerConn;
-use opencode_servers::health::{self as server_health, Health};
-use opencode_servers::home::{self as machine, Selection};
-use opencode_servers::home_load;
+use coda_kit::model::Project;
+use coda_kit::servers::ServerKey;
+use coda_platform::storage;
+use coda_servers::ServerConn;
+use coda_servers::health::{self as server_health, Health};
+use coda_servers::home::{self as machine, Selection};
+use coda_servers::home_load;
 use rune::machine::Attempt;
 use rune::{TextEdit, Tx};
 use serde_json::{Map, Value, json};

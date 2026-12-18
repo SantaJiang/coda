@@ -1,6 +1,6 @@
 //! The app's windows, all in this process as Desktop's are in its main process
 //! (`packages/desktop/src/main/windows`): each has its own tabs, page and layout, and they share
-//! the server connection's event stream (`opencode_kit::client::EventHub`) and one copy of the
+//! the server connection's event stream (`coda_kit::client::EventHub`) and one copy of the
 //! session data it brings (`peer`), and the plugins' app halves (`plugin_host`).
 //!
 //! New Window (Ctrl+Shift+N, the ≡ menu) opens one with Rune's `open_window`; Close Window
@@ -12,7 +12,7 @@
 use std::cell::RefCell;
 use std::sync::mpsc::Receiver;
 
-use opencode_kit::client::{Incoming, Request, Write};
+use coda_kit::client::{Incoming, Request, Write};
 use rune::{AppHandle, WindowHandle};
 
 use crate::App;
@@ -68,7 +68,7 @@ pub struct Window {
     pub kind: Kind,
     /// Initial `(page, server)` handed to a freshly opened Settings window.
     #[cfg(not(target_arch = "wasm32"))]
-    pub settings_target: Option<(crate::settings::pages::Page, opencode_kit::servers::ServerKey)>,
+    pub settings_target: Option<(crate::settings::pages::Page, coda_kit::servers::ServerKey)>,
     /// The one window of a profile that never saved a window list: Desktop's tabs come into it
     /// (`crate::seed`).
     pub fresh: bool,
@@ -115,7 +115,7 @@ impl Window {
 
     /// The dedicated popped-out Settings window (`opencode#67759`).
     #[cfg(not(target_arch = "wasm32"))]
-    pub fn settings(page: crate::settings::pages::Page, server: opencode_kit::servers::ServerKey) -> Window {
+    pub fn settings(page: crate::settings::pages::Page, server: coda_kit::servers::ServerKey) -> Window {
         Window {
             id: SETTINGS_WINDOW_ID.to_owned(),
             kind: Kind::Settings,
@@ -194,7 +194,7 @@ struct Open {
     shown_stamp: u64,
     /// Every `(server, session_id)` this window holds in its tabs or active route, so another
     /// window resting (`App::rest`) never evicts a session still open here.
-    shown: Vec<(opencode_kit::servers::ServerKey, String)>,
+    shown: Vec<(coda_kit::servers::ServerKey, String)>,
     /// Weak handles to every `Pages` prefetch cache in this window (active and parked servers)
     /// so another window's `App::rest` never prunes user-message metadata for pages cached here.
     pages: Vec<crate::session_pages::CacheRef>,
@@ -413,13 +413,13 @@ pub fn any_other_window_unreported(exclude_id: &str) -> bool {
 /// Every session id open in a tab or active route of any OTHER open window on `server`.
 #[cfg(target_arch = "wasm32")]
 #[inline]
-pub fn other_windows_shown(_exclude_id: &str, _server: &opencode_kit::servers::ServerKey) -> Vec<String> {
+pub fn other_windows_shown(_exclude_id: &str, _server: &coda_kit::servers::ServerKey) -> Vec<String> {
     Vec::new()
 }
 
 /// Every session id open in a tab or active route of any OTHER open window on `server`.
 #[cfg(not(target_arch = "wasm32"))]
-pub fn other_windows_shown(exclude_id: &str, server: &opencode_kit::servers::ServerKey) -> Vec<String> {
+pub fn other_windows_shown(exclude_id: &str, server: &coda_kit::servers::ServerKey) -> Vec<String> {
     OPEN.with(|o| {
         o.borrow()
             .iter()
@@ -747,8 +747,8 @@ pub fn view_scale(s: &App) -> f32 {
 
 /// A window's own reads and writes on `server`. The event stream is its server's, which every
 /// window on it shares (`peer`).
-pub fn connect(server: &opencode_kit::client::Server, wake: rune::Waker) -> (rune::task::Queue<Request>, rune::task::Queue<Write>, Receiver<Incoming>) {
-    opencode_kit::client::connect_workers(server.clone(), wake)
+pub fn connect(server: &coda_kit::client::Server, wake: rune::Waker) -> (rune::task::Queue<Request>, rune::task::Queue<Write>, Receiver<Incoming>) {
+    coda_kit::client::connect_workers(server.clone(), wake)
 }
 
 impl App {

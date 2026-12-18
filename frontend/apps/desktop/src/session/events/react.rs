@@ -33,7 +33,7 @@ impl App {
             // odometers / subagent chips) — each snaps on `Commit::Unprompted` otherwise. A Code
             // Mode script's nested calls arrive as `session.tool.progress`, so its "Ran N
             // commands" rolls only when progress animates too; a call that fails ends on
-            // `session.tool.failed` (`opencode_kit::model::transcript`, official `data.ts`).
+            // `session.tool.failed` (`coda_kit::model::transcript`, official `data.ts`).
             let smooth = session_view::TimelineHost::smooth_timeline(self);
             let delivery_open = |kind: &str| {
                 e.done.inbox
@@ -75,7 +75,7 @@ impl App {
                     crate::queue::QueueHost::queue_ops(self).get(id),
                     &face.id,
                 );
-                tx.motion(opencode_ui::roll::SLIDE);
+                tx.motion(coda_ui::roll::SLIDE);
                 let gate = session_view::TimelineHost::working_state(self)
                     .fades
                     .launch(&face.id);
@@ -255,7 +255,7 @@ impl App {
         if ty.starts_with("shell.") {
             changed |= crate::subagents::shells::event(self, ty, data);
         }
-        if opencode_kit::model::is_job_event(ty) {
+        if coda_kit::model::is_job_event(ty) {
             changed |= crate::subagents::jobs::event(self, ty, data);
         }
         if ty.starts_with("session.revert.") && !sid.is_empty() {
@@ -378,7 +378,7 @@ impl App {
                 let srv = servers::runtime::active(self).clone();
                 crate::surfaces::browser::rpc::on_plugin_updated(self, &srv);
             }
-            t if t == opencode_kit::browser_rpc::CONTROL_EVENT => {
+            t if t == coda_kit::browser_rpc::CONTROL_EVENT => {
                 let srv = servers::runtime::active(self).clone();
                 crate::surfaces::browser::rpc::on_control_event(self, &srv, data);
                 changed = true;

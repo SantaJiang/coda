@@ -8,8 +8,8 @@ pub use bars::view_bars;
 
 use browser_pane::prompts::DialogGate;
 use browser_pane::DialogKind;
-use opencode_i18n::t;
-use opencode_ui::focus::FocusExt;
+use coda_i18n::t;
+use coda_ui::focus::FocusExt;
 use rune::{El, KeyEvent, Tx, col, el, icon, row, text};
 use rune_kit::{ButtonVariant, TextInput};
 use rune_theme_opencode::icons as ic;

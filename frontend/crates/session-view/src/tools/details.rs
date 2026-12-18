@@ -7,7 +7,7 @@
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
-use opencode_kit::model::{Message, Part, ToolStatus};
+use coda_kit::model::{Message, Part, ToolStatus};
 use rune::{Color, Cx, Direction, El, Key, KeyEvent, Shadow, Spring, TextStyle, Tx, col, el, icon, row, text};
 
 use super::Call;
@@ -252,9 +252,9 @@ impl SheetPal {
         let mixer = if p.dark { Color::WHITE } else { Color::BLACK };
         let bg = p.code_bg;
         let gutter = crate::palette::over(bg, mixer, if p.dark { 0.035 } else { 0.03 });
-        let gutter_rule = opencode_ui::palette::flat(if p.forced { p.border } else { p.border_muted }, gutter);
-        let err_bg = opencode_ui::palette::over(bg, p.danger, if p.dark { 0.10 } else { 0.06 });
-        let err_gutter = opencode_ui::palette::over(err_bg, p.danger, if p.dark { 0.08 } else { 0.06 });
+        let gutter_rule = coda_ui::palette::flat(if p.forced { p.border } else { p.border_muted }, gutter);
+        let err_bg = coda_ui::palette::over(bg, p.danger, if p.dark { 0.10 } else { 0.06 });
+        let err_gutter = coda_ui::palette::over(err_bg, p.danger, if p.dark { 0.08 } else { 0.06 });
         let err_rule = p.danger_border.alpha(if p.forced { 0.80 } else { 0.45 });
         Self {
             scrim: p.scrim.alpha((p.scrim.a * 0.65).clamp(0.18, 0.45)),
@@ -263,7 +263,7 @@ impl SheetPal {
             gutter_rule,
             err_bg,
             err_gutter,
-            err_gutter_rule: opencode_ui::palette::flat(err_rule, err_gutter),
+            err_gutter_rule: coda_ui::palette::flat(err_rule, err_gutter),
             elevation: p.overlay,
         }
     }
@@ -373,8 +373,8 @@ pub fn overlay<S: TimelineHost>(s: &S, p: &Pal, cx: &Cx<S>) -> Vec<El> {
             &sp,
             ZoneSpec {
                 dialog_w: w, max_h: code_max_h, natural_h: code_natural, gutter_w, hairline,
-                id: &d.id, part: "code", region_label: opencode_i18n::t!("ui.tool.execute.code"),
-                copy_text: &d.code, copy_label: opencode_i18n::t!("ui.tool.execute.copyCode"),
+                id: &d.id, part: "code", region_label: coda_i18n::t!("ui.tool.execute.code"),
+                copy_text: &d.code, copy_label: coda_i18n::t!("ui.tool.execute.copyCode"),
                 lead_glyph: None, is_error: false,
             },
             if d.code.len() <= MAX_SYNTAX_BYTES {
@@ -391,8 +391,8 @@ pub fn overlay<S: TimelineHost>(s: &S, p: &Pal, cx: &Cx<S>) -> Vec<El> {
             &sp,
             ZoneSpec {
                 dialog_w: w, max_h: out_max_h, natural_h: nat_h, gutter_w, hairline,
-                id: &d.id, part: "error", region_label: opencode_i18n::t!("ui.tool.execute.error"),
-                copy_text: err, copy_label: opencode_i18n::t!("ui.toolErrorCard.copyError"),
+                id: &d.id, part: "error", region_label: coda_i18n::t!("ui.tool.execute.error"),
+                copy_text: err, copy_label: coda_i18n::t!("ui.toolErrorCard.copyError"),
                 lead_glyph: Some("!"), is_error: true,
             },
             ZoneContent::Ink { raw: err, color: p.danger },
@@ -422,8 +422,8 @@ pub fn overlay<S: TimelineHost>(s: &S, p: &Pal, cx: &Cx<S>) -> Vec<El> {
             &sp,
             ZoneSpec {
                 dialog_w: w, max_h: out_max_h, natural_h: nat_h, gutter_w, hairline,
-                id: &d.id, part: "output", region_label: opencode_i18n::t!("ui.tool.execute.output"),
-                copy_text: shown_out, copy_label: opencode_i18n::t!("ui.tool.execute.copyOutput"),
+                id: &d.id, part: "output", region_label: coda_i18n::t!("ui.tool.execute.output"),
+                copy_text: shown_out, copy_label: coda_i18n::t!("ui.tool.execute.copyOutput"),
                 lead_glyph: Some("→"), is_error: false,
             },
             content,
@@ -436,7 +436,7 @@ pub fn overlay<S: TimelineHost>(s: &S, p: &Pal, cx: &Cx<S>) -> Vec<El> {
     let sheet = col()
         .key("execute-dialog")
         .role("dialog")
-        .label_static(opencode_i18n::t!("ui.tool.execute"))
+        .label_static(coda_i18n::t!("ui.tool.execute"))
         .absolute(((win_w - w) * 0.5).max(0.0), size.top(win_h))
         .w(w)
         .max_h(max_dialog_h)
@@ -458,13 +458,13 @@ fn build_header<S: TimelineHost>(p: &Pal, sp: &SheetPal, d: &Details, close: imp
         Some(
             row().key("status-failed").gap(5.0).center_y()
                 .child(el().size(6.0, 6.0).radius(3.0).fill(p.danger))
-                .child(text(opencode_i18n::t!("ui.toolErrorCard.failed")).font(STATUS_FONT).color(p.danger)),
+                .child(text(coda_i18n::t!("ui.toolErrorCard.failed")).font(STATUS_FONT).color(p.danger)),
         )
     } else if matches!(d.status, ToolStatus::Running | ToolStatus::Pending) {
         Some(
             row().key("status-running").gap(5.0).center_y()
                 .child(activity_ring_sized(p, 13.0))
-                .child(text(opencode_i18n::t!("ui.tool.execute.running")).font(STATUS_FONT).color(p.muted)),
+                .child(text(coda_i18n::t!("ui.tool.execute.running")).font(STATUS_FONT).color(p.muted)),
         )
     } else {
         None
@@ -472,13 +472,13 @@ fn build_header<S: TimelineHost>(p: &Pal, sp: &SheetPal, d: &Details, close: imp
 
     row()
         .key("header").w_full().h(HEADER_H).pl(12.0).pr(9.0).gap(8.0).center_y().fill(sp.gutter)
-        .child(text(opencode_i18n::t!("ui.tool.execute")).key("title").font(TITLE_FONT).color(p.text))
+        .child(text(coda_i18n::t!("ui.tool.execute")).key("title").font(TITLE_FONT).color(p.text))
         .children(exception)
         .child(el().grow(1.0))
         .child(
             row()
-                .key("close").role("button").label_static(opencode_i18n::t!("ui.common.close"))
-                .help(opencode_i18n::t!("ui.common.close")).size(20.0, 20.0).center().radius(4.0)
+                .key("close").role("button").label_static(coda_i18n::t!("ui.common.close"))
+                .help(coda_i18n::t!("ui.common.close")).size(20.0, 20.0).center().radius(4.0)
                 .focus_default(p).hover_group_focus().hover(p.hover).press(p.pressed).hover_motion(INSTANT, INSTANT)
                 .on_press(move |s: &mut S, _: &mut Tx| {
                     close(s);
@@ -634,7 +634,7 @@ pub(super) fn format_execute_output(output: &str) -> (String, Option<usize>) {
     (text, json_len)
 }
 
-pub(super) fn assistant_parts(t: &opencode_kit::model::Transcript) -> impl Iterator<Item = &Part> {
+pub(super) fn assistant_parts(t: &coda_kit::model::Transcript) -> impl Iterator<Item = &Part> {
     t.messages
         .iter()
         .filter_map(|m| match m {
@@ -645,7 +645,7 @@ pub(super) fn assistant_parts(t: &opencode_kit::model::Transcript) -> impl Itera
         .flatten()
 }
 
-fn assistant_parts_rev(t: &opencode_kit::model::Transcript) -> impl Iterator<Item = &Part> {
+fn assistant_parts_rev(t: &coda_kit::model::Transcript) -> impl Iterator<Item = &Part> {
     t.messages
         .iter()
         .rev()
@@ -657,12 +657,12 @@ fn assistant_parts_rev(t: &opencode_kit::model::Transcript) -> impl Iterator<Ite
         .flat_map(|parts| parts.iter().rev())
 }
 
-fn has_call(t: &opencode_kit::model::Transcript, id: &str) -> bool {
+fn has_call(t: &coda_kit::model::Transcript, id: &str) -> bool {
     assistant_parts_rev(t).any(|part| matches!(part, Part::Tool(tool) if &*tool.id == id))
 }
 
 /// Call `id` of the transcript, as the dialog shows it.
-fn find(t: &opencode_kit::model::Transcript, id: &str) -> Option<Details> {
+fn find(t: &coda_kit::model::Transcript, id: &str) -> Option<Details> {
     let norm = |s: &str| s.replace("\r\n", "\n").replace('\r', "\n");
     assistant_parts_rev(t).find_map(|part| match part {
         Part::Tool(tool) if &*tool.id == id => {

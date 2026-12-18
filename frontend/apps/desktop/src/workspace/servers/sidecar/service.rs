@@ -91,7 +91,7 @@ pub(super) enum RetryNotice {
 pub(super) const ERR_TIMED_OUT: &str = "Timed out waiting for the background service to start";
 
 pub(super) fn is_timed_out_error(message: &str) -> bool {
-    message == ERR_TIMED_OUT || message == opencode_i18n::t!("rune.sidecar.startTimedOut")
+    message == ERR_TIMED_OUT || message == coda_i18n::t!("rune.sidecar.startTimedOut")
 }
 
 pub(super) struct EnsureOptions<'a> {
@@ -211,13 +211,13 @@ struct Contender {
 #[cold]
 #[inline(never)]
 fn start_failed(e: std::io::Error) -> String {
-    opencode_i18n::t!("rune.sidecar.startFailed", error = e)
+    coda_i18n::t!("rune.sidecar.startFailed", error = e)
 }
 
 impl Contender {
     fn spawn(command: &[String], env: &BTreeMap<String, String>) -> Result<Self, String> {
         let Some((program, args)) = command.split_first() else {
-            return Err(opencode_i18n::t!("rune.sidecar.missingCommand").into());
+            return Err(coda_i18n::t!("rune.sidecar.missingCommand").into());
         };
         let mut child = process::spawn_detached(program, args, env).map_err(start_failed)?;
         let pid = child.id();
@@ -453,33 +453,33 @@ fn contender_failure(status: ExitStatus, stderr: &str) -> String {
     let (base, unsupported_cpu) = match status.code() {
         Some(code) if code as u32 == WINDOWS_ILLEGAL_INSTRUCTION => {
             let code = code as u32;
-            (opencode_i18n::t!("rune.sidecar.exitedWithCode", code = code), true)
+            (coda_i18n::t!("rune.sidecar.exitedWithCode", code = code), true)
         }
-        Some(code) => (opencode_i18n::t!("rune.sidecar.exitedWithCode", code = code), false),
+        Some(code) => (coda_i18n::t!("rune.sidecar.exitedWithCode", code = code), false),
         None => {
             #[cfg(unix)]
             {
                 use std::os::unix::process::ExitStatusExt;
                 match status.signal() {
                     Some(sig) if sig == libc::SIGILL => (
-                        opencode_i18n::t!("rune.sidecar.terminatedBySignal", signal = "SIGILL"),
+                        coda_i18n::t!("rune.sidecar.terminatedBySignal", signal = "SIGILL"),
                         true,
                     ),
                     Some(sig) => (
-                        opencode_i18n::t!("rune.sidecar.terminatedBySignal", signal = sig),
+                        coda_i18n::t!("rune.sidecar.terminatedBySignal", signal = sig),
                         false,
                     ),
-                    None => (opencode_i18n::t!("rune.sidecar.terminatedUnexpectedly").to_owned(), false),
+                    None => (coda_i18n::t!("rune.sidecar.terminatedUnexpectedly").to_owned(), false),
                 }
             }
             #[cfg(not(unix))]
             {
-                (opencode_i18n::t!("rune.sidecar.terminatedUnexpectedly").to_owned(), false)
+                (coda_i18n::t!("rune.sidecar.terminatedUnexpectedly").to_owned(), false)
             }
         }
     };
     let message = if unsupported_cpu {
-        format!("{base}{}", opencode_i18n::t!("rune.sidecar.unsupportedCpuHint"))
+        format!("{base}{}", coda_i18n::t!("rune.sidecar.unsupportedCpuHint"))
     } else {
         base
     };
@@ -540,13 +540,13 @@ pub(super) fn ensure(opts: &EnsureOptions<'_>, disposed: &AtomicBool) -> Result<
 
     loop {
         if disposed.load(Ordering::Relaxed) {
-            return Err(opencode_servers::sidecar::DISPOSED_ERROR.into());
+            return Err(coda_servers::sidecar::DISPOSED_ERROR.into());
         }
         if Instant::now() >= deadline {
             return Err(pool
                 .failure()
                 .map(str::to_owned)
-                .unwrap_or_else(|| opencode_i18n::t!("rune.sidecar.startTimedOut").into()));
+                .unwrap_or_else(|| coda_i18n::t!("rune.sidecar.startTimedOut").into()));
         }
 
         let info = read_info(opts.file);

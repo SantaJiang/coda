@@ -10,7 +10,7 @@ use rune::{Anim, El, Tx};
 use rune_kit::diff::{FileDiff, LineKind, Side, parse};
 use serde_json::Value;
 
-use opencode_kit::model::ToolStatus;
+use coda_kit::model::ToolStatus;
 
 use crate::App;
 use crate::palette::Pal;
@@ -36,9 +36,9 @@ impl Target {
 
     pub fn tooltip(&self) -> &'static str {
         match self {
-            Self::Change { .. } => opencode_i18n::t!("rune.timeline.openChangeInSidebar"),
-            Self::File { lines: Some(_), .. } => opencode_i18n::t!("rune.timeline.openLinesInSidebar"),
-            Self::File { .. } => opencode_i18n::t!("rune.timeline.openFileInSidebar"),
+            Self::Change { .. } => coda_i18n::t!("rune.timeline.openChangeInSidebar"),
+            Self::File { lines: Some(_), .. } => coda_i18n::t!("rune.timeline.openLinesInSidebar"),
+            Self::File { .. } => coda_i18n::t!("rune.timeline.openFileInSidebar"),
         }
     }
 }
@@ -96,7 +96,7 @@ pub(crate) fn relative(path: &str, directory: &str) -> Option<String> {
     {
         return None;
     }
-    let raw_rel = if opencode_kit::path::is_absolute(path) { opencode_kit::path::strip_dir(path, directory)? } else { path };
+    let raw_rel = if coda_kit::path::is_absolute(path) { coda_kit::path::strip_dir(path, directory)? } else { path };
     // Normalise separators and strip leading `./` / `.\` repeatedly BEFORE checking for drive
     // letters, `:`, absolute/UNC forms, or `..` so `./C:/...`, `.\D:\...`, `.\C:foo`, `./a:ads`
     // can never sneak past the relative-path check.
@@ -111,7 +111,7 @@ pub(crate) fn relative(path: &str, directory: &str) -> Option<String> {
     if s.is_empty()
         || s.starts_with('/')
         || s.contains(':')
-        || opencode_kit::path::is_absolute(s)
+        || coda_kit::path::is_absolute(s)
         || browser_policy::is_raw_unc_href(s)
         || browser_policy::is_unc_or_device_path_for(s, true)
         || s.split('/').any(bad_seg)
@@ -241,8 +241,8 @@ impl App {
         let sid = self.active_session_id()?;
         let directory = self.session(sid).map(|i| i.directory.as_str()).unwrap_or("");
         self.transcripts.get(sid)?.messages.iter().find_map(|m| match m {
-            opencode_kit::model::Message::Assistant(a) => a.parts.iter().find_map(|p| match p {
-                opencode_kit::model::Part::Tool(t) if &*t.id == id => target(&t.name, &t.status, &t.payload.input(), &t.payload.metadata(), directory),
+            coda_kit::model::Message::Assistant(a) => a.parts.iter().find_map(|p| match p {
+                coda_kit::model::Part::Tool(t) if &*t.id == id => target(&t.name, &t.status, &t.payload.input(), &t.payload.metadata(), directory),
                 _ => None,
             }),
             _ => None,

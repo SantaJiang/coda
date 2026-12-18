@@ -9,7 +9,7 @@ use serde_json::Value;
 use super::Window;
 
 #[cfg(not(target_arch = "wasm32"))]
-pub use opencode_storage::WindowFrame as Frame;
+pub use coda_storage::WindowFrame as Frame;
 
 /// The window ids saved at the last quit, in the order they opened; none when no list was
 /// ever saved (a fresh profile).
@@ -23,7 +23,7 @@ pub fn save_ids(ids: &[String]) {
 
 /// A new window's id (Desktop's `randomUUID`).
 pub fn new_id() -> String {
-    let id = opencode_kit::client::session_id();
+    let id = coda_kit::client::session_id();
     id.strip_prefix("ses_").unwrap_or(&id).to_owned()
 }
 
@@ -172,7 +172,7 @@ pub(super) fn web_tab_window_id(canonical_server: &str) -> String {
     let source_id = ss_existing.as_deref().or(last_id.as_deref()).unwrap_or(&base_id);
     let seed_rows = crate::storage::window_rows(source_id);
     if !seed_rows.is_empty() {
-        let dst_ns = opencode_storage::window_namespace(&tab_id);
+        let dst_ns = coda_storage::window_namespace(&tab_id);
         for (k, v) in seed_rows {
             crate::storage::set(&dst_ns, &k, v.to_string());
         }
@@ -293,7 +293,7 @@ pub(super) fn made_before(id: &str, mark: &str) -> bool {
 
 /// Window `w`'s namespace (`opencode.window.<id>.dat`).
 fn namespace(w: &Window) -> String {
-    opencode_storage::window_namespace(&w.id)
+    coda_storage::window_namespace(&w.id)
 }
 
 /// Sets `key` of window `w`'s namespace (`Null` removes it), serializing JSON off the UI thread.
@@ -342,7 +342,7 @@ pub fn load_layout(id: &str) -> Option<rune::LayoutSeed> {
     if id.is_empty() || rune::env::var("OPENCODE_RUNE_LAYOUT_SEED").is_some_and(|v| v == "off") {
         return None;
     }
-    let v = crate::storage::json(&opencode_storage::window_namespace(id), LAYOUT)?;
+    let v = crate::storage::json(&coda_storage::window_namespace(id), LAYOUT)?;
     let floats = |v: &Value| v.as_array()?.iter().map(|n| n.as_f64().map(|n| n as f32)).collect::<Option<Vec<f32>>>();
     let &[w, h, scale, zoom] = floats(v.get("view")?)?.as_slice() else { return None };
     let rects = v
@@ -394,7 +394,7 @@ pub fn save_layout(id: &str, seed: &rune::LayoutSeed) {
         rects: &seed.rects,
     };
     if let Ok(text) = serde_json::to_string(&row) {
-        crate::storage::set(&opencode_storage::window_namespace(id), LAYOUT, text);
+        crate::storage::set(&coda_storage::window_namespace(id), LAYOUT, text);
     }
 }
 

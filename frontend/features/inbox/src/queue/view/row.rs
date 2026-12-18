@@ -2,9 +2,9 @@
 
 use std::rc::Rc;
 
-use opencode_ui::keymap::Bind;
-use opencode_ui::palette::Pal;
-use opencode_ui::style::{UI, UI_MED};
+use coda_ui::keymap::Bind;
+use coda_ui::palette::Pal;
+use coda_ui::style::{UI, UI_MED};
 use rune::{El, Icon, KeyEvent, Tx, col, el, icon, row, text};
 use rune_theme_opencode::icons as ic;
 
@@ -176,7 +176,7 @@ pub(super) fn queue_row<H: QueueHost + 'static>(p: &Pal, session: &str, r: &Queu
     let (su, iu) = (session.to_owned(), r.id.clone());
     let (sr, ir) = (session.to_owned(), r.id.clone());
     let (se, ie) = (session.to_owned(), r.id.clone());
-    let shown = match (st.parked || st.editing || opencode_ui::style::hover_none(), st.lifted) {
+    let shown = match (st.parked || st.editing || coda_ui::style::hover_none(), st.lifted) {
         (true, _) => Shown::Always,
         (false, true) => Shown::Never,
         (false, false) => Shown::OnHover,
@@ -204,7 +204,7 @@ pub(super) fn queue_row<H: QueueHost + 'static>(p: &Pal, session: &str, r: &Queu
     let match_full = match_key.as_deref().filter(|_| reveal.flight == FlightOwner::Full);
     let match_words = match_key.as_deref().filter(|_| reveal.flight == FlightOwner::Words);
 
-    let steer_label = if busy { opencode_i18n::t!("session.queue.steer") } else { opencode_i18n::t!("session.queue.send") };
+    let steer_label = if busy { coda_i18n::t!("session.queue.steer") } else { coda_i18n::t!("session.queue.send") };
     let steer_ink = row()
         .key("ink")
         .transition(rune::Transition::none())
@@ -232,7 +232,7 @@ pub(super) fn queue_row<H: QueueHost + 'static>(p: &Pal, session: &str, r: &Queu
         })
         .child(steer_ink);
     let steer = if busy {
-        let s = steer.help(opencode_i18n::t!("session.queue.steerTooltip")).help_above();
+        let s = steer.help(coda_i18n::t!("session.queue.steerTooltip")).help_above();
         if st.index == 0 { s.help_keys(Bind::SubmitAlternate.keycaps()) } else { s }
     } else {
         steer
@@ -284,7 +284,7 @@ pub(super) fn queue_row<H: QueueHost + 'static>(p: &Pal, session: &str, r: &Queu
     );
     let mut full_line = full_line_el(p, r, &counts, full_inner, full_backing);
     if let Some(mk) = match_full {
-        full_line = full_line.matched(mk).matched_crop().matched_motion(opencode_ui::roll::SLIDE);
+        full_line = full_line.matched(mk).matched_crop().matched_motion(coda_ui::roll::SLIDE);
     }
     let full_launch = row()
         .key(format!("full-words-{}", st.edit_gen))
@@ -315,7 +315,7 @@ pub(super) fn queue_row<H: QueueHost + 'static>(p: &Pal, session: &str, r: &Queu
     let words_backing = if st.editing || st.lifted { p.bg_base.alpha(0.0) } else { p.bg_base };
     let mut words_line = words_line_el(p, r, &counts, edit_btn, words_backing, &reveal);
     if let Some(mk) = match_words {
-        words_line = words_line.matched(mk).matched_crop().matched_motion(opencode_ui::roll::SLIDE);
+        words_line = words_line.matched(mk).matched_crop().matched_motion(coda_ui::roll::SLIDE);
     }
     let words_launch = row()
         .key(format!("words-{}", st.edit_gen))
@@ -353,7 +353,7 @@ pub(super) fn queue_row<H: QueueHost + 'static>(p: &Pal, session: &str, r: &Queu
             .center_y()
             .inert()
             .live_opacity(reveal.actions())
-            .child(rune_kit::Loader::new().size(14.0).color(p.faint).build(&opencode_ui::palette::kit(p)))
+            .child(rune_kit::Loader::new().size(14.0).color(p.faint).build(&coda_ui::palette::kit(p)))
     } else {
         let mut actions = row().key("actions").gap(4.0).center_y();
         if !st.editing {
@@ -363,7 +363,7 @@ pub(super) fn queue_row<H: QueueHost + 'static>(p: &Pal, session: &str, r: &Queu
                     icon_button::<H>(
                         p,
                         "undo",
-                        opencode_i18n::t!("session.queue.undo"),
+                        coda_i18n::t!("session.queue.undo"),
                         &UNDO,
                         24.0,
                         16.0,
@@ -377,7 +377,7 @@ pub(super) fn queue_row<H: QueueHost + 'static>(p: &Pal, session: &str, r: &Queu
             icon_button::<H>(
                 p,
                 "remove",
-                opencode_i18n::t!("session.queue.remove"),
+                coda_i18n::t!("session.queue.remove"),
                 &XMARK,
                 24.0,
                 16.0,
@@ -492,7 +492,7 @@ fn handle<H: QueueHost + 'static>(p: &Pal, session: &str, id: &str, ids: &[Strin
     let h = row()
         .key("reorder")
         .role("button")
-        .label_static(opencode_i18n::t!("session.queue.reorder"))
+        .label_static(coda_i18n::t!("session.queue.reorder"))
         .padding(4.0)
         .gap(2.0)
         .child(column())

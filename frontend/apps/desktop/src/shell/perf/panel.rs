@@ -3,7 +3,7 @@
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
-use opencode_storage::Lookup;
+use coda_storage::Lookup;
 use rune::{Shape, Tx};
 use rune_perf_monitor::ui::{
     CaptureLease, ChartOpts, ControlSync, IdleTimer, LiveRing, PanelLifecycle, PerfAction,
@@ -385,7 +385,7 @@ fn layout_from_parts(right: bool, compact: bool) -> PerfLayout {
 }
 
 fn read_legacy_plugin_json(key: &str) -> Option<serde_json::Value> {
-    let ns = opencode_storage::plugin_namespace("perf");
+    let ns = coda_storage::plugin_namespace("perf");
     let raw = match crate::storage::plugin_value(&ns, key) {
         Lookup::Pending => crate::storage::boot_packet()
             .map_or(Lookup::Pending, |boot| boot.plugin_value(&ns, key)),

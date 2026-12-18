@@ -5,8 +5,8 @@
 use std::cell::RefCell;
 use std::collections::HashMap;
 
-use opencode_kit::model::Project;
-use opencode_kit::servers::ServerKey;
+use coda_kit::model::Project;
+use coda_kit::servers::ServerKey;
 use rune::Tracked;
 use rustc_hash::FxHashMap;
 
@@ -80,7 +80,7 @@ impl CoreServerStamp {
             new_worktree: slot(s, &crate::new_worktree::NEW_WORKTREE),
             permission_sent: slot(s, &crate::permission::PERMISSION_SENT),
             menus: slot(s, &crate::session_menu::MENUS),
-            project_sandboxes_ver: opencode_kit::model::project_sandboxes_version(),
+            project_sandboxes_ver: coda_kit::model::project_sandboxes_version(),
             unread_gen: crate::session_menu::unread::current_generation(),
         }
     }
@@ -136,7 +136,7 @@ impl Stamps {
 pub(crate) fn cell<T>(t: &Tracked<T>) -> CellVer { (Tracked::id(t), Tracked::version(t)) }
 
 #[inline]
-fn slot<T: 'static>(s: &App, id: &'static opencode_kernel::Slot<T>) -> CellVer {
+fn slot<T: 'static>(s: &App, id: &'static coda_kernel::Slot<T>) -> CellVer {
     (s.kernel.slots.cell_id(id), s.kernel.slots.version(id))
 }
 
@@ -202,7 +202,7 @@ pub(super) fn is_parked_stale(
             new_worktree: slot(s, &crate::new_worktree::NEW_WORKTREE),
             permission_sent: slot(s, &crate::permission::PERMISSION_SENT),
             menus: slot(s, &crate::session_menu::MENUS),
-            project_sandboxes_ver: opencode_kit::model::project_sandboxes_version(),
+            project_sandboxes_ver: coda_kit::model::project_sandboxes_version(),
             unread_gen: crate::session_menu::unread::current_generation(),
         },
         synced: cells.synced,
@@ -262,7 +262,7 @@ pub(super) fn snap_background(
         clear_inbox_stamp(s, key);
     }
     let nav_changed = s.settings.new_navigation_enabled()
-        && s.settings.new_navigation.mode == opencode_feature_settings::new_navigation::NavMode::Sessions
+        && s.settings.new_navigation.mode == coda_feature_settings::new_navigation::NavMode::Sessions
         && s.shows_sidebar()
         && (tabs_stale || before_tab != after_tab || before_inbox != after_inbox);
     tabs_changed || nav_changed

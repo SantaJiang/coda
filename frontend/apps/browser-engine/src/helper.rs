@@ -1,6 +1,6 @@
 //! CEF subprocess handler (`HelperCefApp` + `HelperRenderProcessHandler`), shared by:
-//! - Windows: `RunWinMain` in `opencode-browser-engine.dll` (launched via CEF's sandboxed `bootstrap.exe`).
-//! - macOS / Linux: `opencode-browser-engine-helper` binary (macOS initializes `libcef_sandbox.dylib`
+//! - Windows: `RunWinMain` in `coda-browser-engine.dll` (launched via CEF's sandboxed `bootstrap.exe`).
+//! - macOS / Linux: `coda-browser-engine-helper` binary (macOS initializes `libcef_sandbox.dylib`
 //!   before loading `Chromium Embedded Framework.framework`).
 //!
 //! Runs inside sandboxed renderer, GPU, and utility subprocesses: never touches the filesystem,

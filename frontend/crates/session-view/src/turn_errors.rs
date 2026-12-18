@@ -7,7 +7,7 @@
 //! a step again, the turn's tail says what failed and counts down to the next attempt in place
 //! (`timeline::tail`, from [`retry_copy_for`]).
 
-use opencode_kit::model::{
+use coda_kit::model::{
     Assistant, GoActionKind, GoFundingSource, GoProduct, GoReason, GoWindow, Message, Notice, NoticeKind,
     Retry, StepError, capitalize, decode_go_refusal, effort_label, has_raw_go_action,
     is_default_effort,
@@ -88,26 +88,26 @@ fn days_from_civil(y: i64, m: i64, d: i64) -> i64 {
     era * 146_097 + yoe * 365 + yoe / 4 - yoe / 100 + doy - 719_468
 }
 
-pub use opencode_ui::style::moment;
+pub use coda_ui::style::moment;
 
 /// `3:45 PM`, `15:45`: `Intl`'s `timeStyle: "short"` in the locale.
 pub fn short_time(t: LocalTime) -> String {
-    opencode_i18n::date::format(opencode_i18n::date::Style::Time, moment(t))
+    coda_i18n::date::format(coda_i18n::date::Style::Time, moment(t))
 }
 
 /// `Oct 31, 2026, 3:45 PM`: `dateStyle: "medium"` with a short time.
 pub fn date_time(t: LocalTime) -> String {
-    opencode_i18n::date::format(opencode_i18n::date::Style::DateTime, moment(t))
+    coda_i18n::date::format(coda_i18n::date::Style::DateTime, moment(t))
 }
 
 /// `Nov 3`, `3. Nov.`: `Intl`'s `{ month: "short", day: "numeric" }` in the locale.
 pub fn month_day(t: LocalTime) -> String {
-    opencode_i18n::date::format(opencode_i18n::date::Style::MonthDay, moment(t))
+    coda_i18n::date::format(coda_i18n::date::Style::MonthDay, moment(t))
 }
 
 /// `Nov 1, 12:00 AM GMT-7`: a month, day, time and `shortOffset` zone.
 pub fn budget_time(t: LocalTime) -> String {
-    opencode_i18n::date::format(opencode_i18n::date::Style::MonthDayTimeZone, moment(t))
+    coda_i18n::date::format(coda_i18n::date::Style::MonthDayTimeZone, moment(t))
 }
 
 fn reset_time(at: i64, now: i64) -> String {
@@ -118,7 +118,7 @@ fn reset_time(at: i64, now: i64) -> String {
 
 /// What a limit's row says, at `now` (epoch ms), with its action for a budget.
 pub fn limit_copy(kind: Limit, at: Option<i64>, now: i64) -> (String, Option<&'static str>) {
-    use opencode_i18n::t;
+    use coda_i18n::t;
     match kind {
         Limit::Free | Limit::Go => {
             let go = kind == Limit::Go;
@@ -307,25 +307,25 @@ fn go_access_meta(a: &Assistant) -> Option<GoAccessMeta> {
 }
 
 fn go_product_name(product: GoProduct) -> &'static str {
-    product.opencode_name()
+    product.coda_name()
 }
 
 fn go_window_label(window: GoWindow) -> &'static str {
     match window {
-        GoWindow::FiveHour => opencode_i18n::t!("ui.sessionTurn.goLimit.window.fiveHour"),
-        GoWindow::Weekly => opencode_i18n::t!("ui.sessionTurn.goLimit.window.weekly"),
-        GoWindow::Monthly => opencode_i18n::t!("ui.sessionTurn.goLimit.window.monthly"),
+        GoWindow::FiveHour => coda_i18n::t!("ui.sessionTurn.goLimit.window.fiveHour"),
+        GoWindow::Weekly => coda_i18n::t!("ui.sessionTurn.goLimit.window.weekly"),
+        GoWindow::Monthly => coda_i18n::t!("ui.sessionTurn.goLimit.window.monthly"),
     }
 }
 
 fn go_action_label(kind: GoStepKind, product: GoProduct) -> String {
     let product = product.plan_name();
     match kind {
-        GoStepKind::Renew => opencode_i18n::t!("ui.sessionTurn.goAction.renew", product = product),
-        GoStepKind::Pay => opencode_i18n::t!("ui.sessionTurn.goAction.pay").to_owned(),
-        GoStepKind::UpdatePayment => opencode_i18n::t!("ui.sessionTurn.goAction.updatePayment").to_owned(),
-        GoStepKind::Resume => opencode_i18n::t!("ui.sessionTurn.goAction.resume", product = product),
-        GoStepKind::AddBalance => opencode_i18n::t!("ui.sessionTurn.goAction.addBalance").to_owned(),
+        GoStepKind::Renew => coda_i18n::t!("ui.sessionTurn.goAction.renew", product = product),
+        GoStepKind::Pay => coda_i18n::t!("ui.sessionTurn.goAction.pay").to_owned(),
+        GoStepKind::UpdatePayment => coda_i18n::t!("ui.sessionTurn.goAction.updatePayment").to_owned(),
+        GoStepKind::Resume => coda_i18n::t!("ui.sessionTurn.goAction.resume", product = product),
+        GoStepKind::AddBalance => coda_i18n::t!("ui.sessionTurn.goAction.addBalance").to_owned(),
     }
 }
 
@@ -336,27 +336,27 @@ fn go_access_line(meta: &GoAccessMeta) -> String {
             let title = if meta.kind == GoAccessKind::GoBalance {
                 format!(
                     "{} {}",
-                    opencode_i18n::t!("ui.sessionTurn.goBalance.goTitle"),
-                    opencode_i18n::t!("ui.sessionTurn.goBalance.empty"),
+                    coda_i18n::t!("ui.sessionTurn.goBalance.goTitle"),
+                    coda_i18n::t!("ui.sessionTurn.goBalance.empty"),
                 )
             } else {
-                opencode_i18n::t!("ui.sessionTurn.goBalance.title").to_owned()
+                coda_i18n::t!("ui.sessionTurn.goBalance.title").to_owned()
             };
             if meta.action.is_some() {
                 title
             } else {
-                format!("{title} {}", opencode_i18n::t!("ui.sessionTurn.goBalance.ownerOrAdmin"))
+                format!("{title} {}", coda_i18n::t!("ui.sessionTurn.goBalance.ownerOrAdmin"))
             }
         }
-        GoAccessKind::Ended => opencode_i18n::t!("ui.sessionTurn.goAccess.ended", product = product),
-        GoAccessKind::Lapsed => opencode_i18n::t!("ui.sessionTurn.goAccess.lapsed", product = product),
+        GoAccessKind::Ended => coda_i18n::t!("ui.sessionTurn.goAccess.ended", product = product),
+        GoAccessKind::Lapsed => coda_i18n::t!("ui.sessionTurn.goAccess.lapsed", product = product),
         GoAccessKind::Paused => match meta.reset_at {
-            Some(at) => opencode_i18n::t!(
+            Some(at) => coda_i18n::t!(
                 "ui.sessionTurn.goAccess.paused",
                 product = product,
                 date = month_day(LocalTime::at(at))
             ),
-            None => opencode_i18n::t!("ui.sessionTurn.goAccess.pausedUndated", product = product),
+            None => coda_i18n::t!("ui.sessionTurn.goAccess.pausedUndated", product = product),
         },
     }
 }
@@ -418,13 +418,13 @@ pub fn error<S: TimelineHost>(s: &S, p: &Pal, a: &Assistant) -> El {
                     let product = go_product_name(meta.product);
                     let window = go_window_label(window);
                     match at {
-                        Some(at) => opencode_i18n::t!(
+                        Some(at) => coda_i18n::t!(
                             "ui.sessionTurn.goLimit.lineWindowReset",
                             window = window,
                             time = reset_time(at, s.now_minute_ms()),
                             product = product
                         ),
-                        None => opencode_i18n::t!(
+                        None => coda_i18n::t!(
                             "ui.sessionTurn.goLimit.titleWindow",
                             window = window,
                             product = product
@@ -436,13 +436,13 @@ pub fn error<S: TimelineHost>(s: &S, p: &Pal, a: &Assistant) -> El {
             let mut actions = Vec::with_capacity(2);
             if let Some(url) = meta.use_balance {
                 actions.push(InlineAction::External {
-                    label: opencode_i18n::t!("ui.sessionTurn.goLimit.useBalance").to_owned(),
+                    label: coda_i18n::t!("ui.sessionTurn.goLimit.useBalance").to_owned(),
                     url,
                 });
             }
             if let Some(url) = meta.upgrade {
                 actions.push(InlineAction::External {
-                    label: opencode_i18n::t!("ui.sessionTurn.goLimit.upgrade").to_owned(),
+                    label: coda_i18n::t!("ui.sessionTurn.goLimit.upgrade").to_owned(),
                     url,
                 });
             }
@@ -470,14 +470,14 @@ pub fn error<S: TimelineHost>(s: &S, p: &Pal, a: &Assistant) -> El {
 
 fn retry_copy_secs(r: &Retry, secs: i64) -> (String, String) {
     let message = if r.message.contains("exceeded your current quota") && r.message.contains("gemini") {
-        opencode_i18n::t!("ui.sessionTurn.retry.geminiHot").to_owned()
+        coda_i18n::t!("ui.sessionTurn.retry.geminiHot").to_owned()
     } else {
         unwrap_error(&r.message)
     };
     let info = if secs > 0 {
-        opencode_i18n::plural!("ui.sessionTurn.retry.attemptWaiting", secs, attempt = r.attempt)
+        coda_i18n::plural!("ui.sessionTurn.retry.attemptWaiting", secs, attempt = r.attempt)
     } else {
-        opencode_i18n::t!("ui.sessionTurn.retry.attemptRetryingNow", attempt = r.attempt)
+        coda_i18n::t!("ui.sessionTurn.retry.attemptRetryingNow", attempt = r.attempt)
     };
     (message, info)
 }
@@ -582,7 +582,7 @@ pub(crate) fn notice_in_row<S: TimelineHost>(
                 .center_y()
                 .shrink()
                 .min_w(0.0)
-                .child(text(opencode_i18n::t!("ui.sessionTimeline.notice.movedTo")).key("label").font(UI).color(p.faint))
+                .child(text(coda_i18n::t!("ui.sessionTimeline.notice.movedTo")).key("label").font(UI).color(p.faint))
                 .child(text(directory.clone()).key("value").font(UI).color(p.faint).truncate_fade().shrink().min_w(0.0));
             crate::compaction::divider_of(s, p, words, run)
         }
@@ -639,7 +639,7 @@ fn switched_divider<S: TimelineHost>(
         NoticeKind::Model { model, previous } => Some((model.as_ref(), previous.as_deref())),
         _ => None,
     });
-    let lead = agent.map(|a| opencode_i18n::t!("ui.timeline.notice.agentSwitched", agent = capitalize(a)));
+    let lead = agent.map(|a| coda_i18n::t!("ui.timeline.notice.agentSwitched", agent = capitalize(a)));
     let dot = |key: &'static str| rune::el().key(key).size(2.25, 2.25).radius(2.0).fill(p.faint);
     let faint = |key: &'static str, words: String| text(words).key(key).font(UI).color(p.faint).truncate_fade().shrink().min_w(0.0);
     let Some((model, own_previous)) = model else {
@@ -667,20 +667,20 @@ fn switched_divider<S: TimelineHost>(
         };
         let (label, variant) = if variant_only {
             let label = if is_default_effort(&model.variant) {
-                opencode_i18n::t!("rune.notice.effortDefault").to_owned()
+                coda_i18n::t!("rune.notice.effortDefault").to_owned()
             } else {
-                opencode_i18n::t!("rune.notice.effortSwitched", effort = effort_label(&model.variant))
+                coda_i18n::t!("rune.notice.effortSwitched", effort = effort_label(&model.variant))
             };
             (label, None)
         } else if let Some(speed) = speed_switch {
             let label = match speed {
-                Some(id) => opencode_i18n::t!("ui.sessionTimeline.notice.speedSwitched", speed = id),
-                None => opencode_i18n::t!("ui.sessionTimeline.notice.speedStandard").to_owned(),
+                Some(id) => coda_i18n::t!("ui.sessionTimeline.notice.speedSwitched", speed = id),
+                None => coda_i18n::t!("ui.sessionTimeline.notice.speedStandard").to_owned(),
             };
             (label, None)
         } else {
             (
-                opencode_i18n::t!("ui.sessionTimeline.notice.modelSwitched", model = s.model_name(model)),
+                coda_i18n::t!("ui.sessionTimeline.notice.modelSwitched", model = s.model_name(model)),
                 Some(model.variant.as_str()).filter(|v| !v.is_empty() && *v != "default"),
             )
         };

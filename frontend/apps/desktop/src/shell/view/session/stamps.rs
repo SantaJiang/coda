@@ -16,9 +16,9 @@ pub(super) fn running_shells_stamp(s: &App, shown: &str) -> (bool, u64) {
         live_ids.push(sh.id.as_str());
         if on { let mut h = DefaultHasher::new(); sh.id.hash(&mut h); sum = sum.wrapping_add(h.finish()); }
     }
-    if on && let Some(tr) = shells.jobs.get(opencode_feature_subagents::SubagentsHost::server_scope(s)) {
+    if on && let Some(tr) = shells.jobs.get(coda_feature_subagents::SubagentsHost::server_scope(s)) {
         for j in tr.running() {
-            if let opencode_kit::model::JobKind::Shell { shell_id, .. } = &j.kind
+            if let coda_kit::model::JobKind::Shell { shell_id, .. } = &j.kind
                 && (j.session_id == shown || s.descends(&j.session_id, shown))
             {
                 // Job ownership can change while the same shell remains listed.
@@ -92,7 +92,7 @@ pub(crate) fn session_chrome_stamp(s: &App, id: &str) -> u64 {
         checkout: (Tracked::id(s.checkout.tracked()), Tracked::version(s.checkout.tracked())),
         projects: (Tracked::id(&s.projects), Tracked::version(&s.projects)),
         new_worktree: (s.kernel.slots.cell_id(&crate::new_worktree::NEW_WORKTREE), s.kernel.slots.version(&crate::new_worktree::NEW_WORKTREE)),
-        sandboxes: opencode_kit::model::project_sandboxes_version(),
+        sandboxes: coda_kit::model::project_sandboxes_version(),
         source: (Tracked::id(&s.source), Tracked::version(&s.source)),
         unsent: (Tracked::id(&s.unsent), Tracked::version(&s.unsent)),
     };
@@ -214,7 +214,7 @@ pub(super) fn subagent_children_stamp(s: &App, shown: &str, lineage: (u64, u64))
 /// returns `0` in O(1) when no cross-session links exist and falls back on >64 refs.
 pub(super) fn transcript_refs_stamp(s: &App, shown: &str) -> u64 {
     use std::hash::{Hash, Hasher};
-    use opencode_kit::model::{Message, NoticeKind, Part};
+    use coda_kit::model::{Message, NoticeKind, Part};
     #[derive(Clone, Copy)]
     struct TailCursor { part_idx: u32, part_gen: u64, append_epoch: u64, scanned_bytes: usize }
     struct RefCacheEntry {
@@ -255,14 +255,14 @@ pub(super) fn transcript_refs_stamp(s: &App, shown: &str) -> u64 {
         if *overflow || !text.contains("ses_") {
             return;
         }
-        for (_, sid) in opencode_kit::mention::session_tokens(text) {
+        for (_, sid) in coda_kit::mention::session_tokens(text) {
             push_id(ids, overflow, shown, sid);
         }
-        for (_, sid) in opencode_kit::mention::find_session_ids(text) {
+        for (_, sid) in coda_kit::mention::find_session_ids(text) {
             push_id(ids, overflow, shown, sid);
         }
     }
-    fn scan_tool(ids: &mut Vec<String>, overflow: &mut bool, shown: &str, tool: &opencode_kit::model::ToolPart) {
+    fn scan_tool(ids: &mut Vec<String>, overflow: &mut bool, shown: &str, tool: &coda_kit::model::ToolPart) {
         let sum = tool.payload.summary();
         if let Some(sid) = sum.subagent_session() {
             push_id(ids, overflow, shown, sid);
@@ -284,12 +284,12 @@ pub(super) fn transcript_refs_stamp(s: &App, shown: &str) -> u64 {
     if let Some(ib) = inbox {
         for item in &ib.items {
             if item.text.contains("ses_") {
-                for (_, sid) in opencode_kit::mention::session_tokens(&item.text) {
+                for (_, sid) in coda_kit::mention::session_tokens(&item.text) {
                     if sid != shown && !inbox_ids.contains(&sid) {
                         inbox_ids.push(sid);
                     }
                 }
-                for (_, sid) in opencode_kit::mention::find_session_ids(&item.text) {
+                for (_, sid) in coda_kit::mention::find_session_ids(&item.text) {
                     if sid != shown && !inbox_ids.contains(&sid) {
                         inbox_ids.push(sid);
                     }
@@ -517,7 +517,7 @@ pub(super) fn timeline_fx_stamp(s: &App, shown: &str) -> u64 {
             let mut secret = false;
             for p in &family {
                 (p.id(), p.session(), std::mem::discriminant(*p)).hash(&mut ph);
-                if matches!(p, opencode_kit::model::Pending::Form { .. }) { secret = true; }
+                if matches!(p, coda_kit::model::Pending::Form { .. }) { secret = true; }
             }
             (if family.is_empty() { 0 } else { ph.finish() }, secret)
         };
@@ -654,7 +654,7 @@ struct SessionScanEntry {
     follow_shells: Vec<String>, follow_overflow: bool, last_follow_ver: u64, last_follow_hash: u64,
 }
 
-fn scan_tool_part(tool: &opencode_kit::model::ToolPart, e: &mut SessionScanEntry) {
+fn scan_tool_part(tool: &coda_kit::model::ToolPart, e: &mut SessionScanEntry) {
     if e.media_flags & MEDIA_FILES == 0 && !tool.files().is_empty() { e.media_flags |= MEDIA_FILES; }
     if e.media_flags & MEDIA_MD == 0 && (tool.name == "websearch" || tool.name == "webfetch") { e.media_flags |= MEDIA_MD; }
     if tool.name == "shell" && !e.follow_overflow {
@@ -669,7 +669,7 @@ fn scan_tool_part(tool: &opencode_kit::model::ToolPart, e: &mut SessionScanEntry
 /// Uses `transcript_changed_from` so streaming ticks inspect only newly added/updated messages and
 /// live parts without rescanning or decompressing settled history.
 fn with_session_scan<R>(s: &App, shown: &str, f: impl FnOnce(&mut SessionScanEntry) -> R) -> R {
-    use opencode_kit::model::{Message, Part, prompt_extras_generation, user_files};
+    use coda_kit::model::{Message, Part, prompt_extras_generation, user_files};
     const CAP: usize = 32;
     thread_local! {
         static CACHE: std::cell::RefCell<std::collections::VecDeque<SessionScanEntry>> =
@@ -725,7 +725,7 @@ fn with_session_scan<R>(s: &App, shown: &str, f: impl FnOnce(&mut SessionScanEnt
                         match part {
                             Part::Text { text } => {
                                 if e.media_flags & MEDIA_MD == 0 && (text.may_have_image() || text.may_have_url()) { e.media_flags |= MEDIA_MD; }
-                                if e.media_flags & MEDIA_VIDEO == 0 && text.with_str(|b| b.contains('[') && opencode_kit::path::mentions_video(b)) {
+                                if e.media_flags & MEDIA_VIDEO == 0 && text.with_str(|b| b.contains('[') && coda_kit::path::mentions_video(b)) {
                                     e.media_flags |= MEDIA_VIDEO;
                                 }
                                 if e.media_flags & MEDIA_GALLERY == 0 && text.may_have_tick()

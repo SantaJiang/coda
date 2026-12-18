@@ -10,9 +10,9 @@ use std::time::Duration;
 #[cfg(not(target_arch = "wasm32"))]
 use base64::Engine as _;
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_plugin_runtime::js::json_to_data;
-use opencode_plugin_runtime::js::{Completer, Data, HostCtx, JsResult, Val, arg_i64};
-use opencode_plugin_spec::ColorSpec;
+use coda_plugin_runtime::js::json_to_data;
+use coda_plugin_runtime::js::{Completer, Data, HostCtx, JsResult, Val, arg_i64};
+use coda_plugin_spec::ColorSpec;
 #[cfg(not(target_arch = "wasm32"))]
 use rune::time::Instant;
 #[cfg(not(target_arch = "wasm32"))]
@@ -65,7 +65,7 @@ pub fn resolve_bg_color(spec: ColorSpec, dark: bool) -> rune::Color {
         ColorSpec::Token(tok) => {
             crate::plugin_host::vm::palette(tok.as_str(), dark).unwrap_or_else(|| crate::palette::pal(dark).bg_base)
         }
-        ColorSpec::Rgba(rgba) => opencode_plugin_runtime::theme::srgb_rgba8(rgba),
+        ColorSpec::Rgba(rgba) => coda_plugin_runtime::theme::srgb_rgba8(rgba),
     }
 }
 
@@ -373,7 +373,7 @@ pub fn build_message_signal(
         Ok(Val::UNDEFINED)
     });
     let raw_msg_sig = crate::plugin_host::services::signal(ctx, vmx, "Embeds.Message")?;
-    opencode_plugin_runtime::chunk::eval_call(
+    coda_plugin_runtime::chunk::eval_call(
         ctx,
         "=Embeds.Message",
         EMBED_MESSAGE_PROXY_JS,

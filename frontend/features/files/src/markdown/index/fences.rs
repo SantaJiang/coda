@@ -6,8 +6,8 @@ use std::mem::size_of;
 use std::ops::Range;
 use std::rc::Rc;
 
-use opencode_ui::palette::{Pal, kit};
-use opencode_ui::style::{CODE, UI_SMALL, text_mark};
+use coda_ui::palette::{Pal, kit};
+use coda_ui::style::{CODE, UI_SMALL, text_mark};
 use rune::{Color, ColorSpan, Direction, El, Span, TextHighlight, Tx, col, el, icon, rich, row, text};
 use rune_kit::markdown::Block;
 use rune_kit::syntax::{Highlight, Paint, StepBudget, Syntax, SyntaxSession, SyntaxTheme, known};
@@ -22,7 +22,7 @@ use crate::FilesHost;
 pub(in crate::markdown) const MIN_SPLIT_FENCE_LINES: usize = 64;
 /// Lines per virtualized fence band piece.
 pub(in crate::markdown) const FENCE_BAND_LINES: usize = 48;
-/// Lower-bound monospace line height in points matching `opencode_ui::style::CODE` (`lh(20.0)`).
+/// Lower-bound monospace line height in points matching `coda_ui::style::CODE` (`lh(20.0)`).
 pub(in crate::markdown) const FENCE_LINE_MIN_H: f32 = 20.0;
 /// Top/bottom code-frame padding in points matching `MarkdownStyle::code_block_pad`.
 pub(in crate::markdown) const FENCE_PAD_Y: f32 = 12.0;
@@ -705,7 +705,7 @@ pub(in crate::markdown) fn render_piece<H: FilesHost + 'static>(
     if is_top {
         let (sid_c, path_c, vdoc_c, body_range) =
             (sid.to_owned(), path.to_owned(), Rc::clone(vdoc), meta.body_range());
-        let copy_label = opencode_i18n::t!("ui.tool.execute.copyCode");
+        let copy_label = coda_i18n::t!("ui.tool.execute.copyCode");
         let copy_btn = el()
             .key("fence-copy")
             .role("button")

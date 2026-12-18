@@ -8,8 +8,8 @@ use std::cell::RefCell;
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::rc::Rc;
 
-use opencode_kit::servers::ServerKey;
-use opencode_ui::keymap::overrides;
+use coda_kit::servers::ServerKey;
+use coda_ui::keymap::overrides;
 
 use super::{Entry, SHOWN, build_index, category, fuzzy, normalize, normalize_into};
 use crate::host::{PluginPageMeta, PluginSearchItem, SettingsHost};
@@ -95,7 +95,7 @@ fn pick_selected(servers: &[Server], selected_key: &ServerKey, disabled: bool) -
 }
 
 fn compute_stamp(s: &dyn SettingsHost) -> (IndexStamp, IndexInputs) {
-    let locale = opencode_i18n::locale().id();
+    let locale = coda_i18n::locale().id();
     let overrides_ver = overrides::version();
     let cfg = s.settings();
     let new_nav = cfg.new_navigation_enabled();

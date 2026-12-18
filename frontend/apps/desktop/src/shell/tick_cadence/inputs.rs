@@ -7,8 +7,8 @@ use crate::App;
 
 #[inline]
 fn slot_is<T: 'static>(
-    slots: &opencode_kernel::StateSlots,
-    slot: &'static opencode_kernel::Slot<T>,
+    slots: &coda_kernel::StateSlots,
+    slot: &'static coda_kernel::Slot<T>,
     pred: impl FnOnce(&T) -> bool,
 ) -> bool {
     slots.try_untracked(slot).is_some_and(pred)
@@ -46,7 +46,7 @@ pub(crate) fn capture_idle_activity(s: &App) -> IdleActivity {
 /// True when `files.poll` has active syntax highlighting, PDF previews, reads, tree work, videos,
 /// or decodes that should not defer on `PollMode::Quiet` ticks (never scanned on `Full` ticks).
 pub(crate) fn files_has_pending_work(s: &App) -> bool {
-    opencode_code_view::any_pending_docs()
+    coda_code_view::any_pending_docs()
         || crate::surfaces::files::pdf::has_pending_work(s)
         || s.kernel
             .slots
@@ -67,8 +67,8 @@ pub(crate) struct QuietStamp {
 
 #[inline]
 fn slot_ver<T: 'static>(
-    slots: &opencode_kernel::StateSlots,
-    slot: &'static opencode_kernel::Slot<T>,
+    slots: &coda_kernel::StateSlots,
+    slot: &'static coda_kernel::Slot<T>,
 ) -> u64 {
     slots.try_tracked(slot).map_or(0, Tracked::version)
 }

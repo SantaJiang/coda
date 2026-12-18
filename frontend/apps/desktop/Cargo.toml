@@ -1,26 +1,26 @@
 [package]
-name = "opencode-desktop"
+name = "coda-desktop"
 version = "2.10.0"
 description = "OpenCode (Rune), the native Rune desktop client for OpenCode"
 edition.workspace = true
 license.workspace = true
 
 [lib]
-name = "opencode_desktop"
+name = "coda_desktop"
 path = "src/lib.rs"
 test = false
 doctest = false
 
 [[bin]]
-name = "opencode-desktop"
+name = "coda-desktop"
 path = "src/main.rs"
 test = false
 
 [features]
 default = ["knobs", "office", "perf-monitor", "stories"]
-# Word, Excel and PowerPoint previews (`office`): lazy-downloaded standalone `opencode-office-engine`
+# Word, Excel and PowerPoint previews (`office`): lazy-downloaded standalone `coda-office-engine`
 # sidecar and WGPU bitmap compositor. A build without it shows Office files as binary.
-office = ["dep:opencode-feature-office"]
+office = ["dep:coda-feature-office"]
 # Live GPU performance monitor panel and trace export (`rune-perf-monitor`).
 perf-monitor = ["dep:rune-perf-monitor"]
 # Standalone storybook modules under `stories/{composer,shell,timeline}/`.
@@ -45,42 +45,42 @@ net-trust = { path = "../../crates/net-trust" }
 url.workspace = true
 browser-policy = { path = "../../crates/browser-policy" }
 harness-log = { path = "../../crates/harness-log" }
-opencode-code-view = { path = "../../crates/opencode-code-view" }
-opencode-feature-annotations = { path = "../../features/annotations" }
-opencode-feature-composer-input = { path = "../../features/composer-input" }
-opencode-feature-connect = { path = "../../features/connect" }
-opencode-feature-files = { path = "../../features/files" }
-opencode-feature-find = { path = "../../features/find" }
-opencode-feature-history = { path = "../../features/history" }
-opencode-feature-inbox = { path = "../../features/inbox" }
-opencode-feature-mcp = { path = "../../features/mcp" }
-opencode-feature-mentions = { path = "../../features/mentions" }
-opencode-feature-narrow = { path = "../../features/narrow" }
-opencode-feature-office = { path = "../../features/office", optional = true }
-opencode-feature-panels = { path = "../../features/panels" }
-opencode-feature-projects = { path = "../../features/projects" }
-opencode-feature-restore = { path = "../../features/restore" }
-opencode-feature-review = { path = "../../features/review" }
-opencode-feature-session-menu = { path = "../../features/session-menu" }
-opencode-feature-settings = { path = "../../features/settings" }
-opencode-feature-subagents = { path = "../../features/subagents" }
-opencode-feature-switcher = { path = "../../features/switcher" }
-opencode-feature-tab-groups = { path = "../../features/tab-groups" }
-opencode-feature-terminal-surface = { path = "../../features/terminal-surface" }
-opencode-feature-timeline-extras = { path = "../../features/timeline-extras" }
-opencode-feature-tips = { path = "../../features/tips" }
-opencode-feature-workspace-tools = { path = "../../features/workspace-tools" }
-opencode-kernel = { path = "../../crates/opencode-kernel" }
-opencode-platform = { path = "../../crates/opencode-platform" }
-opencode-servers = { path = "../../crates/opencode-servers" }
-opencode-i18n = { path = "../../crates/opencode-i18n" }
-opencode-kit = { path = "../../crates/opencode-kit" }
-opencode-runtime = { path = "../../crates/opencode-runtime" }
-opencode-search = { path = "../../crates/opencode-search" }
-opencode-storage = { path = "../../crates/opencode-storage" }
-opencode-ui = { path = "../../crates/opencode-ui" }
-opencode-plugin-runtime = { path = "../../crates/opencode-plugin-runtime" }
-opencode-plugin-spec = { path = "../../crates/opencode-plugin-spec" }
+coda-code-view = { path = "../../crates/coda-code-view" }
+coda-feature-annotations = { path = "../../features/annotations" }
+coda-feature-composer-input = { path = "../../features/composer-input" }
+coda-feature-connect = { path = "../../features/connect" }
+coda-feature-files = { path = "../../features/files" }
+coda-feature-find = { path = "../../features/find" }
+coda-feature-history = { path = "../../features/history" }
+coda-feature-inbox = { path = "../../features/inbox" }
+coda-feature-mcp = { path = "../../features/mcp" }
+coda-feature-mentions = { path = "../../features/mentions" }
+coda-feature-narrow = { path = "../../features/narrow" }
+coda-feature-office = { path = "../../features/office", optional = true }
+coda-feature-panels = { path = "../../features/panels" }
+coda-feature-projects = { path = "../../features/projects" }
+coda-feature-restore = { path = "../../features/restore" }
+coda-feature-review = { path = "../../features/review" }
+coda-feature-session-menu = { path = "../../features/session-menu" }
+coda-feature-settings = { path = "../../features/settings" }
+coda-feature-subagents = { path = "../../features/subagents" }
+coda-feature-switcher = { path = "../../features/switcher" }
+coda-feature-tab-groups = { path = "../../features/tab-groups" }
+coda-feature-terminal-surface = { path = "../../features/terminal-surface" }
+coda-feature-timeline-extras = { path = "../../features/timeline-extras" }
+coda-feature-tips = { path = "../../features/tips" }
+coda-feature-workspace-tools = { path = "../../features/workspace-tools" }
+coda-kernel = { path = "../../crates/coda-kernel" }
+coda-platform = { path = "../../crates/coda-platform" }
+coda-servers = { path = "../../crates/coda-servers" }
+coda-i18n = { path = "../../crates/coda-i18n" }
+coda-kit = { path = "../../crates/coda-kit" }
+coda-runtime = { path = "../../crates/coda-runtime" }
+coda-search = { path = "../../crates/coda-search" }
+coda-storage = { path = "../../crates/coda-storage" }
+coda-ui = { path = "../../crates/coda-ui" }
+coda-plugin-runtime = { path = "../../crates/coda-plugin-runtime" }
+coda-plugin-spec = { path = "../../crates/coda-plugin-spec" }
 project-icon = { path = "../../crates/project-icon" }
 rune-knobs.workspace = true
 rune-parts = { path = "../../crates/rune-parts", features = ["view"] }
@@ -112,11 +112,11 @@ flate2 = "1"
 getrandom = "0.3"
 hex-client = { path = "../../crates/hex-client" }
 image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
-opencode-feature-dictation = { path = "../../features/dictation" }
-opencode-feature-egg = { path = "../../features/egg" }
-opencode-feature-notifications = { path = "../../features/notifications" }
-opencode-feature-open-in = { path = "../../features/open-in" }
-opencode-feature-updater = { path = "../../features/updater" }
+coda-feature-dictation = { path = "../../features/dictation" }
+coda-feature-egg = { path = "../../features/egg" }
+coda-feature-notifications = { path = "../../features/notifications" }
+coda-feature-open-in = { path = "../../features/open-in" }
+coda-feature-updater = { path = "../../features/updater" }
 procwatch.workspace = true
 rune = { workspace = true, features = ["accessibility", "avif", "bmp", "dbus", "gif", "icc", "ico", "jpeg", "keys-overlay", "metal-backend", "native-file-dialog", "png", "svg", "tooling", "webp", "x11"] }
 rune-mac.workspace = true
@@ -167,7 +167,7 @@ windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Network
 # The exe's icon, version and manifest resources on Windows.
 win-install = { path = "../../crates/win-install", features = ["resources"] }
 # Built-in plugin manifest types + TOML parser for emitting wasm32 JSON manifests at build time.
-opencode-plugin-spec = { path = "../../crates/opencode-plugin-spec" }
+coda-plugin-spec = { path = "../../crates/coda-plugin-spec" }
 toml_edit = { version = "0.25", default-features = false, features = ["parse", "serde"] }
 # The built-in plugins' `locales/*.json`, read into one table each at build time.
 serde_json.workspace = true

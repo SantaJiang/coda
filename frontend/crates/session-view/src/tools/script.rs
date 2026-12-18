@@ -7,7 +7,7 @@
 
 use std::fmt::Write as _;
 
-use opencode_kit::model::{ToolFileSummary, ToolPayload, ToolStatus};
+use coda_kit::model::{ToolFileSummary, ToolPayload, ToolStatus};
 use rune::{El, col};
 
 use super::{Call, Ctx, sub_key};
@@ -167,7 +167,7 @@ pub(crate) fn estimate_files_row_lower_bound<S: TimelineHost>(
             for st in run {
                 let crate::turns::Step::Change { msg, script, index, file, .. } = st else { continue };
                 if !file.is_card() {
-                    if file.status == Some(opencode_kit::model::FileChangeStatus::Deleted) {
+                    if file.status == Some(coda_kit::model::FileChangeStatus::Deleted) {
                         if !items.iter().any(|it| it.1 == &*file.file) && !deleted_plain.contains(&&*file.file) {
                             deleted_plain.push(&file.file);
                         }
@@ -325,7 +325,7 @@ pub(crate) fn is_expandable<S: TimelineHost>(
         return true;
     }
     match file.status {
-        Some(opencode_kit::model::FileChangeStatus::Deleted) => matches!(
+        Some(coda_kit::model::FileChangeStatus::Deleted) => matches!(
             s.script_file_fallback(session, msg, &file.file, false),
             crate::ScriptFileFallback::Diff(_)
         ),
@@ -346,7 +346,7 @@ pub(crate) fn has_open_fallback<S: TimelineHost>(
         if let crate::turns::Step::Change { file, .. } = st
             && !file.is_card()
         {
-            if file.status == Some(opencode_kit::model::FileChangeStatus::Deleted) {
+            if file.status == Some(coda_kit::model::FileChangeStatus::Deleted) {
                 return true;
             }
             any_patchless = true;

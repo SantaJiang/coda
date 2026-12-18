@@ -143,7 +143,7 @@ cat > "$root/usr/$apparmor_src" <<EOF
 abi <abi/4.0>,
 include <tunables/global>
 
-profile opencode-rune-browser-engine "@{HOME}/.local/state/co.anomaly.opencode/browser-engine/[0-9]*/OpenCode Browser Engine/opencode-browser-engine{,-helper}" flags=(unconfined) {
+profile opencode-rune-browser-engine "@{HOME}/.local/state/co.anomaly.opencode/browser-engine/[0-9]*/OpenCode Browser Engine/coda-browser-engine{,-helper}" flags=(unconfined) {
   userns,
 
   # Site-specific additions and overrides. See local/README for details.
@@ -166,9 +166,9 @@ Terminal=false
 MimeType=x-scheme-handler/$scheme;
 EOF
 chmod 0644 "$root/usr/$desktop"
-# Electron's launcher was `opencode-desktop.desktop`: pins that name it keep working. Hidden, and
+# Electron's launcher was `coda-desktop.desktop`: pins that name it keep working. Hidden, and
 # without the scheme, so the menu shows one OpenCode and the one visible file claims the links.
-compat_desktop=share/applications/opencode-desktop.desktop
+compat_desktop=share/applications/coda-desktop.desktop
 compat_relaunch_link=opt/OpenCode/ai.opencode
 compat_rpm_install=""
 compat_rpm_files=""

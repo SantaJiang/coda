@@ -1,7 +1,7 @@
 //! Timeline-specific Markdown, reasoning disclosure, and stopped-turn helpers.
 //!
 //! Shared pure UI tokens, typography, layout metrics, Markdown styling, Find marks, and spinners
-//! live in [`opencode_ui::style`] and are re-exported here for compatibility.
+//! live in [`coda_ui::style`] and are re-exported here for compatibility.
 
 use std::collections::HashMap;
 use std::hash::{Hash, Hasher};
@@ -20,7 +20,7 @@ use crate::palette::Pal;
 
 mod wrap;
 
-pub use opencode_ui::style::*;
+pub use coda_ui::style::*;
 pub use self::wrap::CodeWrap;
 pub(crate) use self::wrap::{may_have_mermaid_diagram, strip_fence_container as wrap_strip_fence_container};
 
@@ -40,7 +40,7 @@ pub(crate) fn streaming_motion<S: TimelineHost>(s: &S) -> bool {
 const THOUGHT: TextStyle = TextStyle::new(13.0, 440.0).lh(20.0);
 
 fn thought_font() -> TextStyle {
-    if opencode_ui::readability::active() {
+    if coda_ui::readability::active() {
         TextStyle::new(13.5, 430.0).lh(21.5).tracking(0.05).features("'cv05' 1")
     } else {
         THOUGHT
@@ -55,7 +55,7 @@ pub(crate) const TRIGGER_INSET: f32 = 6.0;
 /// One thought of a row of thoughts ([`reasoning`]): its words, and whether the model is still
 /// writing it.
 pub struct ThoughtPart<'a> {
-    pub body: &'a opencode_kit::model::ReasoningText,
+    pub body: &'a coda_kit::model::ReasoningText,
     pub streaming: bool,
 }
 
@@ -136,8 +136,8 @@ pub(crate) fn reasoning_in_row<S: TimelineHost>(s: &S, p: &Pal, key: &str, row_k
     let has_details = parts.iter().any(|part| !part.body.is_blank());
     let open = open && has_details;
     let closing = closing && has_details;
-    let thinking_word = opencode_i18n::t!("ui.sessionTurn.status.thinking");
-    let thought_word = opencode_i18n::t!("ui.message.thought");
+    let thinking_word = coda_i18n::t!("ui.sessionTurn.status.thinking");
+    let thought_word = coda_i18n::t!("ui.message.thought");
     let title = if streaming { crate::working::shimmer(s, p, thinking_word, UI) } else { text(thought_word).font(UI).color(p.muted) };
     // Extract the latest completed thought summary heading (`message-content.tsx:917`,
     // `reasoningHeading`) while shut (`!open`): shown via `heading_row` in `p.muted` beside
@@ -165,7 +165,7 @@ pub(crate) fn reasoning_in_row<S: TimelineHost>(s: &S, p: &Pal, key: &str, row_k
     let mut trigger = row()
         .key("trigger").label(label).busy(streaming).w_full().min_w(0.0).h(28.0).gap(0.0).center_y().radius(4.0);
     if !sw_quiet {
-        trigger = trigger.animate_layout().animated_changes().motion(opencode_ui::roll::SLIDE);
+        trigger = trigger.animate_layout().animated_changes().motion(coda_ui::roll::SLIDE);
     }
     trigger = trigger.child(title.key(if streaming { "thinking" } else { "thought" }));
     if raw_heading.is_some() || duration.is_some() {
@@ -199,9 +199,9 @@ pub(crate) fn reasoning_in_row<S: TimelineHost>(s: &S, p: &Pal, key: &str, row_k
                 None => rune::text::measure(words, &[], UI, None).0,
             }
         };
-        let edge_x = if has_details { 6.0 } else { opencode_ui::roll::EDGE_X };
+        let edge_x = if has_details { 6.0 } else { coda_ui::roll::EDGE_X };
         trigger = trigger.child(
-            opencode_ui::drum::Drum::new(format!("heading/{key}"), secondary, UI, p.muted)
+            coda_ui::drum::Drum::new(format!("heading/{key}"), secondary, UI, p.muted)
                 .label(sec_label).lead(6.0).pad_y(TRIGGER_INSET).edge_x(edge_x).shrink(true).reduced(quiet)
                 .face(&render_face).measure(&measure_face).build().key("heading"),
         );
@@ -440,7 +440,7 @@ fn configure_markdown_offset<S: TimelineHost, H: rune_kit::markdown::HighlightIt
         .wrap_code(wrap_default)
         .code_frame_key((
             (pal.theme, pal.generation, pal.dark, pal.forced, pal.readable),
-            opencode_ui::readability::stamp(), opencode_i18n::locale().id(),
+            coda_ui::readability::stamp(), coda_i18n::locale().id(),
             &copied, wrap_default, &wrap_scope, overflow_frame.as_deref(),
             crate::scroller::device_scale().to_bits(), code_index_offset,
         ))
@@ -474,9 +474,9 @@ fn configure_markdown_offset<S: TimelineHost, H: rune_kit::markdown::HighlightIt
     if let Some(full) = full {
         md = md
             .diagram_frame(move |card, d| crate::diagram::frame::<S>(&pal, card, d, &full))
-            .diagram_frame_key((pal.theme, pal.generation, pal.dark, pal.forced, pal.readable, opencode_ui::readability::stamp(), opencode_i18n::locale().id(), crate::diagram::shown_id()));
+            .diagram_frame_key((pal.theme, pal.generation, pal.dark, pal.forced, pal.readable, coda_ui::readability::stamp(), coda_i18n::locale().id(), crate::diagram::shown_id()));
     }
-    if let Some(ver) = S::reply_link_help_version() { md = md.link_help_key((code_key, &*tips, ver, opencode_i18n::locale().id())); }
+    if let Some(ver) = S::reply_link_help_version() { md = md.link_help_key((code_key, &*tips, ver, coda_i18n::locale().id())); }
     // A verified inline-code path shows its resolved target when workspace suffix search
     // redirected a bare/partial name (or when shadowed by an external path), and `None` when
     // it opens the exact path written. Attacker-authored `opencode-code-path:` Markdown links
@@ -712,5 +712,5 @@ pub fn markdown_with_highlights<S: TimelineHost>(
 pub fn interrupted_label(p: &Pal) -> El {
     // The persistent footer slot owns the entire entrance, including rollback.
     row().key("interrupted").h(crate::working::COPY).center_y().transition(rune::Transition::none())
-        .child(text(opencode_i18n::t!("ui.message.interrupted")).font(TextStyle::new(12.0, 440.0).lh(18.0).tracking(0.05)).color(p.faint))
+        .child(text(coda_i18n::t!("ui.message.interrupted")).font(TextStyle::new(12.0, 440.0).lh(18.0).tracking(0.05)).color(p.faint))
 }

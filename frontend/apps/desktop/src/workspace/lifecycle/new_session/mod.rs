@@ -17,8 +17,8 @@ pub(crate) use machine::Place;
 use machine::{Effect, Event, HeaderEvent, Held, Start, Why};
 
 use crate::pickers::PickerHost as _;
-use opencode_kit::client::{Incoming, Prompt, Request, Write};
-use opencode_kit::model::{Message, SessionInfo};
+use coda_kit::client::{Incoming, Prompt, Request, Write};
+use coda_kit::model::{Message, SessionInfo};
 use rune::{Tracked, Tx};
 use rune::machine::Attempt;
 
@@ -99,12 +99,12 @@ impl App {
             created: *self.now_ms,
             updated: *self.now_ms,
             id: id.into(),
-            directory: opencode_kit::model::intern_directory(directory),
-            agent: opencode_kit::model::intern_agent_opt(&selection.agent),
-            model: opencode_kit::model::intern_model_opt(selection.model),
+            directory: coda_kit::model::intern_directory(directory),
+            agent: coda_kit::model::intern_agent_opt(&selection.agent),
+            model: coda_kit::model::intern_model_opt(selection.model),
             ..Default::default()
         };
-        info.project = self.project_for_session(&info).map(|p| opencode_kit::model::intern_project(&p.id)).unwrap_or_default();
+        info.project = self.project_for_session(&info).map(|p| coda_kit::model::intern_project(&p.id)).unwrap_or_default();
         self.sessions.insert(0, info);
         // The draft's tab becomes the session's, where it stands.
         let draft = self.promote_draft(id, directory);
@@ -392,7 +392,7 @@ impl App {
                         Box::new(move |s: &mut App, tx: &mut Tx| {
                             crate::servers::runtime::with_server(s, &key, |s| {
                                 if let Ok(dir) = &result {
-                                    opencode_kit::model::add_project_sandbox(&project, dir.clone());
+                                    coda_kit::model::add_project_sandbox(&project, dir.clone());
                                     s.worktree_updated(&project);
                                 }
                                 let now = *s.clock;
@@ -421,7 +421,7 @@ impl App {
 
     fn set_start_directory(&mut self, id: &str, directory: &str) {
         if let Some(info) = self.sessions.iter_mut().find(|s| s.id == id) {
-            info.directory = opencode_kit::model::intern_directory(directory);
+            info.directory = coda_kit::model::intern_directory(directory);
         }
         let server = crate::servers::runtime::active(self).clone();
         if let Some(tab) = self.tabs.iter_mut().find(|t| !t.is_draft() && t.server == server && t.id == id)
@@ -497,7 +497,7 @@ impl App {
     /// `Incoming::SendFailed` for a start: the session goes (the server has deleted whatever it
     /// made), and the new-session page comes back with the prompt in its composer. False when
     /// `session` no longer holds an unconfirmed start rollback.
-    pub(crate) fn start_failed(&mut self, session: &str, prompt: &str, error: &opencode_kit::wire_error::WireError, tx: &mut Tx) -> bool {
+    pub(crate) fn start_failed(&mut self, session: &str, prompt: &str, error: &coda_kit::wire_error::WireError, tx: &mut Tx) -> bool {
         if !Tracked::untracked(&self.queue.starts).has_rollback(session) {
             return false;
         }
@@ -607,12 +607,12 @@ impl App {
             && !self.kernel.slots.get(&crate::quote::QUOTE).any()
         {
             let caret = text.len();
-            opencode_ui::prompt_history::Entry { text, pills: Vec::new() }.put(&mut self.composer, caret);
+            coda_ui::prompt_history::Entry { text, pills: Vec::new() }.put(&mut self.composer, caret);
         }
         match why {
             Why::Quiet => {}
             Why::Failed { title, message } => crate::status_toast::fail(self, title, crate::status_toast::plain(&message)),
-            Why::TimedOut { title } => crate::status_toast::fail(self, title, opencode_i18n::t!("session.new.timedOut")),
+            Why::TimedOut { title } => crate::status_toast::fail(self, title, coda_i18n::t!("session.new.timedOut")),
         }
     }
 }
@@ -683,8 +683,8 @@ fn merge_saved_drafts(base: &mut crate::rewind::SavedDraft, next: crate::rewind:
 }
 
 fn saved_files_ordered(
-    files: Vec<opencode_kit::model::Attachment>,
-    mut dehydrated: Vec<(usize, opencode_runtime::DehydratedFile)>,
+    files: Vec<coda_kit::model::Attachment>,
+    mut dehydrated: Vec<(usize, coda_runtime::DehydratedFile)>,
 ) -> Vec<crate::restore::ParkedFile> {
     let mut out: Vec<crate::restore::ParkedFile> =
         files.into_iter().map(crate::restore::ParkedFile::loaded).collect();
@@ -706,7 +706,7 @@ fn same_parked_file(a: &crate::restore::ParkedFile, b: &crate::restore::ParkedFi
             attachment.media.is_none()
                 && !attachment.bytes.is_empty()
                 && (stub.size == 0 || attachment.bytes.len() == stub.size)
-                && opencode_storage::chunk::blob_id(&attachment.bytes) == stub.blob_id
+                && coda_storage::chunk::blob_id(&attachment.bytes) == stub.blob_id
         }
     }
 }

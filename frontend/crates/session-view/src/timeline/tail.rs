@@ -13,7 +13,7 @@ pub use settled::settled_tail;
 pub(super) use settled::sealed_row;
 
 
-use opencode_kit::model::{CompactionStatus, Message, Transcript};
+use coda_kit::model::{CompactionStatus, Message, Transcript};
 use rune::{El, col, el, row, text};
 
 use super::parts::{footer_top, last_reply_text, settled_hover, sources_of};
@@ -143,7 +143,7 @@ fn render_turn_media<S: TimelineHost>(s: &S, p: &Pal, t: &Transcript, reply: usi
         return None;
     }
     let range = crate::media::turn::turn_range(t, reply);
-    let last_text = last_reply_text(&t.messages[reply]).filter(|p| p.may_have_tick()).map_or(std::borrow::Cow::Borrowed(""), opencode_kit::model::ProseText::as_cow);
+    let last_text = last_reply_text(&t.messages[reply]).filter(|p| p.may_have_tick()).map_or(std::borrow::Cow::Borrowed(""), coda_kit::model::ProseText::as_cow);
     let tid = crate::media::turn::turn_id(t, reply);
     let media = crate::media::turn::turn_gallery_media(tid, &t.messages[range], &last_text, &cfg, s.timeline_detail())?;
     crate::media::gallery::turn_gallery(s, p, &t.session, &media, &cfg, crate::style::content_w().max(0.0))
@@ -354,11 +354,11 @@ fn status_row<S: TimelineHost>(
     let word_el = crate::working::row(s, p, session, working, words, fades.map(|_| turn_key)).key("working");
     let heading_text = heading.unwrap_or_default();
     let heading_el = crate::working::heading_row_edge(
-        s, p, &format!("status-thought-{session}"), heading_text, 8.0, crate::working::HEADING_STAGGER, opencode_ui::roll::EDGE_X,
+        s, p, &format!("status-thought-{session}"), heading_text, 8.0, crate::working::HEADING_STAGGER, coda_ui::roll::EDGE_X,
     ).key("thought-heading");
     let mut status_pair = row().key("status-pair").h(H).center_y().gap(0.0);
     if !heading_text.is_empty() || retry.is_some() { status_pair = status_pair.shrink().min_w(0.0); }
-    if !quiet { status_pair = status_pair.animate_layout().animated_changes().motion(opencode_ui::roll::SLIDE); }
+    if !quiet { status_pair = status_pair.animate_layout().animated_changes().motion(coda_ui::roll::SLIDE); }
     status_pair = status_pair.child(word_el).child(heading_el);
     if let Some((message, info)) = retry {
         status_pair = status_pair.child(retry_note(p, message, info).ml(8.0));
@@ -382,7 +382,7 @@ fn status_row<S: TimelineHost>(
             // Working above the stationary fade, pills or composer on its way there.
             .matched_in_place()
             .matched_crop()
-            .matched_motion(opencode_ui::roll::SLIDE);
+            .matched_motion(coda_ui::roll::SLIDE);
     }
     let status_pair = match fades {
         Some(f) if live_tracks(s, session, f, working || drawn, landing) => {
@@ -399,7 +399,7 @@ fn status_row<S: TimelineHost>(
         status
             .animate_layout()
             .animated_changes()
-            .motion(opencode_ui::roll::SLIDE)
+            .motion(coda_ui::roll::SLIDE)
             .transition(
                 rune::Transition::asymmetric(rune::Transition::identity(), rune::Transition::opacity())
                     .springs(rune::SpringPair::new(rune::Spring::NONE, rune::Spring::new(0.09, 0.0))),

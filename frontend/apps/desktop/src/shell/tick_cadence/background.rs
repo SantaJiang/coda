@@ -95,7 +95,7 @@ pub(crate) fn capture_bg_ui_stamp(s: &crate::App) -> BgUiStamp {
         permissions_ver: sl
             .try_tracked(&crate::permission::PERMISSION_SENT)
             .map_or(0, Tracked::version),
-        project_sandboxes_ver: opencode_kit::model::project_sandboxes_version(),
+        project_sandboxes_ver: coda_kit::model::project_sandboxes_version(),
         sidebar_redraw: s.sidebar_inbox.state_untracked().redraw,
     }
 }

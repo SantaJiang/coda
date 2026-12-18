@@ -12,8 +12,8 @@ use std::collections::HashSet;
 
 use rune::{El, KeyEvent, Tx, row, text};
 
-use opencode_kit::client::Write;
-use opencode_kit::model::{Part, ToolStatus};
+use coda_kit::client::Write;
+use coda_kit::model::{Part, ToolStatus};
 
 use crate::palette::Pal;
 use crate::view::UI_MED;
@@ -21,7 +21,7 @@ use crate::{App, Route, Source};
 
 /// The hint's accessible label: "Press ⌃B to move running work to the background".
 pub fn hint_label() -> String {
-    opencode_i18n::t!("session.background.moveInline", keybind = crate::keymap::Bind::Background.label())
+    coda_i18n::t!("session.background.moveInline", keybind = crate::keymap::Bind::Background.label())
 }
 const HINT_H: f32 = 24.0;
 /// How long the latest blocking call runs before the hint shows, counted from when the call
@@ -317,7 +317,7 @@ pub fn hint(s: &App, p: &Pal, session: &str, lane: bool) -> Option<El> {
         .on_press(|s: &mut App, tx: &mut Tx| {
             s.move_to_background(tx);
         })
-        .child(text(opencode_i18n::t!("session.background.moveRunning")).font(UI_MED).color(p.faint))
-        .child(opencode_ui::keycap::chord(p, crate::keymap::Bind::Background.keycaps(), opencode_ui::keycap::Size::Sm, opencode_ui::keycap::Tone::Row));
+        .child(text(coda_i18n::t!("session.background.moveRunning")).font(UI_MED).color(p.faint))
+        .child(coda_ui::keycap::chord(p, crate::keymap::Bind::Background.keycaps(), coda_ui::keycap::Size::Sm, coda_ui::keycap::Tone::Row));
     Some(if matches!(bg.hint, Hint::Shown { .. }) { hint } else { hint.inert().a11y_hidden() })
 }

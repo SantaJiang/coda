@@ -6,14 +6,14 @@
 
 use std::collections::VecDeque;
 
-use opencode_platform::storage;
+use coda_platform::storage;
 use rune::{TextEdit, Waker};
 
-pub use opencode_platform::storage::DocLookup;
+pub use coda_platform::storage::DocLookup;
 pub use session_view::composer::history::Entry;
 use session_view::composer::history::PromptHistory as Inner;
 
-/// Document key matching `opencode_storage::PROMPT_HISTORY_DOCUMENT`.
+/// Document key matching `coda_storage::PROMPT_HISTORY_DOCUMENT`.
 pub const PROMPT_HISTORY_DOCUMENT: &str = "opencode.global.dat:prompt-history.v1";
 
 #[derive(Default)]

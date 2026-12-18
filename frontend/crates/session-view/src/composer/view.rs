@@ -24,7 +24,7 @@ fn named_prompt<S: ComposerHost>(s: &S, prompt: El) -> El {
     }
     // Nothing highlighted names no row.
     prompt
-        .label_static(opencode_i18n::t!("ui.promptInput.label"))
+        .label_static(coda_i18n::t!("ui.promptInput.label"))
         .active_descendant(s.composer_active_option().unwrap_or_default())
 }
 
@@ -85,9 +85,9 @@ pub fn composer_in<S: ComposerHost>(s: &S, p: &Pal, scope: &str) -> El {
     let submit = (!docked).then(|| {
         let live = ready || stop || s.composer_dictating();
         let label = if stop {
-            opencode_i18n::t!("ui.promptInput.stop")
+            coda_i18n::t!("ui.promptInput.stop")
         } else {
-            opencode_i18n::t!("ui.promptInput.send")
+            coda_i18n::t!("ui.promptInput.send")
         };
         let b = submit_button(p, live).label_static(label).child(
             glyph
@@ -142,7 +142,7 @@ pub fn composer_in<S: ComposerHost>(s: &S, p: &Pal, scope: &str) -> El {
     let box_el = apply_card_surface(s, p, box_el, face.is_some());
     // Skip `matched_crop` composer flights under RTL (`matched_crop` anchors cropped children to
     // physical `rect_pt[0]`, which is the trailing left edge in RTL).
-    let flight = (scope.is_empty() && opencode_i18n::direction() != opencode_i18n::Direction::Rtl)
+    let flight = (scope.is_empty() && coda_i18n::direction() != coda_i18n::Direction::Rtl)
         .then(|| s.composer_flight_key())
         .flatten();
     let flight_dest = s.composer_flight_destination();
@@ -151,7 +151,7 @@ pub fn composer_in<S: ComposerHost>(s: &S, p: &Pal, scope: &str) -> El {
             .matched(f.clone())
             .matched_crop()
             .matched_in_place()
-            .matched_motion(opencode_ui::roll::SLIDE),
+            .matched_motion(coda_ui::roll::SLIDE),
         None => box_el,
     };
     let held = s.composer_held_height();
@@ -279,7 +279,7 @@ pub fn composer_in<S: ComposerHost>(s: &S, p: &Pal, scope: &str) -> El {
                                             .caret(p.text, p.selection)
                                             .selection_style(p.field_selection)
                                             .spellcheck(s.composer_spellcheck() && !s.composer_shell_mode())
-                                            .enter_key_hint(if opencode_ui::style::touch_controls() {
+                                            .enter_key_hint(if coda_ui::style::touch_controls() {
                                                 rune::EnterKeyHint::Enter
                                             } else {
                                                 rune::EnterKeyHint::Send
@@ -316,7 +316,7 @@ pub fn composer_in<S: ComposerHost>(s: &S, p: &Pal, scope: &str) -> El {
                     .matched(format!("{f}/editor"))
                     .matched_crop()
                     .matched_in_place()
-                    .matched_motion(opencode_ui::roll::SLIDE),
+                    .matched_motion(coda_ui::roll::SLIDE),
                 None => editor,
             };
             box_el
@@ -352,7 +352,7 @@ pub fn composer_in<S: ComposerHost>(s: &S, p: &Pal, scope: &str) -> El {
                             Some(f) => s
                                 .matched(format!("{f}/submit"))
                                 .matched_in_place()
-                                .matched_motion(opencode_ui::roll::SLIDE),
+                                .matched_motion(coda_ui::roll::SLIDE),
                             None => s,
                         }
                     });
@@ -369,7 +369,7 @@ pub fn composer_in<S: ComposerHost>(s: &S, p: &Pal, scope: &str) -> El {
                                 .matched(format!("{f}/trailing"))
                                 .matched_crop()
                                 .matched_in_place()
-                                .matched_motion(opencode_ui::roll::SLIDE),
+                                .matched_motion(coda_ui::roll::SLIDE),
                             None => cluster,
                         }
                     });
@@ -391,7 +391,7 @@ pub fn composer_in<S: ComposerHost>(s: &S, p: &Pal, scope: &str) -> El {
                             .matched(format!("{f}/toolbar"))
                             .matched_crop()
                             .matched_in_place()
-                            .matched_motion(opencode_ui::roll::SLIDE),
+                            .matched_motion(coda_ui::roll::SLIDE),
                         None => bar,
                     }
                 }))

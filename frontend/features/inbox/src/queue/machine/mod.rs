@@ -6,9 +6,9 @@
 
 mod types;
 
-use opencode_kit::model::{Delivery, InboxItem};
-use opencode_kit::wire_error::{WireError, WireKind};
-use opencode_ui::prompt_history::Entry;
+use coda_kit::model::{Delivery, InboxItem};
+use coda_kit::wire_error::{WireError, WireKind};
+use coda_ui::prompt_history::Entry;
 use rune::machine::{Attempt, Effects, Seq};
 
 pub use super::edit::{Draft, Edit, merged_text};
@@ -394,7 +394,7 @@ impl Queue {
             _ => Vec::new(),
         };
         let mut ids = ids.into_iter();
-        let moved_id = ids.next().unwrap_or_else(opencode_kit::client::message_id);
+        let moved_id = ids.next().unwrap_or_else(coda_kit::client::message_id);
         let moved = std::iter::once((edit.id.clone(), moved_id.clone())).chain(after.iter().map(|r| r.id.clone()).zip(ids)).collect();
         let text = prompt.entry.text.trim().to_owned();
         let files = prompt.files.len() + prompt.paths.len();

@@ -5,7 +5,7 @@
 
 use super::*;
 use crate::tabs::sections::{self as sec, LIVE};
-use opencode_i18n::t;
+use coda_i18n::t;
 use rune::{Drag, PointerPress};
 use rune_kit::shell::TabItemStatus;
 
@@ -24,7 +24,7 @@ const TITLE_FIT_SLACK: f32 = 2.0;
 /// Returns `true` when `title` is guaranteed to align to the UI's inline-start edge under
 /// `Direction::Auto` (same-direction text with no strong opposite-direction characters).
 fn title_matches_ui_dir(title: &str) -> bool {
-    if opencode_i18n::direction() == opencode_i18n::Direction::Rtl {
+    if coda_i18n::direction() == coda_i18n::Direction::Rtl {
         return false;
     }
     !title.chars().any(|c| {

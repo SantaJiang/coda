@@ -183,7 +183,7 @@ pub(crate) fn drain_prev_pid_asn() {
     if prev_pid == 0 || prev_pid == std::process::id() {
         return;
     }
-    opencode_feature_updater::apply::drain_prev_pid_asn(prev_pid);
+    coda_feature_updater::apply::drain_prev_pid_asn(prev_pid);
     rune::marks::mark("update.prev_asn_drained");
 }
 
@@ -227,7 +227,7 @@ fn write_ready_byte(fd: libc::c_int, byte: u8) -> bool {
     }
 }
 
-/// macOS: `opencode-desktop --stage-warm`, spawned while staging/adopting a bundle. Intercepted
+/// macOS: `coda-desktop --stage-warm`, spawned while staging/adopting a bundle. Intercepted
 /// before `NSApplication` / WindowServer: prints version, arms a hard 3 s `_exit(0)` watchdog,
 /// probes `MTLCreateSystemDefaultDevice` directly (exiting if null so headless VMs never hit
 /// WindowServer fallbacks), pre-compiles `Bgra8Unorm` Metal PSOs via `prewarm_gpu_with`, and exits.

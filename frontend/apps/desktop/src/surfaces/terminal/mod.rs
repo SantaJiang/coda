@@ -1,15 +1,15 @@
-//! Desktop host adapter for `opencode-feature-terminal-surface` (`features/terminal-surface`).
+//! Desktop host adapter for `coda-feature-terminal-surface` (`features/terminal-surface`).
 
-pub use opencode_feature_terminal_surface::*;
+pub use coda_feature_terminal_surface::*;
 
 #[cfg(not(target_arch = "wasm32"))]
 pub mod story;
 
 use std::path::PathBuf;
 
-use opencode_kernel::{Feature, KernelBuilder, OverlayRegistration, Slot};
-use opencode_kit::client::Server;
-use opencode_kit::persistent_pty::PersistentPtyInfo;
+use coda_kernel::{Feature, KernelBuilder, OverlayRegistration, Slot};
+use coda_kit::client::Server;
+use coda_kit::persistent_pty::PersistentPtyInfo;
 use rune::{Drag, KeyEvent, PointerPress, Tx, Waker};
 use serde_json::Value;
 use terminal::{RestoreState, TerminalConfig, TerminalTheme};
@@ -91,7 +91,7 @@ impl TerminalSurfaceHost for App {
         system_dark: bool,
         system_contrast: Option<rune::SystemContrast>,
         increased_contrast: bool,
-    ) -> std::sync::Arc<opencode_ui::palette::Pal> {
+    ) -> std::sync::Arc<coda_ui::palette::Pal> {
         let settings = rune::Tracked::untracked(&self.settings);
         let settings_open = self
             .kernel
@@ -279,11 +279,11 @@ impl TerminalSurfaceHost for App {
         crate::quote::can_quote(self, selected)
     }
 
-    fn quote_terminal_selection(&mut self, selected: &str, comment: Option<opencode_feature_terminal_surface::grid::QuotePlace>, tx: &mut Tx) {
+    fn quote_terminal_selection(&mut self, selected: &str, comment: Option<coda_feature_terminal_surface::grid::QuotePlace>, tx: &mut Tx) {
         // The terminal names itself as the quote's source (`packages/gui-plugins/src/terminal/
         // panel.tsx`): its card reads Terminal under the terminal's icon, and the model reads
         // `From the terminal:` over the quoted lines.
-        let source = opencode_kit::quote::source(opencode_i18n::t!("plugin.terminal.quote.label"), "terminal", "the terminal");
+        let source = coda_kit::quote::source(coda_i18n::t!("plugin.terminal.quote.label"), "terminal", "the terminal");
         // Its comment editor opens beside the rows it came from, inside the terminal's pane
         // (`panel.tsx:52-62`: `composer.focus(commentID, { anchor })`).
         let anchor = comment.as_ref().filter(|place| !place.boxes.is_empty()).map(|place| crate::quote::comment::Anchor {
@@ -435,13 +435,13 @@ impl Feature<App> for TerminalSurfaceFeature {
                 .with_dismiss(|s, tx| paste::answer_paste(s, false, tx)),
         );
         builder.register_overlay(
-            OverlayRegistration::<App>::new(opencode_feature_terminal_surface::osc8::OSC8_OVERLAY_ID)
+            OverlayRegistration::<App>::new(coda_feature_terminal_surface::osc8::OSC8_OVERLAY_ID)
                 .with_render(crate::overlays::layer::ACTION_DIALOG, |s, cx| {
                     let p = &crate::palette::pal(s.dark(cx));
-                    opencode_feature_terminal_surface::osc8::dialog(s, p, cx)
+                    coda_feature_terminal_surface::osc8::dialog(s, p, cx)
                 })
                 .above(paste::PASTE_OVERLAY_ID)
-                .with_dismiss(|s, tx| opencode_feature_terminal_surface::osc8::answer(s, false, tx)),
+                .with_dismiss(|s, tx| coda_feature_terminal_surface::osc8::answer(s, false, tx)),
         );
         // Known: `terminal.poll` reads `panels::SIDE` (`side_tab_visible`, `terminal_focus`)
         // for mount and `?1004` focus reports after `files.poll` (`finish_file_link`) opens side tabs.

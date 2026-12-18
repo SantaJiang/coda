@@ -1,11 +1,11 @@
-//! Desktop JS server sources adapter over `opencode_plugin_runtime::server_sources`: persists
+//! Desktop JS server sources adapter over `coda_plugin_runtime::server_sources`: persists
 //! inventories via `crate::storage` and dispatches `connect`/`reconnect`/`remove` callbacks.
 
 use std::cell::RefCell;
 
-use opencode_plugin_runtime::js::{Data, JsError, JsFn, JsResult, Val};
-use opencode_plugin_runtime::server_sources::{Registry, ServerRec};
-use opencode_plugin_spec::ServerEntry;
+use coda_plugin_runtime::js::{Data, JsError, JsFn, JsResult, Val};
+use coda_plugin_runtime::server_sources::{Registry, ServerRec};
+use coda_plugin_spec::ServerEntry;
 use rune::Tx;
 use rune_psychoscript::Script;
 
@@ -143,7 +143,7 @@ fn run(script: &Script, f: &JsFn, id: &str, settle: Option<Settle>, tx: &mut Tx)
         let wrapper = match ctx.get_user_data::<SourceRunner>() {
             Some(r) => r.0,
             None => {
-                let w_val = opencode_plugin_runtime::chunk::eval(ctx, "=opencode.server_source", SOURCE_RUN_JS)?;
+                let w_val = coda_plugin_runtime::chunk::eval(ctx, "=opencode.server_source", SOURCE_RUN_JS)?;
                 let w = JsFn::pin(ctx, w_val).ok_or_else(|| JsError::runtime("server_source: runner not callable"))?;
                 ctx.set_user_data(SourceRunner(w.clone()));
                 w

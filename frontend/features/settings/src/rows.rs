@@ -1,10 +1,10 @@
 //! Shared Settings page row, section, card, switch, link, and lift builders.
 
-use opencode_i18n::t;
-use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::{Pal, kit};
-use opencode_ui::popup::{MenuButton as _, PopupHost};
-use opencode_ui::widgets;
+use coda_i18n::t;
+use coda_ui::focus::FocusExt;
+use coda_ui::palette::{Pal, kit};
+use coda_ui::popup::{MenuButton as _, PopupHost};
+use coda_ui::widgets;
 use rune::{Color, Direction, El, Shadow, TextStyle, Tx, col, el, icon, row, rule, text};
 use rune_kit::Switch;
 use rune_theme_opencode::icons as ic;
@@ -12,11 +12,11 @@ use rune_theme_opencode::icons as ic;
 use crate::host::SettingsHost;
 use crate::shell;
 /// `.settings-section-title`: 13 on 16 at 530.
-const SECTION: TextStyle = opencode_ui::style::UI_MED;
+const SECTION: TextStyle = coda_ui::style::UI_MED;
 /// `settings-row-description`: 13 on 18 at 440 so multi-line descriptions wrap cleanly without negative margin pull.
 const BODY: TextStyle = TextStyle::new(13.0, 440.0).lh(18.0).tracking(-0.04);
 /// `settings-row-title`: 13 on 16 at 530, -0.04 tracking.
-const ROW_TITLE: TextStyle = opencode_ui::style::UI_MED;
+const ROW_TITLE: TextStyle = coda_ui::style::UI_MED;
 
 /// The Settings screen in a panel `size` points large (0 when not measured yet).
 pub fn page<H: SettingsHost + PopupHost + 'static>(s: &H, p: &Pal, size: (f32, f32)) -> El {
@@ -147,9 +147,9 @@ pub(crate) fn input_lift(p: &Pal) -> [Shadow; 4] {
 }
 
 pub(crate) fn ui_direction() -> Direction {
-    match opencode_i18n::direction() {
-        opencode_i18n::Direction::Ltr => Direction::Ltr,
-        opencode_i18n::Direction::Rtl => Direction::Rtl,
+    match coda_i18n::direction() {
+        coda_i18n::Direction::Ltr => Direction::Ltr,
+        coda_i18n::Direction::Rtl => Direction::Rtl,
     }
 }
 
@@ -177,7 +177,7 @@ pub(crate) fn count_fold_trigger<H: SettingsHost + 'static>(
 ) -> El {
     const COUNT: TextStyle = TextStyle::new(11.0, 530.0).lh(16.0);
     let turn = if open { 0.0 } else { -std::f32::consts::FRAC_PI_2 };
-    let triangle = el().size(20.0, 20.0).center().child(opencode_ui::style::turn_icon(icon(&ic::FILL_TRIANGLE_DOWN, 16.0).color(p.icon_muted), turn).mirror_in_rtl());
+    let triangle = el().size(20.0, 20.0).center().child(coda_ui::style::turn_icon(icon(&ic::FILL_TRIANGLE_DOWN, 16.0).color(p.icon_muted), turn).mirror_in_rtl());
     let pill = row().h(16.0).min_w(16.0).px(4.0).center().radius(3.0).fill(p.layer2).child(text(count.to_string()).font(COUNT).color(p.muted));
     let name = row().gap(6.0).center_y().child(text(title).font(crate::pages::NAME).color(p.text)).child(pill);
     row()

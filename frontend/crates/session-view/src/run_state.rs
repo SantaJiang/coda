@@ -3,7 +3,7 @@
 //! keeping its own busy, stopped and blocking predicates, so they never disagree. A stopped run
 //! can't show Move to background, and a finished one can't show Working.
 
-use opencode_kit::model::{Message, Part, Retry, ToolStatus, Transcript};
+use coda_kit::model::{Message, Part, Retry, ToolStatus, Transcript};
 
 use crate::TimelineHost;
 use crate::working::Waiting;
@@ -53,14 +53,14 @@ impl LiveActivity {
     pub fn words(self) -> &'static str {
         match self {
             LiveActivity::Preparing(words) => words,
-            LiveActivity::Thinking => opencode_i18n::t!("ui.sessionTurn.status.thinking"),
-            LiveActivity::WaitingUser(Waiting::Approval) => opencode_i18n::t!("session.timeline.status.waitingApproval"),
-            LiveActivity::WaitingUser(Waiting::Answer) => opencode_i18n::t!("session.timeline.status.waitingAnswer"),
-            LiveActivity::WaitingShell => opencode_i18n::t!("session.timeline.status.waitingShell"),
-            LiveActivity::WaitingSubagents { count: 1 } => opencode_i18n::t!("rune.session.status.waitingSubagent"),
-            LiveActivity::WaitingSubagents { count: 2.. } => opencode_i18n::t!("rune.session.status.waitingSubagents"),
+            LiveActivity::Thinking => coda_i18n::t!("ui.sessionTurn.status.thinking"),
+            LiveActivity::WaitingUser(Waiting::Approval) => coda_i18n::t!("session.timeline.status.waitingApproval"),
+            LiveActivity::WaitingUser(Waiting::Answer) => coda_i18n::t!("session.timeline.status.waitingAnswer"),
+            LiveActivity::WaitingShell => coda_i18n::t!("session.timeline.status.waitingShell"),
+            LiveActivity::WaitingSubagents { count: 1 } => coda_i18n::t!("rune.session.status.waitingSubagent"),
+            LiveActivity::WaitingSubagents { count: 2.. } => coda_i18n::t!("rune.session.status.waitingSubagents"),
             LiveActivity::Working | LiveActivity::WaitingScript | LiveActivity::WaitingSubagents { count: 0 } | LiveActivity::Retrying => {
-                opencode_i18n::t!("session.timeline.status.working")
+                coda_i18n::t!("session.timeline.status.working")
             }
         }
     }
@@ -150,7 +150,7 @@ pub fn derive<S: TimelineHost>(s: &S, session: &str) -> SessionRunState {
 pub(crate) fn thought_folded_in_group<S: TimelineHost>(s: &S, session: &str, detail: &crate::detail::Detail) -> bool {
     use crate::detail::{Category, Placement, notice_placement};
     use crate::turns::{Block, Entry, Step, all_thoughts, fold_with_flags, step_halted};
-    use opencode_kit::model::NoticeKind;
+    use coda_kit::model::NoticeKind;
     if detail.placement(Category::Thinking) != Placement::Grouped || s.session_revert(session).is_some() || s.subagents_awaited(session) > 0 {
         return false;
     }

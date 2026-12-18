@@ -14,7 +14,7 @@ pub mod view;
 use std::collections::HashMap;
 use std::time::Duration;
 
-use opencode_kit::integration::{Authorization, McpServer, McpStatus};
+use coda_kit::integration::{Authorization, McpServer, McpStatus};
 use rune::machine::{Attempt, Seq};
 use rune::{Key, KeyEvent, TextEdit, Tx};
 
@@ -22,9 +22,9 @@ use machine::{Effect, Event, step};
 pub use request::execute_request;
 pub use ui::{status_dot, status_ink};
 
-/// Overlay stack identifier for the MCPs dialog (`opencode_kernel::OverlayStack`).
+/// Overlay stack identifier for the MCPs dialog (`coda_kernel::OverlayStack`).
 pub const OVERLAY_ID: &str = "dialog.mcp";
-/// Overlay stack identifier for the MCP browser OAuth sign-in dialog (`opencode_kernel::OverlayStack`).
+/// Overlay stack identifier for the MCP browser OAuth sign-in dialog (`coda_kernel::OverlayStack`).
 pub const SIGN_IN_OVERLAY_ID: &str = "dialog.mcp.sign_in";
 
 /// How long one connect, disconnect or sign-in may run before it gives up.
@@ -67,7 +67,7 @@ pub enum ToggleOutcome {
 /// A background server request, timer, or next-poll deferred reply scheduled by the host.
 #[derive(Clone, Debug)]
 pub enum McpJob {
-    /// Run `request` against the live [`Server`](opencode_kit::client::Server) after `delay` (`Duration::ZERO` for immediate),
+    /// Run `request` against the live [`Server`](coda_kit::client::Server) after `delay` (`Duration::ZERO` for immediate),
     /// then deliver the resulting [`McpReply`] via [`apply_reply`].
     Server { delay: Duration, request: McpRequest },
     /// Wait `delay` (without hitting the server) and deliver `reply` via [`apply_reply`].
@@ -102,12 +102,12 @@ pub enum McpReply {
 }
 
 /// Object-safe host boundary for the MCP servers dialog, toggles, and browser OAuth sign-in.
-pub trait McpHost: opencode_kernel::AppEnv + opencode_kernel::AppFeedback + opencode_kernel::AppOverlays {
+pub trait McpHost: coda_kernel::AppEnv + coda_kernel::AppFeedback + coda_kernel::AppOverlays {
     fn mcp(&self) -> &Mcp;
     fn mcp_mut(&mut self) -> &mut Mcp;
     /// Folder opened when toggling the MCPs dialog (the active session's or draft's directory).
     fn active_directory(&self) -> String;
-    /// Whether this window may mutate server state (defaults to [`opencode_kernel::AppEnv::is_live`]).
+    /// Whether this window may mutate server state (defaults to [`coda_kernel::AppEnv::is_live`]).
     fn can_write(&self) -> bool {
         self.is_live()
     }
@@ -361,9 +361,9 @@ fn apply_effects(host: &mut dyn McpHost, effects: Vec<Effect>, tx: &mut Tx) {
                     open.search.focused = search;
                 }
             }
-            Effect::ToastFailed(message) => host.toast_fail(opencode_i18n::t!("common.requestFailed").to_owned(), message),
+            Effect::ToastFailed(message) => host.toast_fail(coda_i18n::t!("common.requestFailed").to_owned(), message),
             Effect::ToastTimedOut(name) => {
-                host.toast_fail(opencode_i18n::t!("common.requestFailed").to_owned(), format!("{name} took too long to respond"));
+                host.toast_fail(coda_i18n::t!("common.requestFailed").to_owned(), format!("{name} took too long to respond"));
             }
         }
     }
@@ -372,7 +372,7 @@ fn apply_effects(host: &mut dyn McpHost, effects: Vec<Effect>, tx: &mut Tx) {
 /// `run-toggle`: the request, with its 60 s timeout.
 fn run_toggle(host: &mut dyn McpHost, toggle: Toggle, enabled: bool) {
     if !host.can_write() {
-        let error = opencode_i18n::t!("rune.jobs.readOnly").to_owned();
+        let error = coda_i18n::t!("rune.jobs.readOnly").to_owned();
         host.spawn_job(McpJob::Defer {
             reply: McpReply::ToggleSettled { toggle, outcome: ToggleOutcome::Threw(error) },
         });

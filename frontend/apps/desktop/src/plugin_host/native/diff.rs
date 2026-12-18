@@ -11,13 +11,13 @@ mod versions;
 
 use std::rc::Rc;
 
-use opencode_plugin_runtime::bindings::{
+use coda_plugin_runtime::bindings::{
     EncodeVal as _, Encoded, HostHandle, services::diff as binding,
 };
-use opencode_plugin_runtime::js::{
+use coda_plugin_runtime::js::{
     Data, HostCtx, JsError, JsResult, Val, arg_opt_str, arg_str, data_to_val, map, method,
 };
-use opencode_plugin_spec as spec;
+use coda_plugin_spec as spec;
 use rune::Tx;
 use rune_kit::diff::DiffMode;
 

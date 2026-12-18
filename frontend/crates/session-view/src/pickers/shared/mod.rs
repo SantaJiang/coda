@@ -10,7 +10,7 @@ use std::cmp::Ordering;
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, OnceLock};
 
-use opencode_kit::model::{Model, ModelPromotion, ModelRef, ModelSpeed};
+use coda_kit::model::{Model, ModelPromotion, ModelRef, ModelSpeed};
 use serde_json::Value;
 
 pub use views::{

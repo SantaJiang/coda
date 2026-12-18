@@ -67,9 +67,9 @@ pub(super) fn poll_watched<S: TimelineHost>(s: &S, sid: &str, now: f64, tx: &mut
     } else {
         false
     };
-    let turn_boundary = |m: &opencode_kit::model::Message| {
-        matches!(m, opencode_kit::model::Message::User { .. })
-            || matches!(m, opencode_kit::model::Message::Notice(n) if n.kind == opencode_kit::model::NoticeKind::Idle)
+    let turn_boundary = |m: &coda_kit::model::Message| {
+        matches!(m, coda_kit::model::Message::User { .. })
+            || matches!(m, coda_kit::model::Message::Notice(n) if n.kind == coda_kit::model::NoticeKind::Idle)
     };
     if !live && hold.is_empty() && (!stopped || prior_len.is_none() || instant) {
         apply_wake(&hold.wake, WakeEvent::Disarm, tx);
@@ -83,9 +83,9 @@ pub(super) fn poll_watched<S: TimelineHost>(s: &S, sid: &str, now: f64, tx: &mut
                 let mut seen_order = hold.seen_order.borrow_mut();
                 s.with_transcript(sid, |t| {
                     for m in t.messages.iter().rev().take_while(|m| !turn_boundary(m)) {
-                        let opencode_kit::model::Message::Assistant(a) = m else { continue };
+                        let coda_kit::model::Message::Assistant(a) = m else { continue };
                         for (pi, p) in a.parts.iter().enumerate() {
-                            if let opencode_kit::model::Part::Text { text } = p
+                            if let coda_kit::model::Part::Text { text } = p
                                 && !text.is_blank()
                             {
                                 Hold::mark_seen(&mut seen, &mut seen_order, sid, &a.id, pi);
@@ -127,8 +127,8 @@ pub(super) fn poll_watched<S: TimelineHost>(s: &S, sid: &str, now: f64, tx: &mut
             let remove_sess = if let Some(sess_map) = drip.get_mut(sid) {
                 for idx in 0..pending.len() {
                     let (mi, pi) = pending[idx];
-                    let Some(opencode_kit::model::Message::Assistant(a)) = t.messages.get(mi) else { continue };
-                    let Some(opencode_kit::model::Part::Text { text }) = a.parts.get(pi) else { continue };
+                    let Some(coda_kit::model::Message::Assistant(a)) = t.messages.get(mi) else { continue };
+                    let Some(coda_kit::model::Part::Text { text }) = a.parts.get(pi) else { continue };
                     let remove_msg = if let Some(msg_map) = sess_map.get_mut(&a.id) {
                         let Some(d) = msg_map.get_mut(&pi) else { continue };
                         let was_draining = d.draining();
@@ -178,17 +178,17 @@ pub(super) fn poll_watched<S: TimelineHost>(s: &S, sid: &str, now: f64, tx: &mut
             return;
         }
         let from = if prior.is_none_or(|(_, len)| t.messages.len() < len)
-            || t.messages.iter().skip(from).any(|m| matches!(m, opencode_kit::model::Message::User { .. }))
+            || t.messages.iter().skip(from).any(|m| matches!(m, coda_kit::model::Message::User { .. }))
         { 0 } else { from };
         let mut pending = hold.pending.borrow_mut();
         if from == 0 { pending.clear(); }
         let mut drip = hold.drip.borrow_mut();
         // Keep already-active drips in the current turn alive across an appended `Idle` notice or
         // `live` flip so buffered text drains smoothly over 90 ms instead of snapping at turn end.
-        let part_has_content = |p: &opencode_kit::model::Part| match p {
-            opencode_kit::model::Part::Tool(_) => true,
-            opencode_kit::model::Part::Text { text } => !text.is_blank(),
-            opencode_kit::model::Part::Reasoning { text, .. } => !text.is_blank(),
+        let part_has_content = |p: &coda_kit::model::Part| match p {
+            coda_kit::model::Part::Tool(_) => true,
+            coda_kit::model::Part::Text { text } => !text.is_blank(),
+            coda_kit::model::Part::Reasoning { text, .. } => !text.is_blank(),
         };
         // A new user row can seal the previous turn before its last boundary.
         // Keep just that owner's pending work across the user barrier.
@@ -203,8 +203,8 @@ pub(super) fn poll_watched<S: TimelineHost>(s: &S, sid: &str, now: f64, tx: &mut
         let sess_has_drip = drip.get(sid).is_some_and(|m| !m.is_empty());
         for (mi, m) in t.messages.iter().enumerate().rev() {
             match m {
-                opencode_kit::model::Message::User { .. } => { turn_start = mi + 1; break; }
-                opencode_kit::model::Message::Notice(n) if n.kind == opencode_kit::model::NoticeKind::Idle => {
+                coda_kit::model::Message::User { .. } => { turn_start = mi + 1; break; }
+                coda_kit::model::Message::Notice(n) if n.kind == coda_kit::model::NoticeKind::Idle => {
                     if last_idle.is_none() {
                         last_idle = Some(mi);
                         if !sess_has_drip {
@@ -212,7 +212,7 @@ pub(super) fn poll_watched<S: TimelineHost>(s: &S, sid: &str, now: f64, tx: &mut
                         }
                     }
                 }
-                opencode_kit::model::Message::Assistant(a) => {
+                coda_kit::model::Message::Assistant(a) => {
                     if last_content_mi.is_none() && a.parts.iter().any(part_has_content) {
                         last_content_mi = Some(mi);
                     }
@@ -226,8 +226,8 @@ pub(super) fn poll_watched<S: TimelineHost>(s: &S, sid: &str, now: f64, tx: &mut
         // Only edited/new messages need discovery. Stop at any user prompt or `Idle` notice so a
         // previous run's reply is never re-dripped while a follow-up prompt sits in `inboxes`.
         for (mi, m) in t.messages.iter().enumerate().skip(from).rev().take_while(|(_, m)| !turn_boundary(m)) {
-            let opencode_kit::model::Message::Assistant(a) = m else { continue };
-            pending.extend(a.parts.iter().enumerate().filter_map(|(pi, p)| matches!(p, opencode_kit::model::Part::Text { .. }).then_some((mi, pi))));
+            let coda_kit::model::Message::Assistant(a) = m else { continue };
+            pending.extend(a.parts.iter().enumerate().filter_map(|(pi, p)| matches!(p, coda_kit::model::Part::Text { .. }).then_some((mi, pi))));
         }
         pending.sort_unstable();
         pending.dedup();
@@ -238,8 +238,8 @@ pub(super) fn poll_watched<S: TimelineHost>(s: &S, sid: &str, now: f64, tx: &mut
         live_keys.clear();
         for idx in 0..pending.len() {
             let (mi, i) = pending[idx];
-            let Some(opencode_kit::model::Message::Assistant(a)) = t.messages.get(mi) else { continue };
-            let Some(opencode_kit::model::Part::Text { text }) = a.parts.get(i) else { continue };
+            let Some(coda_kit::model::Message::Assistant(a)) = t.messages.get(mi) else { continue };
+            let Some(coda_kit::model::Part::Text { text }) = a.parts.get(i) else { continue };
             if text.is_blank() {
                 if let Some(d) = drip_mut(&mut drip, sid, &a.id, i) && d.last_len > 0 {
                     Hold::unmark_seen(&mut seen, sid, &a.id, i);

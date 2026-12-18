@@ -1,8 +1,8 @@
 //! How a session row nests under its parent: the indent step, where a row's content starts, and the
 //! guide lines that join a parent to its subagents.
 
-use opencode_feature_settings::row_layout::{FormItem, ItemForm, RowItem, RowLayout};
-use opencode_ui::palette::Pal;
+use coda_feature_settings::row_layout::{FormItem, ItemForm, RowItem, RowLayout};
+use coda_ui::palette::Pal;
 use rune::{El, el};
 
 #[derive(Clone, Copy, PartialEq, Eq)]

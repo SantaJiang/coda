@@ -10,7 +10,7 @@ use browser_pane::policy::preview::{
     preview_path_valid, root_is_windows, sanitize_response_mime,
 };
 use browser_pane::{PreviewFetchRequest, PreviewKindTag, PreviewResponder, PreviewSpec};
-use opencode_kit::client::PreviewAbort;
+use coda_kit::client::PreviewAbort;
 
 use super::PreviewTabBinding;
 use crate::App;
@@ -18,7 +18,7 @@ use crate::surfaces::browser::preview_pool::PreviewFetchPool;
 
 struct BoundFetch {
     server_id: String,
-    server: opencode_kit::client::Server,
+    server: coda_kit::client::Server,
     directory: Option<String>,
     generation: u64,
     alive: Arc<AtomicBool>,
@@ -192,7 +192,7 @@ fn dispatch_preview_fetch(
                     return reject_head(&responder, req.req_id, 403);
                 }
                 let encoded = encode_rel_path(&decoded_rel);
-                let query = opencode_kit::integration::location_query(Some(&root));
+                let query = coda_kit::integration::location_query(Some(&root));
                 (
                     ["/api/fs/read/", encoded.as_str(), query.as_str()].concat(),
                     MAX_PREVIEW_FILE_BYTES.max(HOST_MAX_PREVIEW_FILE_BYTES),
@@ -221,7 +221,7 @@ fn dispatch_preview_fetch(
                 };
                 let encoded_entry = if entry_path.is_empty() { String::new() } else { encode_rel_path(&entry_path) };
                 // Match official `packages/gui-plugins/src/browser/artifact-preview.ts:14-16`.
-                let query = opencode_kit::integration::location_query(bound.directory.as_deref());
+                let query = coda_kit::integration::location_query(bound.directory.as_deref());
                 (
                     [expected_prefix.as_str(), rebuilt_tail.as_str(), query.as_str()].concat(),
                     MAX_ARTIFACT_BYTES,

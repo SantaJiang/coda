@@ -7,7 +7,7 @@
 use std::cell::RefCell;
 use std::collections::BTreeMap;
 
-use opencode_kit::servers::ServerKey;
+use coda_kit::servers::ServerKey;
 use serde_json::{Value, json};
 
 use crate::host::SessionMenuHost;

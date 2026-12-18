@@ -1,7 +1,7 @@
-use opencode_ui::focus::FocusExt;
-use opencode_ui::one_line::one_line;
-use opencode_ui::palette::Pal;
-use opencode_ui::tab::TabExt;
+use coda_ui::focus::FocusExt;
+use coda_ui::one_line::one_line;
+use coda_ui::palette::Pal;
+use coda_ui::tab::TabExt;
 use rune::{Color, Drag, El, PointerPress, TextStyle, Tx, el, icon, row, text};
 use rune_theme_opencode::icons as ic;
 
@@ -54,13 +54,13 @@ pub(super) fn new_tab_trigger<H: PanelsHost + 'static>(
     let middle_nid = nid.to_owned();
     let shown = active && focused;
     tab_pill_shell(p, format!("side-new-{nid}"), width, 10.0, 4.0, active)
-        .label_static(opencode_i18n::t!("session.tab.new"))
+        .label_static(coda_i18n::t!("session.tab.new"))
         // Selected as the mouse button goes down, as the pane's other tabs are (Kobalte's
         // `Tabs.Trigger`); a key or a tap selects it on the press.
         .on_drag(move |s: &mut H, d: &mut Drag, tx: &mut Tx| side_new_tab_gesture(s, pane, &drag_nid, shown, d, tx))
         .on_press(move |s: &mut H, tx: &mut Tx| on_new_tab_press(s, pane, &press_nid, tx))
         .child(
-            text(opencode_i18n::t!("session.tab.new"))
+            text(coda_i18n::t!("session.tab.new"))
                 .font(TAB_UI)
                 .color(if active && focused { p.text } else { p.muted })
                 .truncate_fade()
@@ -249,7 +249,7 @@ fn close_button<H: PanelsHost + 'static>(
     el().key(key)
         .ml(2.0)
         .role("button")
-        .label_static(opencode_i18n::t!("common.closeTab"))
+        .label_static(coda_i18n::t!("common.closeTab"))
         .size(20.0, 20.0)
         .radius(4.0)
         .center()

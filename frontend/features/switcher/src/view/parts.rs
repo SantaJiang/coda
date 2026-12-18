@@ -1,14 +1,14 @@
 //! What a row shows around its words: a session's avatar and age, a command's keys, and the
 //! Unhide and Unarchive buttons.
 
-use opencode_i18n::t;
-use opencode_kit::model::{Project, SessionInfo};
-use opencode_kit::servers::ServerKey;
-use opencode_ui::focus::FocusExt as _;
-use opencode_ui::keycap::{self, Size as KeycapSize, Tone as KeycapTone};
-use opencode_ui::keymap::caps as keymap_caps;
-use opencode_ui::palette::Pal;
-use opencode_ui::style::{UI, activity_ring};
+use coda_i18n::t;
+use coda_kit::model::{Project, SessionInfo};
+use coda_kit::servers::ServerKey;
+use coda_ui::focus::FocusExt as _;
+use coda_ui::keycap::{self, Size as KeycapSize, Tone as KeycapTone};
+use coda_ui::keymap::caps as keymap_caps;
+use coda_ui::palette::Pal;
+use coda_ui::style::{UI, activity_ring};
 use rune::{El, Tx, row, text};
 
 use super::{META, width_in};
@@ -86,7 +86,7 @@ pub(super) fn session_parts(s: &dyn SwitcherHost, p: &Pal, e: &Entry, id: &str, 
         let ago = relative_time(s.now_minute_ms(), at);
         let w = width_in(&ago, &[], META, ui_direction());
         // The full date shows on hover (`Tooltip` over `command-palette-meta`).
-        let full = opencode_i18n::date::format(opencode_i18n::date::Style::MonthDayYearTime, opencode_ui::style::moment(rune::LocalTime::at(at)));
+        let full = coda_i18n::date::format(coda_i18n::date::Style::MonthDayYearTime, coda_ui::style::moment(rune::LocalTime::at(at)));
         (text(ago).key("meta").font(META).color(p.muted).help(full), w)
     });
     (Some(avatar), meta)
@@ -106,8 +106,8 @@ pub fn relative_time(now: i64, then: i64) -> String {
         _ if d < 7 => t!("common.time.daysAgo.short", count = d),
         _ => {
             let (at, today) = (rune::LocalTime::at(then), rune::LocalTime::at(now));
-            let style = if at.year == today.year { opencode_i18n::date::Style::MonthDay } else { opencode_i18n::date::Style::MonthDayYear };
-            opencode_i18n::date::format(style, opencode_ui::style::moment(at))
+            let style = if at.year == today.year { coda_i18n::date::Style::MonthDay } else { coda_i18n::date::Style::MonthDayYear };
+            coda_i18n::date::format(style, coda_ui::style::moment(at))
         }
     }
 }
@@ -116,11 +116,11 @@ pub fn relative_time(now: i64, then: i64) -> String {
 pub(super) fn command_keys(p: &Pal, e: &Entry, active: bool) -> Option<(El, f32)> {
     // A chord Settings › Shortcuts bound the command shows one keycap per stroke (opencode#64395).
     let chord = match e.action {
-        Action::Command(id) => opencode_ui::keymap::sequence::first(id),
+        Action::Command(id) => coda_ui::keymap::sequence::first(id),
         _ => None,
     };
     let caps = match (chord, e.hint, e.chord) {
-        (Some(strokes), _, _) => opencode_ui::keymap::sequence::caps(&strokes),
+        (Some(strokes), _, _) => coda_ui::keymap::sequence::caps(&strokes),
         (_, Some(bind), _) if !bind.keycaps().is_empty() => bind.keycaps(),
         (_, _, Some(chord)) => keymap_caps(chord),
         _ => return None,

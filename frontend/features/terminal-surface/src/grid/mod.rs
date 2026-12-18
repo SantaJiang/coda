@@ -10,8 +10,8 @@ mod quote;
 mod rows;
 
 use rune::{Cursor, Cx, El, PointerButton, TextStyle, col, el, row, spacer, text};
-use opencode_ui::palette::Pal;
-use opencode_ui::style::{UI, UI_SMALL};
+use coda_ui::palette::Pal;
+use coda_ui::style::{UI, UI_SMALL};
 use terminal::TerminalSnapshot;
 
 pub use self::metrics::{cell_metrics, cell_metrics_at, cell_tracking, set_custom_font, terminal_font_style};
@@ -115,26 +115,26 @@ fn render_terminal_pane_inner<H: TerminalSurfaceHost + 'static>(
             .w_full()
             .h_full()
             .fill(p.bg_base)
-            .child(notice(p, opencode_i18n::t!("plugin.terminal.loading"), None, None));
+            .child(notice(p, coda_i18n::t!("plugin.terminal.loading"), None, None));
     };
     if ws.tabs.is_empty()
         && ws.call == crate::calls::Call::Idle
         && let Some(err) = &ws.failure
     {
         let wk = ws_key.to_owned();
-        let retry = opencode_ui::widgets::button(
-            opencode_i18n::t!("rune.home.noServer.retryShort"),
+        let retry = coda_ui::widgets::button(
+            coda_i18n::t!("rune.home.noServer.retryShort"),
             rune_kit::ButtonVariant::Neutral,
         )
         .on_press(move |s: &mut H, tx: &mut rune::Tx| crate::calls::retry(s, &wk, tx))
-        .build(&opencode_ui::palette::kit(p))
+        .build(&coda_ui::palette::kit(p))
         .key("terminal-retry");
         return col()
             .key("terminal-failed")
             .w_full()
             .h_full()
             .fill(p.bg_base)
-            .child(notice(p, opencode_i18n::t!("plugin.terminal.list.failed"), Some(err), Some(retry)));
+            .child(notice(p, coda_i18n::t!("plugin.terminal.list.failed"), Some(err), Some(retry)));
     }
 
     let Some(tab) = tab_id
@@ -144,7 +144,7 @@ fn render_terminal_pane_inner<H: TerminalSurfaceHost + 'static>(
     else {
         let base = col().key("terminal-no-active").w_full().h_full().fill(p.bg_base);
         return if ws.call != crate::calls::Call::Idle {
-            base.child(notice(p, opencode_i18n::t!("plugin.terminal.loading"), None, None))
+            base.child(notice(p, coda_i18n::t!("plugin.terminal.loading"), None, None))
         } else {
             base
         };
@@ -216,7 +216,7 @@ fn pane_shell(p: &Pal, viewport: El, find_bar: Option<El>, failure: Option<Strin
     col()
         .key("terminal-pane")
         .role("region")
-        .label_static(opencode_i18n::t!("plugin.terminal.tab.title"))
+        .label_static(coda_i18n::t!("plugin.terminal.tab.title"))
         .w_full()
         .h_full()
         .fill(p.bg_base)
@@ -285,15 +285,15 @@ fn screen_a11y_attrs<H: TerminalSurfaceHost + 'static>(target: El, tab: &Termina
         })
         // A name that holds while a command runs: a shell retitles its window per command, and
         // each change of the focused element's name is said again. The tab shows the shell's.
-        .label(opencode_i18n::t!(
+        .label(coda_i18n::t!(
             "rune.a11y.terminal",
             title = if tab.custom_title {
                 tab.title.clone()
             } else {
-                opencode_i18n::t!("plugin.terminal.title.numbered", number = tab.title_number.max(1))
+                coda_i18n::t!("plugin.terminal.title.numbered", number = tab.title_number.max(1))
             }
         ))
-        .description_static(opencode_i18n::t!("rune.a11y.terminal.leave"))
+        .description_static(coda_i18n::t!("rune.a11y.terminal.leave"))
 }
 
 /// Shared live-screen builder (find highlights, `rune::grid`, cursor, hovered link underlines, and

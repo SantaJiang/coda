@@ -1,11 +1,11 @@
 //! Sign-in steps: API key entry, OAuth code entry, browser OAuth wait (with optional redirect
 //! URL paste), and server-side command execution output.
 
-use opencode_ui::focus::FocusExt;
+use coda_ui::focus::FocusExt;
 use rune::{Cursor, El, Link, LinkPaint, Span, TextStyle, Tx, col, el, icon, row, spacer, text};
 use rune_kit::{ButtonVariant, TextInput};
 use rune_theme_opencode::icons as ic;
-use opencode_ui::palette::{Pal, kit};
+use coda_ui::palette::{Pal, kit};
 
 use super::{current, input, open_url, provider_id, step_text};
 use crate::machine::{self as conn, Event as Input, State as Conn};
@@ -23,9 +23,9 @@ fn entry_error(c: &Conn, code: bool) -> Option<String> {
         Conn::Entering(_, _, Some(conn::EntryError::Rejected(m))) => Some(m.to_string()),
         Conn::Entering(_, _, Some(conn::EntryError::Required)) => Some(
             if code {
-                opencode_i18n::t!("provider.connect.oauth.code.required")
+                coda_i18n::t!("provider.connect.oauth.code.required")
             } else {
-                opencode_i18n::t!("provider.connect.apiKey.required")
+                coda_i18n::t!("provider.connect.apiKey.required")
             }
             .into(),
         ),
@@ -72,7 +72,7 @@ pub(super) fn confirmation_code(c: &Conn) -> Option<String> {
 /// `icon_muted` before its words, 6 in from the left (`!ps-1.5`), 6 apart.
 pub(super) fn wait_button(p: &Pal, title: &str) -> El {
     let label = title.to_owned();
-    let spinner = opencode_ui::style::activity_ring_sized(p, 16.0);
+    let spinner = coda_ui::style::activity_ring_sized(p, 16.0);
     ui::button(title.to_owned(), ButtonVariant::Loading)
         .label_with(move |font, ink| {
             row().gap(6.0).center_y().child(spinner).child(text(label).key("label").font(font.features("\"tnum\"")).color(ink))
@@ -86,7 +86,7 @@ pub(super) fn wait_button(p: &Pal, title: &str) -> El {
 }
 
 fn open_browser<H: ConnectHost + 'static>(p: &Pal) -> El {
-    ui::button(opencode_i18n::t!("provider.connect.oauth.openBrowser"), ButtonVariant::Ghost)
+    ui::button(coda_i18n::t!("provider.connect.oauth.openBrowser"), ButtonVariant::Ghost)
         .on_press(|s: &mut H, tx: &mut Tx| input(s, Input::BrowserOpen, tx))
         .build(&kit(p))
         .key("connect-open-browser")
@@ -109,7 +109,7 @@ pub(super) fn copy_field<H: ConnectHost + 'static>(
     let copy_btn = el()
         .key("copy")
         .role("button")
-        .label_static(opencode_i18n::t!("ui.message.copy"))
+        .label_static(coda_i18n::t!("ui.message.copy"))
         .size(24.0, 24.0)
         .mt(4.0)
         .radius(6.0)
@@ -118,7 +118,7 @@ pub(super) fn copy_field<H: ConnectHost + 'static>(
         .press(p.pressed)
         .on_press(move |s: &mut H, tx: &mut Tx| {
             tx.copy(copy.clone());
-            s.toast_succeed(opencode_i18n::t!("common.copied").into(), copy.clone());
+            s.toast_succeed(coda_i18n::t!("common.copied").into(), copy.clone());
         })
         .child(icon(&ic::COPY, 16.0).color(weak));
     build_copy_field_layout(p, key, label, aria_label.or(label), description, value, copy_btn)
@@ -198,7 +198,7 @@ fn entry_form<H: ConnectHost + 'static>(
     let field = if secure { field.secure() } else { field };
     let field = if let Some(message) = &error { field.description(message) } else { field };
     let field = field.build(&kit(p)).key("connect-entry");
-    let mut cont = ui::button(opencode_i18n::t!("common.continue"), ButtonVariant::Submit)
+    let mut cont = ui::button(coda_i18n::t!("common.continue"), ButtonVariant::Submit)
         .disabled(submitting)
         .on_press(|s: &mut H, tx: &mut Tx| submit_entry(s, tx))
         .build(&kit(p))
@@ -229,12 +229,12 @@ pub(super) fn key<H: ConnectHost + 'static>(s: &H, p: &Pal) -> El {
         .key("connect-key")
         .px(8.0)
         .gap(20.0)
-        .child(step_text(p, opencode_i18n::t!("provider.connect.apiKey.description", provider = name)))
+        .child(step_text(p, coda_i18n::t!("provider.connect.apiKey.description", provider = name)))
         .child(entry_form(
             s,
             p,
-            opencode_i18n::t!("provider.connect.apiKey.label", provider = name),
-            opencode_i18n::t!("provider.connect.apiKey.placeholder"),
+            coda_i18n::t!("provider.connect.apiKey.label", provider = name),
+            coda_i18n::t!("provider.connect.apiKey.placeholder"),
             entry_error(c, false),
             conn::submitting(c),
             true,
@@ -251,7 +251,7 @@ pub(super) fn console_key<H: ConnectHost + 'static>(s: &H, p: &Pal, sign_in: Opt
     let console_link = row()
         .key("console-open-console")
         .role("link")
-        .label_static(opencode_i18n::t!("provider.connect.console.key.console"))
+        .label_static(coda_i18n::t!("provider.connect.console.key.console"))
         .gap(2.0)
         .center_y()
         .radius(4.0)
@@ -259,7 +259,7 @@ pub(super) fn console_key<H: ConnectHost + 'static>(s: &H, p: &Pal, sign_in: Opt
         .focus_inset(p)
         .on_press(|s: &mut H, tx: &mut Tx| { let _ = s.open_external(super::CONSOLE_URL, tx); })
         .child(
-            text(opencode_i18n::t!("provider.connect.console.key.console"))
+            text(coda_i18n::t!("provider.connect.console.key.console"))
                 .font(BODY_MED)
                 .color(p.text)
                 .group_color(p.muted),
@@ -270,10 +270,10 @@ pub(super) fn console_key<H: ConnectHost + 'static>(s: &H, p: &Pal, sign_in: Opt
         .gap(4.0)
         .center_y()
         .wrap()
-        .child(text(opencode_i18n::t!("provider.connect.console.serviceKeyDescription")).font(BODY).color(p.muted).wrap())
+        .child(text(coda_i18n::t!("provider.connect.console.serviceKeyDescription")).font(BODY).color(p.muted).wrap())
         .child(console_link);
     let sign_in_btn = sign_in.map(|idx| {
-        ui::button(opencode_i18n::t!("provider.connect.console.key.signIn"), ButtonVariant::Ghost)
+        ui::button(coda_i18n::t!("provider.connect.console.key.signIn"), ButtonVariant::Ghost)
             .disabled(submitting)
             .on_press(move |s: &mut H, tx: &mut Tx| input(s, Input::MethodSelected(idx), tx))
             .build(&kit(p))
@@ -288,8 +288,8 @@ pub(super) fn console_key<H: ConnectHost + 'static>(s: &H, p: &Pal, sign_in: Opt
         .child(entry_form(
             s,
             p,
-            opencode_i18n::t!("provider.connect.console.key.label").into(),
-            opencode_i18n::t!("provider.connect.apiKey.placeholder"),
+            coda_i18n::t!("provider.connect.console.key.label").into(),
+            coda_i18n::t!("provider.connect.apiKey.placeholder"),
             entry_error(c, false),
             submitting,
             true,
@@ -343,7 +343,7 @@ fn format_notice<'a>(raw: &'a str, more: &str) -> (String, Vec<(std::ops::Range<
 /// into an underlined "Learn more" external link (`SignInNotice` in `providers/connect/dialog.tsx`).
 fn auth_notice<H: ConnectHost + 'static>(c: &Conn, p: &Pal) -> Option<El> {
     let notice = conn::authorization(c)?.notice.as_deref().filter(|n| !n.is_empty())?;
-    let more = opencode_i18n::t!("common.learnMore");
+    let more = coda_i18n::t!("common.learnMore");
     let (full, links) = format_notice(notice, more);
     if links.is_empty() {
         return Some(step_text(p, full).key("connect-notice"));
@@ -371,13 +371,13 @@ pub(super) fn code<H: ConnectHost + 'static>(s: &H, p: &Pal) -> El {
         .key("connect-code")
         .px(8.0)
         .gap(20.0)
-        .child(step_text(p, opencode_i18n::t!("provider.connect.oauth.code.description", provider = name)))
+        .child(step_text(p, coda_i18n::t!("provider.connect.oauth.code.description", provider = name)))
         .children(auth_notice::<H>(c, p))
         .child(entry_form(
             s,
             p,
-            opencode_i18n::t!("provider.connect.oauth.code.label", method = method),
-            opencode_i18n::t!("provider.connect.oauth.code.placeholder"),
+            coda_i18n::t!("provider.connect.oauth.code.label", method = method),
+            coda_i18n::t!("provider.connect.oauth.code.placeholder"),
             entry_error(c, true),
             conn::submitting(c),
             false,
@@ -394,22 +394,22 @@ pub(super) fn browser<H: ConnectHost + 'static>(s: &H, p: &Pal) -> El {
         .key("connect-browser")
         .px(8.0)
         .gap(20.0)
-        .child(step_text(p, opencode_i18n::t!("provider.connect.oauth.auto.description", provider = name)))
+        .child(step_text(p, coda_i18n::t!("provider.connect.oauth.auto.description", provider = name)))
         .children(auth_notice::<H>(c, p));
     if let Some(code) = confirmation_code(c) {
-        e = e.child(copy_field::<H>(p, "connect-confirmation", Some(opencode_i18n::t!("provider.connect.oauth.auto.confirmationCode")), None, None, code));
+        e = e.child(copy_field::<H>(p, "connect-confirmation", Some(coda_i18n::t!("provider.connect.oauth.auto.confirmationCode")), None, None, code));
     }
     let actions = ui::step_actions().child(open_browser::<H>(p));
     if let Some(conn::Signin::Browser { failed, paste, .. }) = conn::signin(c) {
         if *failed {
-            e = e.child(text(opencode_i18n::t!("provider.connect.oauth.browserFailed")).role("alert").font(BODY).color(p.danger).wrap());
+            e = e.child(text(coda_i18n::t!("provider.connect.oauth.browserFailed")).role("alert").font(BODY).color(p.danger).wrap());
         }
         if *paste != conn::Paste::Unsupported && matches!(c, Conn::Waiting(..)) {
             let (shown, locked, err) = match paste {
                 conn::Paste::Editing { open: expanded, error } => (expanded.unwrap_or(matches!(open.auth_host, AuthHost::Remote(_))), false, error.as_ref()),
                 _ => (true, true, None),
             };
-            let toggle = opencode_i18n::t!("provider.connect.oauth.paste.toggle");
+            let toggle = coda_i18n::t!("provider.connect.oauth.paste.toggle");
             // `border-y border-v2-border-border-muted` (`dialog.tsx:1068`, `#63829`).
             let mut block = col()
                 .w_full()
@@ -430,16 +430,16 @@ pub(super) fn browser<H: ConnectHost + 'static>(s: &H, p: &Pal) -> El {
                         .child(text(toggle).font(BODY).color(p.text)),
                 );
             if shown {
-                let label = opencode_i18n::t!("ui.redirectPaste.label");
+                let label = coda_i18n::t!("ui.redirectPaste.label");
                 let message = err.map(|e| match e {
-                    conn::EntryError::Required => opencode_i18n::t!("ui.redirectPaste.required"),
+                    conn::EntryError::Required => coda_i18n::t!("ui.redirectPaste.required"),
                     conn::EntryError::Rejected(m) => m,
                 });
                 let field = TextInput::new(&open.entry)
                     .large()
                     .width(None)
                     .label(label)
-                    .placeholder(opencode_i18n::t!("ui.redirectPaste.placeholder"))
+                    .placeholder(coda_i18n::t!("ui.redirectPaste.placeholder"))
                     .spellcheck(false)
                     .disabled(locked)
                     .invalid(err.is_some())
@@ -452,7 +452,7 @@ pub(super) fn browser<H: ConnectHost + 'static>(s: &H, p: &Pal) -> El {
                     .w_full()
                     .gap(16.0)
                     .pb(20.0)
-                    .child(step_text(p, opencode_i18n::t!("provider.connect.oauth.paste.description").into()).mt(-8.0))
+                    .child(step_text(p, coda_i18n::t!("provider.connect.oauth.paste.description").into()).mt(-8.0))
                     .child(col().w_full().gap(8.0).child(text(label).font(LABEL).color(p.text)).child(field.key("connect-redirect")));
                 if let Some(msg) = message {
                     expanded_body = expanded_body.child(text(msg.to_owned()).role("alert").font(BODY).color(p.danger).wrap());
@@ -464,7 +464,7 @@ pub(super) fn browser<H: ConnectHost + 'static>(s: &H, p: &Pal) -> El {
             if shown && !open.entry.text.trim().is_empty() && *paste != conn::Paste::Accepted {
                 return e.child(
                     actions.child(
-                        ui::button(opencode_i18n::t!("common.continue"), ButtonVariant::Submit)
+                        ui::button(coda_i18n::t!("common.continue"), ButtonVariant::Submit)
                             .disabled(locked)
                             .on_press(|s: &mut H, tx: &mut Tx| submit_redirect(s, tx))
                             .build(&kit(p))
@@ -475,7 +475,7 @@ pub(super) fn browser<H: ConnectHost + 'static>(s: &H, p: &Pal) -> El {
             }
         }
     }
-    e.child(actions.child(wait_button(p, opencode_i18n::t!("provider.connect.status.waiting"))))
+    e.child(actions.child(wait_button(p, coda_i18n::t!("provider.connect.status.waiting"))))
 }
 
 pub(super) fn command<H: ConnectHost + 'static>(s: &H, p: &Pal) -> El {
@@ -488,10 +488,10 @@ pub(super) fn command<H: ConnectHost + 'static>(s: &H, p: &Pal) -> El {
         // `max-h-60 overflow-auto`: a plain box's bar (`providers/connect/dialog.tsx:751`).
         let viewport = col().w_full().max_h(240.0).px(12.0).py(8.0).radius(6.0).fill(p.layer3);
         e = e.child(
-            opencode_ui::scroller::scroller("connect-command-output")
+            coda_ui::scroller::scroller("connect-command-output")
                 .stick_bottom()
                 .build::<H>(p, viewport, text(output).font(MONO).color(p.text).wrap().selectable(true)),
         );
     }
-    e.child(row().w_full().child(spacer()).child(wait_button(p, opencode_i18n::t!("provider.connect.command.waiting"))))
+    e.child(row().w_full().child(spacer()).child(wait_button(p, coda_i18n::t!("provider.connect.command.waiting"))))
 }

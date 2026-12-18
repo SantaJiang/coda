@@ -9,9 +9,9 @@
     "opencode-rune": {
       "kind": "native",
       "exe": {
-        "windows": "./target/release/opencode-desktop.exe",
-        "macos": "./target/release/opencode-desktop",
-        "linux": "./target/release/opencode-desktop"
+        "windows": "./target/release/coda-desktop.exe",
+        "macos": "./target/release/coda-desktop",
+        "linux": "./target/release/coda-desktop"
       },
       "env": {
         "RUNE_DIRS_ROOT": "{home}",

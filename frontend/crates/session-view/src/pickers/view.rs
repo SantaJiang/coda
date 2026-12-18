@@ -2,7 +2,7 @@
 //! over its window ([`layer`]). The model picker is a dialog of its own ([`super::dialog`]).
 
 use crate::focus::FocusExt;
-use opencode_kit::model::{ModelRef, capitalize, effort_label, is_default_effort};
+use coda_kit::model::{ModelRef, capitalize, effort_label, is_default_effort};
 use rune::{Align, Color, El, Side, Spring, Tx, col, el, icon, row, text};
 use rune_theme_opencode::icons as ic;
 
@@ -51,10 +51,10 @@ pub const TRIGGER_BADGE: rune::TextStyle = rune::TextStyle::new(11.0, 530.0).lh(
 /// `opencode#66845`): `auto` drops cents on whole amounts; a sliver below a cent reads `<$0.01`.
 fn format_trigger_money(value: f64) -> String {
     if value > 0.0 && value < 0.01 {
-        return format!("< {}", opencode_i18n::usd(0.01, 2)).replacen("< ", "<", 1);
+        return format!("< {}", coda_i18n::usd(0.01, 2)).replacen("< ", "<", 1);
     }
     let whole = (value - value.trunc()).abs() < 1e-9;
-    opencode_i18n::usd(value, if whole { 0 } else { 2 })
+    coda_i18n::usd(value, if whole { 0 } else { 2 })
 }
 
 /// What the model trigger says about the selected model's limits (`packages/app/src/usage/limits.ts`
@@ -66,7 +66,7 @@ pub fn model_trigger_badge<S: PickerHost>(s: &S, model_key: &str) -> Option<(Str
     let cat = &*s.pickers().catalog;
     let model = cat.models.find_key(model_key)?;
     if model.free() {
-        return Some((opencode_i18n::t!("model.tag.free").into(), false));
+        return Some((coda_i18n::t!("model.tag.free").into(), false));
     }
     let left = s.model_budget_left(model_key)?;
     if left <= 0.0 {
@@ -76,9 +76,9 @@ pub fn model_trigger_badge<S: PickerHost>(s: &S, model_key: &str) -> Option<(Str
     let input_cost = cat.input_costs.get(model_key).copied().unwrap_or(0.0);
     let request = (context / 1_000_000.0) * input_cost;
     if left < request {
-        Some((opencode_i18n::t!("usage.budget.left", amount = format_trigger_money(left)), true))
+        Some((coda_i18n::t!("usage.budget.left", amount = format_trigger_money(left)), true))
     } else if left < request * 3.0 {
-        Some((opencode_i18n::t!("usage.budget.left", amount = format_trigger_money(left)), false))
+        Some((coda_i18n::t!("usage.budget.left", amount = format_trigger_money(left)), false))
     } else {
         None
     }
@@ -192,9 +192,9 @@ fn wrap<S: PickerHost>(s: &S, p: &Pal, kind: Kind, button: El) -> El {
     if !open_here && !(crate::style::narrow() && kind != Kind::Project) {
         button = button.help(kind.choose_label()).help_above();
         if let Some(bind) = match kind {
-            Kind::Agent => Some(opencode_ui::keymap::Bind::Agent),
-            Kind::Model => Some(opencode_ui::keymap::Bind::Model),
-            Kind::Effort => Some(opencode_ui::keymap::Bind::Variant),
+            Kind::Agent => Some(coda_ui::keymap::Bind::Agent),
+            Kind::Model => Some(coda_ui::keymap::Bind::Model),
+            Kind::Effort => Some(coda_ui::keymap::Bind::Variant),
             Kind::Speed | Kind::Project => None,
         } {
             button = button.help_keys(bind.keycaps());
@@ -212,7 +212,7 @@ pub fn agent_icon<S: PickerHost>(s: &S, p: &Pal, name: &str) -> El {
     let b = el()
         .key(Kind::Agent.key())
         .role("button")
-        .label_static(opencode_i18n::t!("ui.promptInput.chooseAgent"))
+        .label_static(coda_i18n::t!("ui.promptInput.chooseAgent"))
         .expanded(open_here)
         .size(28.0, 28.0)
         .radius(6.0)
@@ -225,7 +225,7 @@ pub fn agent_icon<S: PickerHost>(s: &S, p: &Pal, name: &str) -> El {
     if open_here {
         b.fill(p.pressed)
     } else {
-        b.help(format!("{} ({name})", opencode_i18n::t!("ui.promptInput.chooseAgent")))
+        b.help(format!("{} ({name})", coda_i18n::t!("ui.promptInput.chooseAgent")))
             .help_above()
             .hover(p.hover)
             .press(p.pressed)
@@ -293,7 +293,7 @@ pub fn speed_trigger<S: PickerHost>(s: &S, p: &Pal, chevron: bool) -> Option<El>
 /// (`editor.css:87`); it keeps its room meanwhile without leaking on prompt keyboard focus.
 pub fn effort_trigger<S: PickerHost>(s: &S, p: &Pal, variant: &str, chevron: bool) -> El {
     let default = is_default_effort(variant);
-    let label = if default { opencode_i18n::t!("common.default").to_owned() } else { effort_label(variant) };
+    let label = if default { coda_i18n::t!("common.default").to_owned() } else { effort_label(variant) };
     let button = trigger(s, p, Kind::Effort, &label, p.muted, chevron);
     let shown = crate::style::hover_none() || !default || s.pickers().open() == Some(Kind::Effort) || s.pickers().composer_hovered;
     let button = button.opacity_motion(rune::Anim::INSTANT);

@@ -13,9 +13,9 @@
 #[cfg(not(target_arch = "wasm32"))]
 pub mod story;
 
-use opencode_kernel::{Feature, KernelBuilder, Slot};
-use opencode_kit::servers::ServerKey;
-use opencode_servers::tabs as doc;
+use coda_kernel::{Feature, KernelBuilder, Slot};
+use coda_kit::servers::ServerKey;
+use coda_servers::tabs as doc;
 use rune::{LocalTime, Tx};
 use serde_json::{Value, json};
 
@@ -53,10 +53,10 @@ impl For {
 
     fn label(self) -> &'static str {
         match self {
-            For::HalfHour => opencode_i18n::t!("rune.tabs.snooze.halfHour"),
-            For::Hour => opencode_i18n::t!("rune.tabs.snooze.hour"),
-            For::ThreeHours => opencode_i18n::t!("rune.tabs.snooze.threeHours"),
-            For::TomorrowMorning => opencode_i18n::t!("rune.tabs.snooze.tomorrow"),
+            For::HalfHour => coda_i18n::t!("rune.tabs.snooze.halfHour"),
+            For::Hour => coda_i18n::t!("rune.tabs.snooze.hour"),
+            For::ThreeHours => coda_i18n::t!("rune.tabs.snooze.threeHours"),
+            For::TomorrowMorning => coda_i18n::t!("rune.tabs.snooze.tomorrow"),
         }
     }
 
@@ -306,7 +306,7 @@ pub fn on(s: &App) -> bool {
 
 /// Reads the window's snoozed tabs at launch; the first poll brings back those whose time passed.
 pub fn restore(s: &mut App) {
-    let row = crate::storage::json(&opencode_storage::window_namespace(&s.window.id), KEY);
+    let row = crate::storage::json(&coda_storage::window_namespace(&s.window.id), KEY);
     let away = row.as_ref().map(Snoozed::from_json).unwrap_or_default();
     if !away.is_empty() {
         let effects = s.kernel.slots.get_mut(&SNOOZE).step(Event::Restored(away));
@@ -387,7 +387,7 @@ pub fn snooze(s: &mut App, uid: &str, until_ms: i64, tx: &mut Tx) {
     *s.gestures.tab_closed_ms = closed_ms;
     let effects = s.kernel.slots.get_mut(&SNOOZE).step(Event::Snoozed(Away { tab, index, until_ms }));
     run(s, effects, tx);
-    let title = opencode_i18n::t!("rune.tabs.snooze.until", time = when(until_ms, s.now_minute_ms()));
+    let title = coda_i18n::t!("rune.tabs.snooze.until", time = when(until_ms, s.now_minute_ms()));
     crate::undo::offer_now(s, &title, crate::undo::Undoable::Snoozed { uid: uid.to_owned(), shown });
 }
 
@@ -434,8 +434,8 @@ pub fn wake(s: &mut App, uid: &str, how: How, tx: &mut Tx) {
 fn when(at_ms: i64, now_ms: i64) -> String {
     let (at, now) = (LocalTime::at(at_ms), LocalTime::at(now_ms));
     let today = (at.year, at.month, at.day) == (now.year, now.month, now.day);
-    let style = if today { opencode_i18n::date::Style::Time } else { opencode_i18n::date::Style::MonthDayTime };
-    opencode_i18n::date::format(style, opencode_ui::style::moment(at))
+    let style = if today { coda_i18n::date::Style::Time } else { coda_i18n::date::Style::MonthDayTime };
+    coda_i18n::date::format(style, coda_ui::style::moment(at))
 }
 
 /// A snoozed tab's row: its title and project, when it comes back at its end. Picking it brings
@@ -472,18 +472,18 @@ pub fn menu_lines(s: &App, uid: &str) -> Vec<Line> {
     if !on(s) || s.tab(uid).is_none_or(Tab::is_draft) {
         return Vec::new();
     }
-    vec![Line::Sub { id: "snooze".into(), title: opencode_i18n::t!("rune.tabs.snooze").into(), menu: submenu(s) }]
+    vec![Line::Sub { id: "snooze".into(), title: coda_i18n::t!("rune.tabs.snooze").into(), menu: submenu(s) }]
 }
 
 /// The Snooze submenu itself.
 pub fn submenu(s: &App) -> Menu {
     let now = s.now_minute_ms();
-    let mut menu = Menu::new(opencode_i18n::t!("rune.tabs.snooze"))
+    let mut menu = Menu::new(coda_i18n::t!("rune.tabs.snooze"))
         .min_width(272.0)
         .items(For::ALL.map(|f| Item::new(f.id(), f.label()).note(when(f.until(now), now))));
     let snoozed = rows(s, |_| true);
     if !snoozed.is_empty() {
-        menu = menu.separator().group(opencode_i18n::t!("rune.tabs.snooze.snoozed")).items(snoozed);
+        menu = menu.separator().group(coda_i18n::t!("rune.tabs.snooze.snoozed")).items(snoozed);
     }
     menu
 }

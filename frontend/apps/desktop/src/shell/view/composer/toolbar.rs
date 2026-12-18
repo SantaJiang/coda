@@ -9,7 +9,7 @@ use std::borrow::Cow;
 use std::cell::{OnceCell, RefCell};
 use std::rc::Rc;
 
-use opencode_i18n::t;
+use coda_i18n::t;
 
 use super::super::narrow::{self, Agent};
 use super::super::*;
@@ -55,7 +55,7 @@ thread_local! {
 /// collisions like `("a:b", "c")` vs `("a", "b:c")`) per `(Tracked::id, Tracked::version)` so
 /// `has_effort` uses O(log N) exact-pair lookup when keys are unique and preserves exact
 /// first-match linear scan semantics whenever duplicate keys exist.
-fn catalog_has_duplicate_keys(s: &App, models: &[opencode_kit::model::Model]) -> bool {
+fn catalog_has_duplicate_keys(s: &App, models: &[coda_kit::model::Model]) -> bool {
     const CAP: usize = 4;
     thread_local! {
         static CACHE: RefCell<std::collections::VecDeque<(u64, u64, bool)>> =
@@ -193,8 +193,8 @@ pub(super) fn items(s: &App, p: &Pal, scope: &str, queues: bool) -> Vec<El> {
         );
     let key = super::super::header::scoped(scope, "composer-toolbar-items");
     let inputs = (
-        (p.theme, p.generation, p.dark, p.forced, p.readable, opencode_ui::readability::stamp()),
-        opencode_i18n::locale().id(),
+        (p.theme, p.generation, p.dark, p.forced, p.readable, coda_ui::readability::stamp()),
+        coda_i18n::locale().id(),
         session_view::style::dock_w().to_bits(),
         session_view::scroller::device_scale().to_bits(),
         session_view::style::hover_none(),
@@ -238,8 +238,8 @@ pub(super) fn trailing(s: &App, p: &Pal, scope: &str) -> Vec<El> {
     });
     let key = super::super::header::scoped(scope, "composer-toolbar-trailing");
     let inputs = (
-        (p.theme, p.generation, p.dark, p.forced, p.readable, opencode_ui::readability::stamp()),
-        opencode_i18n::locale().id(),
+        (p.theme, p.generation, p.dark, p.forced, p.readable, coda_ui::readability::stamp()),
+        coda_i18n::locale().id(),
         session_view::style::dock_w().to_bits(),
         session_view::scroller::device_scale().to_bits(),
         session_view::style::hover_none(),
@@ -267,7 +267,7 @@ pub(super) fn trailing(s: &App, p: &Pal, scope: &str) -> Vec<El> {
 
 fn resolve_badge(
     s: &App,
-    model: &opencode_kit::model::ModelRef,
+    model: &coda_kit::model::ModelRef,
     badge_stamp: Option<(bool, Option<u64>)>,
 ) -> Option<(String, bool)> {
     match badge_stamp {

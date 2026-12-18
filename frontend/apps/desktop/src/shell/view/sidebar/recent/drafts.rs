@@ -9,7 +9,7 @@ use super::super::selection;
 use super::super::*;
 use crate::popup::{self, Item, Menu};
 use crate::session_menu::{Spot, Target};
-use opencode_i18n::t;
+use coda_i18n::t;
 
 /// The open draft and every other draft tab still holding content, newest first.
 pub(super) fn draft_tabs(s: &App) -> Vec<&crate::tabs::Tab> {

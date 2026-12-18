@@ -23,7 +23,7 @@ mod scroll;
 
 use std::sync::Arc;
 
-use opencode_kernel::{Feature, KernelBuilder, OverlayRegistration};
+use coda_kernel::{Feature, KernelBuilder, OverlayRegistration};
 use rune::machine::Attempt;
 use rune_knobs::{Group, Knob};
 

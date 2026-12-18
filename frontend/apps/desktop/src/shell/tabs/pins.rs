@@ -7,9 +7,9 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use opencode_i18n::t;
-use opencode_kernel::Slot;
-use opencode_kit::servers::ServerKey;
+use coda_i18n::t;
+use coda_kernel::Slot;
+use coda_kit::servers::ServerKey;
 use rune::Tx;
 use serde_json::{Value, json};
 
@@ -630,7 +630,7 @@ fn reveal_pin(s: &App, r: &PinRef, tx: &mut Tx) {
         NavSurface::ConsolidatedList => "recent-scroll",
         NavSurface::NewNavTabs
             if s.settings.new_navigation.tab_position
-                == opencode_feature_settings::new_navigation::TabPosition::Side =>
+                == coda_feature_settings::new_navigation::TabPosition::Side =>
         {
             "nav-tabs-scroll"
         }

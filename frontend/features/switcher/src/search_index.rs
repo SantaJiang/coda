@@ -11,7 +11,7 @@
 use std::cell::{Cell, RefCell};
 use std::time::Duration;
 
-use opencode_kit::model::SessionInfo;
+use coda_kit::model::SessionInfo;
 use rune::time::Instant;
 use rune::{Latest, Tx, Waker};
 

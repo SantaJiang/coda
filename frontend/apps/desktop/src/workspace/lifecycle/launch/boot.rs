@@ -6,7 +6,7 @@ use std::time::Duration;
 
 mod evict;
 
-use opencode_kit::client::{Request, Server};
+use coda_kit::client::{Request, Server};
 use rune::Tx;
 use rune::time::Instant;
 use serde_json::Value;
@@ -47,7 +47,7 @@ pub fn write_profile() {
     }
 }
 
-/// `opencode-desktop --warm-gpu`: what the setup runs once after an install, in a process nobody
+/// `coda-desktop --warm-gpu`: what the setup runs once after an install, in a process nobody
 /// waits for (`apps/installer` `first_start`). It makes the GPU device and Rune's pipelines
 /// with no window (`rune::warm_gpu_cache`) and exits. Direct3D keeps what that leaves (its
 /// shader-cache databases, made with 184 flushed commits inside `D3D12CreateDevice`, and the
@@ -96,7 +96,7 @@ pub fn leave_install_folder() {
     }
 }
 
-/// `opencode-desktop --version`: the version and the release channel it was built for.
+/// `coda-desktop --version`: the version and the release channel it was built for.
 /// On Linux, when `OPENCODE_STAGE_WARM=1` is also set by background update staging, prints and
 /// flushes the exact version line first and then warms fontconfig and headless GPU caches under
 /// a hard 3 s `_exit(0)` watchdog before exiting (older binaries ignore the env var and still
@@ -119,7 +119,7 @@ pub fn print_version_if_asked() {
     }
 }
 
-/// `opencode-desktop --unwind-check`: panics 17 frames deep, each frame holding a destructor,
+/// `coda-desktop --unwind-check`: panics 17 frames deep, each frame holding a destructor,
 /// once under `catch_unwind` and once on a thread, and says whether both ended as panics do and
 /// every destructor ran; exit 0 when they did. The packaged macOS build changes how its
 /// functions' unwind entries are stored (`scripts/rustc-compact-unwind.sh`), and the app relies
@@ -245,9 +245,9 @@ pub fn initial_server() -> Server {
     // This connection is also cloned by restore, prefetch and reconnect. Negotiating media
     // references can initialize a server location and count it as a project visit. A shared
     // reader must therefore take ordinary message payloads, including for the initial page.
-    let server = Server::new(&explicit.unwrap_or_else(opencode_kit::client::default_server));
+    let server = Server::new(&explicit.unwrap_or_else(coda_kit::client::default_server));
     if !crate::servers::has_explicit_server() && !crate::servers::local_server_disabled() && !deferred() {
-        opencode_kit::local_service::discover_local_server(&server)
+        coda_kit::local_service::discover_local_server(&server)
     } else {
         server
     }
@@ -260,7 +260,7 @@ pub fn deferred() -> bool { DEFERRED.load(Ordering::Relaxed) }
 
 /// Tier-0 reads for Home and routed sessions: pure SQLite/memory endpoints with zero
 /// `LocationMiddleware` fan-out. The projects' answer says whether the server is OpenCode's.
-const TIER0_READS: [&str; 3] = ["/api/project", opencode_kit::client::SESSION_INDEX_PATH, "/api/session/active"];
+const TIER0_READS: [&str; 3] = ["/api/project", coda_kit::client::SESSION_INDEX_PATH, "/api/session/active"];
 
 /// Telemetry path labels for Tier-1 boot catalogs (matched 1:1 with `PickerList::ALL`).
 #[cfg(not(target_arch = "wasm32"))]
@@ -297,12 +297,12 @@ pub fn start_first_reads() {
 /// staged catalogs (synchronous for headless snapshots; non-blocking after connect otherwise).
 pub struct First {
     projects: Value,
-    sessions: Option<Vec<opencode_kit::model::SessionInfo>>,
+    sessions: Option<Vec<coda_kit::model::SessionInfo>>,
     active: Option<Value>,
     tier1: Option<[Option<Value>; 4]>,
 }
 
-fn optional_index<T>(r: Result<T, opencode_kit::wire_error::WireError>) -> Result<Option<T>, String> {
+fn optional_index<T>(r: Result<T, coda_kit::wire_error::WireError>) -> Result<Option<T>, String> {
     match r { Ok(v) => Ok(Some(v)), Err(e) if e.transient() => Err(e.to_string()), Err(_) => Ok(None) }
 }
 
@@ -432,8 +432,8 @@ pub fn head_start() {
     let (reached, reach) = std::sync::mpsc::channel();
     let (read, first) = std::sync::mpsc::channel();
     let work = move || {
-        let default = Server::new(&opencode_kit::client::default_server());
-        let candidate = opencode_kit::local_service::registered(&default).filter(Server::reachable);
+        let default = Server::new(&coda_kit::client::default_server());
+        let candidate = coda_kit::local_service::registered(&default).filter(Server::reachable);
         reached.send(candidate.as_ref().map(|c| c.base.clone())).ok();
         let Some(candidate) = candidate else { return };
         REACHED.store(true, Ordering::Relaxed);
@@ -476,7 +476,7 @@ fn probe(server: &Server, discover: bool, grace: Duration, mut registered_up: Op
     loop {
         let tried = Instant::now();
         // Finding the server tried its address: it isn't tried again here.
-        let (actual, up) = if discover { opencode_kit::local_service::discover_local_reach(server, registered_up.take()) } else { (server.clone(), None) };
+        let (actual, up) = if discover { coda_kit::local_service::discover_local_reach(server, registered_up.take()) } else { (server.clone(), None) };
         if up.unwrap_or_else(|| actual.reachable()) { return (actual, true); }
         let left = grace.saturating_sub(start.elapsed());
         if left.is_zero() { return (actual, false); }
@@ -543,7 +543,7 @@ pub(super) fn spawn_probe_waking(s: &App, beta_tabs: bool, fallback_fixture: boo
         #[cfg(not(target_arch = "wasm32"))]
         if let Some(head) = head && let Ok(reach) = head.reach.recv() {
             registered_up = Some(reach.is_some());
-            let candidate = opencode_kit::local_service::registered(&server).filter(|c| reach.as_deref() == Some(c.base.as_str()));
+            let candidate = coda_kit::local_service::registered(&server).filter(|c| reach.as_deref() == Some(c.base.as_str()));
             if let Some(candidate) = candidate {
                 took.set(Instant::now()).ok();
                 notify();
@@ -618,7 +618,7 @@ impl App {
     /// Home shows server `key` (a server picked in Settings' switcher, a plugin's `Servers:Connect`):
     /// every server stays connected, and the window's tabs stay, as Desktop never switches a
     /// window to a server (`notes/multi-server.md` §5.1).
-    pub(crate) fn focus_server(&mut self, key: &opencode_kit::servers::ServerKey, tx: &mut Tx) {
+    pub(crate) fn focus_server(&mut self, key: &coda_kit::servers::ServerKey, tx: &mut Tx) {
         if !self.live() { return; }
         tx.instant();
         crate::projects::home::focus(self, key);
@@ -641,13 +641,13 @@ impl App {
         self.composer_ext.attach.store.markdown.set_fetch(
             std::sync::Arc::new(move |directory: &str, path: &str| {
                 // A machine's file is on no disk here, local server or not.
-                if opencode_kit::machine_path::is_machine_path(path) {
+                if coda_kit::machine_path::is_machine_path(path) {
                     return files.machine_file(path).map_err(|e| e.kind.to_string());
                 }
                 #[cfg(not(target_arch = "wasm32"))]
                 if files.is_local() {
-                    let root = opencode_feature_open_in::pinned_local_root(directory, home.as_deref()).unwrap_or_else(|| directory.to_owned());
-                    let abs = opencode_kit::path::absolute(&root, path);
+                    let root = coda_feature_open_in::pinned_local_root(directory, home.as_deref()).unwrap_or_else(|| directory.to_owned());
+                    let abs = coda_kit::path::absolute(&root, path);
                     if !browser_policy::verify_local_path(&abs).is_ok_and(|v| v.is_file) {
                         return Err("refused non-local or unsafe image path".to_owned());
                     }
@@ -663,7 +663,7 @@ impl App {
         // A window that started in its opener's copy (a torn-out tab's) reads only what it
         // lacks: the copy is live, and newer than these reads.
         let joined = crate::windows::peer::joined(self);
-        if !joined || self.projects.is_empty() { *self.projects = opencode_kit::model::parse_projects(&f.projects); }
+        if !joined || self.projects.is_empty() { *self.projects = coda_kit::model::parse_projects(&f.projects); }
         if let Some(sessions) = f.sessions {
             // The saved list stood in for this one: a session the server no longer lists goes.
             if let Some(saved) = self.launch.saved_list.take() { saved.retire(&mut self.sessions); }

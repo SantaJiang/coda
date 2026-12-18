@@ -18,8 +18,8 @@ pub mod view_model;
 
 use std::collections::{HashMap, HashSet};
 
-use opencode_feature_settings::row_layout::RowLayout;
-use opencode_kernel::{EscapeLayer, Feature, KernelBuilder, OverlayRegistration, Slot};
+use coda_feature_settings::row_layout::RowLayout;
+use coda_kernel::{EscapeLayer, Feature, KernelBuilder, OverlayRegistration, Slot};
 
 use crate::App;
 
@@ -68,7 +68,7 @@ struct NavCacheStamp {
 
 type NavCached = (
     NavCacheStamp,
-    opencode_feature_settings::new_navigation::NavigationSettings,
+    coda_feature_settings::new_navigation::NavigationSettings,
     std::rc::Rc<view_model::ViewInput>,
     std::rc::Rc<view_model::ListView>,
 );
@@ -231,12 +231,12 @@ pub fn cached_view(s: &App) -> (std::rc::Rc<view_model::ViewInput>, std::rc::Rc<
         parked_nav_stamp: s.checkout.parked_nav_stamp(s),
         plugin_servers_ver: crate::plugin_host::server_sources::version(),
         home_store_ver: crate::projects::home::store_version(),
-        project_sandboxes_ver: opencode_kit::model::project_sandboxes_version(),
+        project_sandboxes_ver: coda_kit::model::project_sandboxes_version(),
         prefs_gen: crate::session_menu::preferences::current_generation(),
         unread_gen: crate::session_menu::unread::current_generation(),
         now_min,
         settings_open,
-        locale: opencode_i18n::locale().id(),
+        locale: coda_i18n::locale().id(),
     };
     {
         let cache = nav_state.view_cache.borrow();

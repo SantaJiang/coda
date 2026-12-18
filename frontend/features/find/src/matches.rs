@@ -2,7 +2,7 @@
 
 use std::ops::Range;
 
-use opencode_kit::model::Message;
+use coda_kit::model::Message;
 use rune::{TextHighlight, Tx};
 use session_view::palette::Pal;
 pub use session_view::style::{ACTIVE_KEY, markdown_mark, text_mark};
@@ -93,7 +93,7 @@ pub fn unfold_if_hidden(s: &mut dyn FindHost, sid: &str, row_key: &str, end_byte
     }) else {
         return false;
     };
-    let quotes = !opencode_kit::model::user_comments(id).is_empty() && !body.trim().is_empty();
+    let quotes = !coda_kit::model::user_comments(id).is_empty() && !body.trim().is_empty();
     let vp = s
         .timeline_view_rect()
         .map_or_else(session_view::fold::viewport_width, |[_, _, w, _]| {

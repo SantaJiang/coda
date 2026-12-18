@@ -4,7 +4,7 @@ use std::borrow::Borrow;
 use std::hash::{Hash, Hasher};
 use std::rc::Rc;
 
-use opencode_plugin_spec::PanelTab;
+use coda_plugin_spec::PanelTab;
 use rune_psychoscript::Data;
 
 use super::surfaces::hash_dep_scoped;

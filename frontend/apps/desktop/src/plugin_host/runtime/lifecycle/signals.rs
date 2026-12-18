@@ -14,7 +14,7 @@ pub(super) fn fire_disposing(
     app: &App,
     half: &plugin::Half,
     script: &Script,
-    reason: opencode_plugin_spec::DisposeReason,
+    reason: coda_plugin_spec::DisposeReason,
 ) {
     let Some(vm) = script.vm_id() else { return };
     let Some(signal) = half.signals.borrow().get(&(vm, "ctx.Disposing".to_owned())).cloned() else {
@@ -93,7 +93,7 @@ pub(super) struct VmDispatchCtx<'a> {
     pub(super) active_srv: Option<&'a str>,
     pub(super) events: &'a [(String, String, std::sync::Arc<serde_json::Value>)],
     pub(super) video_changes: &'a [(String, u32)],
-    pub(super) audio_levels: &'a [opencode_plugin_runtime::audio::CaptureLevel],
+    pub(super) audio_levels: &'a [coda_plugin_runtime::audio::CaptureLevel],
     pub(super) embed_messages: &'a [(std::rc::Rc<str>, Option<u64>, String, Data)],
 }
 

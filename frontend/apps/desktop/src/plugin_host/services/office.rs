@@ -6,10 +6,10 @@ use std::cell::RefCell;
 use std::rc::{Rc, Weak};
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use opencode_plugin_runtime::bindings::{
+use coda_plugin_runtime::bindings::{
     TypedCompleter, records::office_document as doc_keys, services::office as binding,
 };
-use opencode_plugin_spec as spec;
+use coda_plugin_spec as spec;
 use rustc_hash::FxHashMap;
 
 use super::{HostCtx, JsError, JsResult, Val, arg_i64, arg_val, method, spec_half};
@@ -220,8 +220,8 @@ fn open(
             finish_open(&half, vm, true, kind, waker, done, bytes);
             return;
         }
-        let url = if opencode_kit::machine_path::is_machine_path(&path) {
-            opencode_kit::client::machine_file_route(&path)
+        let url = if coda_kit::machine_path::is_machine_path(&path) {
+            coda_kit::client::machine_file_route(&path)
         } else {
             let (loc, rel) = scoped_read(&path, &directory);
             format!(
@@ -237,7 +237,7 @@ fn open(
         app.job(move |srv| {
             let bytes = srv.get_bytes_with_limit(&url, MAX_READ_BYTES).map_err(|e| {
                 let size = match e.kind {
-                    opencode_kit::wire_error::WireKind::TooLarge { length: Some(len), .. } => len,
+                    coda_kit::wire_error::WireKind::TooLarge { length: Some(len), .. } => len,
                     _ => 0,
                 };
                 (size, e.to_string())
@@ -268,13 +268,13 @@ fn answer(size: u64, signature: spec::OfficeSignature, error: Option<String>) ->
 /// own parent folder (`packages/app/src/workspaces/files/model.tsx:169-175`,
 /// `features/files/src/data.rs:97-102`).
 fn scoped_read(path: &str, directory: &str) -> (String, String) {
-    if let Some(rel) = opencode_kit::path::strip_dir(path, directory) {
+    if let Some(rel) = coda_kit::path::strip_dir(path, directory) {
         return (directory.to_owned(), rel.replace('\\', "/"));
     }
-    if opencode_kit::path::is_absolute(path) {
-        let folder = opencode_kit::path::parent(path);
+    if coda_kit::path::is_absolute(path) {
+        let folder = coda_kit::path::parent(path);
         let loc = if folder.is_empty() { "/" } else { folder };
-        return (loc.to_owned(), opencode_kit::path::basename(path).to_owned());
+        return (loc.to_owned(), coda_kit::path::basename(path).to_owned());
     }
     (directory.to_owned(), path.replace('\\', "/"))
 }

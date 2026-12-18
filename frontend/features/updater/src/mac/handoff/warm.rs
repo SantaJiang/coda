@@ -4,7 +4,7 @@
 //! overlap 100% with `on_quit` and `storage::close()`. Parses the staged Mach-O executable's
 //! 64-bit header on disk to advise both `__TEXT` (first `32 MiB`, packed by `startup-order.txt`)
 //! and `__DATA_CONST` (the whole segment, typically `6–8 MiB`), plus any
-//! `libopencode_layer_*.dylib`, eager bundle fonts, and the profile's SQLite/WAL/handoff files,
+//! `libcoda_layer_*.dylib`, eager bundle fonts, and the profile's SQLite/WAL/handoff files,
 //! capped at `64 MiB` total.
 
 #![allow(unsafe_code)]
@@ -67,7 +67,7 @@ pub(super) fn spawn_page_cache_warm(
             rdadvise_macho(&staged.join(&exe_rel), MAIN_EXE_PREFETCH_BYTES, &mut remaining, &mut files);
 
             let frameworks = staged.join("Contents/Frameworks");
-            for path in sorted_matching_files(&frameworks, "libopencode_layer_", ".dylib") {
+            for path in sorted_matching_files(&frameworks, "libcoda_layer_", ".dylib") {
                 rdadvise_file(&path, remaining, &mut remaining, &mut files);
             }
 

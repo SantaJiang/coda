@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 
 use browser_pane::tools::snapshot::{PreparedSnapshot, SnapshotOptions};
-use opencode_kit::browser_rpc::{Command, TargetMeta};
+use coda_kit::browser_rpc::{Command, TargetMeta};
 use serde_json::{Value, json};
 
 use super::super::send_rpc_cdp;

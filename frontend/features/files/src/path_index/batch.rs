@@ -4,7 +4,7 @@ use std::collections::{BTreeSet, HashSet};
 use std::rc::Rc;
 use std::sync::Arc;
 
-use opencode_search::path_index::{direct_dir_children, remove_dir_subtree};
+use coda_search::path_index::{direct_dir_children, remove_dir_subtree};
 use rune::Tx;
 use rune::time::Instant;
 

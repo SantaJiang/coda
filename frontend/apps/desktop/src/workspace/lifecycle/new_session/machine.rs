@@ -314,8 +314,8 @@ impl Starts {
     /// The pending session's status line (`viewNewSessionStart`).
     pub fn status(&self, session: &str) -> Option<&'static str> {
         match self.starts.get(session)? {
-            Start::Worktree { .. } => Some(opencode_i18n::t!("session.new.worktree.creating")),
-            Start::Mcp { .. } | Start::Creating { .. } => Some(opencode_i18n::t!("session.new.starting")),
+            Start::Worktree { .. } => Some(coda_i18n::t!("session.new.worktree.creating")),
+            Start::Mcp { .. } | Start::Creating { .. } => Some(coda_i18n::t!("session.new.starting")),
         }
     }
 
@@ -357,7 +357,7 @@ impl Starts {
                 Ok(directory) => self.prepare(session, attempt, draft, held, directory, true, Vec::new(), now),
                 // No worktree: the draft comes back in the folder its session showed in.
                 Err(message) => {
-                    let why = Why::Failed { title: opencode_i18n::t!("prompt.toast.worktreeCreateFailed.title"), message };
+                    let why = Why::Failed { title: coda_i18n::t!("prompt.toast.worktreeCreateFailed.title"), message };
                     vec![Effect::Rollback { directory: String::new(), draft, held: Some(held), worktree: false, why }]
                 }
             },
@@ -433,8 +433,8 @@ impl Starts {
             // A phase's time only ends that phase; a later phase has its own.
             (Some(start), Event::Tick { now }) if now + 1e-9 >= start.due() => {
                 let title = match &start {
-                    Start::Worktree { .. } => opencode_i18n::t!("prompt.toast.worktreeCreateFailed.title"),
-                    Start::Mcp { .. } => opencode_i18n::t!("session.summary.mcp.prepareFailed"),
+                    Start::Worktree { .. } => coda_i18n::t!("prompt.toast.worktreeCreateFailed.title"),
+                    Start::Mcp { .. } => coda_i18n::t!("session.summary.mcp.prepareFailed"),
                     Start::Creating { .. } => { self.note_awaiting_ack(session, AwaitingAck::Cancelled); FAILED }
                 };
                 vec![start.into_rollback(Why::TimedOut { title })]

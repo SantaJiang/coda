@@ -338,7 +338,7 @@ fn build_memory_json(
     if plugins_vm_bytes > 0 {
         breakdown.insert("app.plugins.vm".into(), json!(plugins_vm_bytes));
     }
-    let (sqlite_used, _) = opencode_storage::sqlite_memory();
+    let (sqlite_used, _) = coda_storage::sqlite_memory();
     if let Ok(sqlite_bytes) = u64::try_from(sqlite_used)
         && sqlite_bytes > 0
     {

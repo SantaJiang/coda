@@ -14,7 +14,7 @@ use std::sync::mpsc::{self, Sender};
 use std::time::Duration;
 use rune_core::time::Instant;
 
-use opencode_kit::client::Server;
+use coda_kit::client::Server;
 use parking_lot::Mutex;
 use rune_core::Waker;
 

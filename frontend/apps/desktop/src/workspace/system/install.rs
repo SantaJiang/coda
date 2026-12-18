@@ -1,9 +1,9 @@
-//! `opencode-desktop --uninstall`: the installed app removes itself, as Apps & features asks
+//! `coda-desktop --uninstall`: the installed app removes itself, as Apps & features asks
 //! (`win_install` describes the install, `apps/installer` lays it out). The app is its own
 //! uninstaller, as it is its own update helper, so an update never leaves a stale one behind.
 //!
 //! ```text
-//! opencode-desktop.exe --uninstall [--quiet] [--delete-data] [--plan] [--log <file>]
+//! coda-desktop.exe --uninstall [--quiet] [--delete-data] [--plan] [--log <file>]
 //! %TEMP%\opencode-rune-uninstall-<pid>.exe --uninstall-cleanup --wait <pid> --root <install>
 //!     [--caches] [--delete-data] [--log <file>]
 //! ```
@@ -316,7 +316,7 @@ fn inside(path: &Path, base: &Path) -> Option<PathBuf> {
 }
 
 /// Refuses while a copy of the app holds this build's profile (its lease, `opencode.sqlite-boot`,
-/// `opencode_storage`'s) or this install's browser profile (the engine's `engine.lock`): the
+/// `coda_storage`'s) or this install's browser profile (the engine's `engine.lock`): the
 /// files nobody holds would go and the held ones stay, leaving half a profile under a copy that
 /// still writes it. `close_running` closes only the copies inside the install folder.
 fn data_free(exe: &Path) -> Result<(), String> {

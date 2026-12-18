@@ -58,7 +58,7 @@ pub(crate) fn record_needs_wake(
     id: &str,
     bundled: bool,
     kind: &str,
-    record: &opencode_plugin_runtime::dormant::Record,
+    record: &coda_plugin_runtime::dormant::Record,
     fns: &[&str],
 ) -> bool {
     record.window.get(kind).is_some_and(|es| {

@@ -4,7 +4,7 @@
 
 use std::sync::Arc;
 
-use opencode_kit::model::Attachment;
+use coda_kit::model::Attachment;
 use rune::{El, SurfaceFit, col, el, row};
 
 use crate::TimelineHost;

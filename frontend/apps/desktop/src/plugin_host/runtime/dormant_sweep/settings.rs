@@ -4,7 +4,7 @@
 //! (`contrib::settings_search`), and shortcuts (`commands::commands`), so opening or switching
 //! Settings pages only wakes plugins contributing to the currently visible page.
 
-use opencode_plugin_runtime::dormant::Record;
+use coda_plugin_runtime::dormant::Record;
 
 use super::source_active;
 use super::super::plugin::Contribs;

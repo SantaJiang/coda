@@ -18,8 +18,8 @@ mod wake;
 use std::cell::{Cell, RefCell};
 use std::collections::{BTreeMap, HashSet};
 
-use opencode_kit::client::{JobEndpoint, Server};
-use opencode_kit::model::{Assistant, JobInfo, JobKind, JobListQuery, JobTracker, Message, Part, ToolStatus};
+use coda_kit::client::{JobEndpoint, Server};
+use coda_kit::model::{Assistant, JobInfo, JobKind, JobListQuery, JobTracker, Message, Part, ToolStatus};
 use rune::Tx;
 use serde_json::Value;
 
@@ -308,7 +308,7 @@ pub fn event(host: &mut dyn SubagentsHost, ty: &str, data: &Value) -> bool {
             let info = &data["info"];
             let session = info["metadata"]["sessionID"].as_str().unwrap_or("");
             // `event_line()` copies top-level `location` into `data["eventLocation"]`
-            // (`crates/opencode-kit/src/client.rs`); fixtures may provide `data["location"]`.
+            // (`crates/coda-kit/src/client.rs`); fixtures may provide `data["location"]`.
             let directory = data["eventLocation"]["directory"]
                 .as_str()
                 .filter(|d| !d.is_empty())
@@ -332,19 +332,19 @@ pub fn event(host: &mut dyn SubagentsHost, ty: &str, data: &Value) -> bool {
 
 /// Whether `err` means the shell itself is gone (`ShellNotFoundError` on `GET /api/shell/:id/output`,
 /// `packages/server/src/handlers/shell.ts`) rather than a retryable `LocationNotFoundError` or transport error.
-fn is_shell_missing(err: &opencode_kit::wire_error::WireError) -> bool {
+fn is_shell_missing(err: &coda_kit::wire_error::WireError) -> bool {
     matches!(
         &err.kind,
-        opencode_kit::wire_error::WireKind::Status { status: 404, tag: Some(tag), .. }
+        coda_kit::wire_error::WireKind::Status { status: 404, tag: Some(tag), .. }
             if tag == "ShellNotFoundError"
     )
 }
 
 /// Whether `err` means the session itself is already gone (`SessionNotFoundError`).
-fn is_session_missing(err: &opencode_kit::wire_error::WireError) -> bool {
+fn is_session_missing(err: &coda_kit::wire_error::WireError) -> bool {
     matches!(
         &err.kind,
-        opencode_kit::wire_error::WireKind::Status { status: 404, tag: Some(tag), .. }
+        coda_kit::wire_error::WireKind::Status { status: 404, tag: Some(tag), .. }
             if tag == "SessionNotFoundError"
     )
 }
@@ -457,7 +457,7 @@ pub fn apply_reply(host: &mut dyn SubagentsHost, reply: SubagentReply) {
                 capsule::stop_settled(host);
             }
             if !ok {
-                host.toast_fail(opencode_i18n::t!("common.requestFailed").to_owned(), String::new());
+                host.toast_fail(coda_i18n::t!("common.requestFailed").to_owned(), String::new());
             }
             dispatch(host, Event::StopSettled { attempt, stopped: ok, now });
             if reconcile {

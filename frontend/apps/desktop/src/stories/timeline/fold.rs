@@ -46,7 +46,7 @@ pub const PLAIN_HUMAN: &str = "Can you double-check the reconnect backoff agains
 /// Structured agent/orchestrator handoff prompt exercising headings, inline code, links, lists, and fences.
 pub const AGENT_MARKDOWN: &str = "# Reconnect Handoff
 ## Verification Checklist
-- [x] Reset backoff after **60 s** of healthy traffic in `crates/opencode-runtime/src/reconnect.rs`
+- [x] Reset backoff after **60 s** of healthy traffic in `crates/coda-runtime/src/reconnect.rs`
 - [x] Cap retry delay at `30_000 ms` with *±20% jitter* ([design notes](https://github.com/anomalyco/opencode-rune))
 - [ ] Add fake-clock coverage for immediate wake retry
 
@@ -106,20 +106,20 @@ fn open(s: &mut App, tx: &mut Play<App>) {
         let id = sid(s);
         if let Some(t) = s.transcripts.get_mut(&id) {
             t.messages = vec![
-                opencode_kit::model::Message::User {
+                coda_kit::model::Message::User {
                     id: "msg_plain_human".into(),
                     text: PLAIN_HUMAN.into(),
                 },
-                opencode_kit::model::Message::Assistant(opencode_kit::model::Assistant {
+                coda_kit::model::Message::Assistant(coda_kit::model::Assistant {
                     id: "msg_plain_ack".into(),
                     completed: Some(1).into(),
-                    parts: vec![opencode_kit::model::Part::Text {
+                    parts: vec![coda_kit::model::Part::Text {
                         text: "Checked the backoff bounds — send over the handoff checklist when ready.".into(),
                     }]
                     .into(),
                     ..Default::default()
                 }),
-                opencode_kit::model::Message::User {
+                coda_kit::model::Message::User {
                     id: "msg_agent_md".into(),
                     text: AGENT_MARKDOWN.into(),
                 },
@@ -180,7 +180,7 @@ fn last_long(s: &App) -> Option<String> {
     let t = s.transcripts.get(&sid(s))?;
     let w = crate::fold::text_width(crate::fold::default_viewport(), false);
     t.messages.iter().rev().find_map(|m| match m {
-        opencode_kit::model::Message::User { id, text }
+        coda_kit::model::Message::User { id, text }
             if text.with_str(|s| s.lines().count() > crate::fold::OVER || crate::fold::lines(s, w) > crate::fold::OVER) =>
         {
             Some(id.clone())

@@ -3,9 +3,9 @@
 //! Git project's), Choose directory and, when the project's own checkout is another folder, Move
 //! to it. The button whose move runs reads "Moving session…".
 
-use opencode_i18n::t;
-use opencode_ui::palette::{Elevate as _, Pal, kit};
-use opencode_ui::style::dock_w;
+use coda_i18n::t;
+use coda_ui::palette::{Elevate as _, Pal, kit};
+use coda_ui::style::dock_w;
 use rune::{El, TextStyle, Tx, col, el, icon, row, text};
 use rune_kit::Loader;
 use rune_theme_opencode::icons as ic;
@@ -31,7 +31,7 @@ pub(crate) fn panel(s: &App, p: &Pal) -> El {
     // A frame before the poll that mounts its steps still draws what is running or at rest.
     let Some((subject, card)) = super::current(s) else { return el() };
     // `light-dark(yellow-800, yellow-700)`.
-    let yellow = opencode_ui::palette::token(p.dark, if p.dark { "yellow-700" } else { "yellow-800" }).unwrap_or(p.warning);
+    let yellow = coda_ui::palette::token(p.dark, if p.dark { "yellow-700" } else { "yellow-800" }).unwrap_or(p.warning);
     let description = t!("session.location.description");
     let status = row()
         .key("location-status")
@@ -53,7 +53,7 @@ pub(crate) fn panel(s: &App, p: &Pal) -> El {
         );
     let body = col().key("location-body").w_full().padding(8.0).radius(10.0).fill(p.bg_base).elevate(p.raised).child(status);
 
-    let git = subject.project.as_deref().is_some_and(opencode_kit::model::project_git);
+    let git = subject.project.as_deref().is_some_and(coda_kit::model::project_git);
     let live = !card.disabled();
     // Back to the project's own checkout, the likely move when it is another folder than this
     // one: it leads the tray, and Choose directory steps back to quiet.
@@ -139,11 +139,11 @@ fn moving(p: &Pal, key: &str) -> El {
 /// The project's own checkout, when the session can obviously go back to it: a Git project whose
 /// checkout is another folder than the one that's gone. Its folder and its name.
 pub(super) fn root(s: &App, subject: &Subject) -> Option<(String, String)> {
-    let project = subject.project.as_deref().filter(|id| opencode_kit::model::project_git(id))?;
+    let project = subject.project.as_deref().filter(|id| coda_kit::model::project_git(id))?;
     let dir = s
         .project(project)
         .map(|p| p.directory.clone())
-        .filter(|d| !d.is_empty() && !opencode_kit::path::same(opencode_kit::path::trim(d), opencode_kit::path::trim(&subject.directory)))?;
-    let name = opencode_kit::path::basename(&dir).to_owned();
+        .filter(|d| !d.is_empty() && !coda_kit::path::same(coda_kit::path::trim(d), coda_kit::path::trim(&subject.directory)))?;
+    let name = coda_kit::path::basename(&dir).to_owned();
     Some((dir, name))
 }

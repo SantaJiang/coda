@@ -1,11 +1,11 @@
 //! Inline row action buttons and session context menu for New navigation rows
 //! (`packages/app/src/shell/navigation/row-actions.tsx`, `opencode#67793`).
 
-use opencode_feature_settings::new_navigation::RowAction;
-use opencode_i18n::t;
-use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::Pal;
-use opencode_ui::popup::{self, Item, Menu};
+use coda_feature_settings::new_navigation::RowAction;
+use coda_i18n::t;
+use coda_ui::focus::FocusExt;
+use coda_ui::palette::Pal;
+use coda_ui::popup::{self, Item, Menu};
 use rune::{El, Tx, el, icon, row};
 use rune_theme_opencode::icons as ic;
 
@@ -72,7 +72,7 @@ static EYE_OFF: rune::Icon = rune::Icon {
 
 /// Resolves the live `recent_page.time` for `(server, id)` at click time so cached sidebar rows
 /// never write a stale build-time `hidden_at` timestamp into "Hide until reply".
-fn live_activity(s: &mut App, server: &opencode_kit::servers::ServerKey, id: &str, fallback: i64) -> i64 {
+fn live_activity(s: &mut App, server: &coda_kit::servers::ServerKey, id: &str, fallback: i64) -> i64 {
     crate::servers::runtime::with_server(s, server, |s| {
         s.session_untracked(id)
             .or_else(|| s.inbox_archived().iter().find(|a| a.id == id))
@@ -170,7 +170,7 @@ pub(super) fn inline_actions(p: &Pal, sr: &SessionRow, actions: &[RowAction], al
 #[allow(clippy::too_many_arguments)]
 pub(super) fn open_session_menu(
     s: &mut App,
-    server: &opencode_kit::servers::ServerKey,
+    server: &coda_kit::servers::ServerKey,
     id: &str,
     uid: &str,
     activity: i64,

@@ -17,9 +17,9 @@ mod view;
 
 use std::time::Duration;
 
-use opencode_i18n::t;
-use opencode_kernel::{Feature, KernelBuilder, Slot};
-use opencode_kit::wire_error::{WireError, WireKind};
+use coda_i18n::t;
+use coda_kernel::{Feature, KernelBuilder, Slot};
+use coda_kit::wire_error::{WireError, WireKind};
 use rune::Tx;
 use rune::machine::{Attempt, Effects, Seq};
 
@@ -122,7 +122,7 @@ fn active_session(s: &App) -> Option<String> {
 
 /// Whether the server's event stream is up (`connection.status() === "connected"`).
 fn connected(s: &App, server: &str) -> bool {
-    use opencode_kit::servers::link::Link;
+    use coda_kit::servers::link::Link;
     s.live() && matches!(crate::reconnect::link_of(s, server), Link::Online | Link::Suspect { .. })
 }
 
@@ -444,7 +444,7 @@ fn dispatch(s: &mut App, session: &str, event: card::Event, tx: &mut Tx) -> bool
             card::Effect::Focus(source) => {
                 if mounted {
                     let key = match source {
-                        card::Source::Worktree if subject.project.as_deref().is_some_and(opencode_kit::model::project_git) => WORKTREE,
+                        card::Source::Worktree if subject.project.as_deref().is_some_and(coda_kit::model::project_git) => WORKTREE,
                         card::Source::Root if view::root(s, &subject).is_some() => ROOT,
                         _ => CHOOSE,
                     };
@@ -623,10 +623,10 @@ pub(crate) fn scene(s: &mut App, shown: Shown) {
     let (root, name) = s.project_for_session(&info).map(|p| (p.directory.clone(), p.name.clone())).unwrap_or_default();
     let directory = format!("{}/.worktrees/removed-worktree", root.trim_end_matches('/'));
     if let Some(x) = s.sessions.iter_mut().find(|x| x.id == id) {
-        x.directory = opencode_kit::model::intern_directory(&directory);
+        x.directory = coda_kit::model::intern_directory(&directory);
     }
     // The project is a Git checkout, so Choose worktree shows.
-    let _ = opencode_kit::model::parse_project(&serde_json::json!({ "id": info.project, "canonical": root, "name": name, "vcs": "git" }));
+    let _ = coda_kit::model::parse_project(&serde_json::json!({ "id": info.project, "canonical": root, "name": name, "vcs": "git" }));
     let made: Vec<String> = (1..=3).map(|n| format!("{}/.worktrees/feature-{n:02}", root.trim_end_matches('/'))).collect();
     s.worktrees_listed(info.project.as_str().to_owned(), made.clone(), made);
     let st = s.kernel.slots.get_mut(&LOCATION_MISSING);

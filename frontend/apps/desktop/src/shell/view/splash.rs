@@ -11,7 +11,7 @@ use std::cell::Cell;
 use std::sync::OnceLock;
 use std::time::Duration;
 
-use opencode_kernel::Slot;
+use coda_kernel::Slot;
 use rune::machine::Effects;
 use rune::time::Instant;
 use rune::{
@@ -208,7 +208,7 @@ fn step(state: &mut State, event: Event) -> Effects<Effect> {
     }
 }
 
-/// Per-window splash state stored in `opencode_kernel::StateSlots` (zero `struct App` fields).
+/// Per-window splash state stored in `coda_kernel::StateSlots` (zero `struct App` fields).
 #[derive(Default)]
 pub(crate) struct Splash {
     state: Cell<State>,

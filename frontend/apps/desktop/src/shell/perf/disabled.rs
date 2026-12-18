@@ -1,5 +1,5 @@
 //! Zero-cost no-op stubs for `crate::shell::perf` when the `perf-monitor` feature is disabled
-//! (production `opencode-web` and `--no-default-features` native builds without `rune-perf-monitor`).
+//! (production `coda-web` and `--no-default-features` native builds without `rune-perf-monitor`).
 //!
 //! Preserves every public signature used across `apps/desktop`, including `WindowPerf::a11y_active`
 //! for `palette_sync`'s per-window accessibility latch and `contract.json`-compliant empty
@@ -8,8 +8,8 @@
 use std::cell::Cell;
 use std::rc::Rc;
 
-use opencode_kernel::Slot;
-use opencode_plugin_runtime::js::{Completer, Data, map};
+use coda_kernel::Slot;
+use coda_plugin_runtime::js::{Completer, Data, map};
 #[cfg(not(target_arch = "wasm32"))]
 use rune::{FrameGate, FrameObservation};
 use rune::{Cx, El, RetainedRegion, Tx};

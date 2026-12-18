@@ -9,8 +9,8 @@
 //! first read. A loaded message that was still running when its events were missed is read
 //! again by itself.
 
-use opencode_kit::model::{CompactionStatus, Message, Part, ToolStatus, Transcript};
-use opencode_kit::wire_error::{WireError, WireKind};
+use coda_kit::model::{CompactionStatus, Message, Part, ToolStatus, Transcript};
+use coda_kit::wire_error::{WireError, WireKind};
 use rune::time::Instant;
 
 use super::machines::{Bridge, BridgeEffect, BridgeEvent, HistoryEvent};
@@ -381,7 +381,7 @@ impl App {
 
 fn message_created_ms(m: &Message) -> Option<i64> {
     let ms = match m {
-        Message::User { id, .. } => opencode_kit::model::user_created(id).unwrap_or(0),
+        Message::User { id, .. } => coda_kit::model::user_created(id).unwrap_or(0),
         Message::Assistant(a) => a.created,
         Message::Note { step, .. } => step.created,
         Message::Compaction(c) => c.created,

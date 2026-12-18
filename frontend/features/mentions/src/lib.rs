@@ -11,10 +11,10 @@
 use std::cell::RefCell;
 use std::collections::HashMap;
 
-use opencode_kit::client::{Request, Server};
-use opencode_kit::model::SessionInfo;
-use opencode_kit::servers::ServerKey;
-use opencode_search::path_index::LivePaths;
+use coda_kit::client::{Request, Server};
+use coda_kit::model::SessionInfo;
+use coda_kit::servers::ServerKey;
+use coda_search::path_index::LivePaths;
 use rune::machine::{Attempt, Seq};
 use rune::{KeyEvent, Latest, PointerPress, TextEdit, Tx, Waker};
 use serde_json::Value;
@@ -102,7 +102,7 @@ type Catalog = (ServerKey, Attempt, Option<Vec<(String, String)>>, Option<Vec<Sk
 
 /// Object-safe host boundary for the `@` mentions popover, search polling, mention badges, and
 /// session chips.
-pub trait MentionsHost: opencode_kernel::AppEnv + opencode_kernel::AppFeedback {
+pub trait MentionsHost: coda_kernel::AppEnv + coda_kernel::AppFeedback {
     fn mentions(&self) -> &Mentions;
     fn mentions_mut(&mut self) -> &mut Mentions;
 
@@ -129,13 +129,13 @@ pub trait MentionsHost: opencode_kernel::AppEnv + opencode_kernel::AppFeedback {
     /// Project ID associated with `dir`, if any.
     fn project_id_at(&self, _dir: &str) -> Option<String> { None }
     /// Display label for `session`'s project (defaults to directory basename).
-    fn project_label(&self, session: &SessionInfo) -> String { opencode_kit::path::basename(&session.directory).to_owned() }
+    fn project_label(&self, session: &SessionInfo) -> String { coda_kit::path::basename(&session.directory).to_owned() }
     /// Whether `id` is currently open in a session tab.
     fn is_session_tab_open(&self, _id: &str) -> bool { false }
     /// Cache-invalidation stamp for loaded sessions, projects, and tabs.
     fn sessions_stamp(&self) -> SessionsStamp { SessionsStamp::default() }
     /// Side-region tab keys `(strip_keys, active_key)` for the routed session, used to surface
-    /// open `"file:"` tabs as recent mentions via `opencode_search::file_rank::file_tab_path`.
+    /// open `"file:"` tabs as recent mentions via `coda_search::file_rank::file_tab_path`.
     fn side_tab_keys(&self) -> Option<(Vec<String>, Option<String>)> { None }
 
     /// Live OpenCode server connection for `/api/agent`, `/api/skill`, `/api/reference`,
@@ -156,7 +156,7 @@ pub trait MentionsHost: opencode_kernel::AppEnv + opencode_kernel::AppFeedback {
     /// (or `None` when dismissed).
     fn open_context_menu(&mut self, _spec: ContextMenuSpec, _press: PointerPress, _tx: &mut Tx, _on_pick: ContextMenuPick) {}
     /// Whether picking a popover row should focus the composer.
-    fn auto_focus_composer(&self, tx: &Tx) -> bool { !opencode_ui::style::touch_controls() || tx.by_keys() }
+    fn auto_focus_composer(&self, tx: &Tx) -> bool { !coda_ui::style::touch_controls() || tx.by_keys() }
 
     /// The open `@` context popover's query (`None` when closed).
     fn mention_query(&self) -> Option<&str>;
@@ -426,7 +426,7 @@ pub(crate) fn cap_found(found: &mut Vec<SessionInfo>, max: usize, protect: &dyn 
 /// Display title for a session, falling back to the localized "Untitled session" label.
 pub fn title_of(s: &SessionInfo) -> String {
     if s.title.is_empty() {
-        opencode_i18n::t!("rune.session.untitled").into()
+        coda_i18n::t!("rune.session.untitled").into()
     } else {
         s.title.to_string()
     }

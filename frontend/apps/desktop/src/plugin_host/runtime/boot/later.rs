@@ -2,7 +2,7 @@
 //! shortcuts, host signals, visible session tabs/launchers, narrow mobile views, and
 //! view-requested `Wait::Next` wakes).
 
-use opencode_plugin_spec::PanelMobileKind;
+use coda_plugin_spec::PanelMobileKind;
 use rune::{KeyEvent, Tx};
 
 use crate::App;
@@ -452,11 +452,11 @@ pub(in crate::plugin_host::runtime) fn merge_fresh_dormant_records(app: &mut App
     let Some(existing) = crate::storage::text_fresh(dormant::RECORDS.0, dormant::RECORDS.1) else {
         return;
     };
-    let parsed = opencode_plugin_runtime::dormant::parse_records(&existing);
+    let parsed = coda_plugin_runtime::dormant::parse_records(&existing);
     if !parsed.is_empty() {
         app.plugins
             .dormant
             .records
-            .step(opencode_plugin_runtime::dormant::RecordsEvent::MergeMissing(parsed));
+            .step(coda_plugin_runtime::dormant::RecordsEvent::MergeMissing(parsed));
     }
 }

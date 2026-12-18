@@ -1,12 +1,12 @@
 //! Desktop `Plugins` admin service (`Plugins.ListAsync`, `Plugins.CheckUpdatesAsync`,
-//! `Plugins.UpdateAsync`), wired directly to `opencode_kit::client::Server` plugin endpoints.
+//! `Plugins.UpdateAsync`), wired directly to `coda_kit::client::Server` plugin endpoints.
 
 use std::rc::Rc;
 
-use opencode_kit::client::PluginEndpoint;
-use opencode_kit::model::{PluginInfo, PluginSource, PluginState};
-use opencode_plugin_runtime::bindings::{EncodeData, TypedCompleter, services::plugins as binding};
-use opencode_plugin_spec as spec;
+use coda_kit::client::PluginEndpoint;
+use coda_kit::model::{PluginInfo, PluginSource, PluginState};
+use coda_plugin_runtime::bindings::{EncodeData, TypedCompleter, services::plugins as binding};
+use coda_plugin_spec as spec;
 
 use super::{HostCtx, JsResult, Val, spec_half};
 use crate::App;
@@ -79,7 +79,7 @@ fn run_on_server<R: EncodeData + Send + 'static>(
     app_half: bool,
     fallback: R,
     done: TypedCompleter<R>,
-    work: impl FnOnce(&opencode_kit::client::Server) -> R + Send + 'static,
+    work: impl FnOnce(&coda_kit::client::Server) -> R + Send + 'static,
 ) {
     if app_half {
         if let Some(own) = crate::servers::runtime::own_server() {

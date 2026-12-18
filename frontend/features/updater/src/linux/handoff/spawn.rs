@@ -460,14 +460,14 @@ fn is_positive_gui_exe(exe: &Path, canonical_dest: Option<&Path>) -> bool {
     };
     if matches!(
         base,
-        "opencode-cli" | "opencode-pty" | "opencode-browser-engine" | "opencode-office-engine"
+        "opencode-cli" | "opencode-pty" | "coda-browser-engine" | "coda-office-engine"
     ) {
         return false;
     }
     if canonical_dest.is_some_and(|d| d == path) {
         return true;
     }
-    if matches!(base, "opencode-desktop" | "opencode-rune") {
+    if matches!(base, "coda-desktop" | "opencode-rune") {
         return true;
     }
     // Stable AppImage bundles its GUI binary at `<APPDIR>/usr/bin/opencode` inside `/tmp/.mount_*`

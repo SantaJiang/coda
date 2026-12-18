@@ -126,7 +126,7 @@ pub fn check_code_paths(host: &mut dyn FilesHost, sid: &str, path: &str) {
         return;
     }
     let dir = link_directory(host, sid);
-    let base = opencode_kit::path::parent(path).to_owned();
+    let base = coda_kit::path::parent(path).to_owned();
     let home = host.home_directory().into_owned();
     let live = host.is_live();
     let mut jobs = Vec::new();
@@ -243,7 +243,7 @@ pub fn reply_code_links(host: &dyn FilesHost, session: &str, body: &str, live: b
                 let (path, lines) = file_link(&code);
                 let relative = !is_absolute_link(&path) && !path.starts_with('~');
                 let tip = if relative && shadowed_by_outside(&path, &outside, &dir) {
-                    let root = opencode_kit::path::basename(&dir).trim_end_matches(['/', '\\']);
+                    let root = coda_kit::path::basename(&dir).trim_end_matches(['/', '\\']);
                     let label = if root.is_empty() { path } else { format!("{root}/{path}") };
                     Some(format_code_tip(&label, lines))
                 } else {
@@ -276,7 +276,7 @@ pub fn reply_code_links(host: &dyn FilesHost, session: &str, body: &str, live: b
 /// files the search skips (an ignored `.env`).
 pub fn open_code_path(host: &mut dyn FilesHost, code: &str, tx: &mut Tx) {
     if browser_policy::is_raw_unc_href(code) {
-        host.toast_say(opencode_i18n::t!("rune.files.link.outside").to_owned(), code.trim().to_owned());
+        host.toast_say(coda_i18n::t!("rune.files.link.outside").to_owned(), code.trim().to_owned());
         return;
     }
     if host.plugin_open_link(code, tx) {
@@ -288,7 +288,7 @@ pub fn open_code_path(host: &mut dyn FilesHost, code: &str, tx: &mut Tx) {
     if machine
         || path.is_empty()
         || is_absolute_link(&path)
-        || opencode_kit::path::is_absolute(&path)
+        || coda_kit::path::is_absolute(&path)
         || path.starts_with('~')
         || path.starts_with("//")
     {

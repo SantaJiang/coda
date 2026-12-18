@@ -86,9 +86,9 @@ pub(crate) fn finish_file_link(host: &mut dyn FilesHost, sid: &str, path: &str, 
     if missing {
         tx.instant();
         let title = if is_bare_word(path) {
-            opencode_i18n::t!("rune.files.link.nowhere")
+            coda_i18n::t!("rune.files.link.nowhere")
         } else {
-            opencode_i18n::t!("rune.files.link.notFound")
+            coda_i18n::t!("rune.files.link.notFound")
         };
         host.toast_say(title.to_owned(), path.to_owned());
         return;

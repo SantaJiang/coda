@@ -2,8 +2,8 @@
 """Live start and OS-sandbox check for packaged browser-engine builds (macOS and Linux).
 
 Usage:
-  python3 opencode-rune-verify-engine-sandbox.py macos <path/to/opencode-browser-engine> [--require-sandbox]
-  python3 opencode-rune-verify-engine-sandbox.py linux <path/to/opencode-browser-engine> [--require-sandbox]
+  python3 opencode-rune-verify-engine-sandbox.py macos <path/to/coda-browser-engine> [--require-sandbox]
+  python3 opencode-rune-verify-engine-sandbox.py linux <path/to/coda-browser-engine> [--require-sandbox]
 
 Always required: the engine prints `listening`, answers `hello` with `ready`, and loads a local
 loopback HTTP page. Then it prints the OS sandbox state of every renderer subprocess:

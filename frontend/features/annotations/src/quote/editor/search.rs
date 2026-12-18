@@ -1,6 +1,6 @@
 //! The `@` path search of the comment field: the fixture's files at once, or the server's search.
 
-use opencode_kit::client::Server;
+use coda_kit::client::Server;
 use rune::{TextEdit, Tx};
 use serde_json::Value;
 
@@ -49,8 +49,8 @@ pub fn request_path_search(
     latest.request(query, move |query| {
         let path = format!(
             "/api/fs/find?location%5Bdirectory%5D={}&query={}",
-            opencode_search::query::percent_encode(&directory),
-            opencode_search::query::percent_encode(&query),
+            coda_search::query::percent_encode(&directory),
+            coda_search::query::percent_encode(&query),
         );
         (attempt, server.get(&path).ok().map(|v| found_paths(&v)))
     });

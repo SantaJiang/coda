@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use opencode_kit::client::{PathAttachment, Server, UploadError};
+use coda_kit::client::{PathAttachment, Server, UploadError};
 use rune::Tx;
 use rune::machine::Effects;
 use session_view::composer::attachments::audio;
@@ -19,7 +19,7 @@ const PROGRESS_EVERY: std::time::Duration = std::time::Duration::from_millis(50)
 
 fn push_path_attachment(host: &mut dyn AttachmentsHost, attachment: PathAttachment) {
     if !host.attach_mut().add_path(attachment) {
-        host.toast_say(opencode_i18n::t!("prompt.toast.attachmentDuplicate.title").into(), String::new());
+        host.toast_say(coda_i18n::t!("prompt.toast.attachmentDuplicate.title").into(), String::new());
     }
 }
 
@@ -34,8 +34,8 @@ pub fn attach_path(host: &mut dyn AttachmentsHost, path: &Path) {
         Ok(m) => m,
         Err(e) => {
             host.toast_fail(
-                opencode_i18n::t!("rune.attach.failed").into(),
-                format!("{name}: {}", opencode_ui::toast::plain(&e.to_string())),
+                coda_i18n::t!("rune.attach.failed").into(),
+                format!("{name}: {}", coda_ui::toast::plain(&e.to_string())),
             );
             return;
         }
@@ -51,8 +51,8 @@ pub fn attach_path(host: &mut dyn AttachmentsHost, path: &Path) {
             .unwrap_or_else(|| path_str.clone());
         if host.live_server().is_some_and(|s| !s.is_local()) {
             host.toast_say(
-                opencode_i18n::t!("rune.attach.failed").into(),
-                opencode_i18n::t!("rune.attach.folder", name = dir_name),
+                coda_i18n::t!("rune.attach.failed").into(),
+                coda_i18n::t!("rune.attach.folder", name = dir_name),
             );
             return;
         }
@@ -60,7 +60,7 @@ pub fn attach_path(host: &mut dyn AttachmentsHost, path: &Path) {
             host,
             PathAttachment {
                 name: dir_name,
-                mime: opencode_kit::prompt::DIRECTORY_MIME.to_owned(),
+                mime: coda_kit::prompt::DIRECTORY_MIME.to_owned(),
                 path: path_str,
                 mentions: Vec::new(),
             },
@@ -69,8 +69,8 @@ pub fn attach_path(host: &mut dyn AttachmentsHost, path: &Path) {
     }
     if !meta.is_file() {
         host.toast_fail(
-            opencode_i18n::t!("rune.attach.failed").into(),
-            format!("{name}: {}", opencode_i18n::t!("common.requestFailed")),
+            coda_i18n::t!("rune.attach.failed").into(),
+            format!("{name}: {}", coda_i18n::t!("common.requestFailed")),
         );
         return;
     }
@@ -81,12 +81,12 @@ pub fn attach_path(host: &mut dyn AttachmentsHost, path: &Path) {
             Ok(a) if a.mime.starts_with("audio/") && !audio::has_magic(&a.mime, &a.bytes) => {}
             Ok(a) => {
                 if !host.attach_mut().add(a) {
-                    host.toast_say(opencode_i18n::t!("prompt.toast.attachmentDuplicate.title").into(), String::new());
+                    host.toast_say(coda_i18n::t!("prompt.toast.attachmentDuplicate.title").into(), String::new());
                 }
                 return;
             }
             Err(e) => {
-                host.toast_fail(opencode_i18n::t!("rune.attach.failed").into(), opencode_ui::toast::plain(&e));
+                host.toast_fail(coda_i18n::t!("rune.attach.failed").into(), coda_ui::toast::plain(&e));
                 return;
             }
         }
@@ -94,7 +94,7 @@ pub fn attach_path(host: &mut dyn AttachmentsHost, path: &Path) {
     let mime = match head(path) {
         Ok(h) => mime_for(path, &h).to_owned(),
         Err(e) => {
-            host.toast_fail(opencode_i18n::t!("rune.attach.failed").into(), opencode_ui::toast::plain(&e));
+            host.toast_fail(coda_i18n::t!("rune.attach.failed").into(), coda_ui::toast::plain(&e));
             return;
         }
     };
@@ -117,7 +117,7 @@ pub fn attach_path(host: &mut dyn AttachmentsHost, path: &Path) {
 /// a remote file (`packages/app/src/composer/attachments/attachments.ts` `add` / `stage`).
 pub fn upload_clipboard(host: &mut dyn AttachmentsHost, name: String, mime: &str, bytes: Vec<u8>) {
     let Some(server) = host.live_server() else {
-        host.toast_fail(opencode_i18n::t!("rune.attach.failed").into(), opencode_i18n::t!("common.requestFailed").into());
+        host.toast_fail(coda_i18n::t!("rune.attach.failed").into(), coda_i18n::t!("common.requestFailed").into());
         return;
     };
     host.on_draft_edited();
@@ -156,7 +156,7 @@ pub(super) enum UploadSource {
 fn upload(host: &mut dyn AttachmentsHost, server: Server, name: String, mime: String, size: u64, source: UploadSource) {
     // Each upload is its own (`attachments.ts:132`, a fresh id), so the same file twice
     // copies twice and lands once (`add_path` keeps one per path).
-    let id = opencode_kit::client::message_id();
+    let id = coda_kit::client::message_id();
     let attempt = {
         let a = host.attach_mut();
         uploads::step(
@@ -304,7 +304,7 @@ fn upload_effects(
             uploads::Effect::Abort(attempt) => {
                 if let Some(run) = host.attach_mut().runner.runs.remove(&attempt) {
                     run.stop.store(true, Ordering::Relaxed);
-                    opencode_kit::client::Server::abort_upload(&run.tag);
+                    coda_kit::client::Server::abort_upload(&run.tag);
                 }
             }
             uploads::Effect::Resolve(attempt) => {
@@ -340,11 +340,11 @@ fn upload_effects(
                     }
                 }
                 let line = match (why, &failed) {
-                    (uploads::Reject::Failed, Some(f)) => opencode_ui::toast::plain(&f.error),
-                    _ => opencode_i18n::t!("common.requestFailed").to_owned(),
+                    (uploads::Reject::Failed, Some(f)) => coda_ui::toast::plain(&f.error),
+                    _ => coda_i18n::t!("common.requestFailed").to_owned(),
                 };
                 // Desktop's `onUploadError` toast: no action, gone after the region's 5 s.
-                host.toast_say(opencode_i18n::t!("prompt.toast.uploadFailed.title").into(), line);
+                host.toast_say(coda_i18n::t!("prompt.toast.uploadFailed.title").into(), line);
                 tx.animated();
                 tx.follow_edge();
             }
@@ -364,7 +364,7 @@ pub fn cancel_upload(host: &mut dyn AttachmentsHost, id: &str) {
             && let Some(run) = host.attach_mut().runner.runs.remove(&attempt)
         {
             run.stop.store(true, Ordering::Relaxed);
-            opencode_kit::client::Server::abort_upload(&run.tag);
+            coda_kit::client::Server::abort_upload(&run.tag);
         }
     }
 }

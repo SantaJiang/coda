@@ -4,8 +4,8 @@
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use opencode_kit::model::SessionInfo;
-use opencode_kit::servers::ServerKey;
+use coda_kit::model::SessionInfo;
+use coda_kit::servers::ServerKey;
 use rune::Tx;
 
 use super::super::branches::{BRANCH_RETRY_DELAY, BRANCH_RETRY_LIMIT, BRANCH_RETRY_MAX_DELAY};
@@ -96,7 +96,7 @@ pub(super) fn load_archived(s: &mut App, now: f64, tx: &mut Tx) -> bool {
         Some(ArchivedEffect::Spawn(slot)) => {
             if rune::task::spawn_background("inbox-archived", move || {
                 let path = format!("/api/session?parentID=null&archived=true&order=desc&limit={ARCHIVED_LIMIT}");
-                let result = server.get(&path).map(|v| opencode_kit::model::parse_sessions(&v)).map_err(|_| ());
+                let result = server.get(&path).map(|v| coda_kit::model::parse_sessions(&v)).map_err(|_| ());
                 *slot.lock().unwrap_or_else(|e| e.into_inner()) = Some(result);
                 if let Some(w) = wake { w(); }
             }).is_err() { archive.fetch.step(ArchivedEvent::SpawnFailed); }

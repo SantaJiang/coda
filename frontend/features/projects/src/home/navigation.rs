@@ -2,9 +2,9 @@
 
 use std::hash::{DefaultHasher, Hash, Hasher};
 
-use opencode_kit::model::Project;
-use opencode_kit::servers::ServerKey;
-use opencode_servers::home::{self as machine, Selection};
+use coda_kit::model::Project;
+use coda_kit::servers::ServerKey;
+use coda_servers::home::{self as machine, Selection};
 use rune::Tx;
 use rune::machine::Effects;
 
@@ -231,7 +231,7 @@ pub(crate) fn note_project_opened(
     let Adding::Waiting { attempt, server, directory } = &hr.home_state().adding else { return };
     if *server != hr.active_server()
         || requested.is_empty()
-        || !opencode_kit::path::same(opencode_kit::path::trim(requested), opencode_kit::path::trim(directory))
+        || !coda_kit::path::same(coda_kit::path::trim(requested), coda_kit::path::trim(directory))
     {
         return;
     }
@@ -247,7 +247,7 @@ pub(crate) fn note_project_opened(
                 .or_else(|| {
                     used.iter()
                         .copied()
-                        .filter(|p| p.id != "global" && opencode_kit::path::contains(&p.directory, d))
+                        .filter(|p| p.id != "global" && coda_kit::path::contains(&p.directory, d))
                         .max_by_key(|p| p.directory.len())
                 })
                 .map(|p| p.directory.clone())
@@ -271,7 +271,7 @@ pub fn note_project_open_failed(host: &mut dyn ProjectsHost, directory: &str, tx
     let Adding::Waiting { attempt, server, directory: waiting } = host.home_state().adding.clone() else { return };
     if server != host.active_server()
         || directory.is_empty()
-        || !opencode_kit::path::same(opencode_kit::path::trim(&waiting), opencode_kit::path::trim(directory))
+        || !coda_kit::path::same(coda_kit::path::trim(&waiting), coda_kit::path::trim(directory))
     {
         return;
     }
@@ -296,13 +296,13 @@ fn added(host: &mut dyn ProjectsHost) {
         }
         Adding::Landed { attempt, server, directory } => {
             let server_view = host.home_state().servers.iter().find(|v| v.key == server);
-            let target_trimmed = opencode_kit::path::trim(&directory);
+            let target_trimmed = coda_kit::path::trim(&directory);
             let project = server_view
                 .filter(|v| !v.failed())
                 .and_then(|v| {
                     v.projects
                         .iter()
-                        .find(|p| opencode_kit::path::same(opencode_kit::path::trim(&p.directory), target_trimmed))
+                        .find(|p| coda_kit::path::same(coda_kit::path::trim(&p.directory), target_trimmed))
                 })
                 .map(machine_project);
             host.home_state_mut().adding = Adding::Idle;

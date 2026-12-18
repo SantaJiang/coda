@@ -1,6 +1,6 @@
 //! Keyboard and IME translation from Rune events into `terminal::KeyInput`, copy/paste, and scroll.
 
-use opencode_ui::keymap::{Bind, logo_held, takes_from_pane};
+use coda_ui::keymap::{Bind, logo_held, takes_from_pane};
 use rune::{Ime, Key, KeyEvent, Mods, Tx};
 use terminal::{GhosttyKey, GhosttyKey as G, KeyAction, KeyInput, ScrollOp, SelectionOp, StreamHandle};
 

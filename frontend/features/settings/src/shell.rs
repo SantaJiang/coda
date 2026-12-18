@@ -4,22 +4,22 @@
 //! are Home's 720); from 800 the rail narrows to 240; below that the rail gives way to a bar with Back and the page menu. The
 //! whole screen scrolls, the rail holding at its top, so the wheel anywhere moves the page.
 
-use opencode_i18n::t;
-use opencode_ui::focus::FocusExt;
-use opencode_ui::popup::{self, Item, Menu, MenuButton as _, PopupHost};
+use coda_i18n::t;
+use coda_ui::focus::FocusExt;
+use coda_ui::popup::{self, Item, Menu, MenuButton as _, PopupHost};
 use rune::{Color, Drag, El, Phase, PointerButton, Tx, col, el, icon, row, text};
 use rune_theme_opencode::icons as ic;
-use opencode_ui::palette::Pal;
+use coda_ui::palette::Pal;
 
 use crate::host::SettingsHost;
 use crate::pages::{self, Page};
 use crate::search;
 
 /// `tabs-v2-trigger`: 13 on 16 at 440, -0.04 tracking.
-const TAB: rune::TextStyle = opencode_ui::style::UI;
-const BACK: rune::TextStyle = opencode_ui::style::UI;
+const TAB: rune::TextStyle = coda_ui::style::UI;
+const BACK: rune::TextStyle = coda_ui::style::UI;
 /// A page row's hover lands immediately with no hover fade.
-const NAV_FADE: rune::Anim = opencode_ui::style::INSTANT;
+const NAV_FADE: rune::Anim = coda_ui::style::INSTANT;
 
 /// `RootSettings`'s groups: client preferences, server pages, plugin pages and about.
 pub fn groups(s: &dyn SettingsHost) -> Vec<Vec<Page>> {
@@ -71,7 +71,7 @@ pub fn view<H: SettingsHost + PopupHost + 'static>(s: &H, p: &Pal, (width, heigh
     let content = content_region(s, p);
     // The whole screen scrolls with no bar, as Desktop hides it.
     let screen = |inner: El| {
-        opencode_ui::scroller::scroller("settings").hidden(
+        coda_ui::scroller::scroller("settings").hidden(
             col()
                 .role("region")
                 .label_static(t!("command.category.settings"))
@@ -160,15 +160,15 @@ fn content_region<H: SettingsHost + PopupHost + 'static>(s: &H, p: &Pal) -> El {
 fn content_region_inputs(s: &dyn SettingsHost, p: &Pal, page: &Page) -> u64 {
     use std::hash::{DefaultHasher, Hash, Hasher};
 
-    use opencode_servers::settings::Availability;
+    use coda_servers::settings::Availability;
 
     let mut h = DefaultHasher::new();
     (
         pages::pal_key(p),
         (crate::rows_wrap(), crate::compact()),
-        opencode_i18n::locale().id(),
-        opencode_ui::scroller::device_scale().to_bits(),
-        (opencode_ui::style::touch_controls(), opencode_ui::style::hover_none(), opencode_ui::style::settled_software()),
+        coda_i18n::locale().id(),
+        coda_ui::scroller::device_scale().to_bits(),
+        (coda_ui::style::touch_controls(), coda_ui::style::hover_none(), coda_ui::style::settled_software()),
         page,
     )
         .hash(&mut h);
@@ -188,9 +188,9 @@ fn content_region_inputs(s: &dyn SettingsHost, p: &Pal, page: &Page) -> u64 {
     }
     match page {
         Page::Providers => s.now_minute_ms().hash(&mut h),
-        Page::Worktrees => (opencode_kit::model::project_sandboxes_version(), s.now_minute_ms()).hash(&mut h),
+        Page::Worktrees => (coda_kit::model::project_sandboxes_version(), s.now_minute_ms()).hash(&mut h),
         Page::Project(_, tab) => {
-            opencode_kit::model::project_sandboxes_version().hash(&mut h);
+            coda_kit::model::project_sandboxes_version().hash(&mut h);
             match tab {
                 pages::project::Tab::General => rune::text::font_epoch().hash(&mut h),
                 pages::project::Tab::Worktrees => s.now_minute_ms().hash(&mut h),
@@ -198,25 +198,25 @@ fn content_region_inputs(s: &dyn SettingsHost, p: &Pal, page: &Page) -> u64 {
             }
         }
         Page::Appearance => (
-            opencode_ui::themes::generation(),
-            opencode_ui::scroller::gutter("settings-theme-picker-scroll") > 0.0,
+            coda_ui::themes::generation(),
+            coda_ui::scroller::gutter("settings-theme-picker-scroll") > 0.0,
             s.active_renderer(),
             s.is_settled_software(),
         )
             .hash(&mut h),
         Page::Shortcuts => (
-            opencode_ui::keymap::overrides::version(),
+            coda_ui::keymap::overrides::version(),
             s.commands_catalog_version(),
             rune::text::font_epoch(),
         )
             .hash(&mut h),
-        Page::Experimental => opencode_ui::keymap::overrides::version().hash(&mut h),
+        Page::Experimental => coda_ui::keymap::overrides::version().hash(&mut h),
         Page::About => {
             let info = s.about_info();
             (
                 &info.version,
                 info.other_contributors,
-                opencode_ui::scroller::gutter("settings-about-notices") > 0.0,
+                coda_ui::scroller::gutter("settings-about-notices") > 0.0,
             )
                 .hash(&mut h);
         }
@@ -234,14 +234,14 @@ fn nav_region_inputs(s: &dyn SettingsHost, p: &Pal, width: f32, height: f32) -> 
     let mut h = DefaultHasher::new();
     let pages = s.settings_pages();
     (
-        (p.theme, p.generation, p.dark, p.forced, p.readable, opencode_ui::readability::stamp()),
+        (p.theme, p.generation, p.dark, p.forced, p.readable, coda_ui::readability::stamp()),
         (width.to_bits(), height.to_bits()),
-        opencode_i18n::locale().id(),
-        opencode_ui::scroller::device_scale().to_bits(),
-        (opencode_ui::style::touch_controls(), opencode_ui::style::hover_none()),
+        coda_i18n::locale().id(),
+        coda_ui::scroller::device_scale().to_bits(),
+        (coda_ui::style::touch_controls(), coda_ui::style::hover_none()),
         (
-            opencode_ui::scroller::gutter("settings-nav-groups") > 0.0,
-            opencode_ui::scroller::gutter("settings-results-scroll") > 0.0,
+            coda_ui::scroller::gutter("settings-nav-groups") > 0.0,
+            coda_ui::scroller::gutter("settings-results-scroll") > 0.0,
         ),
         s.is_settings_window(),
         &pages.page,
@@ -267,7 +267,7 @@ fn nav_region_inputs(s: &dyn SettingsHost, p: &Pal, width: f32, height: f32) -> 
             pages.find.query.focused,
             pages.find.highlighted.as_deref(),
             pages.find.selected.as_deref(),
-            opencode_ui::keymap::overrides::version(),
+            coda_ui::keymap::overrides::version(),
         )
             .hash(&mut h);
         for item in s.plugin_search_entries() {
@@ -322,7 +322,7 @@ fn nav<H: SettingsHost + PopupHost + 'static>(s: &H, p: &Pal, width: f32, height
         let items = group.iter().fold(col().key(format!("settings-nav-group-{g}")).w_full().gap(4.0), |c, page| c.child(nav_item(s, p, page)));
         list = list.child(items);
     }
-    let groups = opencode_ui::scroller::scroller("settings-nav-groups")
+    let groups = coda_ui::scroller::scroller("settings-nav-groups")
         .build::<H>(p, col().w_full().shrink().min_h(0.0).scroll_fade(rune::ScrollFade::feather(24.0)), list);
     nav.child(col().key("settings-nav-room").w_full().max_h(room).child(groups))
 }
@@ -336,7 +336,7 @@ fn press_nav_item(host: &mut dyn SettingsHost, to: &Page, tx: &mut Tx) {
 }
 
 fn drag_nav_item(host: &mut dyn SettingsHost, to: &Page, d: &Drag, tx: &mut Tx) {
-    let mouse = tx.button() == PointerButton::Primary && !opencode_ui::style::touch_controls();
+    let mouse = tx.button() == PointerButton::Primary && !coda_ui::style::touch_controls();
     if d.phase == Phase::Down && mouse && (&host.settings_pages().page != to || search::active(host)) {
         pages::open_page(host, to.clone(), tx);
     } else {

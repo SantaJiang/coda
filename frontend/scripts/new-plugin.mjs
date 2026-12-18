@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const DTS_SOURCE = join(REPO_ROOT, "plugins", "opencode.d.ts");
-const CONTRACT_JSON = join(REPO_ROOT, "crates", "opencode-plugin-spec", "contract.json");
+const CONTRACT_JSON = join(REPO_ROOT, "crates", "coda-plugin-spec", "contract.json");
 const BUILTINS_DIR = join(REPO_ROOT, "plugins");
 
 function readContractVersion() {
@@ -671,7 +671,7 @@ function main() {
   console.log(`  - ${join(targetDir, "opencode.d.ts")}`);
   console.log("");
   console.log("Next:");
-  console.log(`  opencode-desktop --plugin-dir ${quoteShellPath(targetDir)} --plugin-hot`);
+  console.log(`  coda-desktop --plugin-dir ${quoteShellPath(targetDir)} --plugin-hot`);
 }
 
 main();

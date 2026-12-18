@@ -5,7 +5,7 @@
 use std::collections::HashMap;
 use std::ops::Range;
 
-use opencode_kit::path::basename;
+use coda_kit::path::basename;
 use rune::{Color, El, Image, SurfaceFit, TextStyle, Tx, col, el, row, text};
 
 use super::bento::{Options as BentoOptions, layout_media_bento, media_bento_fits};
@@ -194,7 +194,7 @@ pub(crate) fn render_gallery<S: TimelineHost>(
     if show_toggle {
         let names: Vec<&str> = paths.iter().map(|path| basename(path)).collect();
         let files_joined = names.join(", ");
-        let toggle_label = opencode_i18n::t!("ui.markdownMedia.toggle", files = files_joined);
+        let toggle_label = coda_i18n::t!("ui.markdownMedia.toggle", files = files_joined);
         let fk = fold_key.clone();
         let gk = gallery_key.to_owned();
         let pause_sid = sid.map(str::to_owned);
@@ -344,7 +344,7 @@ pub(crate) fn render_gallery<S: TimelineHost>(
         if hidden_count > 0
             && let Some(last) = bento.frames.last()
         {
-            let more_label = opencode_i18n::t!("ui.markdownMedia.more", count = hidden_count);
+            let more_label = coda_i18n::t!("ui.markdownMedia.more", count = hidden_count);
             let fk = fold_key.clone();
             let badge = el()
                 .key("more")

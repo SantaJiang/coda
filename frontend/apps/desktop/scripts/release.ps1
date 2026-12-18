@@ -50,7 +50,7 @@
 param(
     [string] $Target = '',
     [string] $Cargo = 'cargo',
-    [string] $Package = 'opencode-desktop',
+    [string] $Package = 'coda-desktop',
     [string] $Features = '',
     [switch] $StaleProfileOk,
     [switch] $NoPgo,

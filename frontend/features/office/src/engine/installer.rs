@@ -19,7 +19,7 @@ pub(crate) use net_trust::sidecar::{debug_env_os as dev_override, is_reparse_or_
 /// (`0.5.1`) and this revision (`0.5.1.1` on disk, `0.5.1-1` in the release index). Bump it when
 /// the desktop requires a newer `apps/office-engine` protocol or behavior; desktop updates with the
 /// same revision reuse the already-installed engine without redownloading.
-pub const OFFICE_ENGINE_REVISION: u32 = 10;
+pub const OFFICE_ENGINE_REVISION: u32 = 11;
 
 pub const ENGINE_BUNDLE_NAME: &str = if cfg!(target_os = "macos") {
     "OpenCode Office Engine.app"
@@ -27,11 +27,11 @@ pub const ENGINE_BUNDLE_NAME: &str = if cfg!(target_os = "macos") {
     "OpenCode Office Engine"
 };
 pub const ENGINE_BIN_REL: &str = if cfg!(target_os = "macos") {
-    "Contents/MacOS/opencode-office-engine"
+    "Contents/MacOS/coda-office-engine"
 } else if cfg!(windows) {
-    "opencode-office-engine.exe"
+    "coda-office-engine.exe"
 } else {
-    "opencode-office-engine"
+    "coda-office-engine"
 };
 
 #[cfg(not(target_arch = "wasm32"))]

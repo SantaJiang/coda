@@ -3,8 +3,8 @@
 
 use std::rc::Rc;
 
-use opencode_plugin_runtime::bindings::{Encoded, TypedCompleter, services as svc_bindings};
-use opencode_plugin_spec as spec;
+use coda_plugin_runtime::bindings::{Encoded, TypedCompleter, services as svc_bindings};
+use coda_plugin_spec as spec;
 
 use super::{Data, HostCtx, JsResult, Val, arg_str, method, with_app};
 use crate::App;
@@ -112,8 +112,8 @@ impl svc_bindings::dialog::Service for DialogHost {
             s.body,
             done.into_raw(),
             PromptDialogRequestKind::Confirm(ConfirmDialogSpec {
-                confirm_label: s.confirm_label.unwrap_or_else(|| opencode_i18n::t!("ui.common.confirm").to_owned()),
-                cancel_label: s.cancel_label.unwrap_or_else(|| opencode_i18n::t!("common.cancel").to_owned()),
+                confirm_label: s.confirm_label.unwrap_or_else(|| coda_i18n::t!("ui.common.confirm").to_owned()),
+                cancel_label: s.cancel_label.unwrap_or_else(|| coda_i18n::t!("common.cancel").to_owned()),
                 destructive: s.destructive == Some(true),
             }),
         )
@@ -125,7 +125,7 @@ impl svc_bindings::dialog::Service for DialogHost {
             s.body,
             done.into_raw(),
             PromptDialogRequestKind::Alert(AlertDialogSpec {
-                ok_label: s.ok_label.unwrap_or_else(|| opencode_i18n::t!("common.ok").to_owned()),
+                ok_label: s.ok_label.unwrap_or_else(|| coda_i18n::t!("common.ok").to_owned()),
             }),
         )
     }
@@ -138,8 +138,8 @@ impl svc_bindings::dialog::Service for DialogHost {
             PromptDialogRequestKind::Prompt {
                 spec: PromptInputSpec {
                     placeholder: s.placeholder.unwrap_or_default(),
-                    confirm_label: s.confirm_label.unwrap_or_else(|| opencode_i18n::t!("common.ok").to_owned()),
-                    cancel_label: s.cancel_label.unwrap_or_else(|| opencode_i18n::t!("common.cancel").to_owned()),
+                    confirm_label: s.confirm_label.unwrap_or_else(|| coda_i18n::t!("common.ok").to_owned()),
+                    cancel_label: s.cancel_label.unwrap_or_else(|| coda_i18n::t!("common.cancel").to_owned()),
                     secret: s.secret == Some(true),
                 },
                 initial: s.initial.unwrap_or_default(),

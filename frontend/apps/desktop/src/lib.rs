@@ -42,13 +42,13 @@ fn commit_pages_on_demand() {
 fn commit_pages_on_demand() {}
 
 /// Per-thread idle cleanup registered with both `rune::task::on_idle` and
-/// `opencode_plugin_runtime::tasks::configure_on_idle` on all native targets: drops idle
+/// `coda_plugin_runtime::tasks::configure_on_idle` on all native targets: drops idle
 /// thread-local libzstd contexts (`~670 KiB+` C `malloc` per thread) across `opencode-fetch`,
 /// plugin/restore task-pool workers, and `rune::task::idle()` loops, then collects mimalloc heaps
 /// on Linux.
 #[cfg(not(target_arch = "wasm32"))]
 fn on_worker_idle() {
-    opencode_kit::model::release_tls_zstd_contexts();
+    coda_kit::model::release_tls_zstd_contexts();
     collect_thread_heap();
 }
 
@@ -235,7 +235,7 @@ mod turn_errors { pub use session_view::turn_errors::*; }
 mod working { pub use session_view::working::*; }
 
 #[allow(unused_imports)]
-pub(crate) use opencode_platform::{askpass, telemetry, wall, wall_ms, web_fetch};
+pub(crate) use coda_platform::{askpass, telemetry, wall, wall_ms, web_fetch};
 
 mod app;
 mod dialogs;
@@ -273,13 +273,13 @@ pub use workspace::lifecycle::launch::last_exit::{OomGuard, alloc_failed};
 pub(crate) fn init_features() {
     static INIT: std::sync::Once = std::sync::Once::new();
     INIT.call_once(|| {
-        fn doc_lookup(key: &str) -> opencode_platform::DocLookup {
+        fn doc_lookup(key: &str) -> coda_platform::DocLookup {
             match storage::doc(key) {
-                opencode_storage::Lookup::Ready(v) => opencode_platform::DocLookup::Ready(v),
-                opencode_storage::Lookup::Pending => opencode_platform::DocLookup::Pending,
+                coda_storage::Lookup::Ready(v) => coda_platform::DocLookup::Ready(v),
+                coda_storage::Lookup::Pending => coda_platform::DocLookup::Pending,
             }
         }
-        opencode_platform::storage::configure(opencode_platform::StoragePort {
+        coda_platform::storage::configure(coda_platform::StoragePort {
             is_ready: storage::is_ready,
             attended,
             read_json: storage::json,
@@ -290,7 +290,7 @@ pub(crate) fn init_features() {
             set_doc: storage::set_doc,
             hand_off_doc: storage::hand_off_doc,
         });
-        opencode_storage::configure_runner(|op| storage::with_storage(op));
+        coda_storage::configure_runner(|op| storage::with_storage(op));
         keymap::init();
         rune_mcp::init();
         updater::init();
@@ -504,7 +504,7 @@ pub fn run_native() {
     // before shared task-pool workers (`opencode-fetch`, `opencode-write`, `bg-drop`, plugin/restore
     // workers, retiring burst workers) and `rune::task::idle()` loops park idle.
     rune::task::on_idle(on_worker_idle);
-    opencode_plugin_runtime::tasks::configure_on_idle(on_worker_idle);
+    coda_plugin_runtime::tasks::configure_on_idle(on_worker_idle);
     // Before anything is started: what this process starts doesn't inherit the installer's layer.
     #[cfg(windows)]
     launch::compat_layer::shed();
@@ -599,7 +599,7 @@ pub fn run_native() {
     if !drive {
         std::thread::Builder::new().name("theme-warm".into()).spawn(appearance::warm_launch_theme).ok();
     }
-    opencode_kit::client::set_download_dir(dirs::downloads());
+    coda_kit::client::set_download_dir(dirs::downloads());
     // With `HARNESS_OPEN_EXTERNAL_LOG` set, a debug build or a headless run records every external
     // open instead of making it; a window does so only in a harness run rooted in its own folders,
     // to a log inside that root.
@@ -731,7 +731,7 @@ pub fn run_native() {
             if let Ok(mut h) = s.workspace_panes.browser.history.try_borrow_mut() {
                 *h = None;
             }
-            plugin_host::dispose_window(s, opencode_plugin_spec::DisposeReason::Quit);
+            plugin_host::dispose_window(s, coda_plugin_spec::DisposeReason::Quit);
             plugin_host::aux_windows::close_all(s);
             plugin_host::native::embeds::close_all(s);
             let scheduler = s.kernel.scheduler.clone();

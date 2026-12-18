@@ -9,7 +9,7 @@ use std::collections::HashSet;
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::rc::Rc;
 
-use opencode_ui::keymap::{Section, all, overrides};
+use coda_ui::keymap::{Section, all, overrides};
 use rune::{Chord, KeyBindings, KeySequence, Keybind};
 
 use crate::host::{CommandItem, SettingsHost};
@@ -89,7 +89,7 @@ fn hash_catalog(catalog: &[CommandItem]) -> u64 {
 
 pub(super) fn cached_entries(s: &dyn SettingsHost) -> CachedEntries {
     let overrides_ver = overrides::version();
-    let locale = opencode_i18n::locale().id();
+    let locale = coda_i18n::locale().id();
     let catalog = s.commands_catalog();
     let catalog_digest = hash_catalog(&catalog);
     if let Some(hit) = ENTRIES_CACHE.with_borrow(|slot| {

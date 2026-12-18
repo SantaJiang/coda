@@ -10,10 +10,10 @@ use std::path::Path;
 use browser_pane::{
     BrowserHost, Distrust, ENGINE_REVISION, EngineStatus, Fault, Net, PauseReason, TabResidency,
 };
-use opencode_feature_settings::{CODE_FONTS, Choice, Settings, TERMINAL_FONTS, UI_FONTS};
-use opencode_plugin_spec::ConsoleLevel;
-use opencode_servers::ServerConn;
-use opencode_servers::health::{Health, ProbeResult};
+use coda_feature_settings::{CODE_FONTS, Choice, Settings, TERMINAL_FONTS, UI_FONTS};
+use coda_plugin_spec::ConsoleLevel;
+use coda_servers::ServerConn;
+use coda_servers::health::{Health, ProbeResult};
 use rune::Tracked;
 use serde_json::{Map, Value, json};
 
@@ -259,7 +259,7 @@ fn build_settings_json(st: &Settings) -> Value {
     let language = st
         .language
         .as_deref()
-        .filter(|l| opencode_i18n::locales().iter().any(|loc| loc.id() == *l));
+        .filter(|l| coda_i18n::locales().iter().any(|loc| loc.id() == *l));
 
     let mut s = Map::with_capacity(56);
     s.insert("appearance".into(), st.scheme.name().into());
@@ -665,7 +665,7 @@ fn build_crash_json(
         let arr: [u8; RECORD_BYTES] = bytes.as_slice().try_into().ok()?;
         last_exit::decode_record(&arr, false).map(|(p, _)| p)
     };
-    let holds = opencode_storage::holds_profile();
+    let holds = coda_storage::holds_profile();
     let holds_profile = holds == Some(true);
     let (source, previous) = match previous_in_memory {
         Some(prev) => ("in_memory", Some(prev)),

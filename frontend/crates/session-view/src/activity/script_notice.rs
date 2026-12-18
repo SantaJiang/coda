@@ -9,7 +9,7 @@
 
 use std::borrow::Cow;
 
-use opencode_kit::model::{Message, Notice, NoticeKind, Outcome, Part, ToolPayload, ToolStatus, Transcript};
+use coda_kit::model::{Message, Notice, NoticeKind, Outcome, Part, ToolPayload, ToolStatus, Transcript};
 use rune::{El, Transition, col, el, row, text};
 
 use super::event_row::{self, Mark};
@@ -26,9 +26,9 @@ struct ScriptSummary {
 
 fn outcome_label(outcome: Outcome) -> String {
     match outcome {
-        Outcome::Error => opencode_i18n::t!("ui.sessionTimeline.notice.failed", actor = "Script"),
-        Outcome::Cancelled => opencode_i18n::t!("ui.sessionTimeline.notice.cancelled", actor = "Script"),
-        Outcome::Completed => opencode_i18n::t!("ui.sessionTimeline.notice.finished", actor = "Script"),
+        Outcome::Error => coda_i18n::t!("ui.sessionTimeline.notice.failed", actor = "Script"),
+        Outcome::Cancelled => coda_i18n::t!("ui.sessionTimeline.notice.cancelled", actor = "Script"),
+        Outcome::Completed => coda_i18n::t!("ui.sessionTimeline.notice.finished", actor = "Script"),
     }
 }
 
@@ -234,7 +234,7 @@ pub(super) fn disclosure_arrow(p: &Pal, open: bool, h: f32) -> El {
 fn disclosure_arrow_slot(p: &Pal, open: bool, expandable: bool, h: f32) -> El {
     let a = disclosure_arrow(p, open, h)
         .opacity(if expandable { 1.0 } else { 0.0 })
-        .opacity_motion(opencode_ui::roll::SLIDE);
+        .opacity_motion(coda_ui::roll::SLIDE);
     if expandable { a } else { a.inert().a11y_hidden() }
 }
 
@@ -321,7 +321,7 @@ fn render_notice<S: TimelineHost>(s: &S, p: &Pal, style: NoticeStyle, row_key: &
                 command_line(p, c, expandable, UI)
             } else {
                 let fallback = if pres.inline_verb.is_some() || pres.right_word.is_some() {
-                    opencode_i18n::t!("ui.timeline.script.title").to_owned()
+                    coda_i18n::t!("ui.timeline.script.title").to_owned()
                 } else {
                     full_label
                 };

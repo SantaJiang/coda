@@ -103,7 +103,7 @@ bash ./scripts/sync-backend-mirror.sh
 | 文件 | 字段 |
 |---|---|
 | `frontend/apps/desktop/Cargo.toml` | `version`（打包时经 `OPENCODE_RUNE_VERSION`  stamped 进应用） |
-| `frontend/Cargo.lock` | `name = "opencode-desktop"` 那一条的 `version` |
+| `frontend/Cargo.lock` | `name = "coda-desktop"` 那一条的 `version` |
 
 `bun scripts/check-versions.ts` 校验两处一致。
 
@@ -127,7 +127,7 @@ Rune 客户端没有单元测试（上游零测试政策，见 `frontend/AGENTS.
 - `scripts/` 的 bun 测试（补丁清单、版本一致性）
 - Rune 结构护栏 `frontend/scripts/guardrails.sh`（crate 分层无环、800 行上限、禁测试文件、i18n 覆盖等）
 
-视觉与交互验证用 `opencode-desktop --snap/--tree/--script`。完整门禁（cargo check、后端 typecheck 与测试）在 `bun run validate`。提交前的代码审查（第 3 条）要把测试失败当成审查不通过，不要提交。
+视觉与交互验证用 `coda-desktop --snap/--tree/--script`。完整门禁（cargo check、后端 typecheck 与测试）在 `bun run validate`。提交前的代码审查（第 3 条）要把测试失败当成审查不通过，不要提交。
 
 ## 7. 打包
 

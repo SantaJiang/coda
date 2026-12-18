@@ -8,15 +8,15 @@ mod typeahead;
 
 use std::collections::{HashMap, HashSet};
 
-use opencode_kit::client::{Prompt, Request, Write};
-use opencode_kit::model::{Project, project_git, project_sandboxes, set_project_sandboxes};
-use opencode_kit::path;
-use opencode_search::query::{Highlight, HighlightEvent};
-use opencode_ui::dialog as dlg;
-use opencode_ui::focus::FocusExt as _;
-use opencode_ui::keymap::Bind;
-use opencode_ui::palette::{Elevate as _, Pal};
-use opencode_ui::style::UI;
+use coda_kit::client::{Prompt, Request, Write};
+use coda_kit::model::{Project, project_git, project_sandboxes, set_project_sandboxes};
+use coda_kit::path;
+use coda_search::query::{Highlight, HighlightEvent};
+use coda_ui::dialog as dlg;
+use coda_ui::focus::FocusExt as _;
+use coda_ui::keymap::Bind;
+use coda_ui::palette::{Elevate as _, Pal};
+use coda_ui::style::UI;
 use rune::{Align, Color, El, Key, KeyEvent, Side, TextEdit, Transition, Tx, col, el, icon, row, text};
 use rune_theme_opencode::icons as ic;
 
@@ -354,7 +354,7 @@ pub fn managed_worktrees(host: &dyn NewWorktreeHost, project: &str) -> Vec<Strin
 /// An exact worktree in inventory order and server spelling, without building the picker.
 pub fn worktree_at(host: &dyn NewWorktreeHost, project: &str, dir: &str) -> Option<String> {
     host.new_worktree().listed.get(project).and_then(|dirs| dirs.get(dir)).map(str::to_owned)
-        .or_else(|| opencode_kit::project::project_sandbox_at(project, dir))
+        .or_else(|| coda_kit::project::project_sandbox_at(project, dir))
 }
 
 /// Membership doesn't need the picker's owned, deduplicated list.
@@ -365,7 +365,7 @@ pub fn has_worktree_at(host: &dyn NewWorktreeHost, project: &Project, dir: &str)
     // (packages/app/src/workspaces/paths.ts), without cloning it for every session watcher.
     if path::same(dir, root) { return false; }
     host.new_worktree().listed.get(&project.id).is_some_and(|dirs| dirs.contains(dir))
-        || opencode_kit::project::project_has_sandbox(&project.id, dir)
+        || coda_kit::project::project_has_sandbox(&project.id, dir)
 }
 
 /// Asks the server for `project`'s worktrees (the worktree step opening, or one changing).
@@ -566,21 +566,21 @@ fn trigger_shell(host: &dyn NewWorktreeHost, p: &Pal, current: &str) -> El {
     let open = host.new_worktree().picker.is_open();
     let branch = draft_base(host).unwrap_or(current);
     let el = row()
-        .key(TRIGGER).role("button").label_static(opencode_i18n::t!("rune.branch.choose")).expanded(open)
+        .key(TRIGGER).role("button").label_static(coda_i18n::t!("rune.branch.choose")).expanded(open)
         .focus_inset(p)
         .hover_group().h(28.0).max_w(220.0).shrink().min_w(0.0).px(6.0).gap(6.0).center_y().radius(4.0)
         .fill(if open { p.pressed } else { Color::TRANSPARENT })
         .hover(if open { Color::TRANSPARENT } else { p.hover })
         .child(icon(&ic::BRANCH_OUT, 16.0).color(p.icon_muted))
-        .child(text(opencode_i18n::t!("session.new.workspace.fromBranch", branch = branch)).font(UI).color(if open { p.text } else { p.muted }).group_color(p.text).truncate_fade())
+        .child(text(coda_i18n::t!("session.new.workspace.fromBranch", branch = branch)).font(UI).color(if open { p.text } else { p.muted }).group_color(p.text).truncate_fade())
         .child(icon(&ic::CHEVRON_DOWN, 14.0).ml(-2.0).color(p.icon_muted));
     if open {
         return el;
     }
     // Two commands, each with its shortcut: Choose worktree, then Choose branch (official
     // `new-session/workspace/selector.tsx` `BaseBranchPicker`, opencode#66097).
-    el.help(opencode_i18n::t!("session.location.worktree")).help_keys(Bind::LocationSelect.keycaps())
-        .help_row(opencode_i18n::t!("command.session.branch.choose")).help_keys(Bind::BranchChoose.keycaps())
+    el.help(coda_i18n::t!("session.location.worktree")).help_keys(Bind::LocationSelect.keycaps())
+        .help_row(coda_i18n::t!("command.session.branch.choose")).help_keys(Bind::BranchChoose.keycaps())
 }
 
 /// The branch beside a new worktree (`selector.tsx:159-176`): `from <branch>` after the
@@ -592,7 +592,7 @@ pub fn trigger<H: NewWorktreeHost + 'static>(s: &H, p: &Pal, current: &str) -> E
 
 fn picker_row_shell(p: &Pal, b: &str, active: Option<&str>, stale: bool, selected: Option<&str>, checkout_branch: &str) -> El {
     let checkout = b == CHECKOUT;
-    let title = if checkout { opencode_i18n::t!("session.new.workspace.useMainCheckout") } else { b };
+    let title = if checkout { coda_i18n::t!("session.new.workspace.useMainCheckout") } else { b };
     row()
         .key(format!("branch-{b}")).role("option").label(title.to_owned())
         .w_full().h(28.0).px(8.0).gap(8.0).center_y().radius(4.0)
@@ -619,12 +619,12 @@ pub fn picker<H: NewWorktreeHost + 'static>(s: &H, p: &Pal) -> Option<[El; 2]> {
     let checkout_branch = host.checkout_branch(host.draft_dir()).unwrap_or("");
     let selected = draft_base(host).map(str::to_owned).or_else(|| host.checkout_branch(host.draft_dir()).map(str::to_owned));
     // The search row: 32 tall, 12 in and 8 from the end, the glyph 8 before the field.
-    let input = dlg::compact_search_field_colored(&picker.search, p, "branch-picker-input", opencode_i18n::t!("session.new.workspace.branch.search.placeholder"), p.faint)
+    let input = dlg::compact_search_field_colored(&picker.search, p, "branch-picker-input", coda_i18n::t!("session.new.workspace.branch.search.placeholder"), p.faint)
         .on_edit(|s: &mut H| &mut s.new_worktree_mut().picker.search)
         .on_input_change(|s: &mut H, tx: &mut Tx| branch_search_changed(s, tx))
         .on_input_key(|s: &mut H, ev, tx| branch_picker_key(s, ev, tx));
     let clear = (!picker.search.text.is_empty()).then(|| {
-        dlg::compact_icon_button(p, "branch-picker-clear", opencode_i18n::t!("ui.list.clearFilter"), icon(&ic::CIRCLE_XMARK, 14.0).color(p.icon_faint))
+        dlg::compact_icon_button(p, "branch-picker-clear", coda_i18n::t!("ui.list.clearFilter"), icon(&ic::CIRCLE_XMARK, 14.0).color(p.icon_faint))
             .focus_inset(p)
             .on_press(|s: &mut H, tx: &mut Tx| clear_branch_search(s, tx))
     });
@@ -632,7 +632,7 @@ pub fn picker<H: NewWorktreeHost + 'static>(s: &H, p: &Pal) -> Option<[El; 2]> {
     let mut list = col().key("branch-picker-rows").w_full().padding(4.0);
     let list_h = 8.0 + if rows.is_empty() { 36.0 } else { 28.0 * rows.len() as f32 };
     if rows.is_empty() {
-        let words = if picker.typeahead.failed() { opencode_i18n::t!("rune.branch.loadFailed") } else { opencode_i18n::t!("palette.empty") };
+        let words = if picker.typeahead.failed() { coda_i18n::t!("rune.branch.loadFailed") } else { coda_i18n::t!("palette.empty") };
         list = list.child(row().key("branch-picker-empty").h(36.0).mx(4.0).px(8.0).py(4.0).center_y().child(text(words).font(UI).color(p.faint)));
     }
     for b in &rows {
@@ -645,14 +645,14 @@ pub fn picker<H: NewWorktreeHost + 'static>(s: &H, p: &Pal) -> Option<[El; 2]> {
     }
     // `w-[243px] rounded-lg bg-layer-01`, `--v2-elevation-floating`, 4 pt under the trigger.
     let surface = col()
-        .key("branch-picker").role("dialog").label_static(opencode_i18n::t!("rune.branch.choose"))
+        .key("branch-picker").role("dialog").label_static(coda_i18n::t!("rune.branch.choose"))
         .w(243.0).radius(8.0).fill(p.layer1).elevate(p.floating).clip_soft(0.0)
         .transition(Transition::none()).motion(rune::Spring::NONE)
         .on_press(|_: &mut H| {})
         .child(search)
         .child(el().key("branch-picker-divider").h(0.5).w_full().fill(p.border))
         // The location dialog's `MenuScroll` (`new-session/location/dialog.tsx:335`).
-        .child(opencode_ui::scroller::scroller("branch-picker-scroll").bar(opencode_ui::scroller::Bar::MenuScroll).build::<H>(p, col().w_full().h(list_h.min(224.0)), list));
+        .child(coda_ui::scroller::scroller("branch-picker-scroll").bar(coda_ui::scroller::Bar::MenuScroll).build::<H>(p, col().w_full().h(list_h.min(224.0)), list));
     let scrim = el()
         .key("branch-picker-scrim").absolute(0.0, 0.0).w_full().h_full().transition(Transition::none())
         .on_background_press(|s: &mut H, tx: &mut Tx| close_branch_picker_outside(s, tx));

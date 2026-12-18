@@ -6,13 +6,13 @@
 
 ```sh
 # Is build B's launch faster than build A's? One series: a case and a target.
-strobe bench perf/launch.bench.ts --base exe:<A>/opencode-desktop.exe --head exe:<B>/opencode-desktop.exe --filter warm --target small
+strobe bench perf/launch.bench.ts --base exe:<A>/coda-desktop.exe --head exe:<B>/coda-desktop.exe --filter warm --target small
 
 # Every case once on one build, no verdict (does it start, do the milestones arrive).
-strobe bench perf/launch.bench.ts --head exe:<B>/opencode-desktop.exe --check
+strobe bench perf/launch.bench.ts --head exe:<B>/coda-desktop.exe --check
 
 # Where the time goes: a recording with stacks, then its hotspots and threads.
-strobe record --bench perf/launch.bench.ts#warm --head exe:<B>/opencode-desktop.exe --target small
+strobe record --bench perf/launch.bench.ts#warm --head exe:<B>/coda-desktop.exe --target small
 strobe query <rec> hotspots --thread main
 strobe query <rec> threads --timeline
 strobe open <rec>
@@ -40,8 +40,8 @@ The primary is `launch.first_frame` (the app's `frame.first.presented`). The oth
 ## What it needs
 
 - **An exe per variant.** The bench never builds. Use CI's artifact (`build-opencode-rune-pr-windows-x64` of a pull request's run, the signed zip of a release) or a profiling build.
-- **A packaged Windows build is two files:** `opencode-desktop.exe` (thin) loads the app from `opencode-desktop.dll` beside it. Keep them together: copy the folder, not the exe. `exe:<folder>/opencode-desktop.exe` is still the target; the bench makes both files cold or warm. The PDB with the app's names is `opencode_desktop_app.pdb` (beside the library).
-- **A build with symbols for stacks.** CI's artifacts carry no PDB or dSYM, so their stacks do not resolve. A profiling build is `cargo build --profile perf -p opencode-desktop` (the `perf` profile in `Cargo.toml`: optimised as `release-quick`, 16 codegen units and no cross-crate LTO, with line tables kept), which leaves `opencode-desktop.pdb` beside the exe on Windows. Read strobe's `! Coverage` line and its two resolved shares before trusting a hotspot table, and say which build a recording used.
+- **A packaged Windows build is two files:** `coda-desktop.exe` (thin) loads the app from `coda-desktop.dll` beside it. Keep them together: copy the folder, not the exe. `exe:<folder>/coda-desktop.exe` is still the target; the bench makes both files cold or warm. The PDB with the app's names is `coda_desktop_app.pdb` (beside the library).
+- **A build with symbols for stacks.** CI's artifacts carry no PDB or dSYM, so their stacks do not resolve. A profiling build is `cargo build --profile perf -p coda-desktop` (the `perf` profile in `Cargo.toml`: optimised as `release-quick`, 16 codegen units and no cross-crate LTO, with line tables kept), which leaves `coda-desktop.pdb` beside the exe on Windows. Read strobe's `! Coverage` line and its two resolved shares before trusting a hotspot table, and say which build a recording used.
 - **A fixture server.** The app is started with `--server`; the bench does not start OpenCode's own. Either servers already running (`OPENCODE_LAUNCH_SERVER_SMALL`, `OPENCODE_LAUNCH_SERVER_BIG`: their URLs) or `OPENCODE_LAUNCH_FIXTURE=<script>`, started as `bun <script> --port <p> --projects <n> --sessions <n> --messages <n>` once per size (ports `OPENCODE_LAUNCH_PORT_SMALL` 5871 and `OPENCODE_LAUNCH_PORT_BIG` 5872). The fixture is not in this repository yet.
 - **`cold` and `first-new-build` replace the variant's exe file** with a new file of the same bytes at the same path before each launch (an unbuffered copy): point them at a copy of a build, not at the only one.
 - **A scanner's check of a new exe, paid before the timed launch.** A file named `staged` beside a variant's exe makes `cold` and `first-new-build` create a suspended process from the new file and end it before the timed launch, as the updater does to an exe it has staged and the setup to the one it installed. Two copies of one build, one with the file, compare the launch after an update with and without that step; in a folder a virus scanner reads it is most of the launch (dev-478 on Windows, where Defender scans: first frame 497 ms without, 45.7 ms with, `exp_b9fa23`).
@@ -55,7 +55,7 @@ A later launch that restores the session the window had open, against **OpenCode
 
 ```sh
 OPENCODE_BENCH_SERVER=http://127.0.0.1:<port> OPENCODE_BENCH_PASSWORD=<password> OPENCODE_BENCH_SESSION=<session id> \
-  strobe bench perf/content.bench.ts --base exe:<A>/opencode-desktop.exe --head exe:<B>/opencode-desktop.exe --filter live
+  strobe bench perf/content.bench.ts --base exe:<A>/coda-desktop.exe --head exe:<B>/coda-desktop.exe --filter live
 ```
 
 | Case | Ends at |
@@ -78,7 +78,7 @@ On a machine whose installed strobe is older and must stay as it is (its daemon 
 ```powershell
 cd perf; bun install
 $env:LOCALAPPDATA = 'C:\tmp\strobe-0441'    # this shell only
-bunx strobe bench launch.bench.ts --base exe:<A>\opencode-desktop.exe --head exe:<B>\opencode-desktop.exe --filter warm --target small
+bunx strobe bench launch.bench.ts --base exe:<A>\coda-desktop.exe --head exe:<B>\coda-desktop.exe --filter warm --target small
 ```
 
 What 0.44.1 does with this bench on Windows (24 Nov 2026, `exp_e20f7c`, `rec_7ecb5f`, the installed strobe 0.28.0):
@@ -118,7 +118,7 @@ strobe run --base "bun perf/macos-open.ts /path/Old.app" --head "bun perf/macos-
 - Profiles `small` (the default), `first` and `cold` (a copy of the bundle at a new path); a fourth argument `child` starts the bundle's exe directly.
 - The fixture server must already answer at `OPENCODE_LAUNCH_SERVER_SMALL`: a run that started one and left it behind is refused by strobe.
 - The bundle must be signed (ad hoc is enough). A file added inside a signed bundle makes every later start from that path hang before `main`.
-- For stacks, record the child launch (`strobe record --bench perf/launch.bench.ts#warm --head exe:<.app>/Contents/MacOS/opencode-desktop`) with the dSYM beside the bundle. macOS samples are untimed snapshots: rows are counts, not ms, and the sampler inflates `dlopen`.
+- For stacks, record the child launch (`strobe record --bench perf/launch.bench.ts#warm --head exe:<.app>/Contents/MacOS/coda-desktop`) with the dSYM beside the bundle. macOS samples are untimed snapshots: rows are counts, not ms, and the sampler inflates `dlopen`.
 ## Linux, on a desktop session
 
 `perf/linux-launch.ts` is the launch on a Linux desktop in one command, for a machine that has no strobe set up. It starts the app on the session it is run from (the real compositor and GPU), in a home of its own under the temporary folder, and prints each stage in µs from the spawn call: the app's own marks (`main.entered`, `window.create`, `window.native`, `gpu.adapter`, `gpu.device`, `renderer.ready`, `window.created`, `frame.first.presented`, `input.ready`).
@@ -143,7 +143,7 @@ bun perf/linux-launch.ts /usr/bin/opencode-rune        # or the path of an unpac
 
 Before refreshing any checked-in profile under `apps/desktop/pgo/`, compare **three builds of one unchanged commit** (`PGO-off`, current shipping `old-PGO`, and staged candidate `new-PGO`) with the same toolchain, flags, and artifact layout. Never overwrite `apps/desktop/pgo/*.profdata` until held-out launch and frame metrics confirm a win over both `PGO-off` and current shipping.
 
-### 1. Windows x64 shipped-DLL A/B (`opencode-desktop.exe` + `opencode-desktop.dll`)
+### 1. Windows x64 shipped-DLL A/B (`coda-desktop.exe` + `coda-desktop.dll`)
 
 Build all three variants through `apps/installer/scripts/package.ps1` using `-StageOnly` (or full archives) on one clean checkout:
 
@@ -177,25 +177,25 @@ pwsh -NoProfile -File apps/installer/scripts/package.ps1 -Out "$work\new" -Arch 
     -PgoProfile "$work\candidate.profdata" -StageOnly
 
 # Verify identical thin loader across all variants and record DLL hashes/sizes
-$offExe = "$work\off\stage\opencode-desktop.exe"
-$oldExe = "$work\old\stage\opencode-desktop.exe"
-$newExe = "$work\new\stage\opencode-desktop.exe"
+$offExe = "$work\off\stage\coda-desktop.exe"
+$oldExe = "$work\old\stage\coda-desktop.exe"
+$newExe = "$work\new\stage\coda-desktop.exe"
 if ((Get-FileHash $offExe).Hash -ne (Get-FileHash $oldExe).Hash -or (Get-FileHash $offExe).Hash -ne (Get-FileHash $newExe).Hash) {
     throw 'Thin loader mismatch across A/B variants.'
 }
 foreach ($v in 'off', 'old', 'new') {
-    $dll = Get-Item "$work\$v\stage\opencode-desktop.dll"
+    $dll = Get-Item "$work\$v\stage\coda-desktop.dll"
     [pscustomobject]@{ variant = $v; dllBytes = $dll.Length; sha256 = (Get-FileHash $dll).Hash.ToLowerInvariant() }
 }
 ```
 
 ### 2. Exact PE DLL coverage diagnostic
 
-To measure how many functions in the current `opencode-desktop-library` PE DLL match an existing profile (without guessing from commit age):
+To measure how many functions in the current `coda-desktop-library` PE DLL match an existing profile (without guessing from commit age):
 
 ```powershell
-pwsh -NoProfile -File apps/desktop/scripts/release.ps1 -Target x86_64-pc-windows-msvc -Package opencode-desktop-library -Instrument
-$dll = "$env:CARGO_TARGET_DIR\x86_64-pc-windows-msvc\release\opencode_desktop_app.dll"
+pwsh -NoProfile -File apps/desktop/scripts/release.ps1 -Target x86_64-pc-windows-msvc -Package coda-desktop-library -Instrument
+$dll = "$env:CARGO_TARGET_DIR\x86_64-pc-windows-msvc\release\coda_desktop_app.dll"
 bun scripts/pgo-rekey.mjs --counts apps/desktop/pgo/x86_64-pc-windows-msvc.profdata --names $dll `
     --out "$work\diag.profdata" --report "$work\coverage.json" --min-kept 0
 Get-Content "$work\coverage.json"
@@ -230,7 +230,7 @@ Get-Content "$work\coverage.json"
            $env:RUNE_DIRS_ROOT = $dir
            $env:OPENCODE_RUNE_HOME = $dir
            $trace = "$dir\launch.jsonl"
-           $p = Start-Process -FilePath "$work\$v\stage\opencode-desktop.exe" -PassThru `
+           $p = Start-Process -FilePath "$work\$v\stage\coda-desktop.exe" -PassThru `
                -ArgumentList @('--fixture', "`"$fixture`"", '--scene', 'session', '--launch-trace', "`"$trace`"", '--launch-trace-quit', '2000')
            if (-not $p.WaitForExit(60000) -or $p.ExitCode -ne 0) { throw "Trial $pair/$v failed." }
            $r = Get-Content -Raw -LiteralPath $trace | ConvertFrom-Json
@@ -240,7 +240,7 @@ Get-Content "$work\coverage.json"
    $rows | Export-Csv "$work\offline-first-frame.csv" -NoTypeInformation
    $rows | Format-Table
    ```
-3. **Held-out representative fixture frame timing:** replay fixed interactive scripts excluded from the training driver (for example, `--fixture apps/desktop/assets/fixture.json --scene demo --window-script apps/desktop/scripts/send.json` and `apps/desktop/scripts/scroll.json` are held-out only when not run by your training command; note `pgo-train-macos.sh` already runs both in headless macOS training, so macOS evaluations should use separate held-out scripts) against the same packaged loader (`opencode-desktop.exe` + `opencode-desktop.dll`), holding window size, display, and power plan constant. Normalize host UI thread CPU by actual presented frames and record per-frame p50/p95 elapsed work separately from sidecar CPU (Office/CEF).
+3. **Held-out representative fixture frame timing:** replay fixed interactive scripts excluded from the training driver (for example, `--fixture apps/desktop/assets/fixture.json --scene demo --window-script apps/desktop/scripts/send.json` and `apps/desktop/scripts/scroll.json` are held-out only when not run by your training command; note `pgo-train-macos.sh` already runs both in headless macOS training, so macOS evaluations should use separate held-out scripts) against the same packaged loader (`coda-desktop.exe` + `coda-desktop.dll`), holding window size, display, and power plan constant. Normalize host UI thread CPU by actual presented frames and record per-frame p50/p95 elapsed work separately from sidecar CPU (Office/CEF).
 4. **Path resolution:** PowerShell script parameters (`-PgoProfile`, `-PgoStamp`, `-OutProfile`, `-CoverageReport`, `-RawDir`) resolve relative paths against the current working directory, whereas `build-app.sh` resolves relative `OPENCODE_RUNE_PGO_PROFILE` / `OPENCODE_RUNE_PGO_STAMP` against the repository root. Pass absolute paths when invoking from outside the repo root.
 
 ### 4. macOS `release-thin` thin-vs-thin A/B

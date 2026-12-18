@@ -1,9 +1,9 @@
-//! Desktop host adapter for `opencode-feature-connect` (`features/connect`).
+//! Desktop host adapter for `coda-feature-connect` (`features/connect`).
 
-pub use opencode_feature_connect::*;
+pub use coda_feature_connect::*;
 
-use opencode_kernel::{CommandEntry, Feature, KernelBuilder, OverlayRegistration, Slot};
-use opencode_kit::integration::Integration;
+use coda_kernel::{CommandEntry, Feature, KernelBuilder, OverlayRegistration, Slot};
+use coda_kit::integration::Integration;
 use rune::Tx;
 use serde_json::Value;
 
@@ -21,7 +21,7 @@ pub(crate) fn catalogs_estimated_bytes(app: &App) -> usize {
 
 fn pick_model(s: &mut App, scope: String, key: &str, provider: String, id: String, variant: String) {
     let mut selection = s.selection();
-    selection.model = opencode_kit::model::ModelRef { id, provider, variant };
+    selection.model = coda_kit::model::ModelRef { id, provider, variant };
     s.composer_ext.pickers.prefs.picked(key);
     let draft = s.session(&scope).is_none();
     s.composer_ext.pickers.pick(scope.clone(), selection, draft);
@@ -41,7 +41,7 @@ fn connected_start_dir(s: &App) -> Option<String> {
         .or_else(|| crate::start_location::server_directory(s).filter(|d| !d.is_empty()).map(str::to_owned))
 }
 
-fn open_connected_draft(s: &mut App, dir: Option<String>, key: &str, model: opencode_kit::model::ModelRef, tx: &mut Tx) {
+fn open_connected_draft(s: &mut App, dir: Option<String>, key: &str, model: coda_kit::model::ModelRef, tx: &mut Tx) {
     let dir = dir.or_else(|| connected_start_dir(s)).filter(|d| !d.is_empty());
     let server = crate::servers::runtime::active(s).clone();
     let was_away = *s.route != crate::Route::Home || s.settings_open();
@@ -101,7 +101,7 @@ impl ConnectHost for App {
         }
     }
 
-    fn server_key(&self) -> opencode_kit::servers::ServerKey { crate::servers::runtime::active(self).clone() }
+    fn server_key(&self) -> coda_kit::servers::ServerKey { crate::servers::runtime::active(self).clone() }
 
     fn active_directory(&self) -> String {
         match &*self.route {
@@ -145,8 +145,8 @@ impl ConnectHost for App {
     fn picker_scope(&self) -> String { crate::pickers::PickerHost::picker_scope(self) }
 
     fn auth_host(&self) -> AuthHost {
-        use opencode_kit::servers::loopback_origin;
-        use opencode_servers::ServerConn;
+        use coda_kit::servers::loopback_origin;
+        use coda_servers::ServerConn;
         let key = crate::servers::runtime::active(self);
         let Some(entry) = crate::servers::registry::list(self).into_iter().find(|e| &e.key() == key) else {
             return AuthHost::Remote(crate::servers::runtime::label(key));
@@ -217,7 +217,7 @@ impl ConnectHost for App {
 
     fn apply_connected_model(&mut self, key: &str, variant: Option<&str>, scope: Option<&str>, tx: &mut Tx) {
         let Some(m) = self.composer_ext.pickers.catalog.models.iter().find(|m| m.key.as_ref() == key).cloned() else { return };
-        let model = opencode_kit::model::ModelRef {
+        let model = coda_kit::model::ModelRef {
             id: m.id().to_owned(),
             provider: m.provider().to_owned(),
             variant: variant.unwrap_or_default().to_owned(),
@@ -296,7 +296,7 @@ impl App {
 
     /// Drops server-scoped caches (catalogs, slash commands, mentions, terminal shell, flags)
     /// when `key`'s connection is removed or replaced in `servers::runtime::refit`.
-    pub(crate) fn forget_server_caches(&mut self, key: &opencode_kit::servers::ServerKey, old_base: &str) {
+    pub(crate) fn forget_server_caches(&mut self, key: &coda_kit::servers::ServerKey, old_base: &str) {
         self.kernel.slots.get_mut(&CATALOGS).invalidate(key, None);
         self.kernel.slots.get_mut(&crate::add_menu::ADD_MENU).slash.forget_server(key);
         self.kernel.slots.get_mut(&crate::mentions::MENTIONS).forget_server(key);
@@ -343,11 +343,11 @@ impl Feature<App> for ConnectFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "provider.connect",
-                opencode_i18n::key!("command.provider.connect"),
+                coda_i18n::key!("command.provider.connect"),
                 crate::commands::order::PROVIDER_CONNECT,
                 |s, tx| s.open_connect(None, false, tx),
             )
-            .describe(opencode_i18n::key!("command.provider.connect.description"))
+            .describe(coda_i18n::key!("command.provider.connect.description"))
             .slash("connect")
             .when(App::has_composer),
         );
@@ -371,7 +371,7 @@ mod scenes {
 
     use std::rc::Rc;
 
-    use opencode_kit::integration::{Authorization, Method, MethodKind};
+    use coda_kit::integration::{Authorization, Method, MethodKind};
 
     use super::dialog::{ReturnTo, Step};
     use super::machine::{Catalog, Paste, Retry, Sel, Signin, State};
@@ -437,8 +437,8 @@ mod scenes {
 
     /// Multi-provider Console workspace models (tests sticky provider headers + prefix strip).
     fn multi_models(s: &mut App) {
-        use opencode_feature_connect::{ProviderInfo, seed_catalogs};
-        use opencode_kit::integration::Integration;
+        use coda_feature_connect::{ProviderInfo, seed_catalogs};
+        use coda_kit::integration::Integration;
         seed_catalogs(
             s,
             vec![Integration { id: "opencode".into(), name: "OpenCode".into(), ..Default::default() }],
@@ -458,8 +458,8 @@ mod scenes {
 
     /// Anthropic and Claude Agent, both still to connect: the list shows one row for the two.
     fn anthropic_and_claude(s: &mut App) {
-        use opencode_feature_connect::seed_catalogs;
-        use opencode_kit::integration::Integration;
+        use coda_feature_connect::seed_catalogs;
+        use coda_kit::integration::Integration;
         let claude = Method { kind: MethodKind::External, id: Some("claude-login".into()), label: Some("Claude Agent".into()), form: vec![] };
         let integration = |id: &str, name: &str, method| Integration { id: id.into(), name: name.into(), methods: vec![method], ..Default::default() };
         seed_catalogs(s, vec![integration("anthropic", "Anthropic", api_key_method()), integration("claude-agent", "Claude Agent", claude)], vec![]);
@@ -503,8 +503,8 @@ mod scenes {
         // An unfunded workspace with no Go and no providers of its own: after the sign-in's
         // re-sync, OpenCode lists only free models (opencode-console#10374).
         ("connect-console-unfunded", |s| {
-            use opencode_feature_connect::{CatalogRead, ConnectReply, SyncAfter, apply_reply};
-            use opencode_kit::integration::{Connection, Integration};
+            use coda_feature_connect::{CatalogRead, ConnectReply, SyncAfter, apply_reply};
+            use coda_kit::integration::{Connection, Integration};
             let method = oauth("device", "Sign in with OpenCode");
             let signin = Signin::Key(method.clone());
             super::preview_step(s, "opencode", connect(State::Refreshing(sel(method), signin)));

@@ -18,8 +18,8 @@ mod editor;
 
 use std::rc::Rc;
 
-use opencode_ui::focus::FocusExt;
-use opencode_ui::popup::{Item, Menu, PopupHost, menu_button as ui_menu_button, open as ui_popup_open};
+use coda_ui::focus::FocusExt;
+use coda_ui::popup::{Item, Menu, PopupHost, menu_button as ui_menu_button, open as ui_popup_open};
 use rune::{Color, Cursor, Drag, El, Icon, Phase, TextStyle, Tx, col, el, icon, row, text};
 use session_view::palette::{Elevate as _, Pal};
 use session_view::style::INSTANT;
@@ -94,8 +94,8 @@ pub fn annotations<H: LineCommentsHost + 'static>(s: &H, p: &Pal, spot: &Spot, s
         .on_file(&spot.path)
         .filter(|c| c.selection.anchor_side() == side && c.selection.anchor_line() == line)
         .map(|c| match mode.editing(&c.id) {
-            Some(draft) if narrow => editor_v1::<H>(s, p, spot, draft, c.selection.label(), opencode_i18n::t!("common.save"), Some(&c.id)),
-            Some(draft) => editor_v2::<H>(s, p, spot, draft, opencode_i18n::t!("common.save"), Some(&c.id)),
+            Some(draft) if narrow => editor_v1::<H>(s, p, spot, draft, c.selection.label(), coda_i18n::t!("common.save"), Some(&c.id)),
+            Some(draft) => editor_v2::<H>(s, p, spot, draft, coda_i18n::t!("common.save"), Some(&c.id)),
             None if narrow => card_v1::<H>(s, p, spot, c),
             None => card_v2::<H>(s, p, spot, c),
         })
@@ -109,9 +109,9 @@ fn draft_box<H: LineCommentsHost + 'static>(s: &H, p: &Pal, spot: &Spot, side: r
     let range = mode.draft_range().filter(|r| r.anchor_side() == side && r.anchor_line() == line)?;
     let draft = mode.draft()?;
     Some(if spot.surface == Surface::Narrow {
-        editor_v1::<H>(s, p, spot, draft, range.label(), opencode_i18n::t!("ui.lineComment.submit"), None)
+        editor_v1::<H>(s, p, spot, draft, range.label(), coda_i18n::t!("ui.lineComment.submit"), None)
     } else {
-        editor_v2::<H>(s, p, spot, draft, opencode_i18n::t!("ui.lineComment.submit"), None)
+        editor_v2::<H>(s, p, spot, draft, coda_i18n::t!("ui.lineComment.submit"), None)
     })
 }
 
@@ -191,7 +191,7 @@ fn card_v2<H: LineCommentsHost + 'static>(s: &H, p: &Pal, spot: &Spot, c: &LineC
 fn menu_button(host: &dyn LineCommentsHost, p: &Pal, spot: &Spot, c: &LineComment, v1: bool) -> El {
     let anchor = format!("line-comment-menu-{}", c.id);
     let (spot, id, range, saved) = (spot.clone(), c.id.clone(), c.selection, c.comment.clone());
-    let label = opencode_i18n::t!("common.moreOptions");
+    let label = coda_i18n::t!("common.moreOptions");
     let b = if v1 {
         // A ghost small IconButton whose glyph `[data-slot=icon-svg] { color: var(--white) }`
         // whitens (`line-comment-styles.ts:39-41`).
@@ -211,8 +211,8 @@ fn menu_button(host: &dyn LineCommentsHost, p: &Pal, spot: &Spot, c: &LineCommen
     let menu = Menu::new(label)
         .min_width(160.0)
         .align(rune::Align::End)
-        .item(Item::new("edit", opencode_i18n::t!("common.edit")))
-        .item(Item::new("delete", opencode_i18n::t!("common.delete")));
+        .item(Item::new("edit", coda_i18n::t!("common.edit")))
+        .item(Item::new("delete", coda_i18n::t!("common.delete")));
     let on_pick: CommentMenuPick = Rc::new(move |host, picked, tx| {
         on_menu_pick(host, &spot, &id, range, &saved, picked, tx);
     });
@@ -229,9 +229,9 @@ fn card_v1_shell(host: &dyn LineCommentsHost, p: &Pal, spot: &Spot, c: &LineComm
     let (face, ring) = v1_face(p);
     let label = format!(
         "{}{}{}",
-        opencode_i18n::t!("ui.lineComment.label.prefix"),
+        coda_i18n::t!("ui.lineComment.label.prefix"),
         c.selection.label(),
-        opencode_i18n::t!("ui.lineComment.label.suffix"),
+        coda_i18n::t!("ui.lineComment.label.suffix"),
     );
     col()
         .key(format!("line-comment-{}", c.id))

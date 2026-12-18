@@ -4,7 +4,7 @@
 //!
 //! ```text
 //! %LOCALAPPDATA%\Programs\OpenCode Rune\            the install root: Start menu shortcut,
-//!   opencode-desktop.exe                            taskbar pin, toast activator and
+//!   coda-desktop.exe                            taskbar pin, toast activator and
 //!                                                   uninstall entry all point in here
 //! %LOCALAPPDATA%\Programs\.OpenCode Rune.staged\    the next version, verified, beside it
 //! %LOCALAPPDATA%\Programs\.OpenCode Rune.old-<pid>\ the previous one while the swap runs

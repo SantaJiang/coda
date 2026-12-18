@@ -14,8 +14,8 @@ use std::collections::HashSet;
 use std::sync::atomic::{AtomicBool, AtomicI64, Ordering};
 use std::sync::{Arc, Mutex};
 
-use opencode_kit::client::Write;
-use opencode_storage::{self as storage, Storage, StorageOp};
+use coda_kit::client::Write;
+use coda_storage::{self as storage, Storage, StorageOp};
 use rune::Waker;
 
 use super::{Log, Sent, row};
@@ -340,7 +340,7 @@ pub(super) fn take(server: &str) -> Vec<Mail> {
 /// per-window one, `window`'s).
 fn read_op(base: &str, window: &str) -> (PendingRead, StorageOp) {
     let adopt = [format!("server\n{base}"), format!("{window}\n{base}")]
-        .map(|scope| format!("sha256:{}", opencode_storage::chunk::blob_id(scope.as_bytes())))
+        .map(|scope| format!("sha256:{}", coda_storage::chunk::blob_id(scope.as_bytes())))
         .to_vec();
     let server = base.to_owned();
     let slot = Arc::new(ReadSlot { done: AtomicBool::new(false), result: Mutex::new(None) });
@@ -363,7 +363,7 @@ fn read_op(base: &str, window: &str) -> (PendingRead, StorageOp) {
 /// queue-first prompts inserted ahead of waiting entries.
 pub(super) fn next_seq() -> i64 {
     static LAST: AtomicI64 = AtomicI64::new(0);
-    let now = opencode_platform::wall_ms().saturating_mul(1000);
+    let now = coda_platform::wall_ms().saturating_mul(1000);
     let mut last = LAST.load(Ordering::Relaxed);
     loop {
         let next = now.max(last.saturating_add(1024));
@@ -394,7 +394,7 @@ impl Log {
         s.row = Row::Written;
         let handoff = forward.as_ref().map(Forward::handoff);
         let (to, row_id) = (server.clone(), id.to_owned());
-        let done: opencode_storage::Done = Box::new(move |result| match (result, forward) {
+        let done: coda_storage::Done = Box::new(move |result| match (result, forward) {
             (Ok(()), Some(f)) => {
                 rune::marks::mark("outbox.committed");
                 f.settle(true, &to, row_id);
@@ -418,7 +418,7 @@ impl Log {
                 // Its draft goes with its first row only.
                 s.left_draft = super::LeftDraft::None;
                 let (server, s) = (server.clone(), snapshot);
-                Box::new(move || row::build(server, s)) as opencode_storage::OutboxBuild
+                Box::new(move || row::build(server, s)) as coda_storage::OutboxBuild
             };
             return Some(Box::new(move |st: &Storage| st.outbox().put(build, Some(done))));
         }

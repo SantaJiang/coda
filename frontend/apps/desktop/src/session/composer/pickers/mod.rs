@@ -4,15 +4,15 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use opencode_kernel::Slot;
-use opencode_kit::client::Prompt;
+use coda_kernel::Slot;
+use coda_kit::client::Prompt;
 use rune::{El, KeyEvent, Tx};
 use serde_json::Value;
 
 use crate::palette::Pal;
 use crate::send_failed::State;
 use crate::{App, Route};
-use opencode_kit::model::ModelRef;
+use coda_kit::model::ModelRef;
 
 pub use session_view::pickers::*;
 
@@ -59,7 +59,7 @@ impl PickerHost for App {
     }
     fn picker_reverted(&self) -> bool {
         let Route::Session { id, .. } = rune::Tracked::untracked(&self.route) else { return false };
-        self.session_untracked(id).is_some_and(opencode_kit::model::SessionInfo::has_revert)
+        self.session_untracked(id).is_some_and(coda_kit::model::SessionInfo::has_revert)
     }
     /// Desktop's order, not another session's model: a server with no sessions still names one.
     fn picker_fallback_model(&self) -> Option<ModelRef> {
@@ -196,7 +196,7 @@ impl PickerHost for App {
         })
     }
     fn picker_activate_account(&mut self, account_id: &str, label: &str, _tx: &mut Tx) {
-        self.activate_provider_account(opencode_i18n::t!("provider.connect.opencode.name"), account_id, label);
+        self.activate_provider_account(coda_i18n::t!("provider.connect.opencode.name"), account_id, label);
     }
     fn picker_connect_opencode(&mut self, accounts: bool, tx: &mut Tx) {
         self.close_picker(false);
@@ -228,7 +228,7 @@ impl PickerHost for App {
     }
     fn picker_projects(&self) -> Vec<Item> {
         self.projects.iter().map(|p| Item::new(p.id.clone(), p.name.clone()))
-            .chain(std::iter::once(Item::new(ADD_PROJECT_KEY, opencode_i18n::t!("session.new.project.add"))))
+            .chain(std::iter::once(Item::new(ADD_PROJECT_KEY, coda_i18n::t!("session.new.project.add"))))
             .collect()
     }
     fn picker_project_current(&self) -> String {
@@ -307,10 +307,10 @@ impl App {
             if set_agent.is_some() || set_model.is_some() {
                 self.write_session_meta_at(idx, |info| {
                     if let Some(a) = set_agent {
-                        info.agent = opencode_kit::model::intern_agent_opt(a);
+                        info.agent = coda_kit::model::intern_agent_opt(a);
                     }
                     if let Some(m) = set_model {
-                        info.model = opencode_kit::model::intern_model_opt(m);
+                        info.model = coda_kit::model::intern_model_opt(m);
                     }
                 });
             }
@@ -396,7 +396,7 @@ impl App {
         let scope = self.picker_scope();
         let pick = self.composer_ext.pickers.selections.submitted(&scope, prompt.agent.as_deref(), prompt.model.as_ref());
         if let Some(held) = &pick
-            && prompt.delivery != Some(opencode_kit::model::Delivery::Queue)
+            && prompt.delivery != Some(coda_kit::model::Delivery::Queue)
             && matches!(*self.route, Route::Session { .. })
         {
             let resolved = self.composer_ext.pickers.resolve_selection((**held).clone());
@@ -416,7 +416,7 @@ impl App {
     /// Records a non-queued model switch sent for `session` so rapid sends ahead of SSE echo still
     /// re-switch when the user picks back to the previously confirmed model (`submit.ts` `switched`).
     pub(crate) fn note_switched(&mut self, session: &str, prompt: &Prompt) {
-        if prompt.delivery == Some(opencode_kit::model::Delivery::Queue) {
+        if prompt.delivery == Some(coda_kit::model::Delivery::Queue) {
             return;
         }
         if let Some(model) = &prompt.model
@@ -462,7 +462,7 @@ impl App {
 
     /// The fixture's server: a prompt that switches the session says so in its stream, before
     /// its reply, as a live server does.
-    pub fn serve_choice(&mut self, session: &str, prompt: &opencode_kit::client::Prompt, at: f64) {
+    pub fn serve_choice(&mut self, session: &str, prompt: &coda_kit::client::Prompt, at: f64) {
         if let Some(agent) = &prompt.agent {
             self.schedule(at, "session.agent.selected", serde_json::json!({ "sessionID": session, "agent": agent }));
         }
@@ -473,7 +473,7 @@ impl App {
     }
 
     /// The project a new session would start in: the one whose folder holds the draft's.
-    pub fn draft_project(&self) -> Option<&opencode_kit::model::Project> {
+    pub fn draft_project(&self) -> Option<&coda_kit::model::Project> {
         self.project_at(self.draft_dir())
     }
 }

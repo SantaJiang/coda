@@ -70,7 +70,7 @@ fn classify_marker(raw: Option<&str>, now_ms: i64, current_pid: u32) -> MarkerSt
     if pid == Some(current_pid) {
         return MarkerStatus::InProgressOther;
     }
-    if opencode_storage::holds_profile() == Some(true) || now_ms.saturating_sub(at) >= CLAIM_STALE_MS {
+    if coda_storage::holds_profile() == Some(true) || now_ms.saturating_sub(at) >= CLAIM_STALE_MS {
         MarkerStatus::Claimable
     } else {
         MarkerStatus::InProgressOther
@@ -537,14 +537,14 @@ impl App {
             let event = match crate::storage::try_claim(MARKER_NAMESPACE, MARKER_KEY, claim.clone(), move |existing| {
                 classify_marker(existing, now_ms, current_pid) == MarkerStatus::Claimable
             }) {
-                opencode_storage::StateClaim::Claimed => Event::ClaimWon { claim },
-                opencode_storage::StateClaim::Rejected(existing) => {
+                coda_storage::StateClaim::Claimed => Event::ClaimWon { claim },
+                coda_storage::StateClaim::Rejected(existing) => {
                     match classify_marker(existing.as_deref(), now_ms, current_pid) {
                         MarkerStatus::Settled => Event::MarkerPresent,
                         MarkerStatus::InProgressOther | MarkerStatus::Claimable => Event::ClaimBusy,
                     }
                 }
-                opencode_storage::StateClaim::Unavailable => return false,
+                coda_storage::StateClaim::Unavailable => return false,
             };
             let effects = step(&mut self.workspace_panes.browser.cookies.migration, event);
             changed |= self.apply_migration_effects(effects, now);

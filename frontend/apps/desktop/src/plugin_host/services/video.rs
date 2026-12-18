@@ -1,5 +1,5 @@
 //! `Video` service and `ui.video`: hardware-accelerated native video playback backed by
-//! `opencode_plugin_runtime::video::Videos` and `rune::Player`. Supports `http:`/`https:` URLs,
+//! `coda_plugin_runtime::video::Videos` and `rune::Player`. Supports `http:`/`https:` URLs,
 //! live server `/api/...` paths, plugin-relative files, and local workspace-confined files, with
 //! optional poster images and native overlay playback controls.
 
@@ -7,9 +7,9 @@
 use std::path::PathBuf;
 use std::rc::Rc;
 
-use opencode_plugin_runtime::bindings::{Encoded, services::video as binding};
-use opencode_plugin_runtime::video::{ScrubEvent, VideoIntent, VideoSource, VideoStatus, Videos};
-use opencode_plugin_spec as spec;
+use coda_plugin_runtime::bindings::{Encoded, services::video as binding};
+use coda_plugin_runtime::video::{ScrubEvent, VideoIntent, VideoSource, VideoStatus, Videos};
+use coda_plugin_spec as spec;
 use rune::{Color, Drag, El, Icon, Phase, SurfaceFit, TextStyle, Transition, Tx, el, icon, row, text};
 use rune_psychoscript::NodeArgs;
 
@@ -174,7 +174,7 @@ pub(crate) enum ResolvedMedia {
     #[cfg(not(target_arch = "wasm32"))]
     File(PathBuf),
     #[cfg(not(target_arch = "wasm32"))]
-    AuthServer { server: opencode_kit::client::Server, path: String, ext: String },
+    AuthServer { server: coda_kit::client::Server, path: String, ext: String },
     Invalid(String),
 }
 
@@ -451,7 +451,7 @@ fn control_button(
         })
 }
 
-fn controls_bar(plugin: &Rc<str>, id: u32, info: &opencode_plugin_runtime::video::VideoInfo) -> El {
+fn controls_bar(plugin: &Rc<str>, id: u32, info: &coda_plugin_runtime::video::VideoInfo) -> El {
     let playing = info.playing;
     let muted = info.muted;
     let duration = info.duration;

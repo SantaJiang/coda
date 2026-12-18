@@ -26,14 +26,14 @@ mod workers;
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::mpsc::{self, Receiver, Sender};
 
-use opencode_kernel::{Feature, KernelBuilder, Slot};
-use opencode_kit::browser_rpc::{
+use coda_kernel::{Feature, KernelBuilder, Slot};
+use coda_kit::browser_rpc::{
     AttachEffect, AttachEvent, AttachOutcome, Command, Outcome, RpcCallError, RpcCallErrorKind,
     decode_control,
     failure_code,
 };
-use opencode_kit::client::Server;
-use opencode_kit::servers::ServerKey;
+use coda_kit::client::Server;
+use coda_kit::servers::ServerKey;
 use rune::{Tx, Waker, time::Instant};
 use serde_json::Value;
 

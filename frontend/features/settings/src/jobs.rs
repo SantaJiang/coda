@@ -1,13 +1,13 @@
 //! Off-thread server jobs scheduled by Settings pages (`SettingsJob`, `SettingsRequest`,
 //! `SettingsReply`) and applied back on the UI thread via [`apply_reply`].
 
-use opencode_i18n::t;
-use opencode_kit::client::{PluginEndpoint, Server};
-use opencode_kit::integration::location_query;
-use opencode_kit::model::{ConsoleMcp, EnvSecretScope, EnvSecretSummary, PluginInfo, Project, SkillInfo, console_mcps, parse_project, plugin_labels};
-use opencode_kit::servers::ServerKey;
-use opencode_kit::wire_error::{WireError, WireKind};
-use opencode_search::query::percent_encode;
+use coda_i18n::t;
+use coda_kit::client::{PluginEndpoint, Server};
+use coda_kit::integration::location_query;
+use coda_kit::model::{ConsoleMcp, EnvSecretScope, EnvSecretSummary, PluginInfo, Project, SkillInfo, console_mcps, parse_project, plugin_labels};
+use coda_kit::servers::ServerKey;
+use coda_kit::wire_error::{WireError, WireKind};
+use coda_search::query::percent_encode;
 use rune::Tx;
 use serde_json::{Value, json};
 
@@ -240,7 +240,7 @@ pub enum SettingsReply {
     GoUsageLoaded {
         key: ServerKey,
         generation: u64,
-        go: Option<opencode_ui::go_meter::GoUsage>,
+        go: Option<coda_ui::go_meter::GoUsage>,
     },
     AgentModelsLoaded {
         key: ServerKey,
@@ -305,7 +305,7 @@ fn load_skills(srv: &Server, dir: Option<&str>) -> Option<Vec<SkillInfo>> {
 fn patch_project(srv: &Server, id: &str, body: Value) -> Result<Option<Project>, WireError> {
     let path = format!("/api/project/{}", percent_encode(id));
     srv.write("PATCH", &path, Some(body)).map(|v| {
-        opencode_kit::project::with_project_scope(srv.project_scope(), || {
+        coda_kit::project::with_project_scope(srv.project_scope(), || {
             parse_project(v.get("data").unwrap_or(&v))
         })
     })
@@ -444,7 +444,7 @@ pub fn execute_request(srv: &Server, request: SettingsRequest) -> SettingsReply 
         }
         SettingsRequest::LoadGoUsage { key, active_dir, generation } => {
             let path = format!("/api/experimental/usage/limits{}", location_query(active_dir.as_deref()));
-            let go = srv.get(&path).ok().as_ref().and_then(opencode_ui::go_meter::parse_go_usage);
+            let go = srv.get(&path).ok().as_ref().and_then(coda_ui::go_meter::parse_go_usage);
             SettingsReply::GoUsageLoaded { key, generation, go }
         }
         SettingsRequest::LoadAgentModels { key } => {

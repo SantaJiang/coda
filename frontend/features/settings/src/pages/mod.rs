@@ -27,14 +27,14 @@ pub mod theme_picker;
 pub mod timeline;
 pub mod worktrees;
 
-use opencode_i18n::t;
-use opencode_ui::popup::{self, Menu, MenuButton as _, PopupHost};
+use coda_i18n::t;
+use coda_ui::popup::{self, Menu, MenuButton as _, PopupHost};
 use rune::{El, Icon, Key, KeyEvent, TextEdit, TextStyle, Tx, col, el, icon, row, rule, text};
 use rune_kit::{Select, TextInput};
 use rune_theme_opencode::icons as ic;
-use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::{Pal, kit};
-use opencode_ui::style::{UI, UI_MED};
+use coda_ui::focus::FocusExt;
+use coda_ui::palette::{Pal, kit};
+use coda_ui::style::{UI, UI_MED};
 
 use crate::host::SettingsHost;
 
@@ -55,7 +55,7 @@ pub struct State {
     /// Per-server write-only environment secrets (`opencode#68325`).
     pub secrets: secrets::State,
     /// Active drag-to-toggle paint state on Settings > Models (`opencode#67754`).
-    pub models_paint: opencode_ui::model_paint::PaintTracker,
+    pub models_paint: coda_ui::model_paint::PaintTracker,
 
     /// Whether the OpenCode Console workspace provider list is expanded on Providers.
     pub console_expanded: bool,
@@ -182,7 +182,7 @@ pub fn show_page(host: &mut dyn SettingsHost, page: Page) {
             let fields = appearance::Fields::from(host.settings());
             host.settings_pages_mut().fonts = fields;
             #[cfg(target_arch = "wasm32")]
-            opencode_ui::themes::retry_load();
+            coda_ui::themes::retry_load();
         }
         #[cfg(target_arch = "wasm32")]
         Page::About => about::request_brush_on_open(host.waker()),
@@ -497,7 +497,7 @@ pub fn filter_field<H: SettingsHost + 'static>(
         .hover(p.layer2)
         .child(el().pl(16.0).child(icon(&ic::MAGNIFYING_GLASS, 16.0).color(p.icon_muted)))
         .child(
-            opencode_ui::style::field(edit, NAME_REGULAR)
+            coda_ui::style::field(edit, NAME_REGULAR)
                 .key(format!("{key}-input"))
                 .single_line()
                 .grow(1.0)
@@ -659,17 +659,17 @@ pub fn tab_no_results(p: &Pal, key: &str, query: &str) -> El {
 /// `settings.search.empty`'s words, muted, around the query in quotes, which truncates.
 pub fn no_results_words(p: &Pal, query: &str) -> Vec<El> {
     let quoted = t!("settings.search.empty.query", query = query.trim());
-    opencode_i18n::parts(t!("settings.search.empty"))
+    coda_i18n::parts(t!("settings.search.empty"))
         .filter_map(|part| match part {
-            opencode_i18n::Part::Text(words) => (!words.trim().is_empty()).then(|| text(words.trim().to_owned()).font(NAME_REGULAR).color(p.muted)),
-            opencode_i18n::Part::Arg(_) => Some(text(quoted.clone()).font(NAME_REGULAR).color(p.text).truncate()),
+            coda_i18n::Part::Text(words) => (!words.trim().is_empty()).then(|| text(words.trim().to_owned()).font(NAME_REGULAR).color(p.muted)),
+            coda_i18n::Part::Arg(_) => Some(text(quoted.clone()).font(NAME_REGULAR).color(p.text).truncate()),
         })
         .collect()
 }
 
 /// Compact hash key for palette and readability state shared across Settings memos.
 pub(crate) fn pal_key(p: &Pal) -> (usize, u64, bool, bool, bool, u16) {
-    (p.theme, p.generation, p.dark, p.forced, p.readable, opencode_ui::readability::stamp())
+    (p.theme, p.generation, p.dark, p.forced, p.readable, coda_ui::readability::stamp())
 }
 
 /// Resolves the effective page rendered by [`view`], folding disabled gated pages to their

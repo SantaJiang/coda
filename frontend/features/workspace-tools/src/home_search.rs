@@ -7,10 +7,10 @@
 
 use std::collections::HashMap;
 
-use opencode_kit::client::Server;
-use opencode_kit::model::{self, Project, SessionInfo};
-use opencode_kit::servers::ServerKey;
-use opencode_search::query::{Highlight, cycle, percent_encode};
+use coda_kit::client::Server;
+use coda_kit::model::{self, Project, SessionInfo};
+use coda_kit::servers::ServerKey;
+use coda_search::query::{Highlight, cycle, percent_encode};
 use rune::machine::Attempt;
 use rune::{Key, KeyEvent, Latest, TextEdit, Tx, Waker};
 
@@ -53,7 +53,7 @@ impl HomeHold {
 }
 
 /// Object-safe host boundary for Home's session search state machine, lookup worker, and key navigation.
-pub trait HomeSearchHost: opencode_kernel::AppEnv {
+pub trait HomeSearchHost: coda_kernel::AppEnv {
     fn home_search(&self) -> &HomeSearch;
     fn home_search_mut(&mut self) -> &mut HomeSearch;
 
@@ -164,7 +164,7 @@ impl HomeSearch {
     }
 
     pub fn is_activated(&self, id: &str) -> bool {
-        matches!(&self.active, Highlight::Chosen { key, by: opencode_search::query::Lit::Keys } if key == id)
+        matches!(&self.active, Highlight::Chosen { key, by: coda_search::query::Lit::Keys } if key == id)
     }
 
     pub fn activate(&mut self, id: String) {
@@ -303,7 +303,7 @@ pub fn home_search_results<'a>(host: &'a dyn HomeSearchHost, selected: Option<&P
     }
     let archived = host.search_archived();
     let (scope, _) = host.home_search_scope();
-    let fold = opencode_search::SearchFold::for_query(q);
+    let fold = coda_search::SearchFold::for_query(q);
     let needle = fold.fold(q);
     let project_id = selected.map(|p| p.id.as_str());
     // Multiple non-git folders share `id == "global"`: fetch a wider slice before directory filtering.
@@ -311,7 +311,7 @@ pub fn home_search_results<'a>(host: &'a dyn HomeSearchHost, selected: Option<&P
     let mut records: Vec<&'a SessionInfo> = host
         .find_home_sessions(project_id, q, limit)
         .into_iter()
-        .filter(|(score, _, _)| *score >= opencode_search::SUBSTRING)
+        .filter(|(score, _, _)| *score >= coda_search::SUBSTRING)
         .filter_map(|(_, _, id)| host.search_session(&id))
         .filter(|s| (archived || !s.is_archived()) && selected.is_none_or(|proj| host.session_in_project(s, proj)))
         .take(50)

@@ -1,15 +1,15 @@
-//! Desktop host adapter for `opencode-feature-inbox::send_failed` (`features/inbox`).
+//! Desktop host adapter for `coda-feature-inbox::send_failed` (`features/inbox`).
 
-pub use opencode_feature_inbox::send_failed::*;
+pub use coda_feature_inbox::send_failed::*;
 
 #[cfg(not(target_arch = "wasm32"))]
 pub(crate) mod stories;
 
 use std::collections::HashMap;
 
-use opencode_kit::client::{PathAttachment, Prompt, Server, Write};
-use opencode_kit::model::{Attachment, Inbox, Message, ModelRef, PromptComment, Transcript};
-use opencode_kit::wire_error::WireError;
+use coda_kit::client::{PathAttachment, Prompt, Server, Write};
+use coda_kit::model::{Attachment, Inbox, Message, ModelRef, PromptComment, Transcript};
+use coda_kit::wire_error::WireError;
 use rune::task::Queue;
 use rune::{TextEdit, Tx};
 use session_view::composer::history::Entry;
@@ -149,7 +149,7 @@ impl SendFailedHost for App {
         self.kernel.slots.get_mut(&crate::quote::QUOTE).push(quote);
     }
 
-    fn restore_composer_secrets(&mut self, secrets: Vec<opencode_kit::model::AttachedSecret>) {
+    fn restore_composer_secrets(&mut self, secrets: Vec<coda_kit::model::AttachedSecret>) {
         crate::session::composer::secrets::restore(self, secrets);
     }
 

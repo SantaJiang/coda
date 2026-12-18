@@ -5,12 +5,12 @@
 
 use std::borrow::Cow;
 
-use opencode_i18n::{key, t};
-use opencode_ui::focus::FocusExt;
-use opencode_ui::keymap::Bind;
-use opencode_ui::palette::Pal;
-use opencode_ui::popup::PopupHost;
-use opencode_ui::style::UI;
+use coda_i18n::{key, t};
+use coda_ui::focus::FocusExt;
+use coda_ui::keymap::Bind;
+use coda_ui::palette::Pal;
+use coda_ui::popup::PopupHost;
+use coda_ui::style::UI;
 use rune::{Color, El, Tx, col, row, text};
 
 use super::{header_with, page_with};
@@ -28,7 +28,7 @@ fn is_macos(_: &Settings, _: &dyn SettingsHost) -> bool {
 }
 
 fn current_locale(_: &dyn SettingsHost) -> &str {
-    opencode_i18n::locale().id()
+    coda_i18n::locale().id()
 }
 
 /// New sessions start in: Default directory names the folder the server reports (`GET /api/location`).
@@ -49,7 +49,7 @@ fn worktree_description(st: &Settings, _: &dyn SettingsHost) -> Cow<'static, str
 }
 
 fn follow_up_description(_: &Settings, _: &dyn SettingsHost) -> Cow<'static, str> {
-    let alternate = Bind::SubmitAlternate.chord().map_or_else(String::new, opencode_ui::keymap::base::sentence);
+    let alternate = Bind::SubmitAlternate.chord().map_or_else(String::new, coda_ui::keymap::base::sentence);
     Cow::Owned(t!("settings.general.row.followUpBehavior.description", keybind = alternate))
 }
 
@@ -60,7 +60,7 @@ fn question_submit_description(st: &Settings, _: &dyn SettingsHost) -> Cow<'stat
 
 /// A chord as Desktop's `formatKeybind` writes it in a sentence ("Enter", "Ctrl+Enter").
 fn key_words(chord: &str) -> String {
-    rune::Keybind::new(chord).chords().first().map_or_else(String::new, |c| opencode_ui::keymap::base::sentence(*c))
+    rune::Keybind::new(chord).chords().first().map_or_else(String::new, |c| coda_ui::keymap::base::sentence(*c))
 }
 
 fn toggle_terminal_mark(s: &mut dyn SettingsHost, id: &'static str) {
@@ -76,8 +76,8 @@ fn toggle_terminal_mark(s: &mut dyn SettingsHost, id: &'static str) {
 const fn gen_switch(
     target: &'static str,
     control: &'static str,
-    title: opencode_i18n::Key,
-    description: opencode_i18n::Key,
+    title: coda_i18n::Key,
+    description: coda_i18n::Key,
     get: fn(&Settings) -> bool,
     write: fn(&mut Settings, bool),
 ) -> PreferenceRow {
@@ -87,8 +87,8 @@ const fn gen_switch(
 const fn gen_switch_host(
     target: &'static str,
     control: &'static str,
-    title: opencode_i18n::Key,
-    description: opencode_i18n::Key,
+    title: coda_i18n::Key,
+    description: coda_i18n::Key,
     get: fn(&Settings) -> bool,
     write: fn(&mut dyn SettingsHost, bool),
 ) -> PreferenceRow {
@@ -98,7 +98,7 @@ const fn gen_switch_host(
 const fn gen_choice<C: crate::Choice>(
     target: &'static str,
     control: &'static str,
-    title: opencode_i18n::Key,
+    title: coda_i18n::Key,
     description: RowDescription,
     get: fn(&Settings) -> &'static str,
     write: fn(&mut Settings, &str),
@@ -109,7 +109,7 @@ const fn gen_choice<C: crate::Choice>(
 const fn gen_select(
     target: &'static str,
     control: &'static str,
-    title: opencode_i18n::Key,
+    title: coda_i18n::Key,
     description: RowDescription,
     options: fn(&dyn SettingsHost) -> Vec<(String, String)>,
     current: ChoiceCurrent,
@@ -150,7 +150,7 @@ pub(crate) const MAIN_PREFERENCES: &[PreferenceRow] = &[
         "settings-language-select",
         key!("settings.general.row.language.title"),
         RowDescription::Static(key!("settings.general.row.language.description")),
-        |_| opencode_i18n::locales().iter().map(|l| (l.id().to_owned(), l.label().to_owned())).collect(),
+        |_| coda_i18n::locales().iter().map(|l| (l.id().to_owned(), l.label().to_owned())).collect(),
         ChoiceCurrent::Borrowed(current_locale),
         ChoiceWrite::Host(|s, id, _| s.set_language(id)),
     )
@@ -269,20 +269,20 @@ fn build_general_section<H: SettingsHost + PopupHost + 'static>(s: &H, p: &Pal) 
 }
 
 pub fn view<H: SettingsHost + PopupHost + 'static>(s: &H, p: &Pal) -> El {
-    let pal_key = (p.theme, p.generation, p.dark, p.forced, p.readable, opencode_ui::readability::stamp());
+    let pal_key = (p.theme, p.generation, p.dark, p.forced, p.readable, coda_ui::readability::stamp());
     let shared_inputs = (
         pal_key,
         (crate::rows_wrap(), crate::compact()),
-        opencode_i18n::locale().id(),
-        opencode_ui::scroller::device_scale().to_bits(),
-        (opencode_ui::style::touch_controls(), opencode_ui::style::hover_none(), opencode_ui::style::settled_software()),
+        coda_i18n::locale().id(),
+        coda_ui::scroller::device_scale().to_bits(),
+        (coda_ui::style::touch_controls(), coda_ui::style::hover_none(), coda_ui::style::settled_software()),
     );
     let visible_servers = s.settings().new_navigation_enabled().then(|| super::sidebar_nav::visible_server_count(s));
     let general_inputs = (
         shared_inputs,
         s.narrow(),
         s.server_directory(),
-        opencode_ui::keymap::overrides::version(),
+        coda_ui::keymap::overrides::version(),
         visible_servers,
     );
     // Isolate native Preferences and Timeline sections from contributed plugin sections so

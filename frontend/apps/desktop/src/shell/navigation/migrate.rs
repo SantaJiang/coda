@@ -2,7 +2,7 @@
 //! `navigation.groups` and `navigation.pins` (`packages/app/src/shell/navigation/migrate.ts`,
 //! `opencode#67795`). Legacy pin folders remain intact so Consolidated still reads them.
 
-use opencode_kit::servers::ServerKey;
+use coda_kit::servers::ServerKey;
 use rustc_hash::{FxHashMap, FxHashSet};
 
 use super::groups::{self, GroupsDoc, NavGroup, nav_key};

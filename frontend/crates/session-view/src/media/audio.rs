@@ -6,7 +6,7 @@
 
 use std::cell::Cell;
 
-use opencode_kit::path::basename;
+use coda_kit::path::basename;
 use rune::{El, Player, TextStyle, Tx, el, icon, row, text};
 
 use super::{
@@ -108,7 +108,7 @@ impl AudioClips {
             }
             let pres = clip.presentation();
             let playing = pres.face == ClipFace::Playing;
-            let action = if playing { opencode_i18n::t!("lab.pause") } else { opencode_i18n::t!("lab.play") };
+            let action = if playing { coda_i18n::t!("lab.pause") } else { coda_i18n::t!("lab.play") };
             let time_label = match pres.total {
                 Some(total) => format!("{} / {}", format_clock(pres.second), format_clock(total)),
                 None => format_clock(pres.second),
@@ -177,7 +177,7 @@ impl AudioClips {
         }
 
         let loading = self.slots.is_loading(&key, path);
-        let play = opencode_i18n::t!("lab.play");
+        let play = coda_i18n::t!("lab.play");
         let shown_path = middle_truncate(display_path, 56);
         let click_path = path.to_owned();
         let click_folder = folder_hint.map(str::to_owned);

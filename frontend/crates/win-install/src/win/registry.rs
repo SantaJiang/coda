@@ -142,7 +142,7 @@ fn clsid_key(p: &Product) -> String {
 }
 
 /// Gives `opencode://` back to the registered stable install or OpenCode Desktop when an earlier
-/// Rune build took it: the scheme still starts an `opencode-desktop.exe` outside the registered
+/// Rune build took it: the scheme still starts an `coda-desktop.exe` outside the registered
 /// stable install or a program that's gone. It prefers a live registered `STABLE_ID` install, then
 /// falls back to OpenCode Desktop's executable (found from its own Apps & features entry: OpenCode,
 /// then Beta, then Dev), as OpenCode Desktop registers it (`app.setAsDefaultProtocolClient`), and
@@ -171,7 +171,7 @@ pub fn hand_back_opencode() -> Option<String> {
             (exe, ok)
         }
         None => {
-            let Some(official) = opencode_desktop() else {
+            let Some(official) = coda_desktop() else {
                 return Some(format!("removed HKCU\\{path} (it started {})", program.display()));
             };
             let key = CURRENT_USER.create(&path).ok()?;
@@ -189,7 +189,7 @@ pub fn hand_back_opencode() -> Option<String> {
 }
 
 /// OpenCode Desktop's executable, from its Apps & features entry: OpenCode, then Beta, then Dev.
-fn opencode_desktop() -> Option<PathBuf> {
+fn coda_desktop() -> Option<PathBuf> {
     let uninstall = CURRENT_USER.open(UNINSTALL).ok()?;
     let rank = |exe: &Path| {
         let name = exe.file_name()?.to_str()?;

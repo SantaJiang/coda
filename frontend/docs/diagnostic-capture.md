@@ -20,7 +20,7 @@ rune capture diff before.runecap after.runecap
 
 ## Live inspector socket (`--inspect-socket` v2)
 
-Native `opencode-desktop` builds link `rune/tooling`, enabling Rune's newline-delimited JSON-RPC 2.0 v2 inspector endpoint (strict superset of v1):
+Native `coda-desktop` builds link `rune/tooling`, enabling Rune's newline-delimited JSON-RPC 2.0 v2 inspector endpoint (strict superset of v1):
 
 - **macOS / Linux:** `--inspect-socket /path/to/opencode.sock` (Unix domain socket)
 - **Windows:** `--inspect-socket \\.\pipe\opencode-inspect` (same-user local named pipe guarded by a protected single-ACE `TokenUser` DACL and `PIPE_REJECT_REMOTE_CLIENTS`)

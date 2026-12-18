@@ -5,7 +5,7 @@
 //! paint ownership of the message words directly across via `El::matched` (`pending-words-{session}-{id}`)
 //! while the empty bubble shell collapses and the tray opens around the row.
 
-use opencode_kit::model::Delivery;
+use coda_kit::model::Delivery;
 use rune::Tx;
 
 use super::QueueHost;
@@ -235,7 +235,7 @@ pub fn flush(host: &mut dyn QueueHost, tx: &mut Tx) -> bool {
         }
         begun = true;
         tx.animated();
-        tx.motion(opencode_ui::roll::SLIDE);
+        tx.motion(coda_ui::roll::SLIDE);
         tx.follow_edge();
         tx.unclipped_flights();
     }

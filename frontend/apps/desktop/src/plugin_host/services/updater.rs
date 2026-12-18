@@ -3,8 +3,8 @@
 
 use std::rc::Rc;
 
-use opencode_plugin_runtime::bindings::{Encoded, TypedCompleter, services::updater as binding};
-use opencode_plugin_spec as spec;
+use coda_plugin_runtime::bindings::{Encoded, TypedCompleter, services::updater as binding};
+use coda_plugin_spec as spec;
 
 use super::{HostCtx, JsResult, Val, lazy_signals, spec_half, with_app};
 use crate::plugin_host::cx::{self, Dep};

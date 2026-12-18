@@ -4,7 +4,7 @@
 /// directly and placement/multi-window hooks stay no-ops on `wasm32`.
 #[cfg(target_arch = "wasm32")]
 pub fn quit_saved(_id: &str) {
-    crate::storage::flush(opencode_storage::FlushReason::Quit, true);
+    crate::storage::flush(coda_storage::FlushReason::Quit, true);
 }
 
 #[cfg(target_arch = "wasm32")]
@@ -108,9 +108,9 @@ mod native {
         });
         if effect == QuitEffect::Flush {
             let reason = if crate::updater::handoff_quit() {
-                opencode_storage::FlushReason::UpdateRestart
+                coda_storage::FlushReason::UpdateRestart
             } else {
-                opencode_storage::FlushReason::Quit
+                coda_storage::FlushReason::Quit
             };
             crate::storage::flush(reason, true);
         }

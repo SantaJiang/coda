@@ -121,7 +121,7 @@ fn many(s: &mut App) {
     s.settings.sidebar_organize = crate::settings::Organize::List;
     s.settings.tab_groups = Some(true);
     for p in &mut s.projects {
-        match opencode_kit::path::basename(&p.directory) {
+        match coda_kit::path::basename(&p.directory) {
             "lumen" => p.icon.override_url = DROP.into(),
             "tidepool" => p.icon.override_url = LEAF.into(),
             "quill" => p.icon.color = "blue".into(),

@@ -1,13 +1,13 @@
-//! Desktop host adapter for `opencode-feature-session-menu` (`features/session-menu`).
+//! Desktop host adapter for `coda-feature-session-menu` (`features/session-menu`).
 
-pub use opencode_feature_session_menu::*;
+pub use coda_feature_session_menu::*;
 
-use opencode_kernel::{CommandEntry, Feature, KernelBuilder, OverlayRegistration, Slot};
-use opencode_kit::client::Write;
-use opencode_kit::model::SessionInfo;
-use opencode_kit::servers::ServerKey;
-use opencode_kit::wire_error::WireError;
-use opencode_ui::popup::{Menu, PopupAnchor};
+use coda_kernel::{CommandEntry, Feature, KernelBuilder, OverlayRegistration, Slot};
+use coda_kit::client::Write;
+use coda_kit::model::SessionInfo;
+use coda_kit::servers::ServerKey;
+use coda_kit::wire_error::WireError;
+use coda_ui::popup::{Menu, PopupAnchor};
 use rune::{El, FileDialogOptions, Tx};
 use serde_json::Value;
 use session_view::palette::Pal;
@@ -17,12 +17,12 @@ use crate::{App, Route};
 
 /// A right-click on `e` opens `t`'s menu (specialized to [`App`]).
 pub fn on(e: El, t: Target) -> El {
-    opencode_feature_session_menu::on::<App>(e, t)
+    coda_feature_session_menu::on::<App>(e, t)
 }
 
 /// [`on`] for a Home row: Open and Open in background lead its menu.
 pub fn on_home(e: El, t: Target) -> El {
-    opencode_feature_session_menu::on_home::<App>(e, t)
+    coda_feature_session_menu::on_home::<App>(e, t)
 }
 
 pub(crate) static MENUS: Slot<Menus> = Slot::new();
@@ -379,14 +379,14 @@ fn change_directory(s: &mut App, words: &str, _tx: &mut Tx) {
     let Some(session) = s.open_root_session() else { return };
     let directory = words.trim().to_owned();
     if directory.is_empty() {
-        crate::status_toast::fail(s, opencode_i18n::t!("command.session.cd.required"), "");
+        crate::status_toast::fail(s, coda_i18n::t!("command.session.cd.required"), "");
         return;
     }
     s.job(move |srv| {
         let moved = srv.move_session(&session, &directory);
         Box::new(move |s: &mut App, _tx: &mut Tx| {
             if let Err(error) = moved {
-                crate::status_toast::failed_wire(s, opencode_i18n::t!("command.session.cd.failed"), &error);
+                crate::status_toast::failed_wire(s, coda_i18n::t!("command.session.cd.failed"), &error);
             }
         }) as crate::jobs::Apply
     });
@@ -405,7 +405,7 @@ impl Feature<App> for SessionMenuFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "rename",
-                opencode_i18n::key!("command.session.rename"),
+                coda_i18n::key!("command.session.rename"),
                 crate::commands::order::RENAME,
                 |s, tx| {
                     let Some(id) = s.open_root_session() else { return };
@@ -415,7 +415,7 @@ impl Feature<App> for SessionMenuFeature {
             )
             // As in the TUI, `/rename <title>` renames and a bare `/rename` asks the server to
             // generate a new title (`message-timeline.tsx:300-310`).
-            .describe(opencode_i18n::key!("command.session.rename.description"))
+            .describe(coda_i18n::key!("command.session.rename.description"))
             .slash("rename")
             .slash_words(|s, words, _| {
                 let Some(id) = s.open_root_session() else { return };
@@ -430,14 +430,14 @@ impl Feature<App> for SessionMenuFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "session.title.generate",
-                opencode_i18n::key!("command.session.title.generate"),
+                coda_i18n::key!("command.session.title.generate"),
                 crate::commands::order::TITLE_GENERATE,
                 |s, _| {
                     let Some(id) = s.open_root_session() else { return };
                     generate_title::set_title(s, &id, "");
                 },
             )
-            .describe(opencode_i18n::key!("command.session.title.generate.description"))
+            .describe(coda_i18n::key!("command.session.title.generate.description"))
             .section("session")
             // Not while the title is edited or one is on its way (`message-timeline.tsx:317`).
             .when(|s| {
@@ -448,14 +448,14 @@ impl Feature<App> for SessionMenuFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "session.export",
-                opencode_i18n::key!("command.session.export"),
+                coda_i18n::key!("command.session.export"),
                 crate::commands::order::EXPORT,
                 |s, _| {
                     let Some(id) = s.open_root_session() else { return };
                     s.export_session_on(&crate::servers::runtime::current(), &id);
                 },
             )
-            .describe(opencode_i18n::key!("command.session.export.description"))
+            .describe(coda_i18n::key!("command.session.export.description"))
             .slash("export")
             .section("session")
             .when(|s| s.open_root_session().is_some_and(|id| !s.exporting(crate::servers::runtime::active(s), &id))),
@@ -467,21 +467,21 @@ impl Feature<App> for SessionMenuFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "session.cd",
-                opencode_i18n::key!("command.session.cd"),
+                coda_i18n::key!("command.session.cd"),
                 crate::commands::order::SESSION_CD,
                 |_, _| {},
             )
-            .describe(opencode_i18n::key!("command.session.cd.description"))
+            .describe(coda_i18n::key!("command.session.cd.description"))
             .slash("cd")
             .slash_words(change_directory)
-            .slash_complete(opencode_kernel::SlashComplete::Directory)
+            .slash_complete(coda_kernel::SlashComplete::Directory)
             .hidden()
             .when(|s| s.open_root_session().is_some()),
         );
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "session.copyID",
-                opencode_i18n::key!("command.session.copyID"),
+                coda_i18n::key!("command.session.copyID"),
                 crate::commands::order::COPY_SESSION,
                 |s, tx| {
                     let id = s.active_session_id().map(str::to_owned);
@@ -497,7 +497,7 @@ impl Feature<App> for SessionMenuFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "session.archive",
-                opencode_i18n::key!("command.session.archive"),
+                coda_i18n::key!("command.session.archive"),
                 crate::commands::order::SESSION_ARCHIVE,
                 |s, tx| match s.open_root_archived() {
                     Some((id, false)) => App::archive_session(s, &id, tx),
@@ -512,7 +512,7 @@ impl Feature<App> for SessionMenuFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "session.unarchive",
-                opencode_i18n::key!("command.session.unarchive"),
+                coda_i18n::key!("command.session.unarchive"),
                 crate::commands::order::SESSION_UNARCHIVE,
                 |s, _| {
                     if let Some((id, true)) = s.open_root_archived() {
@@ -526,7 +526,7 @@ impl Feature<App> for SessionMenuFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "session.delete",
-                opencode_i18n::key!("command.session.delete"),
+                coda_i18n::key!("command.session.delete"),
                 crate::commands::order::SESSION_DELETE,
                 |s, tx| {
                     let Some(id) = s.open_root_session() else { return };

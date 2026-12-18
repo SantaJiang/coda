@@ -5,7 +5,7 @@ use rune_kit::shell::TabItemStatus;
 
 use super::*;
 use crate::tabs::groups::{self as tg, Group, Kind, drag};
-use opencode_i18n::t;
+use coda_i18n::t;
 
 /// Close-button slot (20 pt) plus 4 pt end offset (`tab_groups.rs` / `sections/row.rs`).
 const END_CLEAR: f32 = 24.0;
@@ -19,7 +19,7 @@ const TITLE_FIT_SLACK: f32 = 2.0;
 /// Returns `true` when `title` is guaranteed to align to the UI's inline-start edge under
 /// `Direction::Auto` (same-direction text with no strong opposite-direction characters).
 fn title_matches_ui_dir(title: &str) -> bool {
-    if opencode_i18n::direction() == opencode_i18n::Direction::Rtl {
+    if coda_i18n::direction() == coda_i18n::Direction::Rtl {
         return false;
     }
     !title.chars().any(|c| {
@@ -93,7 +93,7 @@ pub(super) fn tab_row(
             // close slot, emit a single text node instead of duplicated pinned `rest` + `emph`
             // `group_opacity` crossfade layers.
             let indent = if g.kind != Kind::Ungrouped { 16.0 } else { 0.0 };
-            let gutter = opencode_ui::scroller::gutter("tab-groups-scroll");
+            let gutter = coda_ui::scroller::gutter("tab-groups-scroll");
             let available_title_w = (*s.sidebar_w
                 - super::super::INSET_START
                 - super::super::INSET_END
@@ -241,7 +241,7 @@ pub(super) fn tab_row(
         slot = if preview::has_overlay_box(s) {
             hide_for_overlay(slot)
         } else {
-            let rtl = opencode_i18n::direction() == opencode_i18n::Direction::Rtl;
+            let rtl = coda_i18n::direction() == coda_i18n::Direction::Rtl;
             let dx = match lane {
                 Some(drag::LaneShift::In) => if rtl { -16.0 } else { 16.0 },
                 Some(drag::LaneShift::Out) => if rtl { 16.0 } else { -16.0 },

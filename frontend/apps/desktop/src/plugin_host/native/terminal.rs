@@ -6,11 +6,11 @@
 use std::hash::{Hash, Hasher};
 use std::rc::Rc;
 
-use opencode_plugin_runtime::bindings::{
+use coda_plugin_runtime::bindings::{
     Encoded, HostHandle, TypedCompleter, services::terminal as binding,
 };
-use opencode_plugin_runtime::js::{HostCtx, JsError, JsResult, Val, arg_str, method};
-use opencode_plugin_spec as spec;
+use coda_plugin_runtime::js::{HostCtx, JsError, JsResult, Val, arg_str, method};
+use coda_plugin_spec as spec;
 use rune::{El, Ime, KeyEvent, Tx};
 use rune_psychoscript::NodeArgs;
 

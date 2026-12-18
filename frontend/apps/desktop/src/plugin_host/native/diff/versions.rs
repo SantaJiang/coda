@@ -93,7 +93,7 @@ pub fn view_version(app: &App, session: &str) -> u64 {
 /// narrow diff's path and row/wrap revisions, and the session's narrow-Review line comments.
 pub fn narrow_version(app: &App, session: &str) -> u64 {
     let mut h = std::hash::DefaultHasher::new();
-    opencode_ui::style::touch_controls().hash(&mut h);
+    coda_ui::style::touch_controls().hash(&mut h);
     if let Some(sr) = session_review(app, session) {
         sr.stamp.hash(&mut h);
         sr.narrow.open_diffs().len().hash(&mut h);

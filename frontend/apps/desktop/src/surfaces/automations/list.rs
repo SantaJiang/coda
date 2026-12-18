@@ -2,10 +2,10 @@
 //! `opencode#67373`): Active leads without a header, Paused has a quiet heading, Completed folds
 //! behind a disclosure triangle; each row shows its action icon with an optional live/failed dot.
 
-use opencode_i18n::t;
-use opencode_kit::model::{AutomationAction, AutomationOutcome, AutomationStatus, AutomationTrigger};
-use opencode_ui::palette::Pal;
-use opencode_ui::widgets::BODY;
+use coda_i18n::t;
+use coda_kit::model::{AutomationAction, AutomationOutcome, AutomationStatus, AutomationTrigger};
+use coda_ui::palette::Pal;
+use coda_ui::widgets::BODY;
 use rune::{Color, Direction, El, Spring, TextStyle, Tx, col, el, icon, row, text};
 use rune_theme_opencode::icons as ic;
 use session_view::focus::FocusExt as _;
@@ -106,11 +106,11 @@ fn action_icon(action: &AutomationAction) -> &'static rune::Icon {
     match action {
         AutomationAction::Shell { .. } => &ic::TERMINAL,
         AutomationAction::Code { .. } => &ic::CODE_SLASH,
-        AutomationAction::Prompt { .. } => &opencode_ui::style::SESSION,
+        AutomationAction::Prompt { .. } => &coda_ui::style::SESSION,
     }
 }
 
-fn row_dot(info: &opencode_kit::model::AutomationInfo) -> Option<(bool, &'static str)> {
+fn row_dot(info: &coda_kit::model::AutomationInfo) -> Option<(bool, &'static str)> {
     if info.last_outcome == Some(AutomationOutcome::Failed) && info.status != AutomationStatus::Done {
         return Some((true, t!("automations.note.failed")));
     }
@@ -127,7 +127,7 @@ fn list_row(p: &Pal, entry: &Entry, running: bool, selected: bool) -> El {
     let icon_color = if selected { p.icon } else { p.icon_muted };
     let ring = if selected { p.layer3 } else { p.bg_base };
     let mut glyph_box = row().size(16.0, 16.0).center().child(if running {
-        rune_kit::Loader::new().size(14.0).build(&opencode_ui::palette::kit(p))
+        rune_kit::Loader::new().size(14.0).build(&coda_ui::palette::kit(p))
     } else {
         icon(action_icon(&info.action), 16.0).color(icon_color).group_color(p.icon)
     });

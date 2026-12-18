@@ -2,16 +2,16 @@
 //! with how it connects (API key, account, environment, config) and its accounts or Disconnect,
 //! then the popular providers to connect and Show more providers, which opens the connect list.
 
-use opencode_i18n::t;
-use opencode_kit::integration::Integration;
-use opencode_ui::focus::FocusExt;
-use opencode_ui::popup::{self, Item, Menu as PopupMenu, MenuButton as _, PopupHost};
-use opencode_ui::widgets::{self, DialogSize, Fit, badge, button, dialog_window, sized_modal};
+use coda_i18n::t;
+use coda_kit::integration::Integration;
+use coda_ui::focus::FocusExt;
+use coda_ui::popup::{self, Item, Menu as PopupMenu, MenuButton as _, PopupHost};
+use coda_ui::widgets::{self, DialogSize, Fit, badge, button, dialog_window, sized_modal};
 use rune::machine::Effects;
 use rune::{Align, Color, Cursor, Cx, El, Key, KeyEvent, Link, LinkPaint, TextEdit, TextStyle, Tx, col, el, icon, row, spacer, text};
 use rune_kit::ButtonVariant;
 use rune_theme_opencode::icons as ic;
-use opencode_ui::palette::{Pal, kit};
+use coda_ui::palette::{Pal, kit};
 
 use super::{BODY, NAME, catalog, header_with, page, section};
 use crate::PROVIDER_REMOVAL_OVERLAY_ID;
@@ -141,7 +141,7 @@ fn ask_disconnect_provider(s: &mut dyn SettingsHost, id: &str, name: &str, tx: &
             .find(|i| i.id == id)
             .and_then(|i| i.connections.iter().find(|c| c.credential))
             .map_or(t!("usage.workspace.fallback"), |c| c.label.as_str());
-        opencode_i18n::plural!("settings.providers.disconnect.consoleDescription", count, workspace = workspace)
+        coda_i18n::plural!("settings.providers.disconnect.consoleDescription", count, workspace = workspace)
     } else {
         t!("settings.providers.disconnect.description").to_owned()
     };
@@ -324,7 +324,7 @@ fn console_row<H: SettingsHost + PopupHost + 'static>(
     let expanded = s.settings_pages().console_expanded;
     let display = t!("provider.connect.opencode.name");
     let toggle = (cg.providers.len() > 1).then(|| {
-        let count_label = opencode_i18n::plural!("settings.providers.console.available", cg.providers.len());
+        let count_label = coda_i18n::plural!("settings.providers.console.available", cg.providers.len());
         row()
             .key("settings-provider-console-toggle")
             .role("button")
@@ -342,7 +342,7 @@ fn console_row<H: SettingsHost + PopupHost + 'static>(
             .on_press(|s: &mut H, tx: &mut Tx| toggle_console_providers(s, tx))
             .child(text(count_label).font(super::NAME_REGULAR).color(p.muted).group_color(p.text))
             .child(
-                opencode_ui::style::turn_icon(
+                coda_ui::style::turn_icon(
                     icon(&ic::CHEVRON_DOWN, 14.0).color(p.icon_muted),
                     if expanded { 0.0 } else { -std::f32::consts::FRAC_PI_2 },
                 )
@@ -424,7 +424,7 @@ fn console_row<H: SettingsHost + PopupHost + 'static>(
                     .on_press(move |s: &mut H, tx: &mut Tx| super::models::open_for_provider(s, &pid, tx))
                     .child(text(label).font(super::NAME_REGULAR).color(p.text).truncate())
                     .child(
-                        opencode_ui::style::turn_icon(
+                        coda_ui::style::turn_icon(
                             icon(&ic::CHEVRON_DOWN, 14.0).color(p.icon),
                             -std::f32::consts::FRAC_PI_2,
                         )

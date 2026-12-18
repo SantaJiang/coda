@@ -12,8 +12,8 @@ use std::hash::{DefaultHasher, Hash, Hasher};
 use std::num::NonZeroU64;
 use std::rc::Rc;
 
-use opencode_kit::model::{self, Message, Transcript};
-use opencode_ui::readability::{TableColumns, TableFade, TableLook, TableWidth};
+use coda_kit::model::{self, Message, Transcript};
+use coda_ui::readability::{TableColumns, TableFade, TableLook, TableWidth};
 
 use super::group_hash::plan::Dependencies;
 use super::group_hash::{BaseStamp, LookStamp, TurnStamp};
@@ -88,9 +88,9 @@ impl TableKnobs {
 
     #[inline]
     pub(super) fn apply(self) -> crate::style::RenderTierGuard {
-        opencode_ui::readability::sync_table_knobs(self.look, self.width, self.hug, self.fade, self.columns);
-        opencode_ui::readability::set_user_markdown(self.user_markdown);
-        opencode_ui::odometer::set_reduced_motion(self.reduced_motion);
+        coda_ui::readability::sync_table_knobs(self.look, self.width, self.hug, self.fade, self.columns);
+        coda_ui::readability::set_user_markdown(self.user_markdown);
+        coda_ui::odometer::set_reduced_motion(self.reduced_motion);
         crate::style::enter_render_tier(self.render_tier)
     }
 }
@@ -143,7 +143,7 @@ impl TimelineRowCtx {
         let software_decorative_reduced = settled_software && !smooth_timeline;
         let look: LookStamp = (
             p.theme, p.generation, p.dark, p.forced, p.readable,
-            opencode_ui::readability::stamp(), opencode_i18n::locale().id(),
+            coda_ui::readability::stamp(), coda_i18n::locale().id(),
             [crate::style::hover_none(), settled_software, software_decorative_reduced, smooth_timeline, reduced_motion], s.transcript_source_id(),
             [rune_kit::syntax::web_ready_generation(), rune_kit::mermaid::web_ready_generation()],
         );
@@ -453,7 +453,7 @@ pub(super) fn spec_sig<S: TimelineHost>(
         RowContent::User { message, above, below, top } => {
             if ctx.assistive { return None; }
             let Message::User { id, .. } = t.messages.get(*message)? else { return None };
-            if s.user_glow_at(id).is_some() || s.user_menu_open_on(id) || !opencode_kit::mention::user_mentions(id).is_empty() {
+            if s.user_glow_at(id).is_some() || s.user_menu_open_on(id) || !coda_kit::mention::user_mentions(id).is_empty() {
                 return None;
             }
             let expanded = s.expanded();

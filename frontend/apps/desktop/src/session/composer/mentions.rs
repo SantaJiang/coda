@@ -1,14 +1,14 @@
-//! Desktop host adapter for `opencode-feature-mentions` (`features/mentions`).
+//! Desktop host adapter for `coda-feature-mentions` (`features/mentions`).
 
-pub use opencode_feature_mentions::*;
+pub use coda_feature_mentions::*;
 
 use std::borrow::Cow;
 use std::collections::HashSet;
 
-use opencode_kernel::{Feature, KernelBuilder, Slot};
-use opencode_kit::client::{Request, Server};
-use opencode_kit::mention::UserMention;
-use opencode_kit::model::SessionInfo;
+use coda_kernel::{Feature, KernelBuilder, Slot};
+use coda_kit::client::{Request, Server};
+use coda_kit::mention::UserMention;
+use coda_kit::model::SessionInfo;
 use rune::{KeyEvent, PointerPress, TextEdit, Tx};
 use session_view::session_chips::SessionRef;
 
@@ -62,7 +62,7 @@ impl MentionsHost for App {
         &mut self.composer
     }
 
-    fn server_key(&self) -> opencode_kit::servers::ServerKey {
+    fn server_key(&self) -> coda_kit::servers::ServerKey {
         crate::servers::runtime::active(self).clone()
     }
 
@@ -73,7 +73,7 @@ impl MentionsHost for App {
     fn directory_home(&self, directory: &str) -> String {
         crate::servers::health::home(crate::servers::runtime::active(self))
             .filter(|home| !home.is_empty())
-            .unwrap_or_else(|| opencode_kit::path::infer_home(directory))
+            .unwrap_or_else(|| coda_kit::path::infer_home(directory))
     }
 
     fn session_info(&self, id: &str) -> Option<&SessionInfo> {
@@ -185,7 +185,7 @@ impl MentionsHost for App {
                 .filter(|img| img.error().is_none())
                 .map(|img| img.pixels().clone());
             out.push(AttachedItem {
-                id: opencode_kit::prompt::inline_attachment_key(f),
+                id: coda_kit::prompt::inline_attachment_key(f),
                 filename: f.name.clone(),
                 detail: String::new(),
                 mime: f.mime.clone(),
@@ -194,7 +194,7 @@ impl MentionsHost for App {
         }
         for p in &attach.paths {
             out.push(AttachedItem {
-                id: opencode_kit::prompt::path_attachment_key(&p.path),
+                id: coda_kit::prompt::path_attachment_key(&p.path),
                 filename: p.name.clone(),
                 detail: p.path.clone(),
                 mime: p.mime.clone(),
@@ -345,7 +345,7 @@ impl Feature<App> for MentionsFeature {
             .register_slot(&MENTIONS)
             .register_slot(&SESSION_REFS);
         builder.register_overlay(
-            opencode_kernel::OverlayRegistration::<App>::new("overlay.mentions")
+            coda_kernel::OverlayRegistration::<App>::new("overlay.mentions")
                 .with_render(crate::overlays::layer::SURFACE_POPOVER, |s, cx| {
                     let p = &crate::palette::pal(s.dark(cx));
                     view(s, p, cx).into_iter().collect()
@@ -365,7 +365,7 @@ mod chip_stories {
     //! as plain text and in inline code, one the server doesn't have, and the same id in a code
     //! block. The known ids read as the session's title; the rest stay as written. R replays.
 
-    use opencode_kit::model::Message;
+    use coda_kit::model::Message;
     use rune::Play;
 
     use crate::App;

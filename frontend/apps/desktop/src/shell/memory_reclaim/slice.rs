@@ -11,7 +11,7 @@
 use std::cell::Cell;
 use std::collections::HashSet;
 
-use opencode_kit::servers::ServerKey;
+use coda_kit::servers::ServerKey;
 use rune::{Tracked, WakeKey};
 
 use super::keep::{
@@ -503,9 +503,9 @@ fn execute_slice(s: &mut App, current: MaintenanceSlice, now: f64) -> (Maintenan
                 );
             }
             if !ran_user_retain {
-                opencode_kit::model::prune_interners();
+                coda_kit::model::prune_interners();
             }
-            opencode_kit::model::release_tls_zstd_contexts();
+            coda_kit::model::release_tls_zstd_contexts();
             let due = now + SLICE_GAP_SECS;
             (MaintenanceSlice::QuietTailCleanups { pace: next_pace(now) }, Some(due))
         }
@@ -555,7 +555,7 @@ pub(super) fn prune_window_tables(
     }
     trim::prune_files(s, mode);
     trim::trim_turn_diffs(s, mode);
-    opencode_code_view::sweep_syntax_pool(full_rest);
+    coda_code_view::sweep_syntax_pool(full_rest);
 }
 
 pub(super) fn sweep_current_server(

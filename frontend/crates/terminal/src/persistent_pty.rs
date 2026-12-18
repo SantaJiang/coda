@@ -21,10 +21,10 @@ use std::sync::Arc;
 use std::sync::mpsc::{Receiver, TryRecvError};
 use rune_core::time::Instant;
 
-use opencode_kit::client::Server;
-use opencode_kit::persistent_pty::PersistentPtySnapshot;
+use coda_kit::client::Server;
+use coda_kit::persistent_pty::PersistentPtySnapshot;
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_kit::persistent_pty::attachment_id;
+use coda_kit::persistent_pty::attachment_id;
 use rune_core::Waker;
 use rune_core::machine::Effects;
 use serde_json::Value;
@@ -357,7 +357,7 @@ impl<'a> Worker<'a> {
             waker,
             id,
             // A terminal on a Windows server is a pseudoconsole (opencode-pty asks for win32 input).
-            console: opencode_kit::path::windows(&snapshot.info.cwd),
+            console: coda_kit::path::windows(&snapshot.info.cwd),
             unflushed: false,
         })
     }
@@ -594,7 +594,7 @@ fn message(msg: &Value, id: &str) -> Option<Event> {
         },
         "resized" => Event::Resized {
             size: size_of(msg)?,
-            checkpoint: msg["checkpoint"].as_str().and_then(opencode_kit::model::base64_decode),
+            checkpoint: msg["checkpoint"].as_str().and_then(coda_kit::model::base64_decode),
         },
         "replay_complete" => Event::ReplayComplete,
         "controller_changed" => Event::ControllerChanged { ours: msg["attachmentID"].as_str() == Some(id) },
@@ -631,7 +631,7 @@ fn size_of(v: &Value) -> Option<Size> {
     Some((dim("cols")?, dim("rows")?))
 }
 
-fn gone(err: &opencode_kit::wire_error::WireError) -> SessionStatus {
+fn gone(err: &coda_kit::wire_error::WireError) -> SessionStatus {
     if err.status() == Some(404) {
         SessionStatus::Exited { code: None }
     } else {

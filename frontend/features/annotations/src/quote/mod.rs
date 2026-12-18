@@ -1,12 +1,12 @@
 //! Quoting timeline text into the composer, as Desktop does (`session/timeline/quote.tsx`): a
 //! Quote button over a settled timeline selection adds it to the composer as a card, where it
 //! can carry a comment (`cards`). It goes out as lines in the prompt's text and an entry
-//! in `metadata.comments` (`opencode_kit::quote`).
+//! in `metadata.comments` (`coda_kit::quote`).
 
 use std::cell::{Cell, RefCell};
 use std::collections::HashSet;
 
-use opencode_kit::model::{PromptComment, Quote};
+use coda_kit::model::{PromptComment, Quote};
 use rune::{SelectionChange, TextEdit, Tx, Waker};
 
 /// About 5k tokens: a longer selection says so and can't be quoted.
@@ -127,7 +127,7 @@ impl Quotes {
                     .text
                     .capacity()
                     .saturating_add(opt_cap(&q.comment))
-                    .saturating_add(q.source.as_ref().map_or(0, opencode_kit::json::value_heap_bytes)),
+                    .saturating_add(q.source.as_ref().map_or(0, coda_kit::json::value_heap_bytes)),
                 PromptComment::File(f) => f
                     .path
                     .capacity()
@@ -464,7 +464,7 @@ pub fn quote_selected(host: &mut dyn QuoteHost, selected: &str, tx: &mut Tx) {
 }
 
 /// [`quote_selected`] for text from outside the timeline, such as a terminal's output: the
-/// quote keeps `source` (`opencode_kit::quote::source`), which its card and the model name.
+/// quote keeps `source` (`coda_kit::quote::source`), which its card and the model name.
 /// With `comment` its comment editor opens, beside its source at `anchor` (`quote.tsx`'s
 /// anchor), else at the composer.
 pub fn quote_selected_from(host: &mut dyn QuoteHost, selected: &str, source: serde_json::Value, comment: bool, anchor: Option<comment::Anchor>, tx: &mut Tx) {

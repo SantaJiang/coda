@@ -1,4 +1,4 @@
-//! Object-safe host boundary and pure-data DTOs for `opencode-feature-session-menu`.
+//! Object-safe host boundary and pure-data DTOs for `coda-feature-session-menu`.
 //!
 //! Every state machine, menu builder, action dispatcher, key handler, and poll entrypoint in this
 //! crate operates on `&dyn SessionMenuHost` / `&mut dyn SessionMenuHost`. Thin generic bounds
@@ -7,14 +7,14 @@
 
 use std::path::PathBuf;
 
-use opencode_kit::client::{Server, Write};
-use opencode_kit::model::{OptTimestamp, SessionInfo, Transcript};
-use opencode_kit::servers::ServerKey;
-use opencode_kit::wire_error::WireError;
-use opencode_ui::popup::{Menu, PopupAnchor};
+use coda_kit::client::{Server, Write};
+use coda_kit::model::{OptTimestamp, SessionInfo, Transcript};
+use coda_kit::servers::ServerKey;
+use coda_kit::wire_error::WireError;
+use coda_ui::popup::{Menu, PopupAnchor};
 use rune::{El, FileDialogOptions, Tx};
 use serde_json::Value;
-use opencode_ui::palette::Pal;
+use coda_ui::palette::Pal;
 
 use crate::Menus;
 
@@ -40,7 +40,7 @@ pub struct SessionMarks {
     pub unread: bool,
 }
 
-pub use opencode_runtime::TabSummary;
+pub use coda_runtime::TabSummary;
 
 /// Callback invoked when a session context menu closes with the picked item ID (or `None`).
 pub type MenuPick = Box<dyn FnOnce(&mut dyn SessionMenuHost, Option<&str>, &mut Tx)>;
@@ -56,7 +56,7 @@ pub type SaveFileDone = Box<dyn FnOnce(&mut dyn SessionMenuHost, Result<Option<P
 
 /// Object-safe host boundary for session context menus, inline/dialog rename, undoable delete,
 /// session export, manual unread marks, and per-session hide/mute preferences.
-pub trait SessionMenuHost: opencode_kernel::AppEnv + opencode_kernel::AppOverlays {
+pub trait SessionMenuHost: coda_kernel::AppEnv + coda_kernel::AppOverlays {
     /// Session menu state (tracked read).
     fn menus(&self) -> &Menus;
     /// Session menu state (tracked write — callers only invoke when mutating).

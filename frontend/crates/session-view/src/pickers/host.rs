@@ -5,7 +5,7 @@ mod keys;
 mod models;
 mod selection;
 
-use opencode_kit::model::{ModelRef, capitalize, effort_label};
+use coda_kit::model::{ModelRef, capitalize, effort_label};
 use rune::{El, KeyEvent, Side, TextEdit, Tx};
 
 use super::hover::ModelHover;
@@ -193,7 +193,7 @@ pub trait PickerHost: ComposerHost {
             Kind::Effort => {
                 let variants = pk.catalog.models.iter().find(|m| m.id() == selection.model.id && m.provider() == selection.model.provider);
                 PickerItems::from_vec(
-                    std::iter::once(Item::new("default", opencode_i18n::t!("common.default")))
+                    std::iter::once(Item::new("default", coda_i18n::t!("common.default")))
                         .chain(variants.into_iter().flat_map(|m| &m.variants).map(|v| Item::new(v.clone(), effort_label(v))))
                         .collect(),
                 )
@@ -202,7 +202,7 @@ pub trait PickerHost: ComposerHost {
                 super::presets::ordered_speeds(&pk.speeds_for(&selection.model.key()))
                     .into_iter()
                     .map(|sp| match sp {
-                        None => Item::new("standard", opencode_i18n::t!("composer.speed.standard")),
+                        None => Item::new("standard", coda_i18n::t!("composer.speed.standard")),
                         Some(id) => Item::new(id.clone(), id),
                     })
                     .collect(),

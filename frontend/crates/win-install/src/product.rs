@@ -1,9 +1,9 @@
 //! The identity a build installs under: what people see, and the ids Windows keys it by.
 
 /// The app's executable in the install root.
-pub const EXE: &str = "opencode-desktop.exe";
+pub const EXE: &str = "coda-desktop.exe";
 /// The app's packaged library beside [`EXE`] (`apps/desktop-thin` + `apps/desktop-library`).
-pub const DLL: &str = "opencode-desktop.dll";
+pub const DLL: &str = "coda-desktop.dll";
 /// Who Apps & features and the exe's version resource (CompanyName) say made the app: `OpenCode`,
 /// as OpenCode Desktop shows in both. A display name only; the signature the updater trusts is
 /// the certificate's (`updater::windows::EXPECTED_PUBLISHER` in the app).

@@ -42,7 +42,7 @@ pub(super) const MIN_H: f32 = 240.0;
 pub(super) const FOLD: Spring = Spring::new(0.3, 0.0);
 
 fn custom_label() -> &'static str {
-    opencode_i18n::t!("ui.question.custom.answerPlaceholder")
+    coda_i18n::t!("ui.question.custom.answerPlaceholder")
 }
 
 pub(super) fn dock_fade<S: DockHost>(s: &S) -> Transition {
@@ -206,7 +206,7 @@ pub fn face<S: DockHost>(s: &S, p: &Pal) -> Option<Vec<El>> {
     let keyboard = s.dock().is_keyboard(&f.id);
     let (ring, instant, max) = (keyboard && !editing, keyboard || s.reduced_motion(), max_dock_h(s));
 
-    let title = if total == 1 { opencode_i18n::t!("session.question.title").to_owned() } else { opencode_i18n::t!("session.question.progress", current = tab + 1, total = total) };
+    let title = if total == 1 { coda_i18n::t!("session.question.title").to_owned() } else { coda_i18n::t!("session.question.progress", current = tab + 1, total = total) };
     let top = row()
         .key("q-top")
         .w_full()
@@ -230,7 +230,7 @@ pub fn face<S: DockHost>(s: &S, p: &Pal) -> Option<Vec<El>> {
                 }))
                 .child(chevron::<S>(p, minimized, live)),
         );
-    let hint = if multi { opencode_i18n::t!("ui.question.classic.multiHint") } else { opencode_i18n::t!("ui.question.singleHint") };
+    let hint = if multi { coda_i18n::t!("ui.question.classic.multiHint") } else { coda_i18n::t!("ui.question.singleHint") };
     let text_and_hint = col()
         .w_full()
         .gap(8.0)
@@ -264,18 +264,18 @@ pub fn face<S: DockHost>(s: &S, p: &Pal) -> Option<Vec<El>> {
     );
 
     let last = f.last(tab);
-    let advance_w = [opencode_i18n::t!("ui.common.next"), opencode_i18n::t!("ui.common.submit")]
+    let advance_w = [coda_i18n::t!("ui.common.next"), coda_i18n::t!("ui.common.submit")]
         .map(|l| rune::text::measure(l, &[], BUTTON, None).0)
         .into_iter()
         .fold(0.0, f32::max)
         + 24.0;
-    let dismiss_btn = footer_btn::<S>(p, "q-dismiss", opencode_i18n::t!("ui.common.dismiss"), Variant::GhostMuted, vec![opencode_i18n::t!("common.key.esc").to_owned()], live, dismiss::<S>);
+    let dismiss_btn = footer_btn::<S>(p, "q-dismiss", coda_i18n::t!("ui.common.dismiss"), Variant::GhostMuted, vec![coda_i18n::t!("common.key.esc").to_owned()], live, dismiss::<S>);
     let back_btn = (tab > 0).then(|| {
-        footer_btn::<S>(p, "q-back", opencode_i18n::t!("ui.common.back"), Variant::Neutral, crate::keymap::Bind::QuestionBack.keycaps(), live, |s: &mut S, f, tx| {
+        footer_btn::<S>(p, "q-back", coda_i18n::t!("ui.common.back"), Variant::Neutral, crate::keymap::Bind::QuestionBack.keycaps(), live, |s: &mut S, f, tx| {
             jump(s, f, place(s, f).0.saturating_sub(1), tx)
         })
     });
-    let next_lbl = if last { opencode_i18n::t!("ui.common.submit") } else { opencode_i18n::t!("ui.common.next") };
+    let next_lbl = if last { coda_i18n::t!("ui.common.submit") } else { coda_i18n::t!("ui.common.next") };
     let next_btn = footer_btn::<S>(p, "q-next", next_lbl, if last { Variant::Contrast } else { Variant::Neutral }, submit_keys(s.dock_question_submit()), live, next::<S>)
         .w(advance_w)
         .justify_center();
@@ -397,7 +397,7 @@ pub(super) fn progress<S: DockHost>(s: &S, p: &Pal, f: &Form, tab: usize, live: 
         let prev = progress_step_btn::<S>(
             p,
             "q-progress-prev",
-            opencode_i18n::t!("rune.question.previous"),
+            coda_i18n::t!("rune.question.previous"),
             Some(crate::keymap::Bind::QuestionBack.keycaps()),
             prev_glyph,
             (live && tab > 0).then(|| tab - 1),
@@ -405,7 +405,7 @@ pub(super) fn progress<S: DockHost>(s: &S, p: &Pal, f: &Form, tab: usize, live: 
         let next = progress_step_btn::<S>(
             p,
             "q-progress-next",
-            opencode_i18n::t!("rune.question.next"),
+            coda_i18n::t!("rune.question.next"),
             None,
             next_glyph,
             (live && tab + 1 < total).then(|| tab + 1),
@@ -416,7 +416,7 @@ pub(super) fn progress<S: DockHost>(s: &S, p: &Pal, f: &Form, tab: usize, live: 
                 .min_w(compact_counter_w(total))
                 .h(20.0)
                 .center()
-                .help(opencode_i18n::t!("session.question.progress", current = tab + 1, total = total))
+                .help(coda_i18n::t!("session.question.progress", current = tab + 1, total = total))
                 .help_above()
                 .child(text(format!("{} / {}", tab + 1, total)).dir(rune::Direction::Ltr).font(COUNTER).color(p.muted))
         });
@@ -434,7 +434,7 @@ pub(super) fn progress<S: DockHost>(s: &S, p: &Pal, f: &Form, tab: usize, live: 
         let seg = el()
             .key(format!("q-seg-{i}"))
             .role("button")
-            .label(opencode_i18n::t!("ui.tool.questions.numbered", number = i + 1))
+            .label(coda_i18n::t!("ui.tool.questions.numbered", number = i + 1))
             .size(20.0, 20.0)
             .radius(4.0)
             .focus_inset(p)
@@ -449,7 +449,7 @@ pub(super) fn progress<S: DockHost>(s: &S, p: &Pal, f: &Form, tab: usize, live: 
 }
 
 fn chevron<S: DockHost>(p: &Pal, minimized: bool, live: bool) -> El {
-    let label = if minimized { opencode_i18n::t!("session.question.restore") } else { opencode_i18n::t!("session.question.minimize") };
+    let label = if minimized { coda_i18n::t!("session.question.restore") } else { coda_i18n::t!("session.question.minimize") };
     let glyph = crate::style::turn_icon_spring(icon(&ic::CHEVRON_DOWN, 16.0).color(p.icon_muted), if minimized { PI } else { 0.0 }, FOLD);
     let b = header_icon_btn(p, "q-minimize", label, glyph, live).expanded(!minimized);
     if !live {
@@ -609,7 +609,7 @@ pub fn key<S: DockHost>(s: &mut S, ev: &KeyEvent, tx: &mut Tx) -> bool {
     if minimized || !focus_in_options(tx.focused()) {
         return false;
     }
-    let rtl = opencode_i18n::direction() == opencode_i18n::Direction::Rtl;
+    let rtl = coda_i18n::direction() == coda_i18n::Direction::Rtl;
     let to = match &ev.key {
         Key::Left if rtl => Some((focus + 1).min(total_opts - 1)),
         Key::Right if rtl => Some(focus.saturating_sub(1)),

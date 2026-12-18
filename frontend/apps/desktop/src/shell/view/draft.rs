@@ -19,7 +19,7 @@ pub(super) fn composer_stamp(s: &App, p: &Pal) -> u64 {
             s.kernel.slots.version(&crate::egg::EGG),
             s.kernel.slots.version(&crate::new_worktree::NEW_WORKTREE),
             super::draft_location::used_state(),
-            s.draft_project().is_some_and(|proj| opencode_kit::model::project_git(&proj.id)),
+            s.draft_project().is_some_and(|proj| coda_kit::model::project_git(&proj.id)),
         ),
         super::composer::selected_model_badge(s),
         // Stamp `s.composer` via O(1) `(Tracked::id, Tracked::version)` (matching `composer.rs:141`).

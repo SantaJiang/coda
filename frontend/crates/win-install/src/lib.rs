@@ -4,7 +4,7 @@
 //!
 //! ```text
 //! %LOCALAPPDATA%\Programs\ai.opencode.desktop\         default stable install root (the updater swaps it whole)
-//!   opencode-desktop.exe                               icon, version and manifest resources inside
+//!   coda-desktop.exe                               icon, version and manifest resources inside
 //!   install.json                                       the setup's receipt: the updater replaces only this install
 //! Start menu\Programs\OpenCode.lnk                     AppUserModelID set, so a pin and the
 //! Desktop\OpenCode.lnk (optional)                      window share one taskbar button

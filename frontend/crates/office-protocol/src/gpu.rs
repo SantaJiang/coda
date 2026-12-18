@@ -1,5 +1,5 @@
 //! Opt-in versioned GPU frame lane metadata, bounds, and session-scoped handle validation shared
-//! between `opencode-feature-office` and `opencode-office-engine`.
+//! between `coda-feature-office` and `coda-office-engine`.
 //!
 //! Backward compatibility:
 //! - `PROTOCOL_VERSION` stays `1`.
@@ -79,7 +79,7 @@ pub enum GpuTransportKind {
 
 /// Pixel channel layout stored in a shared GPU texture.
 ///
-/// `rune::NativeSurface` accepts BGRA8 (not packed RGBA8), so `opencode-office-engine` runs an
+/// `rune::NativeSurface` accepts BGRA8 (not packed RGBA8), so `coda-office-engine` runs an
 /// explicit lossless producer-side RGBA8 -> BGRA8 render pass instead of reinterpreting channels.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -104,7 +104,7 @@ pub enum GpuAlphaMode {
     Straight,
 }
 
-/// Opt-in GPU frame lane capabilities advertised by `opencode-office-engine` in `Response::Hello`.
+/// Opt-in GPU frame lane capabilities advertised by `coda-office-engine` in `Response::Hello`.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct GpuLaneCapabilities {
     pub version: u32,
@@ -117,7 +117,7 @@ pub struct GpuLaneCapabilities {
 }
 
 impl GpuLaneCapabilities {
-    /// Default capability record advertised by Windows `opencode-office-engine` builds.
+    /// Default capability record advertised by Windows `coda-office-engine` builds.
     pub fn windows_d3d12_default() -> Self {
         Self {
             version: GPU_LANE_VERSION,
@@ -137,7 +137,7 @@ impl GpuLaneCapabilities {
             && self.max_pool_bytes >= 4
     }
 
-    /// Default capability record advertised by macOS `opencode-office-engine` builds.
+    /// Default capability record advertised by macOS `coda-office-engine` builds.
     pub fn macos_iosurface_default() -> Self {
         Self {
             version: GPU_LANE_VERSION,

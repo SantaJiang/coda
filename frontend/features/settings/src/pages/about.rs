@@ -8,10 +8,10 @@ pub mod notices;
 
 use std::cell::Cell;
 
-use opencode_i18n::t;
+use coda_i18n::t;
 use rune::{Cursor, El, Icon, Link, LinkPaint, TextStyle, Tx, col, el, icon, row, text};
-use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::Pal;
+use coda_ui::focus::FocusExt;
+use coda_ui::palette::Pal;
 
 pub use self::notices::{NoticesState, close as close_notices, dialog as notices_dialog};
 use crate::host::SettingsHost;
@@ -120,7 +120,7 @@ fn build_about_page<H: SettingsHost + 'static>(s: &H, p: &Pal, others: u32, vers
             .wrap()
             .align(rune::Align::Center)
     };
-    let others_label = opencode_i18n::plural!("settings.about.otherContributor", others);
+    let others_label = coda_i18n::plural!("settings.about.otherContributor", others);
     let mut writers: Vec<String> = WRITERS.iter().map(|w| (*w).to_owned()).collect();
     writers.push(others_label.clone());
     let mut writer_links: Vec<(String, String)> = WRITERS.iter().map(|w| ((*w).to_owned(), profile(w))).collect();
@@ -151,8 +151,8 @@ fn build_about_page<H: SettingsHost + 'static>(s: &H, p: &Pal, others: u32, vers
                 .w_full()
                 .items_center()
                 .gap(16.0)
-                .child(credit_line::<H>(p, "writers", t!("settings.about.writtenByNames", names = opencode_i18n::list(&writers)), &writer_links))
-                .child(credit_line::<H>(p, "illustrators", t!("settings.about.illustratedByNames", names = opencode_i18n::list(&ILLUSTRATORS)), &illustrator_links)),
+                .child(credit_line::<H>(p, "writers", t!("settings.about.writtenByNames", names = coda_i18n::list(&writers)), &writer_links))
+                .child(credit_line::<H>(p, "illustrators", t!("settings.about.illustratedByNames", names = coda_i18n::list(&ILLUSTRATORS)), &illustrator_links)),
         )
         .child(
             col()
@@ -475,7 +475,7 @@ mod brush_web {
 
     fn spawn_fetch() {
         let started = rune::task::spawn("about-brush", || {
-            let fetched = opencode_kit::client::Server::anonymous("")
+            let fetched = coda_kit::client::Server::anonymous("")
                 .get_bytes_with_limit(URL, MAX_BYTES)
                 .ok()
                 .and_then(|bytes| String::from_utf8(bytes).ok())

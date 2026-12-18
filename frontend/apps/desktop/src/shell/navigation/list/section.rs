@@ -1,7 +1,7 @@
-use opencode_i18n::{plural, t};
-use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::Pal;
-use opencode_ui::popup::{self, Item, Menu};
+use coda_i18n::{plural, t};
+use coda_ui::focus::FocusExt;
+use coda_ui::palette::Pal;
+use coda_ui::popup::{self, Item, Menu};
 use rune::{El, Tx, el, icon, row, spacer, text};
 use rune_theme_opencode::icons as ic;
 
@@ -200,7 +200,7 @@ pub(super) fn render_section_header(s: &App, p: &Pal, sec: &Section) -> El {
     hdr
 }
 
-fn mark_section_read(s: &mut App, keys: &[(opencode_kit::servers::ServerKey, String)], read: bool) {
+fn mark_section_read(s: &mut App, keys: &[(coda_kit::servers::ServerKey, String)], read: bool) {
     for (server, id) in keys {
         let _ = crate::servers::runtime::with_server(s, server, |s| {
             if read {

@@ -3,7 +3,7 @@
 //! with the first three sites' tiles, opening the turn in the Sources plugin's tab through a
 //! link only that plugin takes. Off unless Knobs › Experiments › Sources is on.
 
-use opencode_kit::model::{Message, Part, ToolStatus, Transcript};
+use coda_kit::model::{Message, Part, ToolStatus, Transcript};
 use rune::{El, Shadow, Tx, el, icon, row, text};
 use rune_theme_opencode::icons as ic;
 
@@ -83,7 +83,7 @@ pub fn of(t: &Transcript, message: usize) -> Option<Chip> {
 
 /// Hashes the source-chip inputs of assistant step `a` into `h` for `projection::shape` without
 /// allocating temporary URL or host strings.
-pub(crate) fn hash_assistant_sources(a: &opencode_kit::model::Assistant, h: &mut impl std::hash::Hasher) {
+pub(crate) fn hash_assistant_sources(a: &coda_kit::model::Assistant, h: &mut impl std::hash::Hasher) {
     use std::hash::Hash as _;
     for part in &a.parts {
         let Part::Tool(tool) = part else { continue };
@@ -160,8 +160,8 @@ fn page(url: &str) -> Option<(String, String, String)> {
 /// muted ink; hovered, the pressed overlay and base ink.
 pub fn chip<S: TimelineHost>(s: &S, p: &Pal, chip: &Chip) -> El {
     let label = match chip.count {
-        0 => opencode_i18n::t!("ui.sources.none").to_owned(),
-        n => opencode_i18n::plural!("ui.sources.count", n),
+        0 => coda_i18n::t!("ui.sources.none").to_owned(),
+        n => coda_i18n::plural!("ui.sources.count", n),
     };
     let token = |name: &str| crate::palette::token(p.dark, name);
     // The chip's own surface: the hover overlay over the page.

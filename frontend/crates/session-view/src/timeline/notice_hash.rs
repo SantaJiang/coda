@@ -1,7 +1,7 @@
 use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
 
-use opencode_kit::model::{self, Message, Transcript};
+use coda_kit::model::{self, Message, Transcript};
 
 use super::TimelineHost;
 use super::group_hash::BaseStamp;

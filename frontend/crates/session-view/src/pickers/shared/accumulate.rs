@@ -5,7 +5,7 @@ use std::cmp::Ordering;
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use opencode_kit::model::{ModelPromotion, ModelSpeed};
+use coda_kit::model::{ModelPromotion, ModelSpeed};
 use serde_json::Value;
 
 use super::{META_HAS_INPUT_COST, META_HAS_LIMIT, META_PAID, ModelMeta, ParsedModels, cmp_key_parts};

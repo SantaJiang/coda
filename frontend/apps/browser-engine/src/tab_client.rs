@@ -151,7 +151,7 @@ wrap_frame_handler! {
 }
 
 /// `extra_info` for a new browser: born print-gated, every frame's context locks `window.print`
-/// in the renderer before any page script (`opencode_browser_engine_helper::lock_print`), which
+/// in the renderer before any page script (`coda_browser_engine_helper::lock_print`), which
 /// no CDP-attached script can race (#662-B1).
 pub fn print_gate_info(gated: bool) -> Option<DictionaryValue> {
     let dict = cef::dictionary_value_create().filter(|_| gated)?;

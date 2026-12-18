@@ -199,7 +199,7 @@ box
 Validate a reply or standalone outline from the command line (`0` when clean, `1` with line numbers and suggestions when invalid):
 
 ~~~~sh
-opencode-desktop --check-ui - <<'EOF'
+coda-desktop --check-ui - <<'EOF'
 ```ui
 row
   box Before

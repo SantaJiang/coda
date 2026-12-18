@@ -138,23 +138,23 @@ fn bar_button_shell(p: &Pal) -> El {
     row()
         .key("quote-add")
         .role("button")
-        .label_static(opencode_i18n::t!("session.quote.add"))
-        .help(opencode_i18n::t!("session.quote.addWithoutComment"))
-        .help_keys([opencode_ui::keymap::modifier_label(rune::ChordMod::Alt)])
+        .label_static(coda_i18n::t!("session.quote.add"))
+        .help(coda_i18n::t!("session.quote.addWithoutComment"))
+        .help_keys([coda_ui::keymap::modifier_label(rune::ChordMod::Alt)])
         .h(24.0)
         .px(9.0)
         .gap(6.0)
         .center_y()
         .radius(4.0)
         .child(icon(&OUTLINE_QUOTE, 16.0).color(p.text))
-        .child(text(opencode_i18n::t!("session.quote.add")).font(BUTTON).color(p.text))
+        .child(text(coda_i18n::t!("session.quote.add")).font(BUTTON).color(p.text))
 }
 
 fn bar_frame_shell(p: &Pal, truncated: bool, button: El) -> El {
     row()
         .key("quote-toolbar")
         .role("toolbar")
-        .label_static(opencode_i18n::t!("session.quote.actions"))
+        .label_static(coda_i18n::t!("session.quote.actions"))
         .padding(2.0)
         .gap(2.0)
         .center_y()
@@ -170,7 +170,7 @@ fn bar_frame_shell(p: &Pal, truncated: bool, button: El) -> El {
         .opacity_motion(rune::Anim::INSTANT)
         // Pressing it leaves the selection, and the prompt's focus, where they are.
         .keeps_text_selection()
-        .children(truncated.then(|| text(opencode_i18n::t!("session.quote.tooLong")).font(TOO_LONG).color(p.muted).px(8.0)))
+        .children(truncated.then(|| text(coda_i18n::t!("session.quote.tooLong")).font(TOO_LONG).color(p.muted).px(8.0)))
         .child(button)
 }
 

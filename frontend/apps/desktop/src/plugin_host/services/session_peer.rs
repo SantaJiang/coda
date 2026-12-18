@@ -5,12 +5,12 @@
 use std::hash::{Hash, Hasher};
 use std::rc::Rc;
 
-use opencode_kit::servers::ServerKey;
-use opencode_plugin_runtime::bindings::{
+use coda_kit::servers::ServerKey;
+use coda_plugin_runtime::bindings::{
     EncodeVal, Encoded, TypedVal, TypedVec,
     services::{models as models_binding, servers as servers_binding, theme as theme_binding},
 };
-use opencode_plugin_spec as spec;
+use coda_plugin_spec as spec;
 
 use super::session::{other_server_session, server_id};
 use super::{
@@ -29,15 +29,15 @@ fn hash_of(val: impl Hash) -> u64 {
 
 /// Resolves a plugin server key (`ServerInfo.key`, `"local"` for sidecar) into a `ServerKey`.
 pub fn resolve_server_key(key: &str) -> ServerKey {
-    if key == opencode_kit::servers::ServerScope::LOCAL {
+    if key == coda_kit::servers::ServerScope::LOCAL {
         ServerKey::sidecar()
     } else {
         ServerKey::new(key)
     }
 }
 
-/// Returns a live `opencode_kit::client::Server` handle for `key` across all connected servers.
-pub(crate) fn live_server(app: &App, key: &ServerKey) -> Option<opencode_kit::client::Server> {
+/// Returns a live `coda_kit::client::Server` handle for `key` across all connected servers.
+pub(crate) fn live_server(app: &App, key: &ServerKey) -> Option<coda_kit::client::Server> {
     if crate::servers::runtime::signed_out(key) {
         return None;
     }
@@ -170,8 +170,8 @@ fn server_endpoint_record(app: &App, window: bool, key: Option<String>) -> Optio
     Some(spec::ServerEndpointInfo { key: server_id(&target), url, same_machine })
 }
 
-fn health_record(health: Option<&opencode_servers::health::Health>) -> Option<spec::ServerHealth> {
-    use opencode_servers::health::{Health, ProbeResult};
+fn health_record(health: Option<&coda_servers::health::Health>) -> Option<spec::ServerHealth> {
+    use coda_servers::health::{Health, ProbeResult};
     let base = spec::ServerHealth { healthy: false, version: None, incompatible: None, checking: None };
     match health {
         Some(Health::Probe(ProbeResult::Healthy { version, .. })) => {
@@ -187,7 +187,7 @@ fn health_record(health: Option<&opencode_servers::health::Health>) -> Option<sp
 /// Detailed session status for `Session.status`, distinguishing waiting-for-input from active work.
 pub(super) fn session_status_for(
     app: &App,
-    info: &opencode_kit::model::SessionInfo,
+    info: &coda_kit::model::SessionInfo,
     busy: bool,
     has_error: bool,
 ) -> &'static str {
@@ -203,8 +203,8 @@ pub(super) fn session_status_for(
                 continue;
             }
             let (is_form, required) = match app.pending.iter().find(|p| p.id() == req_id) {
-                Some(opencode_kit::model::Pending::Form { .. }) => (true, false),
-                Some(opencode_kit::model::Pending::Permission { required, .. }) => (false, *required),
+                Some(coda_kit::model::Pending::Form { .. }) => (true, false),
+                Some(coda_kit::model::Pending::Permission { required, .. }) => (false, *required),
                 None => (!req_id.starts_with("per"), false),
             };
             if is_form {
@@ -232,7 +232,7 @@ pub(super) fn session_status_for(
 fn peer_session_record(
     ctx: &mut HostCtx<'_>,
     key: &ServerKey,
-    info: &opencode_kit::model::SessionInfo,
+    info: &coda_kit::model::SessionInfo,
     busy: bool,
     messages: Option<usize>,
 ) -> JsResult<TypedVal<spec::Session>> {
@@ -348,7 +348,7 @@ impl servers_binding::Service for ServersHost {
                         _ => None,
                     };
                     let local = x.connection.as_ref().is_some_and(|c| c.local(own.as_deref()));
-                    let version = opencode_servers::health::version(x.health.as_ref()).map(str::to_owned);
+                    let version = coda_servers::health::version(x.health.as_ref()).map(str::to_owned);
                     (server_id(&x.key), x.name.clone(), label, state, local, self.window && x.key == active, version)
                 })
                 .collect();
@@ -435,7 +435,7 @@ impl theme_binding::Service for ThemeHost {
         let c = if color.starts_with('#') {
             match spec::ColorSpec::parse(&color) {
                 Some(spec::ColorSpec::Rgba(rgba)) => {
-                    Some(opencode_plugin_runtime::theme::srgb_rgba8(rgba))
+                    Some(coda_plugin_runtime::theme::srgb_rgba8(rgba))
                 }
                 _ => None,
             }
@@ -457,7 +457,7 @@ pub(super) fn build_theme(ctx: &mut HostCtx<'_>, vmx: &Rc<Vmx>, obj: Val) -> JsR
     lazy_signals(ctx, vmx, obj, theme_binding::SERVICE, theme_binding::SIGNALS)
 }
 
-type ModelsVersionCache = (opencode_kit::servers::ServerKey, (u64, u64), (u64, u64), u64);
+type ModelsVersionCache = (coda_kit::servers::ServerKey, (u64, u64), (u64, u64), u64);
 
 thread_local! {
     static MODELS_VERSION: std::cell::RefCell<Option<ModelsVersionCache>> = const { std::cell::RefCell::new(None) };

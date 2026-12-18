@@ -10,9 +10,9 @@ use std::path::Path;
 #[cfg(not(target_arch = "wasm32"))]
 use std::path::PathBuf;
 
-use opencode_kit::client::Server;
-use opencode_kit::persistent_pty::{PersistentPtyInfo, TerminalCreate};
-use opencode_kit::pty::PtyStatus;
+use coda_kit::client::Server;
+use coda_kit::persistent_pty::{PersistentPtyInfo, TerminalCreate};
+use coda_kit::pty::PtyStatus;
 use rune::Tx;
 
 use crate::{PaneTarget, TerminalJob, TerminalReply, TerminalSurfaceHost, integration, ops, panel_key, persist};
@@ -320,7 +320,7 @@ pub fn created(host: &mut dyn TerminalSurfaceHost, ws_key: &str, plain: bool, sh
             {
                 ws.failure = Some(e.clone());
             }
-            host.toast_fail(opencode_i18n::t!("plugin.terminal.create.failed").to_owned(), e);
+            host.toast_fail(coda_i18n::t!("plugin.terminal.create.failed").to_owned(), e);
             tx.instant();
             return;
         }

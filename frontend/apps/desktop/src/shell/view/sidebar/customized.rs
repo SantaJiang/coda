@@ -14,7 +14,7 @@ use super::grouping::{self as m, Grouping, Group, Kind, Row, Status, ViewState};
 use super::rows::{HEADER, Lead, SessionRow, ghost_button, group_header, session_row};
 use super::*;
 use crate::view::tab_strip::Sections;
-use opencode_i18n::t;
+use coda_i18n::t;
 use rune_kit::shell::TabBreak;
 
 /// Rows a group's footer shows before Show more, and in one ungrouped list (`RECENT_STEP`,
@@ -25,7 +25,7 @@ const STEP_UNGROUPED: usize = 10;
 /// What a row is beyond the view's fields: its tab, its session and its project.
 struct Item<'a> {
     tab: Option<usize>,
-    server: opencode_kit::servers::ServerKey,
+    server: coda_kit::servers::ServerKey,
     session: Option<&'a SessionInfo>,
     project: Option<&'a model::Project>,
 }
@@ -208,7 +208,7 @@ fn footer_indices(s: &App, rows: &[Row], items: &[Item<'_>], by_key: &HashMap<&s
 /// One visible row in `Organize::Customize` in rendered top-to-bottom order (for sidebar multi-select).
 pub(super) struct VisibleEntry {
     pub key: String,
-    pub server: opencode_kit::servers::ServerKey,
+    pub server: coda_kit::servers::ServerKey,
     pub session_id: Option<String>,
     pub tab_uid: Option<String>,
     pub active: bool,
@@ -463,14 +463,14 @@ impl Ctx<'_, '_> {
         let s = self.s;
         let project = (g.kind == Kind::Project).then(|| self.items.iter().find_map(|it| it.project.filter(|p| p.id == g.id))).flatten();
         let (label, lead) = match (g.kind, project) {
-            (Kind::Server, _) => (crate::servers::registry::label_of(s, &opencode_kit::servers::ServerKey::new(&g.id)), Lead::Server),
+            (Kind::Server, _) => (crate::servers::registry::label_of(s, &coda_kit::servers::ServerKey::new(&g.id)), Lead::Server),
             (_, Some(proj)) => (proj.name.clone(), Lead::Project(proj)),
             _ => (t!("sidebar.view.other").to_owned(), Lead::Other),
         };
         // A group's server, or the first of its rows' servers, takes its new sessions and actions.
         let owner_server = project.map(|_| {
             let server = g.server.clone().or_else(|| g.rows.first().map(|&i| self.rows[i].server.clone())).unwrap_or_else(|| crate::servers::runtime::active(s).as_str().to_owned());
-            opencode_kit::servers::ServerKey::new(&server)
+            coda_kit::servers::ServerKey::new(&server)
         });
         let new_session = project.zip(owner_server.clone()).map(|(proj, srv)| (proj.directory.clone(), srv));
         let project_menu = project.zip(owner_server).map(|(proj, srv)| (proj.id.clone(), srv));

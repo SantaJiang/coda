@@ -8,7 +8,7 @@
 #
 # Environment:
 #   OPENCODE_RUNE_VERSION        (stamped into apps/desktop/Cargo.toml first)
-#   OPENCODE_RUNE_BUILD_CHANNEL  (compiled in; `opencode-desktop --version` prints both)
+#   OPENCODE_RUNE_BUILD_CHANNEL  (compiled in; `coda-desktop --version` prints both)
 #   OPENCODE_RUNE_APP_NAME       (default: "OpenCode (Rune)"; "OpenCode" on the stable channel)
 #   OPENCODE_RUNE_BUNDLE_ID      (default: "anomaly.opencode-rune"; "ai.opencode.desktop" on stable)
 #   OPENCODE_RUNE_ICON           (default: "$ROOT/apps/desktop/assets/icon.icns"; the stable channel's is
@@ -18,7 +18,7 @@
 #   OPENCODE_RUNE_TARGET         (optional Cargo target triple, e.g. x86_64-apple-darwin)
 #   OPENCODE_RUNE_PROFILE        (default: "release"; e.g. "release-thin" for faster dev CI; a pull request
 #                                 from a branch with "thin-build" in its name builds release-thin)
-#   OPENCODE_RUNE_SYMBOLS        (folder for opencode-desktop.dSYM.zip; default: $RUNNER_TEMP/macos, else OUT)
+#   OPENCODE_RUNE_SYMBOLS        (folder for coda-desktop.dSYM.zip; default: $RUNNER_TEMP/macos, else OUT)
 #   OPENCODE_RUNE_KEEP_SYMBOLS   (1 ships the exe with its symbol names and writes no dSYM)
 #   OPENCODE_RUNE_BUNDLE_CLI     (0 skips bundling Contents/Resources/opencode-cli + opencode-cli.version from npm;
 #                                 default 1, matching official Desktop)
@@ -84,7 +84,7 @@ case "$OPENCODE_RUNE_VERSION" in
 esac
 
 # Part of the app's code as a library beside a smaller exe (apps/desktop/layers/layers.txt says
-# which crates). The office engines live in the standalone lazy-downloaded opencode-office-engine
+# which crates). The office engines live in the standalone lazy-downloaded coda-office-engine
 # sidecar rather than in the app bundle.
 LAYERS=${OPENCODE_RUNE_LAYERS:-0}
 case "${GITHUB_HEAD_REF:-}" in *code-layers*) LAYERS=1 ;; esac
@@ -345,9 +345,9 @@ if [ -n "${OPENCODE_RUNE_TARGET:-}" ] || [ "$LAYERS" = 1 ] || [ "$target_triple"
 fi
 
 if [ "$use_named_target" = 1 ]; then
-  BIN="${CARGO_TARGET_DIR:-$ROOT/target}/$target_triple/$PROFILE/opencode-desktop"
+  BIN="${CARGO_TARGET_DIR:-$ROOT/target}/$target_triple/$PROFILE/coda-desktop"
 else
-  BIN="${CARGO_TARGET_DIR:-$ROOT/target}/$PROFILE/opencode-desktop"
+  BIN="${CARGO_TARGET_DIR:-$ROOT/target}/$PROFILE/coda-desktop"
 fi
 
 if [ "${OPENCODE_RUNE_SKIP_CARGO_BUILD:-0}" != "1" ]; then
@@ -358,7 +358,7 @@ if [ "${OPENCODE_RUNE_SKIP_CARGO_BUILD:-0}" != "1" ]; then
   if [ "${OPENCODE_RUNE_LINK_ORDER:-1}" = 1 ] && [ "$pgo_mode" != train ]; then
     export OPENCODE_RUNE_ORDER_LIST="$ROOT/apps/desktop/pgo/startup-order.txt"
     export "${target_env_prefix}_LINKER=$ROOT/apps/desktop/scripts/link-order.sh"
-    rm -f "$(dirname "$BIN")"/deps/opencode_desktop-*.link-order.txt
+    rm -f "$(dirname "$BIN")"/deps/coda_desktop-*.link-order.txt
   fi
   # The code libraries are linked by the same script, with or without the order (link-order.sh).
   [ "$LAYERS" != 1 ] || export "${target_env_prefix}_LINKER=$ROOT/apps/desktop/scripts/link-order.sh"
@@ -430,7 +430,7 @@ if [ "${OPENCODE_RUNE_SKIP_CARGO_BUILD:-0}" != "1" ]; then
       fi
     fi
 
-    cargo_args=(build --profile "$PROFILE" --locked -p opencode-desktop --manifest-path "$ROOT/Cargo.toml")
+    cargo_args=(build --profile "$PROFILE" --locked -p coda-desktop --manifest-path "$ROOT/Cargo.toml")
     if [ "$use_named_target" = 1 ]; then
       cargo_args+=(--target "$target_triple")
     fi
@@ -445,7 +445,7 @@ if [ "$LAYERS" = 1 ] && [ "${OPENCODE_RUNE_SKIP_CARGO_BUILD:-0}" != "1" ]; then
 fi
 
 # What the link said about the order (nothing when cargo had no link to do).
-cat "$(dirname "$BIN")"/deps/opencode_desktop-*.link-order.txt 2>/dev/null >&2 || true
+cat "$(dirname "$BIN")"/deps/coda_desktop-*.link-order.txt 2>/dev/null >&2 || true
 
 case "$target_triple" in
   x86_64-apple-darwin) expected_arch=x86_64 ;;
@@ -455,7 +455,7 @@ esac
 if [ -n "$expected_arch" ] && command -v lipo >/dev/null 2>&1; then
   actual_arch=$(lipo -archs "$BIN")
   [ "$actual_arch" = "$expected_arch" ] || {
-    echo "opencode-desktop arch reported '$actual_arch', expected '$expected_arch'" >&2
+    echo "coda-desktop arch reported '$actual_arch', expected '$expected_arch'" >&2
     exit 1
   }
 fi
@@ -470,7 +470,7 @@ if [ "$cross" = "0" ]; then
     ACTUAL_VER=$("$BIN" --version)
   fi
   [ "$ACTUAL_VER" = "$EXPECTED_VER" ] || {
-    echo "opencode-desktop --version reported '$ACTUAL_VER', expected '$EXPECTED_VER'" >&2
+    echo "coda-desktop --version reported '$ACTUAL_VER', expected '$EXPECTED_VER'" >&2
     exit 1
   }
 fi
@@ -479,7 +479,7 @@ mkdir -p "$OUT"
 APP="$OUT/$APP_NAME.app"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp "$BIN" "$APP/Contents/MacOS/opencode-desktop"
+cp "$BIN" "$APP/Contents/MacOS/coda-desktop"
 # The exe ships without its symbol names. macOS reads every byte of a new executable file before
 # its first run (XProtect: 5.6-5.9 ms per MiB on an M4), and the names are 27.5 MiB of a 180 MiB
 # thin-LTO exe and 9 MiB of a fat-LTO one. They go into a dSYM first (same UUID as the exe, so
@@ -488,31 +488,31 @@ cp "$BIN" "$APP/Contents/MacOS/opencode-desktop"
 if [ "${OPENCODE_RUNE_KEEP_SYMBOLS:-0}" != "1" ]; then
   SYMBOLS=${OPENCODE_RUNE_SYMBOLS:-${RUNNER_TEMP:+$RUNNER_TEMP/macos}}
   [ -n "$SYMBOLS" ] && [ -d "$SYMBOLS" ] || SYMBOLS=$OUT
-  rm -rf "$OUT/opencode-desktop.dSYM" "$SYMBOLS/opencode-desktop.dSYM.zip"
-  dsymutil "$BIN" -o "$OUT/opencode-desktop.dSYM" 2>&1 | grep -v 'no debug symbols in executable' >&2 || true
-  [ "$(dwarfdump --uuid "$OUT/opencode-desktop.dSYM" | awk '{ print $2 }')" = "$(dwarfdump --uuid "$BIN" | awk '{ print $2 }')" ] || {
-    echo "opencode-desktop.dSYM does not carry the exe's UUID" >&2
+  rm -rf "$OUT/coda-desktop.dSYM" "$SYMBOLS/coda-desktop.dSYM.zip"
+  dsymutil "$BIN" -o "$OUT/coda-desktop.dSYM" 2>&1 | grep -v 'no debug symbols in executable' >&2 || true
+  [ "$(dwarfdump --uuid "$OUT/coda-desktop.dSYM" | awk '{ print $2 }')" = "$(dwarfdump --uuid "$BIN" | awk '{ print $2 }')" ] || {
+    echo "coda-desktop.dSYM does not carry the exe's UUID" >&2
     exit 1
   }
-  /usr/bin/ditto -c -k --keepParent "$OUT/opencode-desktop.dSYM" "$SYMBOLS/opencode-desktop.dSYM.zip"
-  rm -rf "$OUT/opencode-desktop.dSYM"
-  strip "$APP/Contents/MacOS/opencode-desktop" 2>&1 | grep -v 'will invalidate the code signature' >&2 || true
-  [ "$(stat -f %z "$APP/Contents/MacOS/opencode-desktop")" -lt "$(stat -f %z "$BIN")" ] || {
-    echo "strip left opencode-desktop as large as it was" >&2
+  /usr/bin/ditto -c -k --keepParent "$OUT/coda-desktop.dSYM" "$SYMBOLS/coda-desktop.dSYM.zip"
+  rm -rf "$OUT/coda-desktop.dSYM"
+  strip "$APP/Contents/MacOS/coda-desktop" 2>&1 | grep -v 'will invalidate the code signature' >&2 || true
+  [ "$(stat -f %z "$APP/Contents/MacOS/coda-desktop")" -lt "$(stat -f %z "$BIN")" ] || {
+    echo "strip left coda-desktop as large as it was" >&2
     exit 1
   }
-  echo "opencode-desktop: $(stat -f %z "$BIN") -> $(stat -f %z "$APP/Contents/MacOS/opencode-desktop") bytes without symbol names; they are in $SYMBOLS/opencode-desktop.dSYM.zip" >&2
+  echo "coda-desktop: $(stat -f %z "$BIN") -> $(stat -f %z "$APP/Contents/MacOS/coda-desktop") bytes without symbol names; they are in $SYMBOLS/coda-desktop.dSYM.zip" >&2
 fi
 if [ "$LAYERS" = 1 ]; then
   mkdir -p "$APP/Contents/Frameworks"
   libraries=()
-  for built in "$(dirname "$BIN")"/libopencode_layer_*.dylib; do
+  for built in "$(dirname "$BIN")"/libcoda_layer_*.dylib; do
     [ -f "$built" ] || { echo "no code libraries beside $BIN" >&2; exit 1; }
     libraries+=("${built##*/}")
     cp "$built" "$APP/Contents/Frameworks/"
   done
   # Each file names the libraries it links where cargo built them: in the bundle they are in Frameworks.
-  for file in "$APP/Contents/MacOS/opencode-desktop" "${libraries[@]/#/$APP/Contents/Frameworks/}"; do
+  for file in "$APP/Contents/MacOS/coda-desktop" "${libraries[@]/#/$APP/Contents/Frameworks/}"; do
     for name in "${libraries[@]}"; do
       [ "${file##*/}" != "$name" ] || continue
       old=$(otool -L "$file" | awk -v n="/$name" 'NR > 1 && length($1) >= length(n) && substr($1, length($1) - length(n) + 1) == n && !found { found = $1 } END { if (found) print found }')
@@ -520,25 +520,25 @@ if [ "$LAYERS" = 1 ]; then
     done
   done
   if [ "${OPENCODE_RUNE_KEEP_SYMBOLS:-0}" != "1" ]; then
-    rm -rf "$OUT/opencode-desktop-libraries" "$SYMBOLS/opencode-desktop-libraries.dSYM.zip"
-    mkdir -p "$OUT/opencode-desktop-libraries"
+    rm -rf "$OUT/coda-desktop-libraries" "$SYMBOLS/coda-desktop-libraries.dSYM.zip"
+    mkdir -p "$OUT/coda-desktop-libraries"
   fi
   for name in "${libraries[@]}"; do
     library="$APP/Contents/Frameworks/$name"
     install_name_tool -id "@executable_path/../Frameworks/$name" "$library" 2>&1 | grep -v 'will invalidate the code signature' >&2 || true
     if [ "${OPENCODE_RUNE_KEEP_SYMBOLS:-0}" != "1" ]; then
       # The names the other files bind to stay; the local ones go into a dSYM, as the exe's do.
-      dsymutil "$(dirname "$BIN")/$name" -o "$OUT/opencode-desktop-libraries/$name.dSYM" 2>&1 | grep -v 'no debug symbols in executable' >&2 || true
+      dsymutil "$(dirname "$BIN")/$name" -o "$OUT/coda-desktop-libraries/$name.dSYM" 2>&1 | grep -v 'no debug symbols in executable' >&2 || true
       strip -x "$library" 2>&1 | grep -v 'will invalidate the code signature' >&2 || true
     fi
     codesign --force --sign - "$library"
     echo "code library: $(stat -f %z "$library") bytes in Contents/Frameworks/$name" >&2
   done
   if [ "${OPENCODE_RUNE_KEEP_SYMBOLS:-0}" != "1" ]; then
-    /usr/bin/ditto -c -k --keepParent "$OUT/opencode-desktop-libraries" "$SYMBOLS/opencode-desktop-libraries.dSYM.zip"
-    rm -rf "$OUT/opencode-desktop-libraries"
+    /usr/bin/ditto -c -k --keepParent "$OUT/coda-desktop-libraries" "$SYMBOLS/coda-desktop-libraries.dSYM.zip"
+    rm -rf "$OUT/coda-desktop-libraries"
   fi
-  echo "code libraries: ${#libraries[@]} beside an exe of $(stat -f %z "$APP/Contents/MacOS/opencode-desktop") bytes" >&2
+  echo "code libraries: ${#libraries[@]} beside an exe of $(stat -f %z "$APP/Contents/MacOS/coda-desktop") bytes" >&2
 fi
 cp "$ICON_PATH" "$APP/Contents/Resources/icon.icns"
 # The stable app's Liquid Glass icon (macOS 26): Icon Composer's icon.icon compiled to Assets.car, which
@@ -565,7 +565,7 @@ if [ "${OPENCODE_RUNE_BUNDLE_CLI:-1}" != "0" ]; then
     --target "$cli_target" --dest "$APP/Contents/Resources" --channel "$OPENCODE_RUNE_BUILD_CHANNEL"
 fi
 cp -R "$ROOT/apps/desktop/assets/fonts" "$ROOT/apps/desktop/assets/sounds" "$APP/Contents/Resources/"
-# Every language but English: the i18n crate's build wrote them beside the exe (crates/opencode-i18n/build.rs).
+# Every language but English: the i18n crate's build wrote them beside the exe (crates/coda-i18n/build.rs).
 rm -rf "$APP/Contents/Resources/i18n"
 cp -R "$(dirname "$BIN")/i18n" "$APP/Contents/Resources/i18n"
 ls "$APP/Contents/Resources/i18n"/*.spans > /dev/null || { echo "no language files in $(dirname "$BIN")/i18n" >&2; exit 1; }
@@ -587,7 +587,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleName</key><string>$ESC_NAME</string>
   <key>CFBundleDisplayName</key><string>$ESC_NAME</string>
   <key>CFBundleIdentifier</key><string>$ESC_ID</string>
-  <key>CFBundleExecutable</key><string>opencode-desktop</string>
+  <key>CFBundleExecutable</key><string>coda-desktop</string>
   <key>CFBundleIconFile</key><string>icon</string>$ICON_NAME_ENTRY
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>$OPENCODE_RUNE_VERSION</string>
@@ -614,13 +614,13 @@ if [ "$LAYERS" = 1 ] && [ "$cross" = "0" ]; then
   # The packaged exe finds its libraries in the bundle (the check above ran it where cargo built it).
   if [ "$pgo_mode" = train ]; then
     smoke_raw=$(mktemp -d "${TMPDIR:-/tmp}/pgo-version.XXXXXX")
-    pkg_ver=$(LLVM_PROFILE_FILE="$smoke_raw/version-%m-%p.profraw" "$APP/Contents/MacOS/opencode-desktop" --version)
+    pkg_ver=$(LLVM_PROFILE_FILE="$smoke_raw/version-%m-%p.profraw" "$APP/Contents/MacOS/coda-desktop" --version)
     rm -rf "$smoke_raw"
   else
-    pkg_ver=$("$APP/Contents/MacOS/opencode-desktop" --version)
+    pkg_ver=$("$APP/Contents/MacOS/coda-desktop" --version)
   fi
   [ "$pkg_ver" = "opencode-rune $OPENCODE_RUNE_VERSION ($OPENCODE_RUNE_BUILD_CHANNEL)" ] || {
-    echo "the packaged opencode-desktop does not run with its libraries in Contents/Frameworks" >&2
+    echo "the packaged coda-desktop does not run with its libraries in Contents/Frameworks" >&2
     exit 1
   }
 fi

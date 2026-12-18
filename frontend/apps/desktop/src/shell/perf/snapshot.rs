@@ -7,7 +7,7 @@
 use std::ops::Deref;
 use std::rc::Rc;
 
-use opencode_plugin_runtime::js::{HostCtx, Val};
+use coda_plugin_runtime::js::{HostCtx, Val};
 use rune::FrameStage;
 use rune::time::Instant;
 use rune_perf_monitor::ui::{

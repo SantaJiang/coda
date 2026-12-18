@@ -1,6 +1,6 @@
 //! What the dialog shows for its step: the frame around it and the body inside.
 
-use opencode_kit::integration::MethodKind;
+use coda_kit::integration::MethodKind;
 
 use super::{AccountAction, CONSOLE, ClaudePhase, Dialog, Step, claude_checking};
 use crate::machine::{self as conn, Screen, State as Conn};

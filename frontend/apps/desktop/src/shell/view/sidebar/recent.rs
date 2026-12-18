@@ -23,7 +23,7 @@ use super::*;
 use crate::popup::{self, Item, Menu, MenuButton as _};
 use crate::session_menu::preferences::{self, Kind};
 use crate::session_menu::{Spot, Target};
-use opencode_i18n::t;
+use coda_i18n::t;
 
 /// `RECENT_WINDOW_MS` and `RECENT_VISIBLE_LIMIT`.
 const WINDOW_MS: i64 = 7 * 24 * 60 * 60 * 1000;
@@ -93,7 +93,7 @@ fn partition(s: &App) -> (Vec<&SessionInfo>, Vec<&SessionInfo>, bool) {
 
 /// Visible UIDs for `Organize::Recent` in exact top-to-bottom order (Drafts -> Pinned -> Recent),
 /// shared between `recent()` rendering and `App::nav_order()`.
-fn recent_uids_from(here: &opencode_kit::servers::ServerKey, drafts: &[&crate::tabs::Tab], pinned: &[&SessionInfo], recent: &[&SessionInfo]) -> Vec<String> {
+fn recent_uids_from(here: &coda_kit::servers::ServerKey, drafts: &[&crate::tabs::Tab], pinned: &[&SessionInfo], recent: &[&SessionInfo]) -> Vec<String> {
     let mut out = Vec::with_capacity(drafts.len() + pinned.len() + recent.len());
     out.extend(drafts.iter().map(|t| t.uid()));
     out.extend(pinned.iter().map(|i| crate::tabs::session_uid(here, &i.id)));
@@ -176,7 +176,7 @@ pub(crate) fn recent(s: &App, p: &Pal) -> El {
 
 /// The Recent group header button currently under the pointer (not its Group and sort button),
 /// so only hovering the heading button brightens the label (`recent-sessions.tsx:1201`, `opencode#66265`).
-pub(crate) static HOVERED_HEADER: opencode_kernel::Slot<Option<String>> = opencode_kernel::Slot::new();
+pub(crate) static HOVERED_HEADER: coda_kernel::Slot<Option<String>> = coda_kernel::Slot::new();
 
 /// Explicit hover-header transition: returns `Some(next)` only when `HOVERED_HEADER` changes.
 fn next_hovered_header(cur: Option<&str>, key: &str, inside: bool) -> Option<Option<String>> {
@@ -233,7 +233,7 @@ pub(crate) fn consolidated_list_visible_uids(s: &App) -> Vec<String> {
     consolidated_uids_from(s, &drafts, &groups)
 }
 
-pub(super) fn recent_status(s: &App, here: &opencode_kit::servers::ServerKey, id: &str) -> RecentStatus {
+pub(super) fn recent_status(s: &App, here: &coda_kit::servers::ServerKey, id: &str) -> RecentStatus {
     let muted = preferences::muted(here, id);
     match s.tab_status(id) {
         Some(crate::TabStatus::Attention) => RecentStatus::Attention,
@@ -491,7 +491,7 @@ struct GroupHeader {
 fn virtual_list(
     p: &Pal,
     list_key: &'static str,
-    here: opencode_kit::servers::ServerKey,
+    here: coda_kit::servers::ServerKey,
     lines: Vec<RecentLine<GroupHeader>>,
     consolidated: bool,
     hide_avatars: bool,
@@ -535,7 +535,7 @@ fn virtual_list(
 fn session_row(
     s: &App,
     p: &Pal,
-    here: &opencode_kit::servers::ServerKey,
+    here: &coda_kit::servers::ServerKey,
     vkey: &str,
     id: &str,
     pos: usize,
@@ -595,8 +595,8 @@ fn session_row(
         use std::hash::{Hash, Hasher};
         let mut h = std::hash::DefaultHasher::new();
         (
-            (p.theme, p.generation, p.dark, p.forced, p.readable, opencode_ui::readability::stamp()),
-            opencode_i18n::locale().id(),
+            (p.theme, p.generation, p.dark, p.forced, p.readable, coda_ui::readability::stamp()),
+            coda_i18n::locale().id(),
             session_view::scroller::device_scale().to_bits(),
             (rune::Tracked::id(&s.appearance_state.icons), rune::Tracked::version(&s.appearance_state.icons)),
             (here.as_str(), vkey, id, &*info.title, project_key, subtitle.as_deref()),
@@ -694,7 +694,7 @@ fn status(s: &App, id: &str, muted: bool) -> Option<TabItemStatus> {
 /// A row's menu (`RecentSessionTab`'s `menu`).
 fn open_menu(
     s: &mut App,
-    server: &opencode_kit::servers::ServerKey,
+    server: &coda_kit::servers::ServerKey,
     id: &str,
     pinned: Option<(usize, usize)>,
     consolidated: bool,

@@ -11,8 +11,8 @@ mod render;
 
 pub use render::view;
 
-use opencode_i18n::t;
-use opencode_ui::keymap::{overrides, sequence};
+use coda_i18n::t;
+use coda_ui::keymap::{overrides, sequence};
 use rune::{Chord, ChordKey, ChordMod, Key, KeyBindings, KeyEvent, KeyPlatform, KeySequence, Keymap, TextEdit, Tx};
 
 use self::cache::entries;

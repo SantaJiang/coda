@@ -14,11 +14,11 @@ pub mod view;
 use std::collections::{BTreeMap, BTreeSet};
 use std::rc::Rc;
 
-use opencode_kit::client::Server;
-use opencode_kit::model::{Project, parse_project, project_git};
-use opencode_kit::servers::ServerKey;
-use opencode_kit::servers::fs::{absolute_path, canonical};
-use opencode_search::query::percent_encode;
+use coda_kit::client::Server;
+use coda_kit::model::{Project, parse_project, project_git};
+use coda_kit::servers::ServerKey;
+use coda_kit::servers::fs::{absolute_path, canonical};
+use coda_search::query::percent_encode;
 use rune::machine::{Attempt, Seq};
 use rune::{FileDialogOptions, Key, KeyEvent, TextEdit, Tx};
 
@@ -270,7 +270,7 @@ pub fn pick_settling(host: &mut dyn ProjectsHost, server: &ServerKey, title: Str
     let own = host.own_server_base();
     let local = !host.is_live()
         || entry.as_ref().map_or_else(
-            || server.is_sidecar() && own.as_deref().is_none_or(|url| url.is_empty() || opencode_kit::servers::loopback_origin(url).is_some()),
+            || server.is_sidecar() && own.as_deref().is_none_or(|url| url.is_empty() || coda_kit::servers::loopback_origin(url).is_some()),
             |e| e.conn.local(own.as_deref()),
         );
     tx.instant();
@@ -289,9 +289,9 @@ pub fn pick_settling(host: &mut dyn ProjectsHost, server: &ServerKey, title: Str
                     if open_dialog(h, &fallback_server, fallback_title, true, tx, on_pick, on_cancel.clone()) {
                         return;
                     }
-                    h.toast_fail(opencode_i18n::t!("rune.status.folderPickerFailed"), &e);
+                    h.toast_fail(coda_i18n::t!("rune.status.folderPickerFailed"), &e);
                 }
-                Err(e) => h.toast_fail(opencode_i18n::t!("rune.status.folderPickerFailed"), &e),
+                Err(e) => h.toast_fail(coda_i18n::t!("rune.status.folderPickerFailed"), &e),
             }
             run_cancel(on_cancel.as_ref(), h, tx);
         }));
@@ -325,7 +325,7 @@ pub fn open_preview(host: &mut dyn ProjectsHost) {
     let dirs = recent.iter().map(|p| Dir { name: p.name.clone(), absolute: p.directory.clone() }).collect();
     let mut open = Open {
         server: host.active_server(), conn: Some(Server::anonymous("http://localhost")),
-        title: opencode_i18n::t!("command.project.open").into(), subtitle: "Development server".into(),
+        title: coda_i18n::t!("command.project.open").into(), subtitle: "Development server".into(),
         home: root.clone(), location: Some(root.clone()), tree: Tree::browsing(root.clone(), Node::Loaded(dirs)),
         recent, input: TextEdit::new(""), suggest: Suggest::Closed, git: BTreeSet::new(), seq: Seq::default(),
         on_pick: Rc::new(|h, dir, _| h.set_draft_dir(dir)), on_cancel: None,
@@ -428,7 +428,7 @@ pub(crate) fn read_dirs(conn: &Server, location: Option<&str>, dir: &str) -> Opt
         .filter(|e| e["type"].as_str() == Some("directory"))
         .filter_map(|e| {
             let absolute = absolute_path(e["path"].as_str()?, &base);
-            Some(Dir { name: opencode_kit::path::basename(&absolute).to_owned(), absolute })
+            Some(Dir { name: coda_kit::path::basename(&absolute).to_owned(), absolute })
         })
         .collect();
     dirs.sort_unstable_by(|a, b| rune::text::compare_names(&a.name, &b.name));
@@ -455,7 +455,7 @@ pub(crate) fn read_local_dirs(dir: &str) -> Option<Vec<Dir>> {
                 continue;
             }
             let absolute = canonical(&entry.path().to_string_lossy());
-            let name = opencode_kit::path::basename(&absolute).to_owned();
+            let name = coda_kit::path::basename(&absolute).to_owned();
             if !name.is_empty() {
                 dirs.push(Dir { name, absolute });
             }
@@ -738,7 +738,7 @@ impl Open {
             return Some(tree_dir.to_owned());
         }
         let resolved = canonical(&resolve(typed, &self.home, tree_dir));
-        opencode_kit::path::same(opencode_kit::path::trim(&resolved), opencode_kit::path::trim(tree_dir))
+        coda_kit::path::same(coda_kit::path::trim(&resolved), coda_kit::path::trim(tree_dir))
             .then(|| tree_dir.to_owned())
     }
 
