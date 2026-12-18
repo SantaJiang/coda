@@ -10,16 +10,12 @@ usage() {
 
 删除可再生成的缓存与构建产物，方便拷贝或腾出磁盘：
   - 各处 node_modules
-  - 各处 *.bun-build（bun 编译临时文件）
-  - frontend/dist
-  - frontend/src-tauri/target
-  - frontend/src-tauri/binaries/coda-backend-*
+  - frontend/target（Rune 构建产物）
+  - frontend/apps/desktop/resources/cli/coda-backend-*（内置后端二进制）
   - backend/packages/cli/dist
   - 各处 .turbo / .cache 构建缓存
   - .coda（本地日志与运行缓存）
   - .DS_Store 与 *.log
-
-源码、锁文件和 .git 不会动。下次运行 ./run.sh 会重新安装依赖并编译。
 EOF
 }
 
@@ -28,53 +24,23 @@ if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
   exit 0
 fi
 
-size_of() {
-  du -sh "$1" 2>/dev/null | awk '{print $1}'
-}
-
-echo "==> 清理前：$(size_of "$ROOT")"
-
 echo "==> 删除 node_modules"
-find "$ROOT" \
-  -name .git -prune -o \
-  -type d -name node_modules -prune -print -exec rm -rf {} +
+find "$ROOT" -name node_modules -type d -prune -exec rm -rf {} + 2>/dev/null || true
 
-echo "==> 删除 bun 编译临时文件"
-find "$ROOT" \
-  -name .git -prune -o \
-  -type f -name '*.bun-build' -print -delete
+echo "==> 删除 Rust 构建产物"
+rm -rf "$ROOT/frontend/target"
 
-echo "==> 删除构建缓存（.turbo / .cache）"
-find "$ROOT" \
-  -name .git -prune -o \
-  -type d \( -name .turbo -o -name .cache \) -prune -print -exec rm -rf {} +
+echo "==> 删除内置后端二进制与编译产物"
+rm -rf "$ROOT/frontend/apps/desktop/resources/cli"
+rm -rf "$ROOT/backend/packages/cli/dist"
 
-echo "==> 删除前端构建产物"
-for path in \
-  "$ROOT/frontend/dist" \
-  "$ROOT/frontend/src-tauri/target" \
-  "$ROOT/backend/packages/cli/dist" \
-  "$ROOT/.coda"
-do
-  if [[ -e "$path" ]]; then
-    echo "$path"
-    rm -rf "$path"
-  fi
-done
+echo "==> 删除构建缓存"
+find "$ROOT" -name .turbo -type d -prune -exec rm -rf {} + 2>/dev/null || true
+find "$ROOT" -name .cache -type d -prune -exec rm -rf {} + 2>/dev/null || true
 
-echo "==> 删除打包用 sidecar"
-for path in "$ROOT"/frontend/src-tauri/binaries/coda-backend-*
-do
-  if [[ -e "$path" ]]; then
-    echo "$path"
-    rm -rf "$path"
-  fi
-done
+echo "==> 删除本地日志与杂项"
+rm -rf "$ROOT/.coda"
+find "$ROOT" -name .DS_Store -delete 2>/dev/null || true
+find "$ROOT" -name '*.log' -not -path '*/node_modules/*' -delete 2>/dev/null || true
 
-echo "==> 删除 .DS_Store 与日志"
-find "$ROOT" \
-  -name .git -prune -o \
-  -type f \( -name .DS_Store -o -name '*.log' \) -print -delete
-
-echo "==> 清理后：$(size_of "$ROOT")"
-echo "完成。"
+echo "==> 清理完成"

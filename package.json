@@ -4,8 +4,7 @@
   "description": "Coda — 精简桌面 Agent 客户端",
   "scripts": {
     "dev": "bash ./run.sh",
-    "dev:web": "bash ./run.sh --web",
-    "test": "bun run --cwd frontend test",
+    "test": "bun test --timeout 30000 scripts/backend-source.test.ts scripts/check-versions.test.ts && PATH=\"$HOME/.cargo/bin:$PATH\" bash ./frontend/scripts/guardrails.sh",
     "pack": "bash ./scripts/pack.sh",
     "clean": "bash ./scripts/clean.sh",
     "sync:backend-mirror": "bash ./scripts/sync-backend-mirror.sh",

@@ -1,6 +1,7 @@
 node_modules
 dist
-frontend/src-tauri/target
+frontend/target
+frontend/apps/desktop/resources/cli
 config/local.env
 .coda
 .workbuddy

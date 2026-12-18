@@ -2,7 +2,7 @@
 
 Coda 是前后端合在一起的产品仓库：
 
-- `frontend/`：Coda 桌面客户端
+- `frontend/`：Coda 桌面客户端（Rune 原生 Rust 工作区，GPU 渲染；工作区约定见 `frontend/AGENTS.md`）
 - `backend/`：后端 git 子模块（来自上游仓库）
 
 产品侧统一使用 Coda 品牌与命名。后续改代码时遵守下面几条。
@@ -59,7 +59,7 @@ git -C backend apply ../patches/backend/<name>.patch
 
 如果上游改动了相关代码导致 apply 失败，要**手工把同等语义合并进新代码**，然后重新生成补丁文件（`git -C backend diff > patches/backend/<name>.patch`），保持补丁与子模块实际改动一致。
 
-v1 时代的补丁系列随协议切换停用。当前补丁都相对 `v2.5.1`：
+v1 时代的补丁系列随协议切换停用。当前补丁都相对 `v2.6.3`：
 
 | 补丁 | 位置 | 作用 |
 |---|---|---|
@@ -94,18 +94,18 @@ bash ./scripts/install-hooks.sh
 bash ./scripts/sync-backend-mirror.sh
 ```
 
-本地同步上游仍用 `anomalyco/opencode`（可加 remote 名 `upstream`）。桌面端 sidecar 从 **2.0.0** 起跟 **`v2` 标签**（当前 `v2.5.1`），客户端走 `/api/*`。不要再同步 `upstream/v1`。流程：同步 → 打补丁 / 关键字替换 → 更新父仓库 gitlink → 推父仓库（hook 会推镜像）。未装 hook 时，推 `main` 前务必先跑一遍 `sync-backend-mirror.sh`，否则 Pack 会在 submodule 步骤以 exit 128 失败。
+本地同步上游仍用 `anomalyco/opencode`（可加 remote 名 `upstream`）。桌面端 sidecar 从 **2.0.0** 起跟 **`v2` 标签**（当前 `v2.6.3`），客户端走 `/api/*`。不要再同步 `upstream/v1`。流程：同步 → 打补丁 / 关键字替换 → 更新父仓库 gitlink → 推父仓库（hook 会推镜像）。未装 hook 时，推 `main` 前务必先跑一遍 `sync-backend-mirror.sh`，否则 Pack 会在 submodule 步骤以 exit 128 失败。
 
 ## 5. 版本号
 
-当前软件版本是 **2.0.0**。下面四处必须保持同一个 `x.y.z`，改一处就要一起改：
+当前软件版本是 **2.10.0**。下面两处必须保持同一个 `x.y.z`，改一处就要一起改：
 
 | 文件 | 字段 |
 |---|---|
-| `frontend/package.json` | `version` |
-| `frontend/src-tauri/tauri.conf.json` | `version`（GitHub Actions 以这里为准） |
-| `frontend/src-tauri/Cargo.toml` | `version` |
-| `frontend/src-tauri/Cargo.lock` | `name = "coda"` 那一条的 `version` |
+| `frontend/apps/desktop/Cargo.toml` | `version`（打包时经 `OPENCODE_RUNE_VERSION`  stamped 进应用） |
+| `frontend/Cargo.lock` | `name = "opencode-desktop"` 那一条的 `version` |
+
+`bun scripts/check-versions.ts` 校验两处一致。
 
 版本含义：
 
@@ -122,23 +122,23 @@ GitHub 打包 **故意不跑测试**，直接编译安装包。测试只在本�
 bun run test
 ```
 
-这会执行 `frontend/` 下的 Vitest。提交前的代码审查（第 3 条）要把测试失败当成审查不通过，不要提交。
+Rune 客户端没有单元测试（上游零测试政策，见 `frontend/AGENTS.md`）；这条命令执行：
 
-## 7. GitHub Actions 打包
+- `scripts/` 的 bun 测试（补丁清单、版本一致性）
+- Rune 结构护栏 `frontend/scripts/guardrails.sh`（crate 分层无环、800 行上限、禁测试文件、i18n 覆盖等）
 
-工作流：`.github/workflows/release.yml`。
+视觉与交互验证用 `opencode-desktop --snap/--tree/--script`。完整门禁（cargo check、后端 typecheck 与测试）在 `bun run validate`。提交前的代码审查（第 3 条）要把测试失败当成审查不通过，不要提交。
 
-- **触发**：推送到 `main`，且相对上一提交的 `tauri.conf.json` 版本发生了中版本或主版本变化；或当前是 `x.y.0` 但还没有对应的 `vX.Y.0` Release（例如第一次 `1.0.0` 打包失败后的修复提交）。
-- **跳过**：只改补丁号，或该中版本已经打过包。
-- **手动**：GitHub Actions 里 `workflow_dispatch`，勾选 force 可对当前版本强制再打一包（例如安装包坏了要重出）。
-- **平台**（每个 runner 上走 `scripts/pack.sh`，不跑 `bun test`）：
-  - Windows x64 → NSIS `setup.exe`（`windows-latest`）
-  - macOS Apple Silicon → `dmg`（`macos-15`，`aarch64-apple-darwin`）
-  - Linux x64 → `deb`（`ubuntu-22.04`；CI 不打 rpm）
-- **产物**：发布到 GitHub Release，tag 为 `vX.Y.Z`（例如 `v1.0.0`）。
+## 7. 打包
 
-CI 里后端 `bun install` 会带 `HUSKY=0`，避免子模块的 husky hook 把打包打断。本地 `./scripts/pack.sh` 默认仍按当前机器打全套（Linux 本地仍是 deb+rpm）；要用 CI 同款目标可以：
+**Rune 迁移期间 GitHub Actions 尚未改造**：`.github/workflows/release.yml` 仍是 Tauri 时代脚本，推 `main` 前必须先完成迁移阶段 5 的 CI 重建。触发策略保持不变：中版本/主版本变化才打包，只改补丁号不打；`workflow_dispatch` + force 可强制重打。
+
+本地打包（当前仅 macOS）：
 
 ```bash
-PACK_BUNDLES=deb ./scripts/pack.sh
+./scripts/pack.sh
 ```
+
+流程：`scripts/build-sidecar.sh` 编译内置后端 → `frontend/apps/desktop/scripts/build-app.sh` 以 Coda 品牌构建 `Coda.app`（`OPENCODE_RUNE_APP_NAME=Coda`、`BUNDLE_ID=ai.coda.app`、Coda 图标与 URL scheme）→ 注入后端二进制 → ad-hoc 签名 → `dist/macos/Coda-<版本>.dmg`。默认 `release-thin` profile（近 release 速度、编译快），`OPENCODE_RUNE_PROFILE=release` 可覆盖。
+
+Windows / Linux 打包在阶段 5 接入。CI 里后端 `bun install` 带 `HUSKY=0` 的约定保留。

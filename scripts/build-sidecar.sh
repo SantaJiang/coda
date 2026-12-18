@@ -5,7 +5,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 FRONTEND="$ROOT/frontend"
 BACKEND="$ROOT/backend"
 PKG="$BACKEND/packages/cli"
-BIN_DIR="$FRONTEND/src-tauri/binaries"
+BIN_DIR="$FRONTEND/apps/desktop/resources/cli"
 
 if [[ ! -f "$PKG/src/index.ts" || ! -f "$PKG/script/build.ts" ]]; then
   echo "找不到可编译的后端：$PKG"
@@ -77,7 +77,7 @@ rm -f "$BIN_DIR"/coda-backend-*
 cp "$SRC_BIN" "$DEST"
 chmod +x "$DEST"
 if [[ "$(uname -s 2>/dev/null || true)" == "Darwin" ]]; then
-  ENTITLEMENTS="$FRONTEND/src-tauri/Entitlements.plist"
+  ENTITLEMENTS="$FRONTEND/apps/desktop/resources/Entitlements.plist"
   if [[ -f "$ENTITLEMENTS" ]]; then
     codesign --force --sign - --options runtime --entitlements "$ENTITLEMENTS" "$DEST"
   fi
