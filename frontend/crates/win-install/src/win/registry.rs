@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use windows_registry::CURRENT_USER;
 
 use crate::product::FAMILY;
-use crate::{EXE, HOMEPAGE, OPENCODE_SCHEME, PUBLISHER, Product, STABLE_ID};
+use crate::{EXE, HOMEPAGE, CODA_SCHEME, PUBLISHER, Product, STABLE_ID};
 use super::scheme::same_path;
 
 /// The toast icon the install folder ships (the release zip carries it beside the app).
@@ -148,7 +148,7 @@ fn clsid_key(p: &Product) -> String {
 /// then Beta, then Dev), as OpenCode Desktop registers it (`app.setAsDefaultProtocolClient`), and
 /// removes the key otherwise. Any other program's stays.
 pub fn hand_back_opencode() -> Option<String> {
-    let path = format!(r"Software\Classes\{OPENCODE_SCHEME}");
+    let path = format!(r"Software\Classes\{CODA_SCHEME}");
     let command = CURRENT_USER.open(format!(r"{path}\shell\open\command")).ok()?.get_string("").ok()?;
     let program = PathBuf::from(command.trim_start().trim_start_matches('"').split('"').next().unwrap_or_default().trim());
     let ours = program.file_name().is_some_and(|n| n.to_string_lossy().eq_ignore_ascii_case(EXE));
@@ -167,7 +167,7 @@ pub fn hand_back_opencode() -> Option<String> {
     CURRENT_USER.remove_tree(&path).ok()?;
     let (target, written) = match stable_exe {
         Some(exe) => {
-            let ok = write_scheme(OPENCODE_SCHEME, crate::default_name(Some("stable")), &exe).is_ok();
+            let ok = write_scheme(CODA_SCHEME, crate::default_name(Some("stable")), &exe).is_ok();
             (exe, ok)
         }
         None => {
@@ -175,7 +175,7 @@ pub fn hand_back_opencode() -> Option<String> {
                 return Some(format!("removed HKCU\\{path} (it started {})", program.display()));
             };
             let key = CURRENT_USER.create(&path).ok()?;
-            let ok = key.set_string("", format!("URL:{OPENCODE_SCHEME}")).is_ok()
+            let ok = key.set_string("", format!("URL:{CODA_SCHEME}")).is_ok()
                 && key.set_string("URL Protocol", "").is_ok()
                 && key.create(r"shell\open\command").and_then(|k| k.set_string("", format!("\"{}\" \"%1\"", official.display()))).is_ok();
             (official, ok)

@@ -74,9 +74,6 @@ pub(crate) use crate::surfaces::office;
 
 #[allow(unused_imports)]
 pub(crate) use crate::dialogs::{connect, mcp, model_picker, model_prefs, settings};
-#[cfg(not(target_arch = "wasm32"))]
-#[allow(unused_imports)]
-pub(crate) use crate::dialogs::sunset;
 
 #[allow(unused_imports)]
 pub(crate) use crate::stories::{demo, scenes};

@@ -7,13 +7,13 @@ pub const DLL: &str = "coda-desktop.dll";
 /// Who Apps & features and the exe's version resource (CompanyName) say made the app: `OpenCode`,
 /// as OpenCode Desktop shows in both. A display name only; the signature the updater trusts is
 /// the certificate's (`updater::windows::EXPECTED_PUBLISHER` in the app).
-pub const PUBLISHER: &str = "OpenCode";
-pub const HOMEPAGE: &str = "https://opencode.ai";
-/// The production scheme and app ID from `packages/desktop/electron-builder.config.ts`.
-pub const OPENCODE_SCHEME: &str = "opencode";
-pub const STABLE_ID: &str = "ai.opencode.desktop";
+pub const PUBLISHER: &str = "Coda";
+pub const HOMEPAGE: &str = "https://github.com/SantaJiang/coda";
+/// Coda's production URL scheme and app ID (matches the macOS bundle ai.coda.app).
+pub const CODA_SCHEME: &str = "coda";
+pub const STABLE_ID: &str = "ai.coda.app";
 /// The id prefix for Rune builds other than production.
-pub(crate) const FAMILY: &str = "anomaly.opencode-rune";
+pub(crate) const FAMILY: &str = "ai.coda.rune";
 
 /// The release channel `channel` names when it is an app of its own beside dev's: `stable` or
 /// `beta`, as OpenCode Desktop ships Dev, Beta and its production app side by side, each under
@@ -33,27 +33,27 @@ pub fn side_by_side(channel: Option<&str>) -> Option<&'static str> {
 /// for beta, so their Start menu entries and Apps & features entries differ from dev's.
 pub fn default_name(channel: Option<&str>) -> &'static str {
     match side_by_side(channel) {
-        Some("stable") => "OpenCode",
-        Some(_) => "OpenCode (Rune) Beta",
-        None => "OpenCode (Rune)",
+        Some("stable") => "Coda",
+        Some(_) => "Coda Beta",
+        None => "Coda",
     }
 }
 
 fn default_id(channel: Option<&str>) -> &'static str {
     match channel {
         Some("stable") => STABLE_ID,
-        Some("beta") => "anomaly.opencode-rune.beta",
-        None | Some("" | "local") => "anomaly.opencode-rune.dev",
+        Some("beta") => "ai.coda.rune.beta",
+        None | Some("" | "local") => "ai.coda.rune.dev",
         _ => FAMILY,
     }
 }
 
 fn default_scheme(channel: Option<&str>) -> &'static str {
     match channel {
-        Some("stable") => OPENCODE_SCHEME,
-        Some("beta") => "opencode-rune-beta",
-        None | Some("" | "local") => "opencode-rune-dev",
-        _ => "opencode-rune",
+        Some("stable") => CODA_SCHEME,
+        Some("beta") => "coda-beta",
+        None | Some("" | "local") => "coda-dev",
+        _ => "coda",
     }
 }
 

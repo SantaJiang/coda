@@ -155,8 +155,6 @@ fn dispatch(s: &mut App, event: Event, tx: &mut Tx) -> bool {
     for cmd in tr.commands {
         match cmd {
             Command::Show => {
-                #[cfg(not(target_arch = "wasm32"))]
-                crate::sunset::dismiss(s, tx);
                 tx.instant();
             }
             Command::PersistShown => s.change_settings(|st| st.background_notice_shown = true),
@@ -282,10 +280,6 @@ impl Feature<App> for BackgroundNoticeFeature {
             })
             .with_key(key)
             .with_dismiss(|s, tx| choose(s, Choice::Quit, tx));
-        #[cfg(not(target_arch = "wasm32"))]
-        {
-            reg = reg.above(crate::sunset::OVERLAY_ID);
-        }
         builder.register_overlay(reg);
     }
 }

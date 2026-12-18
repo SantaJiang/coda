@@ -4,7 +4,7 @@
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use crate::{EXE, OPENCODE_SCHEME, Product};
+use crate::{EXE, CODA_SCHEME, Product};
 
 mod electron;
 pub(crate) mod folders;
@@ -44,7 +44,7 @@ pub fn installed_root(p: &Product) -> Option<PathBuf> {
 
 /// Only builds with a separate scheme give up a legacy claim to `opencode://`.
 fn hand_back_legacy_scheme(p: &Product) -> Option<String> {
-    if p.scheme().eq_ignore_ascii_case(OPENCODE_SCHEME) {
+    if p.scheme().eq_ignore_ascii_case(CODA_SCHEME) {
         return None;
     }
     registry::hand_back_opencode()
