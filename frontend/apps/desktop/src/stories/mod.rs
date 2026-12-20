@@ -176,7 +176,11 @@ mod enabled {
     /// Whether the storybook is enabled for this run (debug builds, headless tooling captures,
     /// or the opt-in static browser playground `web-preview`).
     fn playground_enabled() -> bool {
-        cfg!(debug_assertions) || crate::headless() || cfg!(all(target_arch = "wasm32", feature = "web-preview"))
+        // Coda's window never shows the storybook's Playground bar; only headless captures and
+        // an explicit `--playground` run enable it.
+        crate::headless()
+            || cfg!(all(target_arch = "wasm32", feature = "web-preview"))
+            || std::env::args().any(|a| a == "--playground" || a.starts_with("--playground="))
     }
 
     /// Whether this launch needs the collected scene/story tables (`--scene`, `--list-scenes`,

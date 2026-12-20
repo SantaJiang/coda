@@ -196,17 +196,6 @@ pub(crate) fn sidebar(s: &App, p: &Pal) -> El {
             inner = inner.inert();
         }
     }
-    // Coda's Settings modal dims the sidebar under the same scrim as the session panel.
-    if open && s.settings_open() {
-        inner = inner.child(
-            el()
-                .key("sidebar-settings-scrim")
-                .pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0))
-                .fill(p.scrim)
-                .on_press(|_: &mut App, _: &mut Tx| {})
-                .raise(),
-        );
-    }
     let mut aside = aside.w(if open { w } else { 0.0 } + GAP_ROOM);
     if open && dragging {
         let lv = s.kernel.slots.untracked(&SIDEBAR_LIVE);

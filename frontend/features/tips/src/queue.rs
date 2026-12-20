@@ -23,7 +23,8 @@ pub enum Tip {
     Hex,
 }
 
-pub const TIPS: [Tip; 2] = [Tip::Browse, Tip::Hex];
+/// Coda has no voice or browser-control add-ons, so it never offers their install tips.
+pub const TIPS: &[Tip] = &[];
 
 impl Tip {
     pub fn id(self) -> &'static str {

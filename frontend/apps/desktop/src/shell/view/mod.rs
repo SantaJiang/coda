@@ -435,16 +435,17 @@ fn shell(s: &App, cx: &mut Cx<App>, zoom: f32) -> El {
         s.kernel.slots.get(&crate::panels::SIDE).laid_w.set(measured_w);
     }
     let win_w = if s.side_mounted() { measured_w } else { 0.0 };
-    let home_needs_panel = !s.settings_open() && *s.route == Route::Home && !s.project_navigation();
+    let coda_modal = s.settings_open() && !crate::settings::coda::advanced(s);
+    let home_needs_panel = (!s.settings_open() || coda_modal) && *s.route == Route::Home && !s.project_navigation();
     let need_panel_sz = home_needs_panel
-        || (!s.settings_open() && matches!(*s.route, Route::Draft(_) | Route::Automations))
+        || ((!s.settings_open() || coda_modal) && matches!(*s.route, Route::Draft(_) | Route::Automations))
         || s.composer_ext.attach.drop.present();
     let panel_sz = if need_panel_sz {
         cx.layout_size("panel").map_or((0.0, 0.0), |[w, h]| (w, h))
     } else {
         (0.0, 0.0)
     };
-    let settings_sz = if s.settings_open() { cx.layout_size("panel").map_or((0.0, 0.0), |[w, h]| (w, h)) } else { (0.0, 0.0) };
+    let settings_sz = if s.settings_open() && !coda_modal { cx.layout_size("panel").map_or((0.0, 0.0), |[w, h]| (w, h)) } else { (0.0, 0.0) };
     // The bottom pane's reserve and the pane itself read the side region's tabs, which ask every
     // panel's plugin: once per view.
     let side_reg = bottom_candidate.then(|| s.resolve_side_region()).flatten();
@@ -519,7 +520,7 @@ fn shell(s: &App, cx: &mut Cx<App>, zoom: f32) -> El {
         panel_body.clip_corners([top_r, top_r, bot_r, bot_r])
     };
     let panel_body = panel_body
-        .child(if s.settings_open() { settings_region(s, p, settings_sz) } else { match &*s.route {
+        .child(if s.settings_open() && !coda_modal { settings_region(s, p, settings_sz) } else { match &*s.route {
             Route::Home => home_region(
                 s,
                 p,
@@ -657,6 +658,12 @@ fn shell(s: &App, cx: &mut Cx<App>, zoom: f32) -> El {
     // plugin filling its slot mustn't move `window-main` under a new path and reset scroll views.
     let window = col().key("window-column").w_full().h_full().child(body).children(bottom.elements).children(touch_bar).pb(foot_clear);
     let window = if p.bg_deep.a < 1.0 { window.fill(p.bg_deep) } else { window };
+    let window = if coda_modal {
+        let (w, h) = cx.layout_size("window").map_or((1280.0, 800.0), |r| (r[0], r[1]));
+        window.child(crate::settings::coda::view(s, p, (w, h)).raise())
+    } else {
+        window
+    };
     // The web app's `#root` is `p-px` (`packages/app/index.html`; Desktop's renderer isn't): the
     // whole shell sits 1 pt in from the page's edges, and the panels' shadows end there, as `<main>`'s
     // overflow clips them. Sheets and menus, fixed to the page, don't.

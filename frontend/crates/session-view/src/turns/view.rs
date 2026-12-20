@@ -145,7 +145,6 @@ fn draw_group<S: TimelineHost>(
         .w_full()
         .min_w(0.0)
         .h(28.0)
-        .px(8.0)
         .gap(4.0)
         .center_y()
         .radius(4.0)
@@ -188,10 +187,6 @@ fn draw_group<S: TimelineHost>(
         });
         trigger_anchor = Some(anc);
         trigger = tracked;
-    }
-    // The folded summary is one light card; open, the steps sit on the timeline itself.
-    if !open && !shutting {
-        trigger = trigger.radius(8.0).fill(if p.dark { p.layer1 } else { p.layer2 });
     }
     if let Some(ms) = worked {
         trigger = trigger
@@ -557,23 +552,7 @@ fn step_item<S: TimelineHost>(
             let c = crate::tools::Call::from_payload(t.id, t.name, t.status, t.payload);
             let after_changes = after_ids.contains(t.id);
             with_key(format_args!("step-{}", t.id), |k| {
-                // Coda's tool step is a small widget: one call on a quiet rounded row.
-                col()
-                    .key(k)
-                    .w_full()
-                    .radius(6.0)
-                    .fill(p.bg_base)
-                    .border(0.5, p.border_muted)
-                    .px(6.0)
-                    .py(2.0)
-                    .clip_rounded(6.0)
-                    .child(
-                        col()
-                            .w_full()
-                            .min_w(0.0)
-                            .clip_fade_x_linear(0.0, 16.0)
-                            .child(crate::tools::view_with(s, p, cx, &c, after_changes)),
-                    )
+                col().key(k).w_full().child(crate::tools::view_with(s, p, cx, &c, after_changes))
             })
         }
         Step::Change { .. } => file_runs_owned(s, p, cx, steps, output_after),
