@@ -8,8 +8,6 @@
 
 use std::collections::{HashMap, HashSet};
 
-use crate::popup::MenuButton as _;
-
 use super::grouping::{self as m, Grouping, Group, Kind, Row, Status, ViewState};
 use super::rows::{HEADER, Lead, SessionRow, ghost_button, group_header, session_row};
 use super::*;
@@ -21,6 +19,26 @@ use rune_kit::shell::TabBreak;
 /// `RECENT_STEP_UNGROUPED`).
 const STEP: usize = 5;
 const STEP_UNGROUPED: usize = 10;
+
+/// Coda's short age for a session row: `3m`, `5h`, `2d`, `4mo`, `1y`.
+fn age(now: i64, updated: i64) -> Option<String> {
+    if updated <= 0 {
+        return None;
+    }
+    let delta = (now - updated).max(0);
+    let minutes = (delta as f64 / 60_000.0).round().max(1.0) as i64;
+    Some(if minutes < 60 {
+        format!("{minutes}m")
+    } else if minutes < 24 * 60 {
+        format!("{}h", (minutes as f64 / 60.0).round() as i64)
+    } else if minutes < 30 * 24 * 60 {
+        format!("{}d", (minutes as f64 / (24.0 * 60.0)).round() as i64)
+    } else if minutes < 365 * 24 * 60 {
+        format!("{}mo", (minutes as f64 / (30.0 * 24.0 * 60.0)).round() as i64)
+    } else {
+        format!("{}y", (minutes as f64 / (365.0 * 24.0 * 60.0)).round() as i64)
+    })
+}
 
 /// What a row is beyond the view's fields: its tab, its session and its project.
 struct Item<'a> {
@@ -53,7 +71,7 @@ fn gather(s: &App, show_subagents: bool) -> (Vec<Row>, Vec<Item<'_>>) {
             active: current.as_deref() == Some(uid.as_str()),
             parent: None,
             status: if t.is_draft() { Status::Idle } else { m::status_of(s.tab_status_of(t)) },
-            updated: session.map_or(0, |i| s.recent_page.active_ms(i)),
+            updated: session.map_or(0, |i| i.updated),
             created: session.map_or(0, |i| i.created),
             order,
         });
@@ -91,7 +109,7 @@ fn gather(s: &App, show_subagents: bool) -> (Vec<Row>, Vec<Item<'_>>) {
             active,
             parent: info.parent.as_deref().map(|p| super::state::key(here.as_str(), p)),
             status: m::status_of(s.session_row_status(info)),
-            updated: s.recent_page.active_ms(info),
+            updated: info.updated,
             created: info.created,
             order: 0,
         });
@@ -116,17 +134,18 @@ struct Plan<'g> {
     footer: Option<Footer<'g>>,
 }
 
-fn active_recent(rows: &[Row], g: &Group) -> Option<usize> {
-    g.rows.iter().copied().find(|&i| rows[i].active && !rows[i].open)
+fn active_row(rows: &[Row], g: &Group) -> Option<usize> {
+    g.rows.iter().copied().find(|&i| rows[i].active)
 }
 
 fn leaf_plan<'g>(rows: &[Row], items: &[Item], g: &'g Group) -> Plan<'g> {
     Plan {
         key: g.key.clone(),
         header: (g.kind != Kind::All).then_some((g, false)),
-        tabs: g.rows.iter().filter(|&&i| rows[i].open && (!g.collapsed || rows[i].active)).filter_map(|&i| items[i].tab).collect(),
+        // Coda lists every session as one row; only an unsent draft needs the strip's editor.
+        tabs: g.rows.iter().filter(|&&i| rows[i].open && (!g.collapsed || rows[i].active) && items[i].session.is_none()).filter_map(|&i| items[i].tab).collect(),
         hide_avatars: g.kind == Kind::Project,
-        footer: if g.collapsed { active_recent(rows, g).map(Footer::Row) } else { Some(Footer::Group(g)) },
+        footer: if g.collapsed { active_row(rows, g).map(Footer::Row) } else { Some(Footer::Group(g)) },
     }
 }
 
@@ -143,9 +162,9 @@ fn plans<'g>(rows: &[Row], items: &[Item], groups: &'g [Group]) -> Vec<Plan<'g>>
                 vec![Plan {
                     key: g.key.clone(),
                     header: Some((g, true)),
-                    tabs: active.map(|c| c.rows.iter().filter(|&&i| rows[i].active && rows[i].open).filter_map(|&i| items[i].tab).collect()).unwrap_or_default(),
+                    tabs: active.map(|c| c.rows.iter().filter(|&&i| rows[i].active && rows[i].open && items[i].session.is_none()).filter_map(|&i| items[i].tab).collect()).unwrap_or_default(),
                     hide_avatars: false,
-                    footer: active.and_then(|c| active_recent(rows, c)).map(Footer::Row),
+                    footer: active.and_then(|c| active_row(rows, c)).map(Footer::Row),
                 }]
             }
         })
@@ -172,7 +191,9 @@ fn build_view(s: &App, server_count: usize) -> (Vec<Row>, Vec<Item<'_>>, Vec<Gro
     // returns with it.
     let grouping = if server_count > 1 || !st.grouping.by_server() { st.grouping } else { Grouping::Project };
     let (rows, items) = gather(s, st.show.subagents);
-    let groups = m::view(&rows, &ViewState { grouping, ordering: st.ordering, show: st.show, filters: &st.filters, collapsed: &st.collapsed });
+    // Coda lists a project's sessions by when they last changed, not by tab order.
+    let ordering = crate::view::sidebar::grouping::Ordering::Updated;
+    let groups = m::view(&rows, &ViewState { grouping, ordering, show: st.show, filters: &st.filters, collapsed: &st.collapsed });
     (rows, items, groups)
 }
 
@@ -192,7 +213,8 @@ fn tab_child_indices(rows: &[Row], items: &[Item<'_>], by_key: &HashMap<&str, us
 /// Row indices in a group's footer (capped by `limit`, keeping each shown top-level row's
 /// subagents directly after it) plus whether a Show more button follows.
 fn footer_indices(s: &App, rows: &[Row], items: &[Item<'_>], by_key: &HashMap<&str, usize>, g: &Group) -> (Vec<usize>, usize, usize, bool) {
-    let footer: Vec<usize> = g.rows.iter().copied().filter(|&i| !rows[anchor(rows, by_key, i).0].open).collect();
+    // Every session is a row, open tab or not; only unsent drafts stay in the tab strip.
+    let footer: Vec<usize> = g.rows.iter().copied().collect();
     let top: Vec<usize> = footer.iter().copied().filter(|&i| anchor(rows, by_key, i).0 == i).collect();
     let step = if g.kind == Kind::All { STEP_UNGROUPED } else { STEP };
     let limit = s.project_state.customize.limits.get(&g.key).copied().unwrap_or(step);
@@ -200,7 +222,10 @@ fn footer_indices(s: &App, rows: &[Row], items: &[Item<'_>], by_key: &HashMap<&s
     let indices: Vec<usize> = footer
         .iter()
         .copied()
-        .filter(|&i| shown.contains(&anchor(rows, by_key, i).0) && items[i].session.is_some())
+        .filter(|&i| {
+            let top = anchor(rows, by_key, i).0;
+            (shown.contains(&top) || rows[top].active) && items[i].session.is_some()
+        })
         .collect();
     (indices, limit, step, top.len() > limit)
 }
@@ -327,18 +352,7 @@ pub(crate) fn customized(s: &App, p: &Pal) -> El {
         list = list.child(no_match(p));
     }
 
-    // Projects and servers to filter by, and the unread sessions Mark all as read clears.
-    let mut projects: Vec<(String, String)> = vec![];
-    for it in &items {
-        if let Some(proj) = it.project.filter(|proj| !projects.iter().any(|(id, _)| *id == proj.id)) {
-            projects.push((proj.id.clone(), proj.name.clone()));
-        }
-    }
-    let server_opts: Vec<(String, String)> = servers.iter().map(|e| (e.key().as_str().to_owned(), crate::servers::registry::label(&e.conn))).collect();
-    let here = crate::servers::runtime::active(s).clone();
-    let unread: Vec<String> = listed.iter().filter_map(|&i| items[i].session.filter(|ses| items[i].server == here && (ses.unread() || crate::session_menu::unread::manual(s, &here, &ses.id))).map(|ses| ses.id.to_string())).collect();
-
-    let header = header(s, p, server_opts, projects, unread);
+    let header = header(s, p);
     let viewport = col()
         .grow(1.0)
         .shrink()
@@ -352,14 +366,10 @@ pub(crate) fn customized(s: &App, p: &Pal) -> El {
     col().key("customize").w_full().grow(1.0).shrink().min_h(0.0).child(header).child(scroll)
 }
 
-/// The Sessions header (`sidebar-customized.tsx:675-697`): its label, View options and New session.
-fn header(s: &App, p: &Pal, servers: Vec<(String, String)>, projects: Vec<(String, String)>, unread: Vec<String>) -> El {
-    let open = s.popup.open_at(super::menu::TRIGGER);
-    let options = super::super::home::projects::icon_button(p, super::menu::TRIGGER, t!("sidebar.view.options"), &ic::OUTLINE_SLIDERS, open).menu_button(super::menu::TRIGGER, move |s: &mut App, tx: &mut Tx| {
-        let o = super::menu::Options { servers: servers.clone(), projects: projects.clone(), can_mark_read: !unread.is_empty(), unread: unread.clone() };
-        super::menu::open(s, o, tx)
-    });
-    let new = super::super::home::projects::icon_button(p, "customize-new", t!("command.session.new"), &ic::PLUS, false).on_press(|s: &mut App, tx: &mut Tx| s.new_session(tx));
+/// Coda's project header: the label and its Add project button.
+fn header(_s: &App, p: &Pal) -> El {
+    let new = super::super::home::projects::icon_button(p, "customize-add-project", t!("home.project.add"), &ic::FOLDER_ADD_LEFT, false)
+        .on_press(|s: &mut App, tx: &mut Tx| s.open_project_dialog(tx));
     row()
         .key("customize-header")
         .w_full()
@@ -368,8 +378,7 @@ fn header(s: &App, p: &Pal, servers: Vec<(String, String)>, projects: Vec<(Strin
         .pr(4.0)
         .gap(6.0)
         .center_y()
-        .child(text(t!("sidebar.view.sessions")).font(HEADER).color(p.muted).grow(1.0).shrink().truncate())
-        .child(options)
+        .child(text(t!("home.projects")).font(HEADER).color(p.muted).grow(1.0).shrink().truncate())
         .child(new)
 }
 
@@ -518,7 +527,7 @@ impl Ctx<'_, '_> {
     /// `packages/app/src/shell/titlebar/sidebar-customized.tsx:954-965`).
     fn tab_label(&self, tab_idx: usize) -> Option<String> {
         let row_idx = self.items.iter().position(|it| it.tab == Some(tab_idx))?;
-        self.row_label(row_idx)
+        self.row_label(row_idx).or_else(|| age(*self.s.now_ms, self.rows[row_idx].updated))
     }
 
     /// A session row (`SessionRowItem`), `flat` for a collapsed group's current one; none for a
@@ -527,7 +536,7 @@ impl Ctx<'_, '_> {
         let (row, it) = (&self.rows[i], &self.items[i]);
         let info = it.session?;
         let group = self.group_of.get(&i).copied();
-        let label = self.row_label(i);
+        let label = self.row_label(i).or_else(|| age(*self.s.now_ms, row.updated));
         // Rows outside a project group carry their project's avatar; subagents follow their parent.
         let project = it.project.filter(|_| group.is_none_or(|g| g.kind != Kind::Project) && row.parent.is_none());
         let depth = if flat { 0 } else { anchor(self.rows, self.by_key, i).1 };

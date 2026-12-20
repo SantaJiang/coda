@@ -19,6 +19,8 @@ use crate::App;
 
 pub mod close;
 #[cfg(not(target_arch = "wasm32"))]
+mod tray;
+#[cfg(not(target_arch = "wasm32"))]
 mod life;
 mod open;
 pub mod peer;

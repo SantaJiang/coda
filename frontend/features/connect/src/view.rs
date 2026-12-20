@@ -80,8 +80,9 @@ pub fn groups(host: &dyn ConnectHost) -> Vec<(&'static str, Vec<Row>)> {
         .iter()
         .map(|i| &**i)
         .filter(|i| i.source.as_deref() != Some("mcp"))
-        // OpenCode Go connects through OpenCode: listed only for someone who saved a Go key (`#65466`).
-        .filter(|i| i.id != "opencode-go" || i.connections.iter().any(|c| c.credential))
+        // Coda keeps OpenCode's free models and the person's own providers; paid OpenCode
+        // Console/Go sign-in is not offered.
+        .filter(|i| i.id != "opencode" && i.id != "opencode-go")
         .collect();
     // A provider's row stands for the providers listed under it too, which come first once the
     // row is opened (`ProviderPicker` `members`, `opencode#70138`).

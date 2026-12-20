@@ -140,8 +140,13 @@ impl ToolbarModelMeta {
                 narrow::text_w(effort.as_ref(), UI)
             });
             let agent = self.show_agent.then(|| model::capitalize(&self.selected.agent));
-            let model_name = s.composer_ext.pickers.model_name(model);
-            let provider = s.composer_ext.pickers.provider_label(model);
+            let mut model_name = if model.id.is_empty() {
+                coda_i18n::t!("dialog.model.configure").to_owned()
+            } else {
+                s.composer_ext.pickers.model_name(model)
+            };
+            // Coda's chip names the model alone, not its provider.
+            let provider: Option<String> = None;
             let model_w = if self.presets {
                 session_view::pickers::presets::view::trigger_label_w(s, |w| narrow::text_w(w, UI))
             } else {
@@ -154,6 +159,12 @@ impl ToolbarModelMeta {
                 )
             };
             let badge = resolve_badge(s, model, self.badge_stamp);
+            // The free badge says what a model's own name often does; one "Free" is enough.
+            if badge.as_ref().is_some_and(|(word, _)| word == coda_i18n::t!("model.tag.free"))
+                && let Some(trimmed) = model_name.strip_suffix(" Free")
+            {
+                model_name = trimmed.to_owned();
+            }
             let agent_w = agent.as_deref().map(|name| narrow::text_w(name, UI));
             let badge_w = badge.as_ref().map_or(0.0, |(b, _)| {
                 4.0 + 8.0 + narrow::text_w(b, session_view::pickers::view::TRIGGER_BADGE)
@@ -292,8 +303,9 @@ fn items_inner(
 ) -> Vec<El> {
     let m = meta.measured(s);
     let model = &meta.selected.model;
-    let has_mic = crate::dictation::toolbar(s, p).is_some();
-    let dictating = crate::dictation::is_active(s);
+    // Coda has no dictation control in the composer.
+    let has_mic = false;
+    let dictating = false;
     let shell_w = shell_exit_w(s);
     let fold_with = |effort_w: Option<f32>| {
         folds(scope, shell_w, m.agent_w, m.model_w, m.badge_w, effort_w, has_mic, dictating)
@@ -331,6 +343,8 @@ fn items_inner(
         if let Some(sp) = session_view::pickers::view::speed_trigger(s, p, fold.chevrons) {
             out.push(hidden(sp));
         }
+        // Coda's permission mode sits beside the model: Default, or Allow all.
+        out.push(hidden(permission_trigger(s, p)));
     }
     let actions = (!s.kernel.slots.get(&crate::add_menu::ADD_MENU).shell())
         .then(|| {
@@ -347,10 +361,27 @@ fn items_inner(
     out
 }
 
+/// Coda's permission chip: Default asks for approval; Allow all auto-accepts every request.
+fn permission_trigger(s: &App, p: &Pal) -> El {
+    let allow = s.auto_accepting();
+    let label = if allow { t!("rune.composer.permission.allow") } else { t!("rune.composer.permission.default") };
+    let ink = if allow { p.text } else { p.muted };
+    session_view::composer::ghost_with(
+        p,
+        "composer-permission",
+        text(label.to_owned()).font(UI).color(ink).truncate_fade(),
+        false,
+        false,
+    )
+    .label(label)
+    .on_press(|s: &mut App, tx: &mut Tx| s.toggle_auto_accept(tx))
+}
+
 fn trailing_inner(s: &App, p: &Pal, scope: &str, meta: &ToolbarModelMeta) -> Vec<El> {
     let shell = s.kernel.slots.get(&crate::add_menu::ADD_MENU).shell();
-    let mic = crate::dictation::toolbar(s, p);
-    let dictating = crate::dictation::is_active(s);
+    // Coda has no dictation control in the composer.
+    let mic: Option<El> = None;
+    let dictating = false;
     let mut out = Vec::new();
     // Shell mode keeps Exit 12 pt before Send (`me-3`: 10 pt + 2 pt toolbar gap), unless a
     // dictation also runs beside it (`editor.tsx:491-528`).

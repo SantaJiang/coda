@@ -89,11 +89,9 @@ impl PickerHost for App {
                 Route::Session { id, .. } if self.session_untracked(id).is_some_and(|i| i.parent.is_some())
             )
     }
+    /// Coda keeps one model menu, not Desktop's preset popover.
     fn picker_model_presets(&self) -> bool {
-        self.settings.model_presets()
-            && !self.narrow()
-            && !self.composer_ext.pickers.catalog.models.is_empty()
-            && self.composer_ext.pickers.has_paid_provider()
+        false
     }
     fn picker_presets_single_list(&self) -> bool {
         self.settings.model_presets_list()
@@ -170,61 +168,27 @@ impl PickerHost for App {
     fn model_budget_left(&self, key: &str) -> Option<f64> {
         rune::Tracked::untracked(&self.plugins).model_budget_left(key)
     }
-    fn picker_workspace_header(&self) -> Option<WorkspaceHeaderInfo> {
-        let group = session_view::pickers::workspace::console_provider_group(&self.composer_ext.pickers)?;
-        let dir = match &*self.route {
-            Route::Session { id, .. } => self.session_untracked(id).map(|s| s.directory.as_str()).filter(|d| !d.is_empty()),
-            _ => Some(self.draft_dir()).filter(|d| !d.is_empty()),
-        };
-        let creds = self.integrations(dir)?.iter().find(|i| i.id == CONSOLE_INTEGRATION)?.accounts();
-        let active = creds.first()?;
-        let workspace = active.label.clone();
-        let accounts = if active.method == "oauth" {
-            creds
-                .iter()
-                .filter(|c| c.method == "oauth")
-                .map(|c| WorkspaceAccount { id: c.id.clone(), label: c.label.clone() })
-                .collect()
-        } else {
-            Vec::new()
-        };
-        Some(WorkspaceHeaderInfo {
-            workspace,
-            accounts,
-            has_go: group.has_go(),
-            go_usage: rune::Tracked::untracked(&self.plugins).go_usage(),
-        })
-    }
-    fn picker_activate_account(&mut self, account_id: &str, label: &str, _tx: &mut Tx) {
-        self.activate_provider_account(coda_i18n::t!("provider.connect.opencode.name"), account_id, label);
-    }
-    fn picker_connect_opencode(&mut self, accounts: bool, tx: &mut Tx) {
-        self.close_picker(false);
-        if accounts {
-            self.open_connect_accounts(CONSOLE_INTEGRATION, false, tx);
-        } else {
-            self.open_connect(Some(CONSOLE_INTEGRATION), false, tx);
-        }
-    }
-    fn picker_view_usage(&mut self, tx: &mut Tx) {
-        self.close_picker(false);
-        crate::plugin_host::run_command(self, "usage.view", tx);
-    }
     fn picker_now_ms(&self) -> i64 {
         self.now_minute_ms()
     }
 
+    /// Coda's only model management entry: configure free and custom providers. No paid Connect or
+    /// Manage-models surface in the composer's model menu.
     fn picker_model_actions(&self) -> Vec<ModelAction> {
-        vec![ModelAction::Connect, ModelAction::Manage]
+        vec![ModelAction::Configure]
     }
     fn picker_model_action(&mut self, action: ModelAction, tx: &mut Tx) {
-        if action == ModelAction::Connect {
+        if action == ModelAction::Configure {
             self.open_connect(None, false, tx);
         }
     }
-    fn picker_open_unpaid(&mut self, tx: &mut Tx) -> bool {
-        crate::connect::unpaid::open(self, tx);
-        true
+    /// Never replace the model menu with OpenCode's paid free-limit dialog.
+    fn picker_open_unpaid(&mut self, _tx: &mut Tx) -> bool {
+        false
+    }
+    /// Coda has no agent picker in the composer.
+    fn picker_show_agent(&self) -> bool {
+        self.picker_subagent().is_some()
     }
     fn picker_projects(&self) -> Vec<Item> {
         self.projects.iter().map(|p| Item::new(p.id.clone(), p.name.clone()))

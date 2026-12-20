@@ -264,11 +264,17 @@ fn header_in_with_toggle(
 
     let mut location = row().key(session_scoped(scope, info, "header-location")).gap(0.0).center_y();
     let mut title_box = row().key(session_scoped(scope, info, "header-title")).gap(TITLE_GAP).center_y().grow(1.0).min_w(0.0);
+    // Coda's titlebar names the session alone; only a subagent shows its parent path.
+    if info.is_none_or(|i| i.parent.is_none()) {
+        title_box = title_box.justify_center();
+    }
     if let Some(info) = info {
         let slash_beat = 2 + usize::from(worktree.is_some());
-        let trigger = super::location::trigger(s, p, project, &proj, worktree.as_deref(), fit.collapse(), launch);
-        location = location.child(trigger);
-        location = location.child(crumb(separator(p, !trail.is_empty()).key("session-slash"), launch, slash_beat));
+        if info.parent.is_some() {
+            let trigger = super::location::trigger(s, p, project, &proj, worktree.as_deref(), fit.collapse(), launch);
+            location = location.child(trigger);
+            location = location.child(crumb(separator(p, !trail.is_empty()).key("session-slash"), launch, slash_beat));
+        }
         if !trail.is_empty() {
             // Beside a subagent's ancestors the location takes at most 60% and gives way first.
             location = location.shrink().min_w(0.0);

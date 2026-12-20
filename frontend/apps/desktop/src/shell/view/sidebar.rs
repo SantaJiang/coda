@@ -196,6 +196,17 @@ pub(crate) fn sidebar(s: &App, p: &Pal) -> El {
             inner = inner.inert();
         }
     }
+    // Coda's Settings modal dims the sidebar under the same scrim as the session panel.
+    if open && s.settings_open() {
+        inner = inner.child(
+            el()
+                .key("sidebar-settings-scrim")
+                .pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0))
+                .fill(p.scrim)
+                .on_press(|_: &mut App, _: &mut Tx| {})
+                .raise(),
+        );
+    }
     let mut aside = aside.w(if open { w } else { 0.0 } + GAP_ROOM);
     if open && dragging {
         let lv = s.kernel.slots.untracked(&SIDEBAR_LIVE);
@@ -337,26 +348,21 @@ fn contents_region(s: &App, p: &Pal, top: f32, peek_shown: bool) -> El {
 fn contents(s: &App, p: &Pal, top: f32, peek_shown: bool, inputs: impl std::hash::Hash) -> El {
     let chrome = chrome();
     let show_actions = s.nav_surface() != crate::tabs::actions::NavSurface::NewNavSessions;
+    let settings_open = s.settings_open();
     let actions_el = show_actions.then(|| {
-        let settings_open = s.settings_open();
-        let route = rune::Tracked::untracked(&s.route);
-        let home = *route == Route::Home && !settings_open;
-        let automations_open = *route == Route::Automations && !settings_open;
-        let nav_proto = s.settings.navigation_prototype();
-        let proj_nav = s.project_navigation();
         let actions_inputs = (
             (p.theme, p.generation, p.dark, p.forced, p.readable, coda_ui::readability::stamp()),
             coda_i18n::locale().id(),
             session_view::scroller::device_scale().to_bits(),
             crate::keymap::overrides::version(),
-            (home, automations_open, settings_open, nav_proto, proj_nav),
+            settings_open,
         );
         rune::region_with("sidebar-actions", actions_inputs, || {
             col()
                 .key("sidebar-actions")
                 .w_full()
                 .gap(3.0)
-                .children(actions(p, home, automations_open, settings_open, nav_proto, proj_nav))
+                .children(actions(p))
         })
     });
     let header_slots = crate::plugin_host::sidebar_header_slots(s, p);
@@ -400,6 +406,7 @@ fn contents(s: &App, p: &Pal, top: f32, peek_shown: bool, inputs: impl std::hash
             // crossfade and different scrollers never share a node or scroll offset.
             col().key("sidebar-list").w_full().grow(1.0).shrink().min_h(0.0).child(list(s, p))
         }))
+        .children(show_actions.then(|| footer(s, p, settings_open)))
         .children(selection::bar(s, p))
         .children(crate::plugin_host::sidebar_items(s, p))
 }
@@ -427,56 +434,61 @@ fn native_header(s: &App, p: &Pal, lights_end: f32, header_slots: Vec<El>) -> El
 
 /// Home, Search sessions and New session; Customize trades Home for Settings at the end;
 /// Consolidated lists New session, Sessions and Settings (`titlebar.tsx`, #64668).
-fn actions(p: &Pal, home: bool, automations_open: bool, settings_open: bool, nav_proto: bool, proj_nav: bool) -> Vec<El> {
-    let new = || action_row(p, "new", &ic::EDIT, t!("command.session.new"), crate::keymap::Bind::TabNew.keycaps(), false)
-        .matched(super::titlebar::NAV_NEW).matched_crop().motion(GLIDE)
-        .preserve_focus_on_press(true)
-        .on_press(|s: &mut App, tx: &mut Tx| s.new_session(tx))
-        .on_secondary_press(|s: &mut App, press, tx| crate::recently_closed::open(s, press, tx));
-    let home_row = || {
-        let label = if nav_proto { t!("sidebar.sessions") } else { t!("home.title") };
-        action_row(p, "home", &pinned_area::SESSIONS_STACK, label, crate::keymap::Bind::Home.keycaps(), home)
-            .matched(super::titlebar::NAV_HOME).matched_crop().motion(GLIDE)
-            .on_press(|s: &mut App, tx: &mut Tx| {
-                s.toggle_home(tx);
+/// Coda's sidebar leads with one New session row; Settings and Help sit at its foot.
+fn actions(p: &Pal) -> Vec<El> {
+    vec![
+        action_row(p, "new", &ic::EDIT, t!("command.session.new"), Vec::new(), false)
+            .matched(super::titlebar::NAV_NEW).matched_crop().motion(GLIDE)
+            .preserve_focus_on_press(true)
+            .on_press(|s: &mut App, tx: &mut Tx| s.new_session(tx))
+            .on_secondary_press(|s: &mut App, press, tx| crate::recently_closed::open(s, press, tx)),
+    ]
+}
+
+/// Settings and Help at the sidebar's foot, as Coda keeps them under the project tree.
+/// Coda's foot: the backend's state beside its dot, with Settings and Help at its end.
+fn footer(s: &App, p: &Pal, settings_open: bool) -> El {
+    use coda_servers::health::{Health, ProbeResult};
+    let health = crate::servers::health::get(crate::servers::runtime::active(s));
+    let (label, color) = match health {
+        Some(Health::Probe(ProbeResult::Healthy { .. })) => (t!("rune.sidebar.backend.connected"), p.success),
+        Some(Health::Probe(ProbeResult::Unauthorized) | Health::Auth) => (t!("rune.sidebar.backend.auth"), p.warning),
+        Some(Health::Starting | Health::Checking { .. }) => (t!("rune.sidebar.backend.connecting"), p.warning),
+        _ => (t!("rune.sidebar.backend.disconnected"), p.danger),
+    };
+    let button = |key: &'static str, label: &'static str, glyph: &'static rune::Icon| {
+        let active = key == "sidebar-settings" && settings_open;
+        el()
+            .key(key)
+            .role("button")
+            .label(label)
+            .size(24.0, 24.0)
+            .radius(6.0)
+            .center()
+            .hover(p.hover)
+            .press(p.pressed)
+            .focus_inset(p)
+            .on_press(move |s: &mut App, tx: &mut Tx| {
+                if key == "sidebar-settings" {
+                    s.toggle_settings(tx);
+                } else {
+                    crate::open_in::open_external(tx, "https://github.com/SantaJiang/coda/issues");
+                }
             })
+            .child(icon(glyph, 16.0).color(if active { p.icon } else { p.icon_muted }))
     };
-    let search = || {
-        action_row(p, "search", &ic::MAGNIFYING_GLASS, t!("command.session.search"), crate::keymap::Bind::SessionSearch.keycaps(), false)
-            .matched(super::titlebar::NAV_SEARCH).matched_crop().motion(GLIDE)
-            .on_press(|s: &mut App, tx: &mut Tx| {
-                s.close_settings();
-                s.open_session_search(tx)
-            })
-    };
-    let settings = || {
-        action_row(p, "sidebar-settings", &ic::SETTINGS_GEAR, t!("sidebar.settings"), crate::keymap::Bind::Settings.keycaps(), settings_open)
-            .on_press(|s: &mut App, tx: &mut Tx| s.toggle_settings(tx))
-    };
-    // No active count on the Automations sidebar item (`packages/app/src/shell/titlebar/titlebar.tsx:535`, `opencode#67187`).
-    let automations = || {
-        action_row(p, "vertical-tabs-automations", &crate::automations::CLOCK, t!("automations.title"), vec![], automations_open)
-            .matched(super::titlebar::NAV_AUTOMATIONS).matched_crop().motion(GLIDE)
-            .on_press(|s: &mut App, tx: &mut Tx| crate::automations::toggle(s, tx))
-    };
-    let mut out = Vec::with_capacity(4);
-    if nav_proto {
-        out.push(new());
-        out.push(home_row());
-        out.push(automations());
-        out.push(settings());
-    } else if proj_nav {
-        out.push(new());
-        out.push(search());
-        out.push(automations());
-        out.push(settings());
-    } else {
-        out.push(home_row());
-        out.push(search());
-        out.push(automations());
-        out.push(new());
-    }
-    out
+    row()
+        .key("sidebar-footer")
+        .w_full()
+        .h(28.0)
+        .pl(9.0)
+        .pr(4.0)
+        .gap(4.0)
+        .center_y()
+        .child(el().size(6.0, 6.0).radius(3.0).fill(color))
+        .child(text(label).font(UI_SMALL).color(p.faint).grow(1.0).shrink().truncate())
+        .child(button("sidebar-settings", t!("sidebar.settings"), &ic::SETTINGS_GEAR))
+        .child(button("sidebar-help", t!("sidebar.help"), &ic::HELP))
 }
 
 /// The sidebar's list: shares `App::nav_surface` with `App::nav_order` so rendered order and

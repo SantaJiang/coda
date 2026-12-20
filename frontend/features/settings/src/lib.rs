@@ -11,6 +11,7 @@
 #![forbid(unsafe_code)]
 
 pub mod host;
+#[allow(dead_code)]
 mod mode_card;
 pub mod new_navigation;
 pub mod row_layout;
@@ -36,7 +37,7 @@ pub use host::{
 };
 pub use jobs::{SettingsJob, SettingsReply, SettingsRequest, apply_reply, execute_request};
 pub use preferences::{PreferenceKey, PreferenceRow};
-pub use prefs::{BackgroundActivity, Choice, FileLinks, FollowUp, Navigation, Organize, QuestionSubmitKey, SOUNDS, Sounds, StartIn, TabGrouping, TimelineWidth, TitlebarPosition, Worktree};
+pub use prefs::{BackgroundActivity, Choice, CloseBehavior, FileLinks, FollowUp, Navigation, Organize, QuestionSubmitKey, SOUNDS, SendShortcut, Sounds, StartIn, TabGrouping, TimelineWidth, TitlebarPosition, Worktree};
 pub use types::{
     CODE_FONTS, DockPlacement, FONT_SIZE_DEFAULT, FONT_SIZE_MAX, FONT_SIZE_MIN, Font, NotifyKind, NotifyKinds, ReduceMotion, Renderer, RendererOverride, Scheme, TERMINAL_FONTS, TabLayout,
     TerminalMarkShell, TextRenderer, UI_FONTS, ZOOM_LEVELS, ZOOM_MAX, ZOOM_MIN, clamp_font_size, css_family, custom_name, font_index, step_zoom,
@@ -167,6 +168,10 @@ pub struct Settings {
     pub spellcheck: bool,
     /// Keep background service running after quit (`keep-running.ts`, opencode#66499); default true.
     pub keep_service_running: bool,
+    /// Window close: quit, or hide to the tray (`closeBehavior`).
+    pub close_behavior: CloseBehavior,
+    /// Which key sends a prompt (`sendShortcut`).
+    pub send_shortcut: SendShortcut,
     /// First-quit background-service notice answered/skipped (`background-notice-machine.ts`).
     pub background_notice_shown: bool,
     /// Disable the local "This computer" OpenCode server (`rune.settings`: `disableLocalServer`).
@@ -258,6 +263,8 @@ impl Default for Settings {
             pinch_zoom: false,
             spellcheck: true,
             keep_service_running: true,
+            close_behavior: CloseBehavior::Quit,
+            send_shortcut: SendShortcut::Enter,
             background_notice_shown: false,
             disable_local_server: false,
             spellcheck_languages: Vec::new(),
@@ -286,6 +293,8 @@ impl Settings {
         let mut v = self.to_json_base();
         if let Some(m) = v.as_object_mut() {
             m.insert("keepServiceRunning".into(), json!(self.keep_service_running));
+            m.insert("closeBehavior".into(), json!(self.close_behavior.name()));
+            m.insert("sendShortcut".into(), json!(self.send_shortcut.name()));
             m.insert("backgroundNoticeShown".into(), json!(self.background_notice_shown));
             m.insert("disableLocalServer".into(), json!(self.disable_local_server));
             if let Some(on) = self.tab_groups { m.insert("tabGroups".into(), json!(on)); }
@@ -443,6 +452,8 @@ impl Settings {
             pinch_zoom: v["pinchZoom"].as_bool().unwrap_or(d.pinch_zoom),
             spellcheck: v["spellcheck"].as_bool().unwrap_or(d.spellcheck),
             keep_service_running: v["keepServiceRunning"].as_bool().unwrap_or(d.keep_service_running),
+            close_behavior: CloseBehavior::parse(v["closeBehavior"].as_str()),
+            send_shortcut: SendShortcut::parse(v["sendShortcut"].as_str()),
             background_notice_shown: v["backgroundNoticeShown"].as_bool().unwrap_or(d.background_notice_shown),
             disable_local_server: v["disableLocalServer"].as_bool().unwrap_or(d.disable_local_server),
             mobile_diff_wrap: v["mobileDiffWrap"].as_bool().unwrap_or(d.mobile_diff_wrap),
@@ -492,21 +503,14 @@ impl Settings {
     /// Whether the New navigation experiment is switched on and offered by this build.
     pub fn new_navigation_enabled(&self) -> bool { new_navigation::available() && self.new_navigation.enabled }
 
-    /// The shell layout (`tabLayout`, `settings/model.tsx`).
+    /// Coda's one shell: a sidebar of projects and sessions beside the open session.
     pub fn effective_tab_layout(&self) -> TabLayout {
-        if self.new_navigation_enabled() {
-            return match (self.new_navigation.mode, self.new_navigation.tab_position) {
-                (new_navigation::NavMode::Tabs, new_navigation::TabPosition::Top) => TabLayout::Horizontal,
-                _ => TabLayout::Vertical,
-            };
-        }
-        let forced = self.navigation_prototype() && (self.navigation == Navigation::List || self.tab_layout == TabLayout::Inbox);
-        if forced { TabLayout::Vertical } else { self.tab_layout }
+        TabLayout::Vertical
     }
 
-    /// Where tabs sit under the prototype's Tabs mode (`tabPosition`), preserved while List forces side tabs.
+    /// Where tabs sit: always the sidebar, as Coda has no top tab strip.
     pub fn tab_position(&self) -> TabLayout {
-        if self.tab_layout == TabLayout::Horizontal { TabLayout::Horizontal } else { TabLayout::Vertical }
+        TabLayout::Vertical
     }
 
     /// UI scale multiplier derived from `appearance.fontSize` relative to the 14 px default.

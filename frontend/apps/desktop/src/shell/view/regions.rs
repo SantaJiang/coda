@@ -142,5 +142,11 @@ pub(super) fn settings_region(s: &App, p: &Pal, settings_sz: (f32, f32)) -> El {
         ]
         .map(|k| coda_ui::scroller::gutter(k) > 0.0),
     );
-    rune::region_with("settings-page", inputs, || crate::settings::page(s, p, settings_sz))
+    rune::region_with("settings-page", inputs, || {
+        if crate::settings::coda::advanced(s) {
+            crate::settings::page(s, p, settings_sz)
+        } else {
+            crate::settings::coda::view(s, p, settings_sz)
+        }
+    })
 }

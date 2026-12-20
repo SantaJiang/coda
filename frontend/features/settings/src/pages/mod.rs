@@ -21,6 +21,7 @@ mod route;
 pub mod secrets;
 pub mod servers;
 pub mod shortcuts;
+#[allow(dead_code)]
 pub mod sidebar_nav;
 pub mod theme_picker;
 
@@ -44,6 +45,8 @@ pub use route::{ExtensionsTab, Page};
 #[derive(Default)]
 pub struct State {
     pub page: Page,
+    /// Coda's compact dialog switched to the full Settings page.
+    pub coda_advanced: bool,
     /// Models' search (`settings-filter-search`).
     pub search: TextEdit,
     /// Providers folded shut on Models.

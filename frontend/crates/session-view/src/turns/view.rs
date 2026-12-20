@@ -4,7 +4,7 @@
 
 use std::rc::Rc;
 
-use rune::{El, col, el, row};
+use rune::{El, col, el, row, text};
 
 use super::blocks::{
     file_run_foot_is_flush, file_run_head_is_card, file_runs_owned, file_step_is_card,
@@ -36,6 +36,26 @@ const HEADER_PAD: f32 = GROUP_GAP - TRIGGER_INSET;
 /// plus its 4 pt inter-row gap (`GROUP_GAP - 2 * TRIGGER_INSET`, 16 pt text-to-text). Used both
 /// for the pinned-end tall-open tail glide and as the collapse sweep fallback.
 pub(super) const ROW_MIN_H: f32 = 28.0 + (GROUP_GAP - 2.0 * TRIGGER_INSET);
+
+/// How long the turn's assistant steps took: first step created to last step completed.
+fn worked_for<S: TimelineHost>(s: &S, session: &str, turn: std::ops::Range<usize>) -> Option<i64> {
+    s.with_transcript(session, |t| {
+        let mut first = None;
+        let mut last = None;
+        for m in t.messages.get(turn)? {
+            if let coda_kit::model::Message::Assistant(a) = m {
+                if a.created > 0 {
+                    first = Some(first.map_or(a.created, |f: i64| f.min(a.created)));
+                }
+                if let Some(c) = a.completed.get() {
+                    last = Some(last.map_or(c, |l: i64| l.max(c)));
+                }
+            }
+        }
+        let (first, last) = (first?, last?);
+        (last > first).then_some(last - first)
+    }).flatten()
+}
 
 /// The folded row (`ContextGroup`): its label, and when open, every step in order, 14 in from a
 /// line 2 in from its edge (`timeline-next.css`, nested content). Plain reads in a row share a
@@ -113,6 +133,7 @@ fn draw_group<S: TimelineHost>(
     // row's clip folds them away; the rail stops taking presses so a click mid-fold never
     // re-opens the group (#460).
     let shutting = !open && crate::disclosure::is_shutting(s, key);
+    let worked = worked_for(s, session, turn.clone());
     let words_text = heading.text();
     // Keep the trigger bounded by the timeline width so long multi-tool group labels truncate
     // instead of overflowing (`packages/session-ui/src/components/message-part.css:1431-1434`, `opencode#66821`).
@@ -124,6 +145,7 @@ fn draw_group<S: TimelineHost>(
         .w_full()
         .min_w(0.0)
         .h(28.0)
+        .px(8.0)
         .gap(4.0)
         .center_y()
         .radius(4.0)
@@ -167,13 +189,23 @@ fn draw_group<S: TimelineHost>(
         trigger_anchor = Some(anc);
         trigger = tracked;
     }
+    // The folded summary is one light card; open, the steps sit on the timeline itself.
+    if !open && !shutting {
+        trigger = trigger.radius(8.0).fill(if p.dark { p.layer1 } else { p.layer2 });
+    }
+    if let Some(ms) = worked {
+        trigger = trigger
+            .child(text(coda_i18n::t!("ui.timeline.activity.worked", duration = super::elapsed(ms))).font(crate::style::UI).color(p.muted).shrink())
+            .child(text("·").font(crate::style::UI).color(p.faint).shrink());
+    }
     trigger = match heading {
         Heading::Activity(a) => trigger.child(activity_words(s, p, session, key, a, live)),
         Heading::Used(l) => trigger.child(used_words(s, p, key, l, live)),
     };
     // The arrow shows while the pointer is over the label, and always while open.
     let a = el().key("arrow").w(16.0).h(24.0).ml(2.0).center().child(arrow(p, open));
-    trigger = trigger.child(a.group_opacity(if open || crate::style::hover_none() { 1.0 } else { 0.0 }, 1.0));
+    // Coda's work summary always shows its caret; it is the row's only affordance.
+    trigger = trigger.child(a.group_opacity(1.0, 1.0));
     let mut c = col().w_full().min_w(0.0).children(trigger_anchor).child(trigger);
     if let Some(plan) = plan.filter(|_| open || shutting) {
         // A file header in the steps sticks under the label and the gap under it.
@@ -525,7 +557,23 @@ fn step_item<S: TimelineHost>(
             let c = crate::tools::Call::from_payload(t.id, t.name, t.status, t.payload);
             let after_changes = after_ids.contains(t.id);
             with_key(format_args!("step-{}", t.id), |k| {
-                col().key(k).w_full().child(crate::tools::view_with(s, p, cx, &c, after_changes))
+                // Coda's tool step is a small widget: one call on a quiet rounded row.
+                col()
+                    .key(k)
+                    .w_full()
+                    .radius(6.0)
+                    .fill(p.bg_base)
+                    .border(0.5, p.border_muted)
+                    .px(6.0)
+                    .py(2.0)
+                    .clip_rounded(6.0)
+                    .child(
+                        col()
+                            .w_full()
+                            .min_w(0.0)
+                            .clip_fade_x_linear(0.0, 16.0)
+                            .child(crate::tools::view_with(s, p, cx, &c, after_changes)),
+                    )
             })
         }
         Step::Change { .. } => file_runs_owned(s, p, cx, steps, output_after),

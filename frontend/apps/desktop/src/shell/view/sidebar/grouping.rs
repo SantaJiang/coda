@@ -81,9 +81,10 @@ pub fn view(rows: &[Row], state: &ViewState) -> Vec<Group> {
         list.sort_unstable_by(|&a, &b| rows[b].updated.cmp(&rows[a].updated).then_with(|| rows[a].key.cmp(&rows[b].key)));
     }
     let mut top: Vec<usize> = kept.iter().copied().filter(|&i| rows[i].parent.as_deref().is_none_or(|p| !keys.contains(p))).collect();
+    // Coda's project tree is one ordered list of sessions; an open tab takes no lead.
     top.sort_unstable_by(|&a, &b| {
         let (a, b) = (&rows[a], &rows[b]);
-        b.open.cmp(&a.open).then_with(|| compare(state.ordering, a, b)).then_with(|| a.key.cmp(&b.key))
+        compare(state.ordering, a, b).then_with(|| a.key.cmp(&b.key))
     });
     let with_children = |i: usize| {
         let mut out = vec![];

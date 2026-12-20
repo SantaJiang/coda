@@ -146,12 +146,13 @@ fn provider<S: PickerHost>(s: &S, p: &Pal, items: &[Item], selected: &str) -> El
 fn action<S: PickerHost>(p: &Pal, a: ModelAction) -> El {
     let glyph = match a {
         ModelAction::Connect => &ic::PLUS,
-        ModelAction::Manage => &ic::OUTLINE_SLIDERS,
+        ModelAction::Manage | ModelAction::Configure => &ic::OUTLINE_SLIDERS,
     };
     row()
         .key(match a {
             ModelAction::Connect => "picker-drawer-connect",
             ModelAction::Manage => "picker-drawer-manage",
+            ModelAction::Configure => "picker-drawer-configure",
         })
         .role("button")
         .label(a.label())
@@ -168,7 +169,7 @@ fn action<S: PickerHost>(p: &Pal, a: ModelAction) -> El {
             s.close_picker(false);
             match a {
                 ModelAction::Manage => s.pickers_mut().open_manage(),
-                ModelAction::Connect => s.picker_model_action(a, tx),
+                ModelAction::Connect | ModelAction::Configure => s.picker_model_action(a, tx),
             }
         })
         .child(icon(glyph, 16.0).color(p.icon))

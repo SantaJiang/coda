@@ -3,6 +3,12 @@
 use crate::pickers::order::{collapse_aliases, dedup_aliases, newest_first, same_name};
 use crate::pickers::{FAVORITES, FREE, Item, Model, Pickers, RECENT, search, workspace};
 
+/// Coda's model menu: OpenCode's free models plus the person's own providers, never the paid
+/// OpenCode Go/Zen subscriptions.
+fn coda_listed(m: &Model) -> bool {
+    !matches!(m.provider(), "opencode-go" | "opencode-zen") && (m.provider() != "opencode" || m.free())
+}
+
 fn score_model<'a>(query: &str, m: &'a Model) -> Option<(i64, &'a Model)> {
     let fields = [m.name.as_ref(), m.group.as_ref(), m.provider(), m.id()];
     search::score(query, &fields).map(|score| (score, m))
@@ -59,12 +65,12 @@ pub(super) fn model_items(pk: &Pickers, current: &str) -> Vec<Item> {
     let searching = !pk.search.text.trim().is_empty();
     let (favorites, recent, raw_groups) = if searching {
         let visible_hits: Vec<(i64, &Model)> = pk.catalog.models.iter()
-            .filter(|m| !m.is_speed() && pk.visible(m) && matches_provider(m))
+            .filter(|m| !m.is_speed() && pk.visible(m) && coda_listed(m) && matches_provider(m))
             .filter_map(|m| score_model(&pk.search.text, m))
             .collect();
         let has_named_visible = visible_hits.iter().any(|(score, _)| search::named(*score));
         let hidden_hits: Vec<(i64, &Model)> = pk.catalog.models.iter()
-            .filter(|m| pk.discoverable_in_search(m) && matches_provider(m))
+            .filter(|m| pk.discoverable_in_search(m) && coda_listed(m) && matches_provider(m))
             .filter(|m| !has_named_visible || search::score(&pk.search.text, &[m.name.as_ref(), m.id()]).is_some_and(search::named))
             .filter_map(|m| score_model(&pk.search.text, m))
             .filter(|(score, _)| search::named(*score))
@@ -96,7 +102,7 @@ pub(super) fn model_items(pk: &Pickers, current: &str) -> Vec<Item> {
         let prefs = &pk.prefs;
         let find = |k: &str| {
             let std_key = pk.standard_key(k);
-            pk.catalog.models.find_key(&std_key).filter(|m| !m.is_speed() && pk.visible(m) && matches_provider(m))
+            pk.catalog.models.find_key(&std_key).filter(|m| !m.is_speed() && pk.visible(m) && coda_listed(m) && matches_provider(m))
         };
         let cur = find(current);
         let favorites = dedup_aliases(prefs.favorites.iter().filter_map(|k| find(k)), current, prefs);
@@ -110,7 +116,7 @@ pub(super) fn model_items(pk: &Pickers, current: &str) -> Vec<Item> {
         );
         let mut rest: Vec<(usize, &Model)> = dedup_aliases(
             pk.catalog.models.iter()
-                .filter(|m| !m.is_speed() && pk.visible(m) && matches_provider(m) && !favorites.iter().chain(&recent).any(|x| same_name(m, x))),
+                .filter(|m| !m.is_speed() && pk.visible(m) && coda_listed(m) && matches_provider(m) && !favorites.iter().chain(&recent).any(|x| same_name(m, x))),
             current,
             prefs,
         )
@@ -128,16 +134,17 @@ pub(super) fn model_items(pk: &Pickers, current: &str) -> Vec<Item> {
     let mut out: Vec<Item> = favorites.iter().map(|m| item(m, FAVORITES, coda_i18n::t!("dialog.model.favorites"), true))
         .chain(recent.iter().map(|m| item(m, RECENT, coda_i18n::t!("dialog.model.recent"), true)))
         .collect();
+    // Coda leads with OpenCode's free models, then the person's own providers.
+    if let Some(free) = split.free {
+        let heading = coda_i18n::t!("dialog.model.group.free");
+        out.extend(free.items.into_iter().map(|m| item(m, FREE, heading, false)));
+    }
     let mut push_group = |g: &coda_kit::model::ModelGroup<'_>| {
         out.extend(g.items.iter().map(|m| item(m, m.provider(), &m.group, false)));
     };
     for (idx, group) in split.groups.iter().enumerate() {
         if !managed.contains(&group.category) { push_group(group); }
         else if Some(idx) == first_managed { split.groups.iter().filter(|g| managed.contains(&g.category)).for_each(&mut push_group); }
-    }
-    if let Some(free) = split.free {
-        let heading = coda_i18n::t!("dialog.model.group.free");
-        out.extend(free.items.into_iter().map(|m| item(m, FREE, heading, false)));
     }
     workspace::apply_workspace_grouping(pk, out)
 }

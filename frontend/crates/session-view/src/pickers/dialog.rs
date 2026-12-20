@@ -34,6 +34,8 @@ const VARIANT_W: f32 = 120.0;
 /// The favorite star after a model's name: smaller than the 16 pt slot, so it sits at the
 /// name's cap height rather than over it.
 const STAR: f32 = 12.0;
+/// Coda's "Configure models" footer under the list (`dialog.model.configure`).
+const CONFIGURE_H: f32 = 40.0;
 
 static STAR_FILLED: Icon = Icon {
     name: "star-filled",
@@ -90,7 +92,12 @@ fn dialog<S: PickerHost>(s: &S, p: &Pal) -> El {
         .on_edit(|s: &mut S| &mut s.pickers_mut().search)
         .on_input_change(|s: &mut S, _: &mut Tx| s.pickers_mut().query_changed())
         .on_input_key(|s: &mut S, ev, tx| s.picker_key(ev, tx) || s.picker_search_key(ev, tx));
-    let trailing: Vec<El> = s.picker_model_actions().into_iter().map(|a| model_action::<S>(p, a)).collect();
+    let trailing: Vec<El> = s
+        .picker_model_actions()
+        .into_iter()
+        .filter(|a| *a != ModelAction::Configure)
+        .map(|a| model_action::<S>(p, a))
+        .collect();
     col()
         .key("picker-model")
         .role("dialog")
@@ -114,8 +121,39 @@ fn dialog<S: PickerHost>(s: &S, p: &Pal) -> El {
                 .min_h(0.0)
                 .clip_rounded(LIST.radius())
                 .child(pop::search_row(p, "picker-search-row", field, trailing))
-                .child(list(s, p)),
+                .child(list(s, p))
+                .children(configure_footer::<S>(s, p)),
         )
+}
+
+/// Coda's "Configure models" row under the list, above the dialog's bottom edge.
+fn configure_footer<S: PickerHost>(s: &S, p: &Pal) -> Option<El> {
+    s.picker_model_actions().contains(&ModelAction::Configure).then(|| {
+        col()
+            .key("picker-configure-footer")
+            .w_full()
+            .shrink()
+            .child(el().h(0.5).w_full().fill(p.border))
+            .child(
+                row()
+                    .key("picker-configure")
+                    .role("button")
+                    .label(ModelAction::Configure.label())
+                    .w_full()
+                    .h(CONFIGURE_H)
+                    .px(14.0)
+                    .gap(8.0)
+                    .center_y()
+                    .hover(p.hover)
+                    .on_press(|s: &mut S, tx: &mut Tx| {
+                        tx.instant();
+                        s.close_picker(false);
+                        s.picker_model_action(ModelAction::Configure, tx);
+                    })
+                    .child(icon(&ic::OUTLINE_SLIDERS, 16.0).color(p.icon))
+                    .child(text(ModelAction::Configure.label()).font(UI).color(p.text)),
+            )
+    })
 }
 
 /// Exact total height of `items` under `stuck_headers`, used to clamp stale scroll windows when
@@ -152,7 +190,8 @@ fn list<S: PickerHost>(s: &S, p: &Pal) -> El {
     let selected = pk.standard_key(&s.picker_current(Kind::Model));
     let ws_header = s.picker_workspace_header();
     let flyout_model = pk.hover.flyout_model();
-    let max_vp_h = (SIZE.height(f32::INFINITY) - (pop::SEARCH_H + 2.0 * LIST.inset + 1.0)).max(240.0);
+    let footer = s.picker_model_actions().contains(&ModelAction::Configure);
+    let max_vp_h = (SIZE.height(f32::INFINITY) - (pop::SEARCH_H + 2.0 * LIST.inset + 1.0) - if footer { CONFIGURE_H } else { 0.0 }).max(240.0);
     let total_h = exact_list_height(&items, ws_header.is_some());
     let window = pop::ViewportWindow::read("picker-scroll", "picker-options", max_vp_h).clamped(total_h, max_vp_h);
     let mut list = pop::List::new("picker-options", LIST).stuck_headers(p).windowed(window);
@@ -330,14 +369,14 @@ fn search_match(name: &str, query: &str) -> Option<std::ops::Range<usize>> {
 fn model_action<S: PickerHost>(p: &Pal, action: ModelAction) -> El {
     let (key, glyph) = match action {
         ModelAction::Connect => ("picker-connect", &ic::PLUS),
-        ModelAction::Manage => ("picker-manage", &ic::OUTLINE_SLIDERS),
+        ModelAction::Manage | ModelAction::Configure => ("picker-manage", &ic::OUTLINE_SLIDERS),
     };
     pop::search_button::<S>(p, key, glyph, action.label(), move |s: &mut S, tx: &mut Tx| {
         tx.instant();
         s.close_picker(false);
         match action {
             ModelAction::Manage => s.pickers_mut().open_manage(),
-            ModelAction::Connect => s.picker_model_action(action, tx),
+            ModelAction::Connect | ModelAction::Configure => s.picker_model_action(action, tx),
         }
     })
     .help_above()

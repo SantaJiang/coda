@@ -19,7 +19,7 @@ use serde_json::{Value, json};
 use session_view::composer::{RADIUS, composer_fill, submit_surface};
 use session_view::turn_errors::{date_time, short_time};
 
-use crate::{App, Route};
+use crate::App;
 
 const STORAGE_NS: &str = "opencode.global.dat";
 const STORAGE_KEY: &str = "free-limit";
@@ -149,9 +149,10 @@ pub(crate) fn active(s: &App) -> bool {
     reset_at.is_none_or(|at| at > *s.now_ms)
 }
 
-/// Whether the free limit panel stands in place of the session composer (`region.tsx:613-620`).
-pub(crate) fn replaces_composer(s: &App) -> bool {
-    matches!(*s.route, Route::Session { .. }) && !s.dock_shown() && active(s)
+/// Coda has no paid plan to sell, so the free-limit panel never replaces the composer (`region.tsx:613-620`).
+/// A refusal still arrives as a timeline error; the composer stays where it is.
+pub(crate) fn replaces_composer(_s: &App) -> bool {
+    false
 }
 
 /// Hydrates persisted free-limit state once storage is ready and wakes once when an active limit

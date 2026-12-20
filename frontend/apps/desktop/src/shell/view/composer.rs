@@ -465,6 +465,18 @@ impl ComposerHost for App {
 impl App {
     fn composer_on_key_inner(&mut self, ev: &KeyEvent, tx: &mut Tx) -> bool {
         crate::tab_hints::key_down(self, ev, tx);
+        // Coda's send shortcut: with ⌘/Ctrl+Enter as the send key, a plain Return writes a line.
+        if ev.key == Key::Enter
+            && ev.mods == Default::default()
+            && self.settings.send_shortcut == crate::settings::SendShortcut::ModEnter
+            && !self.composer.is_composing()
+        {
+            if !tx.key_repeat() {
+                self.composer.insert("\n");
+                self.composer_on_change(tx);
+            }
+            return true;
+        }
         // editor.tsx:343, 387-395: on touch, Return writes a line and Mod+Return submits (never stops).
         if ev.key == Key::Enter && self.composer_docked_actions() && !self.composer.is_composing() {
             if ev.mods.cmd || ev.mods.ctrl {

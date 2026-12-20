@@ -31,7 +31,8 @@ pub fn groups(s: &dyn SettingsHost) -> Vec<Vec<Page>> {
     if s.env_secrets_flag(&s.settings_pages().server.key) == Some(true) {
         server.push(Page::Secrets);
     }
-    server.extend([Page::Extensions, Page::Projects, Page::Worktrees, Page::Servers]);
+    // Coda keeps Providers, Models, MCP/Extensions and project settings; no Worktrees or remote servers.
+    server.extend([Page::Extensions, Page::Projects]);
     let mut plugins = Vec::new();
     let mut last = Vec::new();
     for p in s.plugin_pages() {
@@ -43,7 +44,7 @@ pub fn groups(s: &dyn SettingsHost) -> Vec<Vec<Page>> {
             plugins.push(Page::Plugin(p.id));
         }
     }
-    last.extend([Page::Experimental, Page::About]);
+    last.push(Page::About);
     [client, server, plugins, last].into_iter().filter(|group| !group.is_empty()).collect()
 }
 

@@ -302,6 +302,7 @@ fn window(mut w: Window, frame: Option<Frame>) -> WindowSpec<App> {
     }
     let app = crate::rune_app(app_spec).init(move || {
         let mut app = App::new_in(w);
+        crate::windows::tray::adopt_legacy(&mut app);
         crate::shell::perf::install(&mut app, perf_init);
         crate::view::tab_preview::install(&mut app, preview_init);
         app
@@ -314,6 +315,7 @@ fn window(mut w: Window, frame: Option<Frame>) -> WindowSpec<App> {
     #[cfg(target_os = "macos")]
     let app = app.titlebar(if is_settings { crate::view::settings_mac_titlebar() } else { crate::view::saved_mac_titlebar() });
     let handle = app.handle();
+    crate::windows::tray::install(handle.clone());
     let ready = handle.clone();
     let mut motion_log = crate::motion_log::Log::default();
     let display_hz = std::rc::Rc::new(std::cell::Cell::new(None::<f64>));
@@ -402,13 +404,7 @@ fn window(mut w: Window, frame: Option<Frame>) -> WindowSpec<App> {
         })
         // On non-macOS, closing the last window quits the app: hold the first quit once to tell
         // the user that the background service keeps running (`opencode#66499`).
-        .on_close_request(|s, tx| {
-            #[cfg(not(target_arch = "wasm32"))]
-            if !s.window.is_settings() && !cfg!(target_os = "macos") && !s.other_windows() && crate::background_notice::holds_quit(s, tx) {
-                return rune::CloseResponse::Defer;
-            }
-            rune::CloseResponse::Close
-        })
+        .on_close_request(crate::windows::tray::on_close)
         // Quitting (File > Quit, the Quit command) installs a ready update on the way out too, as
         // closing the last window does; the second call of the two does nothing.
         .on_quit(|s, _| {

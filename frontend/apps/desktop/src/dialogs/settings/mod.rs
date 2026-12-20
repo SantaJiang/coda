@@ -2,6 +2,7 @@
 
 pub use coda_feature_settings::*;
 
+pub(crate) mod coda;
 mod feature;
 mod updater_fallback;
 #[cfg(not(target_arch = "wasm32"))]
@@ -550,6 +551,7 @@ impl SettingsHost for App {
     }
 
     fn before_settings_open(&mut self) {
+        self.kernel.slots.get_mut(&SETTINGS_PAGES).coda_advanced = false;
         self.clear_header_launch();
         self.close_picker(false);
         self.close_switcher(false);

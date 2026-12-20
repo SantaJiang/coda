@@ -129,23 +129,11 @@ impl App {
                 tx.close_window();
             }
             // A run without the window list (headless) has nothing to hide with.
-            CloseWindow::Hide => match self.app_handle() {
-                Some(app) => {
-                    self.window.hidden = true;
-                    self.window.focused = false;
-                    if crate::plugin_host::services::app_meta::step_visibility(
-                        self,
-                        crate::plugin_host::services::app_meta::VisibilityEvent::Hidden(true),
-                    ) {
-                        crate::plugin_host::bump();
-                    }
-                    super::set_focused(&self.window.id, false);
-                    crate::plugin_host::aux_windows::hide_all(self);
-                    self.sync_visible_browser_tabs();
-                    app.hide();
+            CloseWindow::Hide => {
+                if !self.conceal() {
+                    tx.close_window();
                 }
-                None => tx.close_window(),
-            },
+            }
         }
     }
 
@@ -163,25 +151,29 @@ impl App {
             for app in others {
                 app.close();
             }
-            match self.app_handle() {
-                Some(app) if cfg!(target_os = "macos") && !rune::quitting() => {
-                    self.window.hidden = true;
-                    self.window.focused = false;
-                    if crate::plugin_host::services::app_meta::step_visibility(
-                        self,
-                        crate::plugin_host::services::app_meta::VisibilityEvent::Hidden(true),
-                    ) {
-                        crate::plugin_host::bump();
-                    }
-                    super::set_focused(&self.window.id, false);
-                    crate::plugin_host::aux_windows::hide_all(self);
-                    self.sync_visible_browser_tabs();
-                    app.hide();
-                }
-                _ => tx.close_window(),
+            if !(cfg!(target_os = "macos") && !rune::quitting() && self.conceal()) {
+                tx.close_window();
             }
         }
     }
+    /// Takes this window off screen without closing it. The Dock icon and the tray bring it back.
+    pub(crate) fn conceal(&mut self) -> bool {
+        let Some(app) = self.app_handle() else { return false };
+        self.window.hidden = true;
+        self.window.focused = false;
+        if crate::plugin_host::services::app_meta::step_visibility(
+            self,
+            crate::plugin_host::services::app_meta::VisibilityEvent::Hidden(true),
+        ) {
+            crate::plugin_host::bump();
+        }
+        super::set_focused(&self.window.id, false);
+        crate::plugin_host::aux_windows::hide_all(self);
+        self.sync_visible_browser_tabs();
+        app.hide();
+        true
+    }
+
     /// A menu item acts in this window: one the last ⇧⌘W hid comes back first. True when it did.
     pub(crate) fn reveal(&mut self) -> bool {
         if !std::mem::take(&mut self.window.hidden) {

@@ -17,7 +17,7 @@ use super::{header_with, page_with};
 use crate::host::SettingsHost;
 use crate::preferences::{self, ChoiceCurrent, ChoiceWrite, PreferenceKey, PreferencePage, PreferenceRow, RowDescription, map_options};
 use crate::types::{DockPlacement, TabLayout, TerminalMarkShell};
-use crate::{Choice as _, FollowUp, Navigation, QuestionSubmitKey, Settings, StartIn, TabGrouping, TitlebarPosition, Worktree, change_settings, list, set_terminal_placement, setting, setting_at, switch};
+use crate::{Choice as _, CloseBehavior, FollowUp, Navigation, QuestionSubmitKey, Settings, StartIn, TabGrouping, TitlebarPosition, change_settings, list, set_terminal_placement, setting, switch};
 
 fn proto_tabs(st: &Settings, _: &dyn SettingsHost) -> bool {
     st.navigation_prototype() && st.navigation() == Navigation::Tabs
@@ -40,13 +40,6 @@ fn start_in_description(st: &Settings, s: &dyn SettingsHost) -> Cow<'static, str
     }
 }
 
-fn worktree_description(st: &Settings, _: &dyn SettingsHost) -> Cow<'static, str> {
-    Cow::Borrowed(match st.worktree {
-        Worktree::Default => t!("rune.settings.newSession.worktree.defaultDescription"),
-        Worktree::New => t!("rune.settings.newSession.worktree.newDescription"),
-        Worktree::LastUsed => t!("rune.settings.newSession.worktree.lastUsedDescription"),
-    })
-}
 
 fn follow_up_description(_: &Settings, _: &dyn SettingsHost) -> Cow<'static, str> {
     let alternate = Bind::SubmitAlternate.chord().map_or_else(String::new, coda_ui::keymap::base::sentence);
@@ -158,14 +151,8 @@ pub(crate) const MAIN_PREFERENCES: &[PreferenceRow] = &[
     gen_choice::<StartIn>("settings-new-session-start", "settings-new-session-start-select", key!("rune.settings.newSession.startIn.title"), RowDescription::Dynamic(start_in_description), |s| s.start_in.name(), |x, id| x.start_in = StartIn::parse(Some(id)))
         .search_description(key!("rune.settings.newSession.startIn.description"))
         .keywords("new session start project default directory folder"),
-    gen_choice::<Worktree>("settings-new-session-worktree", "settings-new-session-worktree-select", key!("rune.settings.newSession.worktree.title"), RowDescription::Dynamic(worktree_description), |s| s.worktree.name(), |x, id| x.worktree = Worktree::parse(Some(id)))
-        .search_description(key!("rune.settings.newSession.worktree.defaultDescription"))
-        .keywords("worktree workspace checkout new last used")
-        .visible(|st, _| st.start_in == StartIn::Project),
     gen_switch_host("settings-auto-accept-permissions", "auto-accept-switch", key!("command.permissions.autoaccept.enable"), key!("settings.permissions.autoAccept.default.description"), |s| s.auto_accept, |s, on| s.set_auto_accept(on))
         .keywords("permissions approve allow auto accept default"),
-    gen_switch("settings-show-custom-agents", "show-agent", key!("settings.general.row.showCustomAgents.title"), key!("settings.general.row.showCustomAgents.description"), |s| s.show_agent, |x, on| x.show_agent = on)
-        .omit_search_description(),
     gen_choice::<FollowUp>("settings-follow-up-behavior", "settings-follow-up-behavior-select", key!("settings.general.row.followUpBehavior.title"), RowDescription::Dynamic(follow_up_description), |s| s.follow_up.name(), |x, id| x.follow_up = FollowUp::parse(Some(id)))
         .keywords("queue steer follow up")
         .omit_search_description(),
@@ -203,6 +190,10 @@ pub(crate) const MAIN_PREFERENCES: &[PreferenceRow] = &[
     gen_switch_host("settings-keep-service-running", "keep-service-running-switch", key!("settings.general.row.keepServiceRunning.title"), key!("settings.general.row.keepServiceRunning.description"), |s| s.keep_service_running, |s, on| s.set_keep_service_running(on))
         .keywords("background service server quit exit close tray stop")
         .omit_search_description(),
+    #[cfg(not(target_arch = "wasm32"))]
+    gen_choice::<CloseBehavior>("settings-close-behavior", "settings-close-behavior-select", key!("rune.settings.closeBehavior.title"), RowDescription::Static(key!("rune.settings.closeBehavior.description")), |s| s.close_behavior.name(), |x, id| x.close_behavior = CloseBehavior::parse(Some(id)))
+        .keywords("close quit tray hide menu bar exit window")
+        .omit_search_description(),
     gen_switch("settings-mobile-diff-wrap", "mobile-diff-wrap-switch", key!("plugin.review.settings.wrapLines.title"), key!("plugin.review.settings.wrapLines.description"), |s| s.mobile_diff_wrap, |x, on| x.mobile_diff_wrap = on)
         .keywords("diff wrap lines")
         .omit_search_description(),
@@ -219,27 +210,9 @@ pub(crate) const TAIL_PREFERENCES: &[PreferenceRow] = &[
         .omit_search_description(),
 ];
 
-fn interface_rows<H: SettingsHost + PopupHost + 'static>(s: &H, p: &Pal) -> Vec<(&'static str, El)> {
-    let st = s.settings();
-    if st.new_navigation_enabled() {
-        return super::sidebar_nav::rows(s, p);
-    }
-    if !st.navigation_prototype() {
-        let control = crate::mode_card::interface_control(s, p);
-        let row = setting_at(p, "settings-tab-layout", t!("settings.general.row.interfaceMode.title"), t!("settings.general.row.interfaceMode.description"), control, false);
-        return vec![("settings-tab-layout", row)];
-    }
-    let control = crate::mode_card::navigation_control(s, p);
-    let mut rows = vec![(
-        "settings-navigation",
-        setting_at(p, "settings-navigation", t!("settings.general.row.navigation.title"), t!("settings.general.row.navigation.description"), control, false),
-    )];
-    preferences::push_rows(s, p, PROTO_PREFERENCES, &mut rows);
-    rows
-}
-
 fn build_general_section<H: SettingsHost + PopupHost + 'static>(s: &H, p: &Pal) -> El {
-    let mut rows = interface_rows(s, p);
+    // Coda has one shell (sidebar + session); no top-tabs / inbox layout cards.
+    let mut rows = Vec::new();
     preferences::push_rows(s, p, MAIN_PREFERENCES, &mut rows);
     let placement_help = t!("rune.settings.general.row.terminalPlacement.description");
     let placement_help = if cfg!(windows) {
@@ -308,7 +281,7 @@ pub fn view<H: SettingsHost + PopupHost + 'static>(s: &H, p: &Pal) -> El {
 /// `ExternalLink` adds `underline` which wins over `no-underline` in Tailwind v4 cascade, so the
 /// link rests underlined in `text-muted` and shifts to `text-base` on hover/focus.
 fn help_feedback_link<H: SettingsHost + 'static>(p: &Pal) -> El {
-    const URL: &str = "https://opencode.ai/desktop-feedback";
+    const URL: &str = "https://github.com/SantaJiang/coda/issues";
     let words = t!("settings.helpFeedback");
     row()
         .key("settings-help-feedback")

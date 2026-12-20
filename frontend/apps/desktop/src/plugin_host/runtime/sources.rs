@@ -160,20 +160,30 @@ mod disk {
 }
 
 
+/// Built-in plugins Coda does not ship: Rune extras the slim client leaves out.
+const DISABLED: &[&str] = &["btw", "debug", "goal", "microsoft-office", "pairing", "ssh", "updater", "usage"];
+
+fn disabled(id: &str) -> bool {
+    DISABLED.contains(&id)
+}
+
 /// The built-ins: the copies built into the binary, after (in a debug build) the repository's
 /// folders, so saving one reloads it. A release build reads no file here.
 pub fn builtins() -> Vec<Found> {
     #[cfg(disk_builtins)]
     {
-        coda_plugin_runtime::sources::scan(Tier::Bundled, disk::root())
+        coda_plugin_runtime::sources::scan(Tier::Bundled, disk::root()).into_iter().filter(|f| !disabled(&f.manifest.id)).collect()
     }
     #[cfg(not(disk_builtins))]
     {
         let embedded = embedded::BUILTINS
             .iter()
-            .filter_map(|(_, files, psbc, catalogs)| coda_plugin_runtime::sources::read_embedded(files, psbc, catalogs));
+            .filter_map(|(_, files, psbc, catalogs)| coda_plugin_runtime::sources::read_embedded(files, psbc, catalogs))
+            .filter(|f| !disabled(&f.manifest.id));
         #[cfg(all(debug_assertions, not(target_arch = "wasm32")))]
-        let repo = coda_plugin_runtime::sources::scan(Tier::Bundled, Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../plugins")));
+        let repo = coda_plugin_runtime::sources::scan(Tier::Bundled, Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../plugins")))
+            .into_iter()
+            .filter(|f| !disabled(&f.manifest.id));
         #[cfg(any(not(debug_assertions), target_arch = "wasm32"))]
         let repo = Vec::new();
         repo.into_iter().chain(embedded).collect()

@@ -130,7 +130,11 @@ fn small_button(p: &Pal, key: String, label: String, contrast: bool) -> El {
 }
 
 /// Renders `SessionGoLimitTray` (`go-limit-tray.tsx:274-345`) when active for `session_id`.
+#[allow(unreachable_code)]
 pub(crate) fn tray(s: &App, p: &Pal, session_id: &str) -> Option<El> {
+    // Coda does not sell OpenCode Go, so its usage-limit tray never appears.
+    let _ = (s, p, session_id);
+    return None;
     let State::Shown(shown) = &s.kernel.slots.get(&GO_LIMIT).state else { return None };
     if shown.session_id != session_id {
         return None;

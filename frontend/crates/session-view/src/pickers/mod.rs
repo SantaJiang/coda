@@ -70,11 +70,17 @@ pub enum ModelAction {
     Connect,
     /// The sliders: Manage models.
     Manage,
+    /// Coda's own entry: configure the free and custom providers it keeps.
+    Configure,
 }
 
 impl ModelAction {
     pub fn label(self) -> &'static str {
-        match self { Self::Connect => coda_i18n::t!("command.provider.connect"), Self::Manage => coda_i18n::t!("dialog.model.manage") }
+        match self {
+            Self::Connect => coda_i18n::t!("command.provider.connect"),
+            Self::Manage => coda_i18n::t!("dialog.model.manage"),
+            Self::Configure => coda_i18n::t!("dialog.model.configure"),
+        }
     }
 }
 

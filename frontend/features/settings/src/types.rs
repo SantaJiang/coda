@@ -47,11 +47,11 @@ named_enum! {
     TabLayout {
         /// "Top tabs": a strip in the titlebar. Desktop's default.
         Horizontal => "horizontal", "settings.general.row.interfaceMode.top",
-        /// "Side tabs": a list in the sidebar.
+        /// "Side tabs": a list in the sidebar. Coda's one shell.
         Vertical => "vertical", "settings.general.row.interfaceMode.side",
         /// "Inbox": the sidebar sorts sessions by what needs you.
         Inbox => "inbox", "settings.general.row.interfaceMode.inbox",
-    } default Horizontal
+    } default Vertical
 }
 
 impl TabLayout {

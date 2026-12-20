@@ -5,6 +5,7 @@
 //! before the first frame, as a snapshot needs, and connect from `setup`.
 
 mod boot;
+mod coda;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod drive;
 #[cfg(target_os = "windows")]
@@ -225,6 +226,8 @@ pub struct Launch {
     pub early_page: Option<crate::session_pages::Early>,
     /// The session list the first frame drew from the saved state, until the server's lands.
     pub saved_list: Option<saved_list::SavedList>,
+    /// Coda opens the most recent session once the first list lands, instead of an empty Home.
+    pub auto_opened: bool,
     /// What the saved state says of the tab the restored page was in, held until the page's
     /// family is loaded up to its root or the route leaves it (`saved::page_tab`).
     pub page_tab: saved::page_tab::PageTab,
@@ -601,6 +604,7 @@ pub(crate) fn parked_readiness(
 /// once the launch is over.
 pub fn poll(s: &mut App, tx: &mut Tx) -> bool {
     let mut changed = first_reads(s, tx);
+    changed |= coda::open_last_session(s, tx);
     changed |= onboarding::poll(s, tx);
     #[cfg(not(target_arch = "wasm32"))]
     engine_fetch(s);

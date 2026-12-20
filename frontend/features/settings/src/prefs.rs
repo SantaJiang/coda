@@ -118,6 +118,17 @@ choice! {
     FollowUp { Queue => "queue", "settings.general.row.followUpBehavior.queue", Steer => "steer", "settings.general.row.followUpBehavior.steer" } default Steer
 }
 
+choice! {
+    /// What the window's close button does (`closeBehavior` in the previous desktop settings).
+    CloseBehavior { Quit => "quit", "rune.settings.closeBehavior.quit", Tray => "tray", "rune.settings.closeBehavior.tray" } default Quit
+}
+
+choice! {
+    /// Which key sends a prompt (`sendShortcut` in the previous desktop settings): Enter, or the
+    /// model-modifier chord with Enter.
+    SendShortcut { Enter => "enter", "rune.settings.sendShortcut.enter", ModEnter => "mod-enter", "rune.settings.sendShortcut.modEnter" } default Enter
+}
+
 /// The key that moves a question dock on, or submits it on the last question
 /// (`general.questionSubmitKey`, anomalyco/opencode#66169); the other Enter selects an answer or
 /// starts a new line in the typed one. Saved by its chord, which Settings shows as its label.
@@ -213,7 +224,7 @@ choice! {
     /// keeping the variant preserves a saved `"projects"` value until the user picks a new option
     /// (its label, never offered, is Home's `home.projects`: official dropped the old one)
     /// while [`Organize::effective`] resolves it to Consolidated (local/dev) or Customize.
-    Organize { List => "list", "settings.experimental.sidebarOrganize.list", Projects => "projects", "home.projects", Customize => "customize", "settings.experimental.sidebarOrganize.customize", Recent => "recent", "settings.experimental.sidebarOrganize.recent", Consolidated => "consolidated", "settings.experimental.sidebarOrganize.consolidated" } default List
+    Organize { List => "list", "settings.experimental.sidebarOrganize.list", Projects => "projects", "home.projects", Customize => "customize", "settings.experimental.sidebarOrganize.customize", Recent => "recent", "settings.experimental.sidebarOrganize.recent", Consolidated => "consolidated", "settings.experimental.sidebarOrganize.consolidated" } default Customize
 }
 
 impl Organize {
@@ -235,15 +246,9 @@ impl Organize {
     /// The effective mode (`resolveSidebarOrganize`, `settings/model.tsx`): retired `Projects`
     /// resolves to Consolidated where offered and Customize elsewhere; any other unsupported value
     /// falls back to One list while keeping the stored value intact on disk.
+    /// Coda always shows its project-grouped session list (`Customize`).
     pub fn effective(self) -> Organize {
-        if self == Organize::Projects {
-            return if Organize::options().contains(&Organize::Consolidated) {
-                Organize::Consolidated
-            } else {
-                Organize::Customize
-            };
-        }
-        if Organize::options().contains(&self) { self } else { Organize::default() }
+        Organize::Customize
     }
 }
 
