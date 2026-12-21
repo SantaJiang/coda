@@ -551,7 +551,13 @@ impl SettingsHost for App {
     }
 
     fn before_settings_open(&mut self) {
-        self.kernel.slots.get_mut(&SETTINGS_PAGES).coda_advanced = false;
+        if let Some(model_settings) = self
+            .kernel
+            .slots
+            .try_get_mut(&crate::dialogs::model_settings::MODEL_SETTINGS)
+        {
+            model_settings.open = false;
+        }
         self.clear_header_launch();
         self.close_picker(false);
         self.close_switcher(false);

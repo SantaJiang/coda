@@ -10,7 +10,7 @@ use coda_feature_settings::{
 };
 use coda_kernel::{CommandEntry, Feature, KernelBuilder, OverlayRegistration};
 use coda_kit::model::Project;
-use rune::{KeyEvent, Tx};
+use rune::{Key, KeyEvent, Tx};
 
 use crate::App;
 use crate::keymap::Bind;
@@ -117,6 +117,16 @@ impl App {
     }
 
     pub fn settings_key(&mut self, ev: &KeyEvent, tx: &mut Tx) -> bool {
+        // Coda's model settings close only from their X: Escape must not dismiss them.
+        if ev.key == Key::Escape
+            && self
+                .kernel
+                .slots
+                .try_get(&crate::dialogs::model_settings::MODEL_SETTINGS)
+                .is_some_and(|settings| settings.open)
+        {
+            return true;
+        }
         settings_key(self, ev, tx)
     }
 

@@ -435,7 +435,7 @@ fn shell(s: &App, cx: &mut Cx<App>, zoom: f32) -> El {
         s.kernel.slots.get(&crate::panels::SIDE).laid_w.set(measured_w);
     }
     let win_w = if s.side_mounted() { measured_w } else { 0.0 };
-    let coda_modal = s.settings_open() && !crate::settings::coda::advanced(s);
+    let coda_modal = s.settings_open();
     let home_needs_panel = (!s.settings_open() || coda_modal) && *s.route == Route::Home && !s.project_navigation();
     let need_panel_sz = home_needs_panel
         || ((!s.settings_open() || coda_modal) && matches!(*s.route, Route::Draft(_) | Route::Automations))
@@ -445,7 +445,7 @@ fn shell(s: &App, cx: &mut Cx<App>, zoom: f32) -> El {
     } else {
         (0.0, 0.0)
     };
-    let settings_sz = if s.settings_open() && !coda_modal { cx.layout_size("panel").map_or((0.0, 0.0), |[w, h]| (w, h)) } else { (0.0, 0.0) };
+    let settings_sz = (0.0, 0.0);
     // The bottom pane's reserve and the pane itself read the side region's tabs, which ask every
     // panel's plugin: once per view.
     let side_reg = bottom_candidate.then(|| s.resolve_side_region()).flatten();

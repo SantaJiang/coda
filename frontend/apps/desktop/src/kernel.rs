@@ -391,6 +391,7 @@ pub fn build() -> Kernel<App> {
 fn register_core_systems(b: &mut KernelBuilder<App>) {
     use crate::tick::stage;
 
+    b.register_slot(&crate::dialogs::model_settings::MODEL_SETTINGS);
     b.register_slot(&crate::tab_hints::TAB_HINTS);
     b.register_slot(&crate::tabs::pins::PINS);
     b.register_slot(&crate::tabs::auto_groups::AUTO_GROUPS);
@@ -568,6 +569,7 @@ fn register_core_systems(b: &mut KernelBuilder<App>) {
     b.schedule(stage::DERIVE_TIMELINE, "timeline.math", |s, _, _| session_view::poll_math(s));
     b.schedule(stage::DERIVE_TIMELINE, "model_picker.hover", |s, now, tx| crate::model_picker::hover::poll(s, now, tx));
     b.schedule(stage::DERIVE_COMPOSER, "pickers.configure", |s, _, tx| crate::pickers::poll_configure(s, tx));
+    b.schedule(stage::DERIVE_COMPOSER, "model_settings.poll", |s, _, _| crate::dialogs::model_settings::poll(s));
     b.schedule(stage::DERIVE_TIMELINE, "background.poll", |s, _, tx| crate::background::poll(s, tx));
 
     // ── Phase 3: React ───────────────────────────────────────────────────────────────────────────

@@ -1,6 +1,6 @@
 [package]
 name = "coda-desktop"
-version = "2.10.1"
+version = "2.10.2"
 description = "OpenCode (Rune), the native Rune desktop client for OpenCode"
 edition.workspace = true
 license.workspace = true

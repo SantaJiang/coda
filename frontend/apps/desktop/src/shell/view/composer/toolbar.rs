@@ -368,7 +368,7 @@ fn items_inner(
 }
 
 /// The Plan chip beside +, as Coda's `plan-chip`: its X leaves plan mode.
-fn plan_chip(s: &App, p: &Pal) -> El {
+fn plan_chip(_s: &App, p: &Pal) -> El {
     let exit = el()
         .key("plan-exit")
         .role("button")

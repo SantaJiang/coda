@@ -45,8 +45,6 @@ pub use route::{ExtensionsTab, Page};
 #[derive(Default)]
 pub struct State {
     pub page: Page,
-    /// Coda's compact dialog switched to the full Settings page.
-    pub coda_advanced: bool,
     /// Models' search (`settings-filter-search`).
     pub search: TextEdit,
     /// Providers folded shut on Models.

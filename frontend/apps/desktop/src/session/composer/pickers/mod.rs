@@ -35,13 +35,12 @@ thread_local! {
     static CONFIGURE_PICK: std::cell::Cell<ConfigurePick> = const { std::cell::Cell::new(ConfigurePick::Idle) };
 }
 
-/// Opens Coda's Providers settings once, on the poll after Configure was picked from the model menu.
+/// Opens Coda's model settings once, on the poll after Configure was picked from the menu.
 pub(crate) fn poll_configure(s: &mut App, _tx: &mut Tx) -> bool {
     if CONFIGURE_PICK.with(|p| p.replace(ConfigurePick::Idle)) != ConfigurePick::Deferred {
         return false;
     }
-    s.open_settings_at(crate::settings::pages::Page::Providers);
-    s.kernel.slots.get_mut(&crate::settings::SETTINGS_PAGES).coda_advanced = true;
+    crate::dialogs::model_settings::open(s);
     true
 }
 

@@ -1,7 +1,7 @@
 //! Coda's own Settings dialog: the compact modal the previous desktop showed
-//! (`frontend/src/components/Settings.tsx`), with the advanced Rune pages one step behind it.
+//! (`frontend/src/components/Settings.tsx`); model configuration opens Coda's own manager.
 
-use super::{SETTINGS_PAGES, Choice as _, CloseBehavior, FollowUp, Scheme, SendShortcut, change_settings, set_scheme};
+use super::{Choice as _, CloseBehavior, FollowUp, Scheme, SendShortcut, change_settings, set_scheme};
 use coda_ui::palette::{Elevate as _, Pal};
 use coda_ui::style::{UI, UI_MED};
 use coda_i18n::t;
@@ -10,13 +10,11 @@ use rune_theme_opencode::icons as ic;
 
 use crate::App;
 
-/// Whether the person asked for the full Rune Settings page from the compact dialog.
-pub(crate) fn advanced(s: &App) -> bool {
-    s.kernel.slots.get(&SETTINGS_PAGES).coda_advanced
-}
-
 /// The compact dialog over the app, centred in the settings panel.
 pub(crate) fn view(s: &App, p: &Pal, size: (f32, f32)) -> El {
+    if s.kernel.slots.get(&crate::dialogs::model_settings::MODEL_SETTINGS).open {
+        return crate::dialogs::model_settings::view(s, p, size);
+    }
     let w = 400.0_f32.min((size.0 - 48.0).max(280.0));
     let h = (size.1 - 96.0).max(280.0).min(560.0);
     let close = |s: &mut App, _: &mut Tx| s.close_settings();
@@ -220,11 +218,7 @@ fn row_action(p: &Pal, label: &'static str, button: &'static str, action: Action
                 .center_y()
                 .hover(p.hover)
                 .on_press(move |s: &mut App, tx: &mut Tx| match action {
-                    Action::Models => {
-                        // The same Providers page the model menu's Configure opens.
-                        s.open_settings_at(crate::settings::pages::Page::Providers);
-                        s.kernel.slots.get_mut(&SETTINGS_PAGES).coda_advanced = true;
-                    }
+                    Action::Models => crate::dialogs::model_settings::open(s),
                     Action::Mcp => {
                         let dir = match &*s.route {
                             crate::Route::Session { id, .. } => s.session(id).map(|x| x.directory.clone()).unwrap_or_default(),
