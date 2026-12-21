@@ -64,11 +64,11 @@ if [[ ! -d "$APP" ]]; then
   exit 1
 fi
 
-# 过渡期：Rune 的 CLI 解析器仍找 Resources/opencode-cli；阶段 3 改为 coda-backend。
+# The Rune resolver and Install CLI both look for Resources/coda-backend beside its version file.
 echo "==> 注入 Coda 后端 ${BACKEND_VERSION}"
-cp "$SIDECAR" "$APP/Contents/Resources/opencode-cli"
-chmod +x "$APP/Contents/Resources/opencode-cli"
-printf '%s\n' "$BACKEND_VERSION" > "$APP/Contents/Resources/opencode-cli.version"
+cp "$SIDECAR" "$APP/Contents/Resources/coda-backend"
+chmod +x "$APP/Contents/Resources/coda-backend"
+printf '%s\n' "$BACKEND_VERSION" > "$APP/Contents/Resources/coda-backend.version"
 codesign --force --deep --sign - "$APP"
 
 echo "==> 制作 dmg"

@@ -420,7 +420,7 @@ impl crate::App {
                             self.pages.remove_bridge(&key.id);
                             // A busy server is waited out; only silence that lasts is told (below).
                             if error.transient() {
-                                eprintln!("opencode-rune: session read failed: {error}");
+                                eprintln!("coda: session read failed: {error}");
                             } else {
                                 crate::status_toast::failed_wire(
                                     self,

@@ -167,8 +167,7 @@ echo "==> 启动 Coda 后端  http://127.0.0.1:$PORT  (${BACKEND_VERSION})"
 echo $! >"$BACKEND_PID_FILE"
 
 echo "==> 启动 Coda 桌面（Rune，dev-fast profile）"
-# 过渡期：未改造的 Rune 读 OPENCODE_SERVER_URL 直连后端；
-# sidecar 接入（CODA_SERVER_URL / 自行拉起后端）在迁移阶段 3 完成。
-export OPENCODE_SERVER_URL="http://127.0.0.1:$PORT"
+# Direct the desktop at the backend this script starts (the upstream name is only a fallback).
+export CODA_SERVER_URL="http://127.0.0.1:$PORT"
 cd "$FRONTEND"
 "$CARGO" run --profile dev-fast -p coda-desktop --no-default-features --features knobs

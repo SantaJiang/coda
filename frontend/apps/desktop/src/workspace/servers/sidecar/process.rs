@@ -81,7 +81,7 @@ pub(super) fn spawn_detached(
             Ok(child) => return Ok(child),
             Err(win::TrampolineError::Fail(err)) => return Err(err),
             Err(win::TrampolineError::Fallback(reason)) => {
-                eprintln!("opencode-rune: detached trampoline unavailable ({reason}); falling back to direct spawn");
+                eprintln!("coda: detached trampoline unavailable ({reason}); falling back to direct spawn");
             }
         }
     }

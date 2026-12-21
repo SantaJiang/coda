@@ -347,7 +347,10 @@ impl App {
                         info.model.clone_from(&old.model);
                     }
                 }
-                Some(crate::incoming::reply(self, Incoming::Info(info), tx))
+                let replied = crate::incoming::reply(self, Incoming::Info(info), tx);
+                // This ack says the earlier promote's session now exists; apply the mode at last.
+                crate::session::composer::permission_mode::apply_to(self, &id, self.settings.permission_mode);
+                Some(replied)
             }
             Some(Effect::CancelCreated) => {
                 if self.session(&id).is_none() {
@@ -492,6 +495,8 @@ impl App {
         self.read_requests(id);
         self.open_page(id, tx);
         self.tail_moves(id);
+        // The start is on the server now; stamp the chip's permission mode onto it.
+        crate::session::composer::permission_mode::apply_to(self, id, self.settings.permission_mode);
     }
 
     /// `Incoming::SendFailed` for a start: the session goes (the server has deleted whatever it

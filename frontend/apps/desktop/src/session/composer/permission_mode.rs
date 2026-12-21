@@ -10,15 +10,33 @@ use crate::App;
 /// Writes `mode`'s rules to the open session and answers its waiting requests.
 pub fn apply(s: &mut App, mode: PermissionMode) {
     let Some(sid) = s.active_session_id().map(str::to_owned) else { return };
+    apply_to(s, &sid, mode);
+}
+
+/// Writes `mode`'s rules to `sid` (on the active server) and answers that session's waiting
+/// requests. The write runs off the UI thread: session opens are hot.
+pub fn apply_to(s: &mut App, sid: &str, mode: PermissionMode) {
     let key = crate::servers::runtime::active(s).clone();
     if let Some(server) = crate::servers::runtime::live_server_for_key(s, &key) {
+        let path = format!("/api/session/{sid}");
         let body = json!({ "permissions": rules(mode) });
-        let _ = server.write("PATCH", &format!("/api/session/{sid}"), Some(body));
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            let _ = std::thread::Builder::new().name("permission-mode".into()).spawn(move || {
+                if let Err(wire) = server.write("PATCH", &path, Some(body)) {
+                    eprintln!("coda: permission mode write failed: {wire}");
+                }
+            });
+        }
+        #[cfg(target_arch = "wasm32")]
+        if let Err(wire) = server.write("PATCH", &path, Some(body)) {
+            eprintln!("coda: permission mode write failed: {wire}");
+        }
     }
     let open: Vec<(String, String)> = rune::Tracked::untracked(&s.pending)
         .iter()
         .filter_map(|p| match p {
-            Pending::Permission { id, session, action, required: false, .. } if session == &sid => Some((id.clone(), action.clone())),
+            Pending::Permission { id, session, action, required: false, .. } if session == sid => Some((id.clone(), action.clone())),
             _ => None,
         })
         .collect();

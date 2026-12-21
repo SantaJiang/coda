@@ -45,6 +45,15 @@ fn local_dir(s: &App, dir: &str) -> bool {
     crate::view::is_local_dir(&s.home, dir)
 }
 
+/// A row's project bucket: its registered project, but Coda's 本机 for the home directory, so a
+/// folder that is not a project never falls into the same bucket as local sessions.
+fn bucket_id(s: &App, project: Option<&model::Project>, dir: &str) -> Option<String> {
+    match project.filter(|p| !local_dir(s, &p.directory)) {
+        Some(project) => Some(project.id.clone()),
+        None => local_dir(s, dir).then(|| "local".to_owned()),
+    }
+}
+
 /// What a row is beyond the view's fields: its tab, its session and its project.
 struct Item<'a> {
     tab: Option<usize>,
@@ -71,7 +80,7 @@ fn gather(s: &App, show_subagents: bool) -> (Vec<Row>, Vec<Item<'_>>) {
         rows.push(Row {
             key,
             server: t.server.as_str().to_owned(),
-            project: face.project.filter(|p| !local_dir(s, &p.directory)).map(|p| p.id.clone()),
+            project: bucket_id(s, face.project, &t.directory),
             open: true,
             active: current.as_deref() == Some(uid.as_str()),
             parent: None,
@@ -109,7 +118,7 @@ fn gather(s: &App, show_subagents: bool) -> (Vec<Row>, Vec<Item<'_>>) {
         rows.push(Row {
             key,
             server: here.as_str().to_owned(),
-            project: project.map(|p| p.id.clone()),
+            project: bucket_id(s, project, &info.directory),
             open: false,
             active,
             parent: info.parent.as_deref().map(|p| super::state::key(here.as_str(), p)),
@@ -139,8 +148,12 @@ struct Plan<'g> {
     footer: Option<Footer<'g>>,
 }
 
-fn active_row(rows: &[Row], g: &Group) -> Option<usize> {
-    g.rows.iter().copied().find(|&i| rows[i].active)
+/// The current session a collapsed group keeps showing; an unsent draft has no session row, so
+/// fall back to the group's most recently updated session.
+fn active_row(rows: &[Row], items: &[Item], g: &Group) -> Option<usize> {
+    let session = |i: usize| items.get(i).is_some_and(|item| item.session.is_some());
+    g.rows.iter().copied().find(|&i| rows[i].active && session(i))
+        .or_else(|| g.rows.iter().copied().filter(|&i| session(i)).max_by_key(|&i| rows[i].updated))
 }
 
 fn leaf_plan<'g>(rows: &[Row], items: &[Item], g: &'g Group) -> Plan<'g> {
@@ -150,7 +163,7 @@ fn leaf_plan<'g>(rows: &[Row], items: &[Item], g: &'g Group) -> Plan<'g> {
         // Coda lists every session as one row; only an unsent draft needs the strip's editor.
         tabs: g.rows.iter().filter(|&&i| rows[i].open && (!g.collapsed || rows[i].active) && items[i].session.is_none()).filter_map(|&i| items[i].tab).collect(),
         hide_avatars: g.kind == Kind::Project,
-        footer: if g.collapsed { active_row(rows, g).map(Footer::Row) } else { Some(Footer::Group(g)) },
+        footer: if g.collapsed { active_row(rows, items, g).map(Footer::Row) } else { Some(Footer::Group(g)) },
     }
 }
 
@@ -169,7 +182,7 @@ fn plans<'g>(rows: &[Row], items: &[Item], groups: &'g [Group]) -> Vec<Plan<'g>>
                     header: Some((g, true)),
                     tabs: active.map(|c| c.rows.iter().filter(|&&i| rows[i].active && rows[i].open && items[i].session.is_none()).filter_map(|&i| items[i].tab).collect()).unwrap_or_default(),
                     hide_avatars: false,
-                    footer: active.and_then(|c| active_row(rows, c)).map(Footer::Row),
+                    footer: active.and_then(|c| active_row(rows, items, c)).map(Footer::Row),
                 }]
             }
         })
@@ -200,11 +213,11 @@ fn build_view(s: &App, server_count: usize) -> (Vec<Row>, Vec<Item<'_>>, Vec<Gro
     let ordering = crate::view::sidebar::grouping::Ordering::Updated;
     let mut groups = m::view(&rows, &ViewState { grouping, ordering, show: st.show, filters: &st.filters, collapsed: &st.collapsed });
     // Coda always offers This computer above the projects, even before its first local session.
-    if !groups.iter().any(|g| g.id == "other") {
+    if !groups.iter().any(|g| g.id == "local") {
         groups.push(Group {
-            key: "project:other".to_owned(),
+            key: "project:local".to_owned(),
             kind: Kind::Project,
-            id: "other".to_owned(),
+            id: "local".to_owned(),
             server: None,
             collapsed: false,
             open: 0,
@@ -213,10 +226,15 @@ fn build_view(s: &App, server_count: usize) -> (Vec<Row>, Vec<Item<'_>>, Vec<Gro
             children: None,
         });
     }
-    groups.sort_by_key(|g| g.id != "other");
+    let rank = |g: &Group| match g.id.as_str() {
+        "local" => 0,
+        "other" => 2,
+        _ => 1,
+    };
+    groups.sort_by_key(rank);
     for g in &mut groups {
         if let Some(children) = &mut g.children {
-            children.sort_by_key(|c| c.id != "other");
+            children.sort_by_key(rank);
         }
     }
     (rows, items, groups)
@@ -252,7 +270,13 @@ fn footer_indices(s: &App, rows: &[Row], items: &[Item<'_>], by_key: &HashMap<&s
             (shown.contains(&top) || rows[top].active) && items[i].session.is_some()
         })
         .collect();
-    (indices, limit, step, top.len() > limit)
+    // Drafts are not session rows, and an active row beyond the limit is already shown; Show
+    // more appears only when a session row is actually hidden.
+    let more = footer.iter().copied().any(|i| {
+        let top = anchor(rows, by_key, i).0;
+        items[i].session.is_some() && !rows[top].active && !shown.contains(&top)
+    });
+    (indices, limit, step, more)
 }
 
 /// One visible row in `Organize::Customize` in rendered top-to-bottom order (for sidebar multi-select).
@@ -497,10 +521,11 @@ impl Ctx<'_, '_> {
     fn header(&self, g: &Group, section: bool, first: bool) -> El {
         let s = self.s;
         let project = (g.kind == Kind::Project).then(|| self.items.iter().find_map(|it| it.project.filter(|p| p.id == g.id))).flatten();
+        let local = g.id == "local";
         let (label, lead) = match (g.kind, project) {
             (Kind::Server, _) => (crate::servers::registry::label_of(s, &coda_kit::servers::ServerKey::new(&g.id)), Lead::Server),
             (_, Some(proj)) => (proj.name.clone(), Lead::Project(proj)),
-            _ if g.id == "other" => (t!("rune.sidebar.local").to_owned(), Lead::Local),
+            _ if local => (t!("rune.sidebar.local").to_owned(), Lead::Local),
             _ => (t!("sidebar.view.other").to_owned(), Lead::Other),
         };
         // A group's server, or the first of its rows' servers, takes its new sessions and actions.
@@ -508,7 +533,7 @@ impl Ctx<'_, '_> {
             let server = g.server.clone().or_else(|| g.rows.first().map(|&i| self.rows[i].server.clone())).unwrap_or_else(|| crate::servers::runtime::active(s).as_str().to_owned());
             coda_kit::servers::ServerKey::new(&server)
         });
-        let new_session = if g.id == "other" {
+        let new_session = if local {
             Some((s.home.to_string(), crate::servers::runtime::active(s).clone()))
         } else {
             project.zip(owner_server.clone()).map(|(proj, srv)| (proj.directory.clone(), srv))

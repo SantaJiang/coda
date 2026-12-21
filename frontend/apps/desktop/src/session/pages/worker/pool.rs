@@ -118,7 +118,7 @@ fn launch_workers(spawns: Vec<(u64, bool)>) {
             .stack_size(WORKER_STACK_BYTES)
             .spawn(move || worker_loop(foreground))
         {
-            eprintln!("opencode-rune: couldn't spawn {name} thread: {e}");
+            eprintln!("coda: couldn't spawn {name} thread: {e}");
             let pool = global();
             let mut state = pool.state.lock().unwrap_or_else(PoisonError::into_inner);
             let (lane, max_workers) = state.lane_mut(foreground);
@@ -137,7 +137,7 @@ fn launch_workers(spawns: Vec<(u64, bool)>) {
             notify,
         )
     {
-        eprintln!("opencode-rune: couldn't schedule session-pages worker retry: {err}");
+        eprintln!("coda: couldn't schedule session-pages worker retry: {err}");
     }
 }
 
@@ -389,7 +389,7 @@ fn worker_loop(foreground: bool) {
             let _ = read(&shared, &fetch, &out, &wake, &images, foreground, job);
         }));
         if run.is_err() {
-            eprintln!("opencode-rune: session-pages worker caught panic in page fetch");
+            eprintln!("coda: session-pages worker caught panic in page fetch");
             let mut guard = shared.lock_mut();
             if let QueueState::Running(inner) = &mut *guard { inner.active.remove(&active_key); }
         }

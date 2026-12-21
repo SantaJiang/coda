@@ -364,7 +364,7 @@ pub fn load(url: &str, waker: Option<rune::Waker>) {
         let info = agent
             .get(&endpoint)
             .header("Accept", "application/vnd.github+json")
-            .header("User-Agent", "OpenCode")
+            .header("User-Agent", "Coda")
             .call()
             .ok()
             .and_then(|mut resp| resp.body_mut().read_to_string().ok())

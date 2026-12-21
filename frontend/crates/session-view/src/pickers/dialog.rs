@@ -403,17 +403,21 @@ fn compact_layer<S: PickerHost>(s: &S, p: &Pal) -> Vec<El> {
     let current = s.pickers().standard_key(&s.picker_current(Kind::Model));
     let mut list = col().key("picker-model-compact-list").w_full().shrink().min_h(0.0);
     let (mut seen_free, mut seen_paid) = (false, false);
+    let mut separators = 0;
     for item in items.iter() {
         if !item.free && seen_free && !seen_paid {
             list = list.child(el().key("picker-model-sep").h(1.0).mx(6.0).my(4.0).fill(p.border));
+            separators += 1;
         }
         if item.free { seen_free = true; } else { seen_paid = true; }
         list = list.child(compact_row::<S>(p, item, item.key == current));
     }
     let has_configure = s.picker_model_actions().contains(&ModelAction::Configure);
     // Coda's set is short (its free models, then the three the config keeps), so the menu grows
-    // to show it all: the section under the free ones must never be mistaken for missing.
-    let list_h = (items.iter().count() as f32 * 32.0).clamp(32.0, 480.0);
+    // to show it all: the section under the free ones must never be mistaken for missing. The
+    // divider (1 pt line between 4 pt margins) is part of that content too.
+    let content_h = items.len() as f32 * 32.0 + separators as f32 * 9.0;
+    let list_h = content_h.clamp(32.0, 480.0);
     let viewport = col().w_full().h(list_h).shrink().min_h(0.0);
     let scroll = crate::scroller::scroller("picker-model-compact-scroll").build::<S>(p, viewport, list);
     let panel = col()

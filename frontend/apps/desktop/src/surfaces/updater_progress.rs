@@ -247,7 +247,7 @@ pub(crate) fn summary(app: &App) -> Option<String> {
     let version_label = if version.is_empty() {
         String::new()
     } else {
-        msg("toast.staging.description", "OpenCode {{version}}").replace("{{version}}", version)
+        msg("toast.staging.description", "Coda {{version}}").replace("{{version}}", version)
     };
     let with_version = |prefix: String| {
         if version_label.is_empty() {
@@ -297,20 +297,20 @@ fn progress_entry(app: &App) -> Entry {
             };
             let fraction = p.fraction().unwrap_or(0.0);
             let line = line.replace("{{done}}", &megabytes(p.downloaded)).replace("{{total}}", &megabytes(p.total)).replace("{{percent}}", &percent(fraction));
-            (named("toast.downloading.title", "Downloading OpenCode {{version}}…"), Some(line), Some(fraction as f32))
+            (named("toast.downloading.title", "Downloading Coda {{version}}…"), Some(line), Some(fraction as f32))
         }
         Some(p) if matches!(p.phase, StagePhase::Patching | StagePhase::Unpacking) => {
             let fraction = p.fraction();
             let line = match fraction {
-                Some(f) => msg("toast.applying.description", "OpenCode {{version}} · {{percent}}%").replace("{{version}}", version).replace("{{percent}}", &percent(f)),
-                None => named("toast.staging.description", "OpenCode {{version}}"),
+                Some(f) => msg("toast.applying.description", "Coda {{version}} · {{percent}}%").replace("{{version}}", version).replace("{{percent}}", &percent(f)),
+                None => named("toast.staging.description", "Coda {{version}}"),
             };
             (msg("toast.applying.title", "Applying update…"), Some(line), fraction.map(|f| f as f32))
         }
         Some(p) if p.phase == StagePhase::Verifying => {
-            (msg("toast.verifying.title", "Verifying update…"), Some(named("toast.staging.description", "OpenCode {{version}}")), None)
+            (msg("toast.verifying.title", "Verifying update…"), Some(named("toast.staging.description", "Coda {{version}}")), None)
         }
-        _ => (named("toast.downloading.title", "Downloading OpenCode {{version}}…"), None, None),
+        _ => (named("toast.downloading.title", "Downloading Coda {{version}}…"), None, None),
     };
     Entry { loading: true, progress, ..Entry::new(title, description, true) }
 }
@@ -355,12 +355,12 @@ fn result_entry(app: &App, view: StateView) -> Option<(Entry, Option<f64>, bool)
             (entry, Some(status_toast::DURATION), false)
         }
         "ready" => {
-            let description = msg("toast.ready.description", "OpenCode {{version}} is ready to install").replace("{{version}}", &version);
+            let description = msg("toast.ready.description", "Coda {{version}} is ready to install").replace("{{version}}", &version);
             let buttons = vec![button(msg("toast.restartNow", "Restart Now"), "toast-update-restart", true, UpdateButton::Restart), later()];
             (Entry { buttons, ..Entry::new(msg("dialog.ready.title", "Update Ready"), Some(description), true) }, None, false)
         }
         "download-required" => {
-            let description = msg("dialog.available.message", "OpenCode {{version}} is available to download.").replace("{{version}}", &version);
+            let description = msg("dialog.available.message", "Coda {{version}} is available to download.").replace("{{version}}", &version);
             let buttons = vec![button(msg("action.download", "Download OpenCode"), "toast-update-download", true, UpdateButton::Download), later()];
             (Entry { buttons, ..Entry::new(msg("dialog.available.title", "Update Available"), Some(description), true) }, None, false)
         }

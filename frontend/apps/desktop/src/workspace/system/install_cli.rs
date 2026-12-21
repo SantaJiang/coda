@@ -1,6 +1,8 @@
-//! macOS `Install CLI…` app-menu action: links `/usr/local/bin/coda` (with native macOS
+//! macOS `Install CLI…` app-menu action: installs `/usr/local/bin/coda` (with native macOS
 //! privilege escalation via `osascript` when needed, falling back to `~/.coda/bin/coda`
-//! if admin elevation is unavailable) to the app bundle's `Contents/Resources/coda-backend`.
+//! if admin elevation is unavailable). The launcher runs the app bundle's
+//! `Contents/Resources/coda-backend` with `CODA_CLIENT=coda`, so the terminal and desktop share
+//! `~/.coda` instead of the upstream XDG tree.
 
 #[cfg(not(target_os = "macos"))]
 mod stub {
@@ -27,7 +29,8 @@ pub(crate) use stub::{INSTALL_CLI, poll};
 
 #[cfg(target_os = "macos")]
 mod macos {
-    use std::os::unix::fs::{PermissionsExt, symlink};
+    use std::io::Write;
+    use std::os::unix::fs::PermissionsExt;
     use std::path::{Path, PathBuf};
     use std::process::{Command, Stdio};
     use std::sync::mpsc::{self, TryRecvError};
@@ -39,6 +42,14 @@ mod macos {
     use crate::status_toast;
 
     const SYSTEM_TARGET: &str = "/usr/local/bin/coda";
+
+    /// Privileged install: the placeholder carries the launcher as hex, which no shell in the
+    /// path can reinterpret.
+    const SCRIPT: &str = r#"on run argv
+  set dst to quoted form of (item 1 of argv)
+  set dir to quoted form of (item 2 of argv)
+  do shell script "dest=" & dst & "; dest_dir=" & dir & "; mkdir -p -- \"$dest_dir\" && [ ! -d \"$dest\" ] && tmp_dir=\"$(mktemp -d \"${dest_dir}/.coda-install.XXXXXX\")\" && trap 'rm -rf -- \"$tmp_dir\"' EXIT && chmod -- 700 \"$tmp_dir\" && printf '%s' '__CODA_WRAPPER_HEX__' | xxd -r -p > \"$tmp_dir/coda\" && chmod -- 755 \"$tmp_dir/coda\" && mv -f -- \"$tmp_dir/coda\" \"$dest\"" with administrator privileges
+end run"#;
 
     /// Per-window CLI installer state slot.
     pub(crate) static INSTALL_CLI: Slot<InstallCli> = Slot::new();
@@ -160,20 +171,17 @@ mod macos {
                     .into(),
             );
         };
-        let Some(source_str) = source.to_str() else {
-            return InstallResult::Failed("Bundled coda-backend path is not valid UTF-8.".into());
-        };
-        if source_str.contains(['\0', '\r', '\n']) {
+        if source.to_str().is_none_or(|path| path.contains(['\0', '\r', '\n'])) {
             return InstallResult::Failed("Bundled coda-backend path contains invalid characters.".into());
         }
         let target = Path::new(SYSTEM_TARGET);
         if std::fs::symlink_metadata(target).is_ok_and(|m| m.file_type().is_dir()) {
             return InstallResult::Failed(format!("{} is a directory", target.display()));
         }
-        match install_symlink_direct(&source, target) {
+        match install_wrapper_direct(&source, target) {
             Ok(()) => InstallResult::Installed(target.to_path_buf()),
             Err(err) if err.kind() == std::io::ErrorKind::PermissionDenied => {
-                match install_via_osascript(source_str, target) {
+                match install_via_osascript(&source, target) {
                     InstallResult::Installed(path) => InstallResult::Installed(path),
                     InstallResult::Cancelled => InstallResult::Cancelled,
                     InstallResult::Failed(osascript_err) => match install_user_fallback(&source) {
@@ -200,7 +208,23 @@ mod macos {
         Some(std::fs::canonicalize(&candidate).unwrap_or(candidate))
     }
 
-    fn install_symlink_direct(source: &Path, target: &Path) -> std::io::Result<()> {
+    /// A launcher that marks the child as Coda, the same identity the desktop sidecar sets.
+    fn wrapper_script(source: &str) -> String {
+        let quoted = source.replace('\'', "'\\''");
+        format!("#!/bin/sh\nCODA_CLIENT=coda exec '{quoted}' \"$@\"\n")
+    }
+
+    fn hex_encode(bytes: &[u8]) -> String {
+        const DIGITS: &[u8; 16] = b"0123456789abcdef";
+        let mut out = String::with_capacity(bytes.len() * 2);
+        for &byte in bytes {
+            out.push(DIGITS[usize::from(byte >> 4)] as char);
+            out.push(DIGITS[usize::from(byte & 0x0f)] as char);
+        }
+        out
+    }
+
+    fn install_wrapper_direct(source: &Path, target: &Path) -> std::io::Result<()> {
         let dir = target.parent().ok_or_else(|| {
             std::io::Error::new(std::io::ErrorKind::InvalidInput, "Missing target parent directory")
         })?;
@@ -211,9 +235,15 @@ mod macos {
                 format!("{} is a directory", target.display()),
             ));
         }
+        let source = source.to_str().ok_or_else(|| {
+            std::io::Error::new(std::io::ErrorKind::InvalidData, "Bundled coda-backend path is not valid UTF-8")
+        })?;
         let tmp = dir.join(format!(".coda-install-{}.tmp", std::process::id()));
         drop(std::fs::remove_file(&tmp));
-        symlink(source, &tmp)?;
+        let mut file = std::fs::OpenOptions::new().write(true).create_new(true).open(&tmp)?;
+        file.write_all(wrapper_script(source).as_bytes())?;
+        file.set_permissions(std::fs::Permissions::from_mode(0o755))?;
+        drop(file);
         if let Err(err) = std::fs::rename(&tmp, target) {
             drop(std::fs::remove_file(&tmp));
             return Err(err);
@@ -221,26 +251,24 @@ mod macos {
         Ok(())
     }
 
-    fn install_via_osascript(source: &str, target: &Path) -> InstallResult {
+    fn install_via_osascript(source: &Path, target: &Path) -> InstallResult {
+        let Some(source_str) = source.to_str() else {
+            return InstallResult::Failed("Bundled coda-backend path is not valid UTF-8.".into());
+        };
         let Some(target_str) = target.to_str() else {
             return InstallResult::Failed("Invalid install target path.".into());
         };
         let Some(dir_str) = target.parent().and_then(Path::to_str) else {
             return InstallResult::Failed("Invalid install target directory.".into());
         };
-        // Pass paths via argv and quote them with AppleScript's built-in `quoted form of` so
-        // no user or bundle path is ever interpolated into script source. Stage the symlink inside
-        // a private `0700` staging directory in the target's parent directory (cleaned up via
-        // `EXIT` trap) so no temporary name is ever unreserved in a shared writable directory, then
-        // atomically rename it into place.
-        const SCRIPT: &str = r#"on run argv
-  set src to quoted form of (item 1 of argv)
-  set dst to quoted form of (item 2 of argv)
-  set dir to quoted form of (item 3 of argv)
-  do shell script "src=" & src & "; dest=" & dst & "; dest_dir=" & dir & "; mkdir -p -- \"$dest_dir\" && [ ! -d \"$dest\" ] && tmp_dir=\"$(mktemp -d \"${dest_dir}/.coda-backend.XXXXXX\")\" && trap 'rm -rf -- \"$tmp_dir\"' EXIT && chmod -- 700 \"$tmp_dir\" && ln -s -- \"$src\" \"$tmp_dir/coda\" && mv -f -- \"$tmp_dir/coda\" \"$dest\"" with administrator privileges
-end run"#;
+        // Pass target paths via argv and quote them with AppleScript's built-in `quoted form of`.
+        // The launcher itself goes in as hex decoded by `xxd`, so no path or shell metacharacter is
+        // interpolated into the privileged script. It is staged inside a private `0700` directory
+        // in the target's parent (cleaned up via an `EXIT` trap) and renamed into place.
+        let hex = hex_encode(wrapper_script(source_str).as_bytes());
+        let script = SCRIPT.replace("__CODA_WRAPPER_HEX__", &hex);
         let out = Command::new("/usr/bin/osascript")
-            .args(["-e", SCRIPT, "--", source, target_str, dir_str])
+            .args(["-e", &script, "--", target_str, dir_str])
             .stdin(Stdio::null())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
@@ -266,7 +294,7 @@ end run"#;
             std::io::Error::new(std::io::ErrorKind::NotFound, "Home directory unavailable")
         })?;
         let target = home.join(".coda").join("bin").join("coda");
-        install_symlink_direct(source, &target)?;
+        install_wrapper_direct(source, &target)?;
         Ok(target)
     }
 }

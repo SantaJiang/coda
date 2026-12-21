@@ -25,7 +25,8 @@ use serde_json::Value;
 
 use crate::App;
 
-/// Whether launch targeted an explicit server (`--server` or `OPENCODE_SERVER_URL`).
+/// Whether launch targeted an explicit server (`--server` or `CODA_SERVER_URL`, with the upstream
+/// `OPENCODE_SERVER_URL` still accepted).
 pub fn has_explicit_server() -> bool {
     static EXPLICIT: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *EXPLICIT.get_or_init(|| {
@@ -34,9 +35,9 @@ pub fn has_explicit_server() -> bool {
         }
         #[cfg(not(target_arch = "wasm32"))]
         {
-            std::env::var_os("OPENCODE_SERVER_URL")
-                .and_then(|v| v.into_string().ok())
-                .is_some_and(|v| !v.trim().is_empty())
+            ["CODA_SERVER_URL", "OPENCODE_SERVER_URL"].iter().any(|key| {
+                std::env::var_os(key).and_then(|v| v.into_string().ok()).is_some_and(|v| !v.trim().is_empty())
+            })
         }
         #[cfg(target_arch = "wasm32")]
         {

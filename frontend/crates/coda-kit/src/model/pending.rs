@@ -21,7 +21,7 @@ pub enum Pending {
     },
     /// A form, such as the question tool's or a global MCP elicitation (`session == "global"`).
     /// `directory` preserves `eventLocation.directory` (or the queried `GET /api/form` directory)
-    /// so replies to global forms send `x-opencode-directory` (`packages/client/src/solid/data.ts:2320-2352`).
+    /// so replies to global forms send `x-coda-directory` (`packages/client/src/solid/data.ts:2320-2352`).
     Form {
         id: String,
         session: String,

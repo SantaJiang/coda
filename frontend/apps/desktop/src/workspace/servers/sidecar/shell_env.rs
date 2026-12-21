@@ -77,8 +77,6 @@ fn apply_unix_shell_env(env: &mut BTreeMap<String, String>, shell_env: &BTreeMap
 }
 
 fn apply_service_overrides(env: &mut BTreeMap<String, String>, isolated: bool) {
-    env.insert("OPENCODE_EXPERIMENTAL_ICON_DISCOVERY".into(), "true".into());
-    env.insert("OPENCODE_EXPERIMENTAL_FILEWATCHER".into(), "true".into());
     // Coda sidecar: CODA_CLIENT=coda routes config/data to ~/.coda (coda-home patch).
     env.remove("OPENCODE_CLIENT");
     env.insert("CODA_CLIENT".into(), "coda".into());

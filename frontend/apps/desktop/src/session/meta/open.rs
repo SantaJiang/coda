@@ -430,6 +430,12 @@ impl App {
             // Read scrolled up, it comes back where it was read; otherwise on its end.
             self.timeline_fx.ends.reopen(id);
             *self.route = target_route;
+            // The chip names one mode for every session; opening a session stamps it onto that
+            // session's rules instead of leaving the backend default in place. A start still in
+            // flight is not on the server yet; `finish_promote_start` applies it once it is.
+            if !self.queue.starts.has(id) && self.session_untracked(id).is_some() {
+                crate::session::composer::permission_mode::apply(self, self.settings.permission_mode);
+            }
             let side = self.kernel.slots.untracked(&crate::panels::SIDE);
             if side.focus.is_focused() || side.active_pane_focus != crate::panels::SessionPane::Side {
                 let side = self.kernel.slots.get_mut(&crate::panels::SIDE);

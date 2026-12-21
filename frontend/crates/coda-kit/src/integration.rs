@@ -364,7 +364,7 @@ impl Server {
     ) -> Result<(u16, Option<Value>, String), String> {
         let path = with_location_query(path, directory);
         // Match `session_ops.rs` (`write_form`), `packages/client/src/solid/data.ts:201`, and
-        // `packages/server/src/location.ts:94`: percent-encode `x-opencode-directory` so Unicode
+        // `packages/server/src/location.ts:94`: percent-encode `x-coda-directory` so Unicode
         // and `%`-containing project paths survive HTTP header transport on both Web and native.
         let encoded_dir = directory.filter(|d| !d.is_empty()).map(encode_component);
         let mut extra: Vec<(&str, &str)> = Vec::with_capacity(headers.len() + usize::from(encoded_dir.is_some()));

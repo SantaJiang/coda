@@ -147,7 +147,6 @@ const MENUS: [(&str, coda_i18n::Key, &[Row]); 6] = [
     ]),
     ("Help", coda_i18n::key!("desktop.menu.help"), &[
         it(coda_i18n::key!("desktop.menu.documentation"), Act::Open("https://github.com/SantaJiang/coda"), Keys::None),
-        it(coda_i18n::key!("desktop.menu.supportForum"), Act::Open("https://discord.com/invite/opencode"), Keys::None),
         it(coda_i18n::key!("desktop.menu.exportLogs"), Act::ExportLogs, Keys::None),
         it(coda_i18n::key!("plugin.updater.menu.check"), Act::CheckForUpdates, Keys::None),
         None,

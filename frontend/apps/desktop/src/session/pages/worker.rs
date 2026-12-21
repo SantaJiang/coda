@@ -366,7 +366,7 @@ pub(super) fn read(q: &Shared, fetch: &Fetch, out: &Sender<DeliveredPage>, wake:
                 #[cfg(target_arch = "wasm32")]
                 let bg_retry = !foreground && job.lane == Lane::Resident && attempt < u32::from(MAX_BG_TRANSIENT_RETRIES);
                 if (!foreground && !bg_retry) || !error.transient() || epoch_changed(q, job.epoch) { break Err(error); }
-                eprintln!("opencode-rune: session read failed, retrying: {error}");
+                eprintln!("coda: session read failed, retrying: {error}");
                 #[cfg(not(target_arch = "wasm32"))]
                 {
                     enum Requeue { Requeued, Dropped, Obsolete(Job), Stopped }

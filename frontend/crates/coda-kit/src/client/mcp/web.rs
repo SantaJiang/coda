@@ -1,6 +1,6 @@
 //! Client MCP from a page. A page's `WebSocket` can't carry the `Authorization` header, so it
 //! first asks for a one-use ticket (`POST /api/experimental/client-mcp/token`, with the header
-//! and `x-opencode-ticket: 1`, as official `packages/client` does from a browser) and opens the
+//! and `x-coda-ticket: 1`, as official `packages/client` does from a browser) and opens the
 //! socket with it; then it serves the same JSON-RPC as natively (`handle_frame`), on a task of the
 //! page's event loop that waits on the socket and never on the main thread.
 

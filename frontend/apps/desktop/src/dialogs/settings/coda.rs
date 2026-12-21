@@ -52,9 +52,9 @@ pub(crate) fn view(s: &App, p: &Pal, size: (f32, f32)) -> El {
                 .child(line(p))
                 .child(row_close(s, p))
                 .child(line(p))
-                .child(row_action(s, p, t!("rune.settings.coda.models"), t!("rune.settings.coda.configure"), Action::Models))
+                .child(row_action(p, t!("rune.settings.coda.models"), t!("rune.settings.coda.configure"), Action::Models))
                 .child(line(p))
-                .child(row_action(s, p, "MCP", t!("rune.settings.coda.manage"), Action::Mcp))
+                .child(row_action(p, "MCP", t!("rune.settings.coda.manage"), Action::Mcp))
                 .child(version(p)),
         );
     col()
@@ -197,8 +197,7 @@ enum Action {
     Mcp,
 }
 
-fn row_action(s: &App, p: &Pal, label: &'static str, button: &'static str, action: Action) -> El {
-    let _ = s;
+fn row_action(p: &Pal, label: &'static str, button: &'static str, action: Action) -> El {
     row()
         .key(match action {
             Action::Models => "coda-settings-models",
@@ -222,8 +221,9 @@ fn row_action(s: &App, p: &Pal, label: &'static str, button: &'static str, actio
                 .hover(p.hover)
                 .on_press(move |s: &mut App, tx: &mut Tx| match action {
                     Action::Models => {
-                        s.close_settings();
-                        s.open_connect(None, false, tx);
+                        // The same Providers page the model menu's Configure opens.
+                        s.open_settings_at(crate::settings::pages::Page::Providers);
+                        s.kernel.slots.get_mut(&SETTINGS_PAGES).coda_advanced = true;
                     }
                     Action::Mcp => {
                         let dir = match &*s.route {

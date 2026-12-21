@@ -244,7 +244,7 @@ impl Server {
     }
 
     /// Replies to structured form `form` in `session` (`POST /api/session/:id/form/:form/reply`).
-    /// For global MCP elicitations (`session == "global"`), attaches `x-opencode-directory`
+    /// For global MCP elicitations (`session == "global"`), attaches `x-coda-directory`
     /// with percent-encoded `directory` (`packages/client/src/solid/data.ts:2320-2352`).
     pub fn reply_form_in(&self, session: &str, form: &str, answer: Value, directory: Option<&str>) -> Result<(), WireError> {
         let path = format!("/api/session/{session}/form/{form}/reply");
@@ -254,7 +254,7 @@ impl Server {
     }
 
     /// Cancels structured form `form` in `session` (`DELETE /api/session/:id/form/:form`).
-    /// For global MCP elicitations (`session == "global"`), attaches `x-opencode-directory`
+    /// For global MCP elicitations (`session == "global"`), attaches `x-coda-directory`
     /// (`packages/client/src/solid/data.ts:2320-2352`).
     pub fn cancel_form_in(&self, session: &str, form: &str, directory: Option<&str>) -> Result<(), WireError> {
         let path = format!("/api/session/{session}/form/{form}");

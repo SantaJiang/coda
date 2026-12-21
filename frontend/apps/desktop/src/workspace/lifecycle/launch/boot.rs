@@ -60,7 +60,7 @@ pub fn warm_gpu_if_asked() {
     if std::env::args().nth(1).as_deref() != Some("--warm-gpu") { return; }
     let code = match rune::warm_gpu_cache() {
         Ok(()) => 0,
-        Err(why) => { eprintln!("opencode-rune: the GPU's cache was not made: {why}"); 1 }
+        Err(why) => { eprintln!("coda: the GPU's cache was not made: {why}"); 1 }
     };
     std::process::exit(code);
 }
@@ -587,7 +587,7 @@ pub(super) fn spawn_probe_waking(s: &App, beta_tabs: bool, fallback_fixture: boo
             if fallback {
                 Ready::default()
             } else {
-                let msg = start_err.unwrap_or_else(|| format!("No OpenCode server responded at {}", actual.base));
+                let msg = start_err.unwrap_or_else(|| format!("No Coda backend responded at {}", actual.base));
                 Ready { server: Some(actual), first: Some(Err(msg)), ..Default::default() }
             }
         } else {
@@ -609,7 +609,7 @@ pub(super) fn spawn_probe_waking(s: &App, beta_tabs: bool, fallback_fixture: boo
     if now {
         work();
     } else if let Err(e) = rune::task::spawn("opencode-first", work) {
-        eprintln!("opencode-rune: failed to spawn first reads: {e}");
+        eprintln!("coda: failed to spawn first reads: {e}");
     }
     (rx, accepted)
 }

@@ -23,14 +23,21 @@ const CATALOG_STALE_REFRESH: std::time::Duration = std::time::Duration::from_sec
 /// rapid double-clicks do not spam duplicate catalog requests.
 const PICKER_MISSING_RETRY_COOLDOWN: std::time::Duration = std::time::Duration::from_secs(5);
 
-thread_local! {
-    /// A Configure pick waits for the frame after the menu closes before Connect opens.
-    static CONFIGURE_PENDING: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+/// A Configure pick waits for the frame after the menu closes, then opens the settings page once.
+#[derive(Clone, Copy, Default, PartialEq, Eq)]
+enum ConfigurePick {
+    #[default]
+    Idle,
+    Deferred,
 }
 
-/// Opens Connect once, on the poll after Configure was picked from the model menu.
-pub(crate) fn poll_configure(s: &mut App, tx: &mut Tx) -> bool {
-    if !CONFIGURE_PENDING.with(|p| p.replace(false)) {
+thread_local! {
+    static CONFIGURE_PICK: std::cell::Cell<ConfigurePick> = const { std::cell::Cell::new(ConfigurePick::Idle) };
+}
+
+/// Opens Coda's Providers settings once, on the poll after Configure was picked from the model menu.
+pub(crate) fn poll_configure(s: &mut App, _tx: &mut Tx) -> bool {
+    if CONFIGURE_PICK.with(|p| p.replace(ConfigurePick::Idle)) != ConfigurePick::Deferred {
         return false;
     }
     s.open_settings_at(crate::settings::pages::Page::Providers);
@@ -200,7 +207,7 @@ impl PickerHost for App {
         if action == ModelAction::Configure {
             // The menu closes on this press; open Connect on the next poll so its scrim is not
             // dismissed by the same pointer release.
-            CONFIGURE_PENDING.with(|p| p.set(true));
+            CONFIGURE_PICK.with(|p| p.set(ConfigurePick::Deferred));
             tx.wake_after(std::time::Duration::ZERO);
         }
     }

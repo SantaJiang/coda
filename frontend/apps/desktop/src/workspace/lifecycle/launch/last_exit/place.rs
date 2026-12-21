@@ -319,7 +319,7 @@ unsafe fn describe(record: *const c_void, first_chance: bool) {
     // From the faulting instruction on; all of it when the walk did not pass through that frame.
     let first = frames.iter().position(|&frame| frame.cast_const() == record.address).unwrap_or(0);
     for (i, &frame) in frames.iter().skip(first).take(SHOWN).enumerate() {
-        out.str(if i < 10 { "opencode-rune:   #0" } else { "opencode-rune:   #" });
+        out.str(if i < 10 { "coda:   #0" } else { "coda:   #" });
         out.dec(i as u64);
         out.str(" ");
         place(&mut out, name, frame);

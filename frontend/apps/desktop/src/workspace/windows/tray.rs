@@ -71,14 +71,20 @@ pub(crate) fn on_close(s: &mut App, tx: &mut Tx) -> CloseResponse {
     CloseResponse::Close
 }
 
-fn dispatch(app: &AppHandle<App>, event: TrayEvent) {
+fn dispatch(installed: &AppHandle<App>, event: TrayEvent) {
+    // The handle captured at install belongs to the first window, which may have closed while
+    // another stayed open; a tray click must reach a live window, not the closed one.
+    let live = || super::focused_main().map(|(_, _, app)| app);
     match event {
-        TrayEvent::Menu(id) if id == "open" => app.open(),
-        TrayEvent::Menu(id) if id == "quit" => app.quit(),
-        TrayEvent::Activate { token } if !cfg!(target_os = "macos") => match token {
-            Some(token) => app.activate(token),
-            None => app.open(),
-        },
+        TrayEvent::Menu(id) if id == "open" => live().unwrap_or_else(|| installed.clone()).open(),
+        TrayEvent::Menu(id) if id == "quit" => live().unwrap_or_else(|| installed.clone()).quit(),
+        TrayEvent::Activate { token } if !cfg!(target_os = "macos") => {
+            let app = live().unwrap_or_else(|| installed.clone());
+            match token {
+                Some(token) => app.activate(token),
+                None => app.open(),
+            }
+        }
         _ => {}
     }
 }

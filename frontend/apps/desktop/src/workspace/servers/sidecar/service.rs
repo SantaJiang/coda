@@ -1,4 +1,4 @@
-//! Local OpenCode background service discovery, ensuring, contender management, and termination
+//! Local Coda background service discovery, ensuring, contender management, and termination
 //! (`packages/client/src/promise/service.ts`, `service-contender.ts`, `service-timing.ts`).
 
 #![forbid(unsafe_code)]
@@ -115,7 +115,7 @@ pub(super) fn state_dir_with(var: impl Fn(&str) -> Option<std::ffi::OsString>) -
 
 /// Cap on poll sleep while waiting in `SpawnClock::Cooldown` (`25ms -> 50ms -> 100ms -> 200ms -> 250ms`).
 const MAX_COOLDOWN_POLL_INTERVAL: Duration = Duration::from_millis(250);
-/// Consecutive non-OpenCode HTTP `500` / unauthenticated `401` responses before treating a live
+/// Consecutive non-Coda HTTP `500` / unauthenticated `401` responses before treating a live
 /// registration as dangling and recruiting a fresh service without waiting out the cooldown.
 const NON_OPENCODE_REJECT_ATTEMPTS: u32 = 3;
 /// Minimum interval between re-probes of a rejected `service.json` registration so a transiently
@@ -274,7 +274,7 @@ impl Contender {
                 },
                 Ok(None) => return None,
                 Err(err) => {
-                    eprintln!("opencode-rune: failed to poll background service contender (pid {}): {err}", self.pid);
+                    eprintln!("coda: failed to poll background service contender (pid {}): {err}", self.pid);
                     return None;
                 }
             },
@@ -382,7 +382,7 @@ impl ContenderPool {
                     exited_pids.push(item.pid);
                 } else {
                     let msg = contender_failure(status, &item.stderr_text());
-                    eprintln!("opencode-rune: background service contender (pid {}) failed: {msg}", item.pid);
+                    eprintln!("coda: background service contender (pid {}) failed: {msg}", item.pid);
                     if self.failure.is_none() {
                         self.failure = Some(msg);
                     }
@@ -396,7 +396,7 @@ impl ContenderPool {
             self.spawn_delay = (self.spawn_delay * 2).min(self.timing.max_spawn_delay);
             for pid in exited_pids {
                 eprintln!(
-                    "opencode-rune: background service contender (pid {pid}) exited before registering; next spawn delay {}s",
+                    "coda: background service contender (pid {pid}) exited before registering; next spawn delay {}s",
                     self.spawn_delay.as_secs()
                 );
             }
@@ -574,7 +574,7 @@ pub(super) fn ensure(opts: &EnsureOptions<'_>, disposed: &AtomicBool) -> Result<
                     _ => 1,
                 };
                 if count >= 3 {
-                    eprintln!("opencode-rune: background service (pid {}) is unresponsive; replacing it", current.pid);
+                    eprintln!("coda: background service (pid {}) is unresponsive; replacing it", current.pid);
                     pty_handoff::clear(opts.file);
                     // Evict first so if `current.pid` is a contender of ours, its reaper reaps it immediately
                     // on exit instead of `wait_until_stopped` stalling on a Unix zombie.
@@ -597,7 +597,7 @@ pub(super) fn ensure(opts: &EnsureOptions<'_>, disposed: &AtomicBool) -> Result<
                     }
                 } else {
                     eprintln!(
-                        "opencode-rune: registered background service (pid {}) rejected credentials; starting a fresh service",
+                        "coda: registered background service (pid {}) rejected credentials; starting a fresh service",
                         current.pid
                     );
                     streak = ProbeStreak::Rejected { info: Box::new(current.clone()), last_probe: Instant::now() };
@@ -623,7 +623,7 @@ pub(super) fn ensure(opts: &EnsureOptions<'_>, disposed: &AtomicBool) -> Result<
                     if count >= NON_OPENCODE_REJECT_ATTEMPTS {
                         dangling = true;
                         eprintln!(
-                            "opencode-rune: registered background service (pid {}) returned non-OpenCode errors; starting a fresh service",
+                            "coda: registered background service (pid {}) returned non-Coda errors; starting a fresh service",
                             current.pid
                         );
                         streak = ProbeStreak::Rejected { info: Box::new(current.clone()), last_probe: Instant::now() };
@@ -659,7 +659,7 @@ pub(super) fn ensure(opts: &EnsureOptions<'_>, disposed: &AtomicBool) -> Result<
                 Decision::Replace { pty } => {
                     replaces = replaces.saturating_add(1);
                     eprintln!(
-                        "opencode-rune: replacing background service (pid {}, version {:?} -> {:?}, attempt #{replaces})",
+                        "coda: replacing background service (pid {}, version {:?} -> {:?}, attempt #{replaces})",
                         svc.info.pid, svc.version, opts.version
                     );
                     if replaces >= 2 && reported == RetryReport::Quiet {
@@ -692,9 +692,9 @@ pub(super) fn ensure(opts: &EnsureOptions<'_>, disposed: &AtomicBool) -> Result<
                 let child_env = pty_handoff::environment(opts.file, opts.env);
                 let contender = Contender::spawn(opts.command, &child_env)?;
                 if spawns == 1 {
-                    eprintln!("opencode-rune: starting local OpenCode background service (pid {})", contender.pid);
+                    eprintln!("coda: starting local Coda background service (pid {})", contender.pid);
                 } else {
-                    eprintln!("opencode-rune: retrying local OpenCode background service start (attempt #{spawns}, pid {})", contender.pid);
+                    eprintln!("coda: retrying local Coda background service start (attempt #{spawns}, pid {})", contender.pid);
                     if reported == RetryReport::Quiet {
                         reported = RetryReport::Reported;
                         (opts.on_retry)(RetryNotice::Startup { attempt: spawns });
