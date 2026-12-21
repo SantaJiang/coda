@@ -1,7 +1,7 @@
 //! Coda's own Settings dialog: the compact modal the previous desktop showed
 //! (`frontend/src/components/Settings.tsx`), with the advanced Rune pages one step behind it.
 
-use super::{SETTINGS_PAGES, Choice as _, CloseBehavior, Scheme, SendShortcut, change_settings, set_scheme};
+use super::{SETTINGS_PAGES, Choice as _, CloseBehavior, FollowUp, Scheme, SendShortcut, change_settings, set_scheme};
 use coda_ui::palette::{Elevate as _, Pal};
 use coda_ui::style::{UI, UI_MED};
 use coda_i18n::t;
@@ -13,10 +13,6 @@ use crate::App;
 /// Whether the person asked for the full Rune Settings page from the compact dialog.
 pub(crate) fn advanced(s: &App) -> bool {
     s.kernel.slots.get(&SETTINGS_PAGES).coda_advanced
-}
-
-fn set_advanced(s: &mut App) {
-    s.kernel.slots.get_mut(&SETTINGS_PAGES).coda_advanced = true;
 }
 
 /// The compact dialog over the app, centred in the settings panel.
@@ -50,13 +46,15 @@ pub(crate) fn view(s: &App, p: &Pal, size: (f32, f32)) -> El {
                 .child(line(p))
                 .child(row_send(s, p))
                 .child(line(p))
+                .child(row_follow_up(s, p))
+                .child(line(p))
+                .child(row_keep_service(s, p))
+                .child(line(p))
                 .child(row_close(s, p))
                 .child(line(p))
                 .child(row_action(s, p, t!("rune.settings.coda.models"), t!("rune.settings.coda.configure"), Action::Models))
                 .child(line(p))
                 .child(row_action(s, p, "MCP", t!("rune.settings.coda.manage"), Action::Mcp))
-                .child(line(p))
-                .child(row_action(s, p, t!("rune.settings.coda.more"), t!("rune.settings.coda.open"), Action::Advanced))
                 .child(version(p)),
         );
     col()
@@ -137,6 +135,53 @@ fn row_send(s: &App, p: &Pal) -> El {
     }))
 }
 
+/// A switch row: the label and a 36 pt pill, the whole row pressable.
+fn switch_row(p: &Pal, key: &'static str, label: &'static str, on: bool, pick: impl Fn(&mut App, bool) + 'static) -> El {
+    let knob = el()
+        .key("knob")
+        .size(16.0, 16.0)
+        .radius(8.0)
+        .fill(p.bg_base)
+        .ml(if on { 16.0 } else { 2.0 })
+        .mt(2.0);
+    let toggle = el()
+        .key(format!("{key}-switch"))
+        .role("switch")
+        .checked(on)
+        .size(36.0, 20.0)
+        .radius(10.0)
+        .fill(if on { p.accent } else { p.pressed })
+        .child(knob);
+    row()
+        .key(key)
+        .role("button")
+        .label(label)
+        .w_full()
+        .h(44.0)
+        .px(18.0)
+        .gap(12.0)
+        .center_y()
+        .hover(p.hover)
+        .on_press(move |s: &mut App, _: &mut Tx| pick(s, !on))
+        .child(text(label.to_owned()).font(UI).color(p.text).grow(1.0).shrink())
+        .child(toggle)
+}
+
+fn row_follow_up(s: &App, p: &Pal) -> El {
+    let options: Vec<(String, String)> = FollowUp::ALL.iter().map(|x| (x.name().to_owned(), x.label().to_owned())).collect();
+    let current = s.settings.follow_up.name().to_owned();
+    row_label(p, t!("rune.settings.coda.followUp"), segmented(p, "coda-follow-up", &options, &current, |s, id, _| {
+        let next = FollowUp::ALL.iter().copied().find(|x| x.name() == id).unwrap_or_default();
+        change_settings(s, |x| x.follow_up = next);
+    }))
+}
+
+fn row_keep_service(s: &App, p: &Pal) -> El {
+    switch_row(p, "coda-keep-service", t!("rune.settings.coda.keepService"), s.settings.keep_service_running, |s, on| {
+        change_settings(s, |x| x.keep_service_running = on);
+    })
+}
+
 fn row_close(s: &App, p: &Pal) -> El {
     let options: Vec<(String, String)> = CloseBehavior::ALL.iter().map(|x| (x.name().to_owned(), x.label().to_owned())).collect();
     let current = s.settings.close_behavior.name().to_owned();
@@ -150,7 +195,6 @@ fn row_close(s: &App, p: &Pal) -> El {
 enum Action {
     Models,
     Mcp,
-    Advanced,
 }
 
 fn row_action(s: &App, p: &Pal, label: &'static str, button: &'static str, action: Action) -> El {
@@ -159,7 +203,6 @@ fn row_action(s: &App, p: &Pal, label: &'static str, button: &'static str, actio
         .key(match action {
             Action::Models => "coda-settings-models",
             Action::Mcp => "coda-settings-mcp",
-            Action::Advanced => "coda-settings-more",
         })
         .w_full()
         .h(44.0)
@@ -190,7 +233,6 @@ fn row_action(s: &App, p: &Pal, label: &'static str, button: &'static str, actio
                         s.close_settings();
                         crate::mcp::open_dialog(s, dir, None, tx);
                     }
-                    Action::Advanced => set_advanced(s),
                 })
                 .child(text(button.to_owned()).font(UI).color(p.muted)),
         )

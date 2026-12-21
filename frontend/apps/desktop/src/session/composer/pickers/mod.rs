@@ -23,6 +23,20 @@ const CATALOG_STALE_REFRESH: std::time::Duration = std::time::Duration::from_sec
 /// rapid double-clicks do not spam duplicate catalog requests.
 const PICKER_MISSING_RETRY_COOLDOWN: std::time::Duration = std::time::Duration::from_secs(5);
 
+thread_local! {
+    /// A Configure pick waits for the frame after the menu closes before Connect opens.
+    static CONFIGURE_PENDING: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// Opens Connect once, on the poll after Configure was picked from the model menu.
+pub(crate) fn poll_configure(s: &mut App, tx: &mut Tx) -> bool {
+    if !CONFIGURE_PENDING.with(|p| p.replace(false)) {
+        return false;
+    }
+    s.open_connect(None, false, tx);
+    true
+}
+
 impl PickerHost for App {
     fn pickers(&self) -> &Pickers {
         &self.composer_ext.pickers
@@ -88,6 +102,10 @@ impl PickerHost for App {
                 rune::Tracked::untracked(&self.route),
                 Route::Session { id, .. } if self.session_untracked(id).is_some_and(|i| i.parent.is_some())
             )
+    }
+    /// Coda's model button opens a compact menu, not the full search dialog.
+    fn picker_compact_menu(&self) -> bool {
+        true
     }
     /// Coda keeps one model menu, not Desktop's preset popover.
     fn picker_model_presets(&self) -> bool {
@@ -179,7 +197,10 @@ impl PickerHost for App {
     }
     fn picker_model_action(&mut self, action: ModelAction, tx: &mut Tx) {
         if action == ModelAction::Configure {
-            self.open_connect(None, false, tx);
+            // The menu closes on this press; open Connect on the next poll so its scrim is not
+            // dismissed by the same pointer release.
+            CONFIGURE_PENDING.with(|p| p.set(true));
+            tx.wake_after(std::time::Duration::ZERO);
         }
     }
     /// Never replace the model menu with OpenCode's paid free-limit dialog.

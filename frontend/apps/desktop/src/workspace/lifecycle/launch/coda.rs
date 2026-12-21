@@ -18,6 +18,7 @@ pub(super) fn open_last_session(s: &mut App, tx: &mut Tx) -> bool {
     let Some(id) = sessions
         .iter()
         .filter(|i| i.parent.is_none() && !i.is_archived() && !crate::view::is_automation(&i.title))
+        .filter(|i| !s.project_for_session(i).is_some_and(|p| s.is_project_closed(&p.id)))
         .max_by_key(|i| i.updated)
         .map(|i| i.id.to_string())
     else {

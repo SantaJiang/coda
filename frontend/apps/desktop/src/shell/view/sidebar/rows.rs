@@ -132,6 +132,7 @@ pub(super) fn session_row(s: &App, p: &Pal, key: String, r: SessionRow) -> El {
 pub(super) enum Lead<'a> {
     Project(&'a model::Project),
     Server,
+    Local,
     Other,
 }
 
@@ -141,9 +142,11 @@ pub(super) enum Lead<'a> {
 #[allow(clippy::too_many_arguments)]
 pub(super) fn group_header(s: &App, p: &Pal, key: &str, label: String, lead: Lead, section: bool, first: bool, collapsed: bool, open: usize, new_session: Option<(String, coda_kit::servers::ServerKey)>, project_menu: Option<(String, coda_kit::servers::ServerKey)>) -> El {
     let toggle_key = key.to_owned();
+    let local = matches!(lead, Lead::Local);
     let glyph = match lead {
         Lead::Project(proj) => crate::icons::badge(s, p, Some(proj), &proj.name),
         Lead::Server => icon(&ic::SERVER, 14.0).color(p.icon_muted),
+        Lead::Local => icon(&ic::MONITOR, 14.0).color(p.icon_muted),
         Lead::Other => icon(&ic::OUTLINE_DOTS, 14.0).color(p.icon_muted),
     };
     let (font, ink, hover_ink) = if section { (SECTION, p.faint, p.muted) } else { (GROUP, p.muted, p.text) };
@@ -196,7 +199,7 @@ pub(super) fn group_header(s: &App, p: &Pal, key: &str, label: String, lead: Lea
         end = end.child(if new_session.is_some() { if menu_open { count.opacity(0.0) } else { count.group_opacity(1.0, 0.0) } } else { count });
     }
     if let Some((dir, server)) = new_session {
-        let b = super::super::home::projects::icon_button(p, &format!("{key}-new"), t!("command.session.new"), &ic::EDIT, false)
+        let b = super::super::home::projects::icon_button(p, &format!("{key}-new"), t!("command.session.new"), if local { &ic::PLUS } else { &ic::EDIT }, false)
             .absolute(0.0, 0.0)
             .on_press(move |s: &mut App, tx: &mut Tx| {
                 if server != *crate::servers::runtime::active(s) {
@@ -204,7 +207,7 @@ pub(super) fn group_header(s: &App, p: &Pal, key: &str, label: String, lead: Lea
                 }
                 s.new_session_in(&dir, tx)
             });
-        end = end.child(if menu_open { b } else { b.group_opacity(0.0, 1.0) });
+        end = end.child(if local || menu_open { b } else { b.group_opacity(0.0, 1.0) });
     }
     let r = row()
         .key(format!("head-{key}"))

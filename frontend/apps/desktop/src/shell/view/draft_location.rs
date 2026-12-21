@@ -31,7 +31,7 @@ pub(in crate::shell::view) fn used_state() -> Option<bool> {
 pub(in crate::shell::view) fn location(s: &App, p: &Pal, show_folder: bool) -> El {
     let dir = s.draft_dir();
     let project = s.draft_project();
-    let name = project_or_dir(project, dir);
+    let name = project_or_local(s, project, dir);
     // Desktop's `TRIGGER`: 28 tall, 6 in and 8 from the end, 4 pt corners, muted words that
     // turn base under the pointer with the hover overlay. It opens the location dialog on its
     // projects (`view.tsx:127`).

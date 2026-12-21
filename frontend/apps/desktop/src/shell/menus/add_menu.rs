@@ -18,6 +18,7 @@ use coda_kit::client::{Prompt, Write};
 use coda_kit::model::Delivery;
 
 use crate::palette::{Elevate as _, Pal};
+use crate::pickers::PickerHost as _;
 use crate::view::UI;
 use crate::slash::Slash;
 use crate::{App, Route, Source};
@@ -27,6 +28,7 @@ use coda_i18n::t;
 pub enum Item {
     Attach,
     Secret,
+    Plan,
     Commands,
     Context,
     Shell,
@@ -35,9 +37,9 @@ pub enum Item {
 impl Item {
     fn visible(env_secrets: bool) -> Vec<Item> {
         if env_secrets {
-            vec![Item::Attach, Item::Secret, Item::Commands, Item::Context, Item::Shell]
+            vec![Item::Attach, Item::Secret, Item::Plan, Item::Commands, Item::Context]
         } else {
-            vec![Item::Attach, Item::Commands, Item::Context, Item::Shell]
+            vec![Item::Attach, Item::Plan, Item::Commands, Item::Context]
         }
     }
 
@@ -45,6 +47,7 @@ impl Item {
         match self {
             Item::Attach => "attach",
             Item::Secret => "secret",
+            Item::Plan => "plan",
             Item::Commands => "commands",
             Item::Context => "context",
             Item::Shell => "shell",
@@ -55,6 +58,7 @@ impl Item {
         match self {
             Item::Attach => t!("ui.promptInput.attachments"),
             Item::Secret => t!("settings.secrets.action.add"),
+            Item::Plan => t!("rune.composer.plan"),
             Item::Commands => t!("ui.promptInput.commands"),
             Item::Context => t!("ui.promptInput.context"),
             Item::Shell => t!("ui.promptInput.shell"),
@@ -65,6 +69,7 @@ impl Item {
         match self {
             Item::Attach => crate::keymap::Bind::Attach.keycaps(),
             Item::Secret => Vec::new(),
+            Item::Plan => Vec::new(),
             Item::Commands => vec!["/".into()],
             Item::Context => vec!["@".into()],
             Item::Shell => vec!["!".into()],
@@ -249,6 +254,10 @@ impl App {
         match item {
             Item::Attach => self.pick_attachment(tx),
             Item::Secret => crate::session::composer::secrets::open_add(self, "", tx),
+            Item::Plan => {
+                let next = if self.selection().agent == "plan" { "build" } else { "plan" };
+                self.apply_selection_for(crate::pickers::Kind::Agent, next);
+            }
             Item::Commands => self.open_commands(tx),
             Item::Context => self.open_context(tx),
             Item::Shell => {

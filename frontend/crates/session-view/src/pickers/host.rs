@@ -81,6 +81,8 @@ pub trait PickerHost: ComposerHost {
     /// Opens the unpaid free-model dialog (`DialogSelectModelUnpaid`, `#64927`) when no paid
     /// provider is connected; returns `true` when the host handled the open.
     fn picker_open_unpaid(&mut self, _tx: &mut Tx) -> bool { false }
+    /// Whether the host draws Coda's compact model menu instead of the full search dialog.
+    fn picker_compact_menu(&self) -> bool { false }
     /// Whether the experimental model preset menu stands in for the model dialog (`opencode#69456`).
     fn picker_model_presets(&self) -> bool { false }
     /// Whether the open model overlay renders the preset popover rather than `DialogSelectModel`:

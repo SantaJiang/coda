@@ -10,6 +10,8 @@ use std::cell::{OnceCell, RefCell};
 use std::rc::Rc;
 
 use coda_i18n::t;
+use crate::popup::{self, Item, Menu, MenuButton as _};
+use crate::settings::{Choice as _, PermissionMode};
 
 use super::super::narrow::{self, Agent};
 use super::super::*;
@@ -320,6 +322,9 @@ fn items_inner(
     });
     let hidden = |el: El| crate::add_menu::shell_hidden(s, el);
     let mut out = vec![crate::add_menu::trigger(s, p)];
+    if s.selection().agent == "plan" {
+        out.push(hidden(plan_chip(s, p)));
+    }
     out.extend(agent.map(hidden));
     if meta.presets {
         out.push(hidden(session_view::pickers::presets::view::trigger(s, p, fold.chevrons).shrink().min_w(0.0)));
@@ -361,20 +366,67 @@ fn items_inner(
     out
 }
 
-/// Coda's permission chip: Default asks for approval; Allow all auto-accepts every request.
+/// The Plan chip beside +, as Coda's `plan-chip`: its X leaves plan mode.
+fn plan_chip(s: &App, p: &Pal) -> El {
+    let exit = el()
+        .key("plan-exit")
+        .role("button")
+        .label(t!("rune.composer.planExit"))
+        .help(t!("rune.composer.planExit"))
+        .size(16.0, 16.0)
+        .center()
+        .radius(4.0)
+        .hover(p.hover)
+        .on_press(|s: &mut App, _: &mut Tx| {
+            s.apply_selection_for(crate::pickers::Kind::Agent, "build");
+        })
+        .child(icon(&rune_theme_opencode::icons::CLOSE, 11.0).color(p.icon_muted));
+    row()
+        .key("composer-plan")
+        .role("status")
+        .label_static(t!("rune.composer.plan"))
+        .h(24.0)
+        .pl(8.0)
+        .pr(4.0)
+        .gap(4.0)
+        .center_y()
+        .radius(12.0)
+        .fill(if p.dark { p.layer2 } else { p.pressed })
+        .border(0.5, p.border)
+        .child(text(t!("rune.composer.plan").to_owned()).font(UI).color(p.text))
+        .child(exit)
+}
+
+/// Coda's permission chip: the preset's name, and a menu that applies a new one at once.
 fn permission_trigger(s: &App, p: &Pal) -> El {
-    let allow = s.auto_accepting();
-    let label = if allow { t!("rune.composer.permission.allow") } else { t!("rune.composer.permission.default") };
-    let ink = if allow { p.text } else { p.muted };
+    let mode = s.settings.permission_mode;
     session_view::composer::ghost_with(
         p,
         "composer-permission",
-        text(label.to_owned()).font(UI).color(ink).truncate_fade(),
+        text(mode.label().to_owned()).font(UI).color(p.muted).truncate_fade(),
         false,
         false,
     )
-    .label(label)
-    .on_press(|s: &mut App, tx: &mut Tx| s.toggle_auto_accept(tx))
+    .label(mode.label())
+    .menu_button("composer-permission", open_permission_menu)
+}
+
+fn open_permission_menu(s: &mut App, tx: &mut Tx) {
+    let current = s.settings.permission_mode;
+    let mut menu = Menu::new(t!("rune.permission.title"));
+    for mode in PermissionMode::ALL {
+        menu = menu.item(
+            Item::new(mode.name(), mode.label())
+                .radio(true)
+                .checked(*mode == current),
+        );
+    }
+    popup::open_drawn(s, menu, "composer-permission".to_owned(), tx, |s, picked, _| {
+        let Some(id) = picked else { return };
+        let mode = PermissionMode::parse(Some(id));
+        crate::settings::change_settings(s, |x| x.permission_mode = mode);
+        crate::session::composer::permission_mode::apply(s, mode);
+    });
 }
 
 fn trailing_inner(s: &App, p: &Pal, scope: &str, meta: &ToolbarModelMeta) -> Vec<El> {

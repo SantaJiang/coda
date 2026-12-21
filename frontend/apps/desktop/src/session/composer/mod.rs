@@ -7,6 +7,7 @@ pub mod go_limit;
 pub mod line_comments;
 pub mod location_missing;
 pub mod mentions;
+pub mod permission_mode;
 pub mod pickers;
 pub mod prompt_history;
 pub mod quote;

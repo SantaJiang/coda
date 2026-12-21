@@ -18,6 +18,8 @@ pub(super) fn composer_stamp(s: &App, p: &Pal) -> u64 {
         (
             s.kernel.slots.version(&crate::egg::EGG),
             s.kernel.slots.version(&crate::new_worktree::NEW_WORKTREE),
+            super::draft_location::used_state(),
+            s.sidebar_inbox.branches.version(),
             s.draft_project().is_some_and(|proj| coda_kit::model::project_git(&proj.id)),
         ),
         super::composer::selected_model_badge(s),
@@ -67,11 +69,18 @@ pub(crate) fn draft_page(s: &App, p: &Pal, panel_sz: (f32, f32)) -> El {
                 .mt(32.0)
                 .gap(4.0)
                 .child(composer)
+                .child(super::draft_location::location(s, p, false).max_w(880.0))
                 .children(crate::egg::view::front(s));
             crate::egg::view::composer_wrap(s, wrap)
         }
         #[cfg(target_arch = "wasm32")]
-        col().key("draft-composer").w_full().mt(32.0).gap(4.0).child(composer(s, p).max_w(880.0))
+        col()
+            .key("draft-composer")
+            .w_full()
+            .mt(32.0)
+            .gap(4.0)
+            .child(composer(s, p).max_w(880.0))
+            .child(super::draft_location::location(s, p, false).max_w(880.0))
     });
     let after = crate::plugin_host::draft_composer_after_slots(s, p);
     let content = col()

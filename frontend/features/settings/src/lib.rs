@@ -37,7 +37,7 @@ pub use host::{
 };
 pub use jobs::{SettingsJob, SettingsReply, SettingsRequest, apply_reply, execute_request};
 pub use preferences::{PreferenceKey, PreferenceRow};
-pub use prefs::{BackgroundActivity, Choice, CloseBehavior, FileLinks, FollowUp, Navigation, Organize, QuestionSubmitKey, SOUNDS, SendShortcut, Sounds, StartIn, TabGrouping, TimelineWidth, TitlebarPosition, Worktree};
+pub use prefs::{BackgroundActivity, Choice, CloseBehavior, FileLinks, FollowUp, Navigation, Organize, PermissionMode, QuestionSubmitKey, SOUNDS, SendShortcut, Sounds, StartIn, TabGrouping, TimelineWidth, TitlebarPosition, Worktree};
 pub use types::{
     CODE_FONTS, DockPlacement, FONT_SIZE_DEFAULT, FONT_SIZE_MAX, FONT_SIZE_MIN, Font, NotifyKind, NotifyKinds, ReduceMotion, Renderer, RendererOverride, Scheme, TERMINAL_FONTS, TabLayout,
     TerminalMarkShell, TextRenderer, UI_FONTS, ZOOM_LEVELS, ZOOM_MAX, ZOOM_MIN, clamp_font_size, css_family, custom_name, font_index, step_zoom,
@@ -172,6 +172,8 @@ pub struct Settings {
     pub close_behavior: CloseBehavior,
     /// Which key sends a prompt (`sendShortcut`).
     pub send_shortcut: SendShortcut,
+    /// The previous desktop's permission preset (`permissionMode`).
+    pub permission_mode: PermissionMode,
     /// First-quit background-service notice answered/skipped (`background-notice-machine.ts`).
     pub background_notice_shown: bool,
     /// Disable the local "This computer" OpenCode server (`rune.settings`: `disableLocalServer`).
@@ -265,6 +267,7 @@ impl Default for Settings {
             keep_service_running: true,
             close_behavior: CloseBehavior::Quit,
             send_shortcut: SendShortcut::Enter,
+            permission_mode: PermissionMode::Default,
             background_notice_shown: false,
             disable_local_server: false,
             spellcheck_languages: Vec::new(),
@@ -294,7 +297,7 @@ impl Settings {
         if let Some(m) = v.as_object_mut() {
             m.insert("keepServiceRunning".into(), json!(self.keep_service_running));
             m.insert("closeBehavior".into(), json!(self.close_behavior.name()));
-            m.insert("sendShortcut".into(), json!(self.send_shortcut.name()));
+            m.insert("sendShortcut".into(), json!(self.send_shortcut.name())); m.insert("permissionMode".into(), json!(self.permission_mode.name()));
             m.insert("backgroundNoticeShown".into(), json!(self.background_notice_shown));
             m.insert("disableLocalServer".into(), json!(self.disable_local_server));
             if let Some(on) = self.tab_groups { m.insert("tabGroups".into(), json!(on)); }
@@ -454,6 +457,7 @@ impl Settings {
             keep_service_running: v["keepServiceRunning"].as_bool().unwrap_or(d.keep_service_running),
             close_behavior: CloseBehavior::parse(v["closeBehavior"].as_str()),
             send_shortcut: SendShortcut::parse(v["sendShortcut"].as_str()),
+            permission_mode: PermissionMode::parse(v["permissionMode"].as_str()),
             background_notice_shown: v["backgroundNoticeShown"].as_bool().unwrap_or(d.background_notice_shown),
             disable_local_server: v["disableLocalServer"].as_bool().unwrap_or(d.disable_local_server),
             mobile_diff_wrap: v["mobileDiffWrap"].as_bool().unwrap_or(d.mobile_diff_wrap),

@@ -683,5 +683,22 @@
   "ui.sessionTurn.status.delegating": "Delegating work",
   "ui.sessionTurn.status.planning": "Planning next steps",
   "ui.sessionTurn.status.thinkingWithTopic": "Thinking - {{topic}}",
-  "ui.tool.shell": "Execute"
+  "ui.tool.shell": "Execute",
+  "rune.settings.coda.autoAccept": "自动允许权限",
+  "rune.settings.coda.followUp": "追问行为",
+  "rune.settings.coda.keepService": "保持后台服务",
+  "rune.sidebar.local": "本机",
+  "rune.permission.title": "权限",
+  "rune.permission.default": "默认",
+  "rune.permission.default.description": "项目内操作自动允许，危险操作会询问。",
+  "rune.permission.ask": "询问",
+  "rune.permission.ask.description": "每次工具调用都要确认。",
+  "rune.permission.readonly": "只读",
+  "rune.permission.readonly.description": "只能读和搜索，不能改文件或跑命令。",
+  "rune.permission.allow": "全允许",
+  "rune.permission.allow.description": "所有操作自动放行，包括项目外路径。",
+  "rune.permission.auto": "全自动",
+  "rune.permission.auto.description": "所有操作自动放行，并自动选择推荐答案。",
+  "rune.composer.plan": "Plan",
+  "rune.composer.planExit": "退出 Plan"
 }

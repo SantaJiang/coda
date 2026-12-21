@@ -420,7 +420,12 @@ pub fn poll(s: &mut App, now: f64, tx: &mut Tx) -> bool {
     }
     // The new-session page names its folder's branch (`NewSessionBranch`); an explicit draft on
     // screen always loads its branch, while passive Home/Inbox rows stay on `observe`.
-    let draft_dir = matches!(*s.route, crate::Route::Draft(_)).then(|| s.draft_dir().to_owned());
+    // A draft's folder and the open session's folder both show their branch under the composer.
+    let screen_dir = match &*s.route {
+        crate::Route::Draft(_) => Some(s.draft_dir().to_owned()),
+        crate::Route::Session { id, .. } => s.session(id).map(|x| x.directory.clone()).filter(|d| !d.is_empty()),
+        _ => None,
+    };
     // Home row under the pointer (`hovered`) and Alt-held locations (`alt-hold.ts`) load branches too.
     let (hovered, revealed) = if s.route == crate::Route::Home {
         let hs = s.kernel.slots.get(&crate::home_search::HOME_SEARCH);
@@ -436,8 +441,8 @@ pub fn poll(s: &mut App, now: f64, tx: &mut Tx) -> bool {
     if s.tab_layout() != TabLayout::Inbox {
         s.sidebar_inbox.state_untracked().tick_wake.set(TickWake::Idle);
         let archived = needs_archived(s) && load_archived(s, now, tx);
-        if draft_dir.is_none() && hovered.is_none() && revealed.is_empty() && nav_dirs.is_empty() { return archived; }
-        return archived | sync_branches(s, draft_dir, hovered.into_iter().chain(revealed).chain(nav_dirs), now, tx);
+        if screen_dir.is_none() && hovered.is_none() && revealed.is_empty() && nav_dirs.is_empty() { return archived; }
+        return archived | sync_branches(s, screen_dir, hovered.into_iter().chain(revealed).chain(nav_dirs), now, tx);
     }
     // A working root's pending requests load in `session_status::poll`, promoting any waiting
     // run from Working to Needs attention reactively once `/permission` and `/form` land
@@ -478,7 +483,7 @@ pub fn poll(s: &mut App, now: f64, tx: &mut Tx) -> bool {
         wake_cell.set(TickWake::Armed { due_ms: next_due_ms, due_clock: now + wait_ms as f64 / 1000.0 });
         tx.wake_after(Duration::from_millis(wait_ms));
     }
-    changed | sync_branches(s, draft_dir, dirs.into_iter().chain(hovered).chain(revealed), now, tx)
+    changed | sync_branches(s, screen_dir, dirs.into_iter().chain(hovered).chain(revealed), now, tx)
 }
 
 /// Read-only guard around `s.sidebar_inbox.branches` so idle polls never take `DerefMut` on

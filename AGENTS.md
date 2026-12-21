@@ -7,7 +7,7 @@ Coda 是前后端合在一起的产品仓库：
 
 产品侧统一使用 Coda 品牌与命名。后续改代码时遵守下面几条。
 
-## 1. 从上游同步后端时，保住关键字替换
+## 1. 从上游同步后端与前端时，保住关键字替换和 Coda 边界
 
 从远程上游把后端同步进 `backend/` 时：
 
@@ -24,6 +24,17 @@ Coda 是前后端合在一起的产品仓库：
 | 启动入口、日志、UI、README | 只写 Coda / 后端，不写上游品牌 |
 
 兼容期可以**同时接受**旧名，但 Coda 自己发出的请求、环境变量和文案只能用新名。
+
+### 前端 Rune / OpenCode 客户端同步
+
+`frontend/` 不是一次性 vendored 副本。以后上游前端框架和 OpenCode 客户端有更新时，也要同步，不能只同步 `backend/`：
+
+- 上游来源：OpenCode 客户端 / Rune 桌面壳的对应上游仓库与分支（当前 vendoring 自 `anomalyco/opencode-rune`，框架固定为 `anomalyco/rune` 的同一 pin）。升级时先确认目标上游提交，再用 diff/merge 合入，**不要整目录覆盖**。
+- **原封不动使用 OpenCode 客户端的地方必须跟随上游**：`session-view`、timeline、composer、pickers、settings 页等没有被 Coda 定制过的文件，以上游最新实现为准；不要因为本地改动就长期停在旧版本。
+- Coda 自己的差异是局部补丁，不是 fork 全部：侧栏项目树、时间线工作卡/流程、Coda 设置弹窗、模型面（免费 + 1017 / GLM 5.4 / Qwen 4 Max）、托盘/关窗、品牌与功能裁剪。同步时保留或重放这些差异，不能被上游覆盖。
+- 每次同步前后检查 Coda 定制点是否还在：模型白名单、权限模式、`Worked for`/`Thought`/`Execute` 等英文关键词、设置弹窗、侧栏「本机」、托盘行为、禁用插件清单。
+- 前端同步同样要跑 `bun run test`（含 guardrails）、`cargo check` 和一次 headless/实机冒烟；版本号按第 5 条处理。
+- 同步记录写进 commit message（上游仓库、tag/commit、跳过的提交和原因），必要时更新 `frontend/docs/upstream-sync/ledger.json`。
 
 ## 2. 不要把已删除或精简的功能同步回来
 

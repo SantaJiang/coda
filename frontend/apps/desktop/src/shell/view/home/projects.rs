@@ -76,20 +76,16 @@ pub(super) fn utility(p: &Pal, stacked: bool) -> El {
             s.toggle_settings(tx);
         }
     });
-    let help = nav_row(p, "home-help", &ic::HELP, t!("sidebar.help")).on_press(|_: &mut App, tx: &mut Tx| {
-        crate::open_in::open_external(tx, "https://github.com/SantaJiang/coda/issues");
-    });
     if stacked {
         return col()
             .key("home-utility")
             .w_full()
             .pr(12.0)
             .gap(4.0)
-            .child(settings.w_full())
-            .child(help.w_full());
+            .child(settings.w_full());
     }
     // `[&>button]:w-auto`: each as wide as its icon and label.
-    row().w_full().gap(4.0).justify_between().child(settings).child(help)
+    row().w_full().gap(4.0).child(settings)
 }
 
 /// `HomeProjectNavButton`: 28 tall, `px-1.5 gap-2`, the normal (16 pt) icon in icon-muted, the

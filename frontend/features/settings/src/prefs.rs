@@ -129,6 +129,31 @@ choice! {
     SendShortcut { Enter => "enter", "rune.settings.sendShortcut.enter", ModEnter => "mod-enter", "rune.settings.sendShortcut.modEnter" } default Enter
 }
 
+choice! {
+    /// The previous desktop's permission presets (`permissionMode`): the ruleset every prompt and
+    /// running session gets.
+    PermissionMode {
+        Default => "default", "rune.permission.default",
+        Ask => "ask", "rune.permission.ask",
+        ReadOnly => "readonly", "rune.permission.readonly",
+        Allow => "allow", "rune.permission.allow",
+        Auto => "auto", "rune.permission.auto",
+    } default Default
+}
+
+impl PermissionMode {
+    /// The one-line explanation beside its menu row.
+    pub fn description(self) -> &'static str {
+        match self {
+            Self::Default => coda_i18n::t!("rune.permission.default.description"),
+            Self::Ask => coda_i18n::t!("rune.permission.ask.description"),
+            Self::ReadOnly => coda_i18n::t!("rune.permission.readonly.description"),
+            Self::Allow => coda_i18n::t!("rune.permission.allow.description"),
+            Self::Auto => coda_i18n::t!("rune.permission.auto.description"),
+        }
+    }
+}
+
 /// The key that moves a question dock on, or submits it on the last question
 /// (`general.questionSubmitKey`, anomalyco/opencode#66169); the other Enter selects an answer or
 /// starts a new line in the typed one. Saved by its chord, which Settings shows as its label.

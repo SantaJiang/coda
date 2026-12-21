@@ -477,7 +477,6 @@ fn footer(s: &App, p: &Pal, settings_open: bool) -> El {
         .child(el().size(6.0, 6.0).radius(3.0).fill(color))
         .child(text(label).font(UI_SMALL).color(p.faint).grow(1.0).shrink().truncate())
         .child(button("sidebar-settings", t!("sidebar.settings"), &ic::SETTINGS_GEAR))
-        .child(button("sidebar-help", t!("sidebar.help"), &ic::HELP))
 }
 
 /// The sidebar's list: shares `App::nav_surface` with `App::nav_order` so rendered order and

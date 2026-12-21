@@ -1,7 +1,6 @@
 mod host;
 pub(crate) mod pose;
 mod stamps;
-mod turn_minimap;
 
 pub(crate) use host::CodeWrapState;
 
@@ -311,7 +310,6 @@ pub(super) fn session_body(s: &App, p: &Pal, id: &str, page_key: &'static str, w
                             }
                             tx.live_only();
                         })
-                        .child(turn_minimap::view(s, p, shown))
                 }
                 None => col().key("timeline-area").grow(1.0).shrink().min_h(0.0).w_full(),
             };

@@ -706,3 +706,13 @@ pub(crate) fn title_of(s: &SessionInfo) -> String {
 pub(crate) fn project_or_dir(project: Option<&model::Project>, dir: &str) -> String {
     project.map(|p| p.name.clone()).unwrap_or_else(|| coda_kit::path::basename(dir).to_owned())
 }
+
+/// The home directory's project is Coda's 本机, whatever the server names the project.
+pub(crate) fn is_local_dir(home: &str, dir: &str) -> bool {
+    !home.is_empty() && coda_kit::path::trim(home) == coda_kit::path::trim(dir)
+}
+
+/// A session's project for display: 本机 in the home directory, else the project or folder name.
+pub(crate) fn project_or_local(s: &App, project: Option<&model::Project>, dir: &str) -> String {
+    if is_local_dir(&s.home, dir) { coda_i18n::t!("rune.sidebar.local").to_owned() } else { project_or_dir(project, dir) }
+}

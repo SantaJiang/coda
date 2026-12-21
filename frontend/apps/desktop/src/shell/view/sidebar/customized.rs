@@ -40,6 +40,11 @@ fn age(now: i64, updated: i64) -> Option<String> {
     })
 }
 
+/// The home directory's project is Coda's 本机, not a project of its own.
+fn local_dir(s: &App, dir: &str) -> bool {
+    crate::view::is_local_dir(&s.home, dir)
+}
+
 /// What a row is beyond the view's fields: its tab, its session and its project.
 struct Item<'a> {
     tab: Option<usize>,
@@ -66,7 +71,7 @@ fn gather(s: &App, show_subagents: bool) -> (Vec<Row>, Vec<Item<'_>>) {
         rows.push(Row {
             key,
             server: t.server.as_str().to_owned(),
-            project: face.project.map(|p| p.id.clone()),
+            project: face.project.filter(|p| !local_dir(s, &p.directory)).map(|p| p.id.clone()),
             open: true,
             active: current.as_deref() == Some(uid.as_str()),
             parent: None,
@@ -75,7 +80,7 @@ fn gather(s: &App, show_subagents: bool) -> (Vec<Row>, Vec<Item<'_>>) {
             created: session.map_or(0, |i| i.created),
             order,
         });
-        items.push(Item { tab: Some(order), server: t.server.clone(), session, project: face.project });
+        items.push(Item { tab: Some(order), server: t.server.clone(), session, project: face.project.filter(|p| !local_dir(s, &p.directory)) });
     }
     let open: HashSet<String> = rows.iter().map(|r| r.key.clone()).collect();
     if crate::servers::registry::is_hidden(s, &here) {
@@ -89,7 +94,7 @@ fn gather(s: &App, show_subagents: bool) -> (Vec<Row>, Vec<Item<'_>>) {
         if open.contains(&key) {
             continue;
         }
-        let project = s.project_for_session(info);
+        let project = s.project_for_session(info).filter(|p| !local_dir(s, &p.directory));
         let active = !s.settings_open() && *s.route == Route::here(info.id.to_string());
         if info.parent.is_some()
             && !active
@@ -193,7 +198,27 @@ fn build_view(s: &App, server_count: usize) -> (Vec<Row>, Vec<Item<'_>>, Vec<Gro
     let (rows, items) = gather(s, st.show.subagents);
     // Coda lists a project's sessions by when they last changed, not by tab order.
     let ordering = crate::view::sidebar::grouping::Ordering::Updated;
-    let groups = m::view(&rows, &ViewState { grouping, ordering, show: st.show, filters: &st.filters, collapsed: &st.collapsed });
+    let mut groups = m::view(&rows, &ViewState { grouping, ordering, show: st.show, filters: &st.filters, collapsed: &st.collapsed });
+    // Coda always offers This computer above the projects, even before its first local session.
+    if !groups.iter().any(|g| g.id == "other") {
+        groups.push(Group {
+            key: "project:other".to_owned(),
+            kind: Kind::Project,
+            id: "other".to_owned(),
+            server: None,
+            collapsed: false,
+            open: 0,
+            rows: Vec::new(),
+            spans_servers: false,
+            children: None,
+        });
+    }
+    groups.sort_by_key(|g| g.id != "other");
+    for g in &mut groups {
+        if let Some(children) = &mut g.children {
+            children.sort_by_key(|c| c.id != "other");
+        }
+    }
     (rows, items, groups)
 }
 
@@ -357,6 +382,7 @@ pub(crate) fn customized(s: &App, p: &Pal) -> El {
         .grow(1.0)
         .shrink()
         .min_h(0.0)
+        .scroll_fade(rune::ScrollFade::strength(16.0).linear().full_at(0.01))
         .on_wheel(|s: &mut App, _, tx: &mut Tx| {
             s.preview_scroll_wheel(tx);
             false
@@ -474,6 +500,7 @@ impl Ctx<'_, '_> {
         let (label, lead) = match (g.kind, project) {
             (Kind::Server, _) => (crate::servers::registry::label_of(s, &coda_kit::servers::ServerKey::new(&g.id)), Lead::Server),
             (_, Some(proj)) => (proj.name.clone(), Lead::Project(proj)),
+            _ if g.id == "other" => (t!("rune.sidebar.local").to_owned(), Lead::Local),
             _ => (t!("sidebar.view.other").to_owned(), Lead::Other),
         };
         // A group's server, or the first of its rows' servers, takes its new sessions and actions.
@@ -481,7 +508,11 @@ impl Ctx<'_, '_> {
             let server = g.server.clone().or_else(|| g.rows.first().map(|&i| self.rows[i].server.clone())).unwrap_or_else(|| crate::servers::runtime::active(s).as_str().to_owned());
             coda_kit::servers::ServerKey::new(&server)
         });
-        let new_session = project.zip(owner_server.clone()).map(|(proj, srv)| (proj.directory.clone(), srv));
+        let new_session = if g.id == "other" {
+            Some((s.home.to_string(), crate::servers::runtime::active(s).clone()))
+        } else {
+            project.zip(owner_server.clone()).map(|(proj, srv)| (proj.directory.clone(), srv))
+        };
         let project_menu = project.zip(owner_server).map(|(proj, srv)| (proj.id.clone(), srv));
         group_header(s, self.p, &g.key, label, lead, section, first, g.collapsed, g.open, new_session, project_menu)
     }

@@ -812,5 +812,22 @@
   "ui.sessionTurn.status.delegating": "Delegating work",
   "ui.sessionTurn.status.planning": "Planning next steps",
   "ui.sessionTurn.status.thinkingWithTopic": "Thinking - {{topic}}",
-  "ui.tool.shell": "Execute"
+  "ui.tool.shell": "Execute",
+  "rune.settings.coda.autoAccept": "Auto-accept permissions",
+  "rune.settings.coda.followUp": "Follow-up behavior",
+  "rune.settings.coda.keepService": "Keep service running",
+  "rune.sidebar.local": "This computer",
+  "rune.permission.title": "Permissions",
+  "rune.permission.default": "Default",
+  "rune.permission.default.description": "Project operations are allowed; dangerous ones ask.",
+  "rune.permission.ask": "Ask",
+  "rune.permission.ask.description": "Ask before every tool call.",
+  "rune.permission.readonly": "Read only",
+  "rune.permission.readonly.description": "Only read and search; no file changes or commands.",
+  "rune.permission.allow": "Allow all",
+  "rune.permission.allow.description": "Allow everything, including paths outside the project.",
+  "rune.permission.auto": "Auto",
+  "rune.permission.auto.description": "Allow everything and pick recommended answers automatically.",
+  "rune.composer.plan": "Plan",
+  "rune.composer.planExit": "Exit Plan"
 }

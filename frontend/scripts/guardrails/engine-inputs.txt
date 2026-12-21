@@ -1,6 +1,6 @@
 # Written by scripts/guardrails/engine-revision.mjs --write: the engine's inputs at this ENGINE_REVISION.
 # Inputs: apps/browser-engine, crates/browser-policy, crates/browser-extensions/src/icon.rs, crates/browser-extensions/src/integrity.rs, crates/browser-extensions/src/manifest.rs, crates/browser-pane/src/device.rs
-revision 59
+revision 58
 311a4ff798cdb4b76da8288f260e2e1291290575 apps/browser-engine/Cargo.lock
 2cb3bcb871936f93fc138d81c0a8f760381d824b apps/browser-engine/Cargo.toml
 9b5e13ef9e4ed2c3c73b6d5fc613e7f6ec6e3390 apps/browser-engine/build.rs

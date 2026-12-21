@@ -14,14 +14,14 @@ use std::hash::{Hash, Hasher};
 use std::ops::Range;
 
 use coda_kit::model::{effort_label, is_default_effort};
-use rune::{El, Icon, Span, Spring, Transition, Tx, col, el, icon, rich, row, text};
+use rune::{Color, El, Icon, Span, Spring, Transition, Tx, col, el, icon, rich, row, text};
 use rune_theme_opencode::icons as ic;
 use rustc_hash::FxHasher;
 
 use super::{FAVORITES, FREE, Item, Kind, ModelAction, PickerHost, WorkspaceRole, flyout, hover, workspace};
 use crate::palette::{Elevate as _, Pal};
 use crate::popover::{self as pop, LIST};
-use crate::style::UI;
+use crate::style::{UI, UI_SMALL};
 
 /// `<Dialog size="large" fit>` (`select-dialog.tsx`): the large size, 32 short of a narrower window
 /// and 96 short of a shorter one (the scrim's padding). It fits its rows up to the size's
@@ -52,6 +52,9 @@ pub(super) fn favorite_star(p: &Pal) -> El {
 
 /// The scrim, the dialog and the lit model's flyout, while the model picker is open.
 pub fn layer<S: PickerHost>(s: &S, p: &Pal) -> Vec<El> {
+    if s.picker_compact_menu() {
+        return compact_layer(s, p);
+    }
     // A press on the scrim closes it and hands focus back to the composer, as Desktop's picker
     // does on an outside click.
     let scrim = col().key("picker-model-scrim").absolute(0.0, 0.0).w_full().h_full().px(16.0).py(48.0).center()
@@ -380,4 +383,100 @@ fn model_action<S: PickerHost>(p: &Pal, action: ModelAction) -> El {
         }
     })
     .help_above()
+}
+
+/// Coda's model menu: a small menu just above the composer, not a search dialog.
+fn compact_layer<S: PickerHost>(s: &S, p: &Pal) -> Vec<El> {
+    let close = |s: &mut S, tx: &mut Tx| {
+        tx.instant();
+        s.close_picker(true);
+    };
+    let scrim = col()
+        .key("picker-model-scrim")
+        .absolute(0.0, 0.0)
+        .w_full()
+        .h_full()
+        .fill(Color::TRANSPARENT)
+        .focusable(false)
+        .on_press(close);
+    let items = s.picker_items();
+    let current = s.pickers().standard_key(&s.picker_current(Kind::Model));
+    let mut list = col().key("picker-model-compact-list").w_full().shrink().min_h(0.0);
+    for item in items.iter() {
+        list = list.child(compact_row::<S>(p, item, item.key == current));
+    }
+    let has_configure = s.picker_model_actions().contains(&ModelAction::Configure);
+    let list_h = (items.iter().count() as f32 * 32.0).clamp(32.0, 220.0);
+    let viewport = col().w_full().h(list_h).shrink().min_h(0.0).on_scroll_offset(|_| {});
+    let scroll = crate::scroller::scroller("picker-model-compact-scroll").build::<S>(p, viewport, list);
+    let panel = col()
+        .key("picker-model-compact")
+        .w(260.0)
+        .shrink()
+        .radius(10.0)
+        .fill(p.layer1)
+        .border(1.0, p.border)
+        .elevate(p.floating)
+        .padding(6.0)
+        .child(
+            el()
+                .key("picker-search")
+                .size(0.0, 0.0)
+                .focusable(true)
+                .on_key(|s: &mut S, ev, tx| s.picker_key(ev, tx) || s.picker_search_key(ev, tx)),
+        )
+        .child(scroll)
+        .children(compact_configure::<S>(s, p).filter(|_| has_configure));
+    let panel = panel.above("model", 6.0).raise();
+    vec![scrim, panel]
+}
+
+fn compact_row<S: PickerHost>(p: &Pal, item: &Item, active: bool) -> El {
+    let key = item.key.clone();
+    row()
+        .key(format!("option-{}", item.key))
+        .role("menuitemradio")
+        .a11y_selected(active)
+        .w_full()
+        .h(32.0)
+        .px(10.0)
+        .gap(12.0)
+        .center_y()
+        .radius(7.0)
+        .fill(if active { p.hover } else { Color::TRANSPARENT })
+        .hover(p.hover)
+        .on_press(move |s: &mut S, tx: &mut Tx| {
+            s.close_picker(false);
+            s.choose_picker_tx(&key, tx);
+        })
+        .child(text(item.label.clone()).font(UI).color(p.text).grow(1.0).shrink().min_w(0.0).truncate())
+        .children(item.free.then(|| text(coda_i18n::t!("model.tag.free").to_owned()).font(UI_SMALL).color(p.faint).shrink()))
+        .children(active.then(|| icon(&ic::CHECK, 14.0).color(p.icon)))
+}
+
+/// The menu's last row, under a hairline: Configure models.
+fn compact_configure<S: PickerHost>(s: &S, p: &Pal) -> Option<El> {
+    s.picker_model_actions().contains(&ModelAction::Configure).then(|| {
+        col()
+            .key("picker-model-configure-wrap")
+            .w_full()
+            .child(el().key("picker-model-configure-sep").h(1.0).mx(6.0).my(4.0).fill(p.border))
+            .child(
+                row()
+                    .key("picker-model-configure")
+                    .role("menuitem")
+                    .label(ModelAction::Configure.label())
+                    .w_full()
+                    .h(32.0)
+                    .px(10.0)
+                    .radius(7.0)
+                    .center_y()
+                    .hover(p.hover)
+                    .on_press(|s: &mut S, tx: &mut Tx| {
+                        s.close_picker(false);
+                        s.picker_model_action(ModelAction::Configure, tx);
+                    })
+                    .child(text(ModelAction::Configure.label()).font(UI).color(p.text)),
+            )
+    })
 }

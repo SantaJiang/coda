@@ -3,10 +3,18 @@
 use crate::pickers::order::{collapse_aliases, dedup_aliases, newest_first, same_name};
 use crate::pickers::{FAVORITES, FREE, Item, Model, Pickers, RECENT, search, workspace};
 
-/// Coda's model menu: OpenCode's free models plus the person's own providers, never the paid
-/// OpenCode Go/Zen subscriptions.
+/// Coda's model menu: OpenCode's free models plus the three custom models its config keeps,
+/// never the paid OpenCode Go/Zen subscriptions or other providers in the config.
+const CODA_CUSTOM_MODELS: [&str; 3] = ["deepseek-v4.1-flash-1017", "glm-5.4", "qwen4-max"];
+
 fn coda_listed(m: &Model) -> bool {
-    !matches!(m.provider(), "opencode-go" | "opencode-zen") && (m.provider() != "opencode" || m.free())
+    if m.provider() == "opencode" {
+        return m.free();
+    }
+    if matches!(m.provider(), "opencode-go" | "opencode-zen") {
+        return false;
+    }
+    CODA_CUSTOM_MODELS.contains(&m.id())
 }
 
 fn score_model<'a>(query: &str, m: &'a Model) -> Option<(i64, &'a Model)> {
@@ -134,17 +142,17 @@ pub(super) fn model_items(pk: &Pickers, current: &str) -> Vec<Item> {
     let mut out: Vec<Item> = favorites.iter().map(|m| item(m, FAVORITES, coda_i18n::t!("dialog.model.favorites"), true))
         .chain(recent.iter().map(|m| item(m, RECENT, coda_i18n::t!("dialog.model.recent"), true)))
         .collect();
-    // Coda leads with OpenCode's free models, then the person's own providers.
-    if let Some(free) = split.free {
-        let heading = coda_i18n::t!("dialog.model.group.free");
-        out.extend(free.items.into_iter().map(|m| item(m, FREE, heading, false)));
-    }
     let mut push_group = |g: &coda_kit::model::ModelGroup<'_>| {
         out.extend(g.items.iter().map(|m| item(m, m.provider(), &m.group, false)));
     };
     for (idx, group) in split.groups.iter().enumerate() {
         if !managed.contains(&group.category) { push_group(group); }
         else if Some(idx) == first_managed { split.groups.iter().filter(|g| managed.contains(&g.category)).for_each(&mut push_group); }
+    }
+    // Coda's own providers lead the menu; OpenCode's free models follow.
+    if let Some(free) = split.free && !free.items.is_empty() {
+        let heading = coda_i18n::t!("dialog.model.group.free");
+        out.extend(free.items.into_iter().map(|m| item(m, FREE, heading, false)));
     }
     workspace::apply_workspace_grouping(pk, out)
 }
