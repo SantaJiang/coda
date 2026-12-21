@@ -85,6 +85,16 @@ fn apply_service_overrides(env: &mut BTreeMap<String, String>, isolated: bool) {
         env.insert("XDG_STATE_HOME".into(), data.to_string_lossy().into_owned());
         // The Coda backend roots config/data/state at CODA_HOME (coda-home patch).
         env.insert("CODA_HOME".into(), data.to_string_lossy().into_owned());
+    } else if !isolated {
+        // Released Coda keeps its database in ~/.coda/data while the rest of the data root stays
+        // ~/.coda; the packaged sidecar must open that same database, as `run.sh` does.
+        let home = crate::dirs::home();
+        if !home.is_empty() {
+            let data = PathBuf::from(home).join(".coda").join("data");
+            if std::fs::create_dir_all(&data).is_ok() {
+                env.insert("CODA_DB".into(), data.join("opencode-local.db").to_string_lossy().into_owned());
+            }
+        }
     }
 
     apply_loopback_no_proxy(env);
