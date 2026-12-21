@@ -382,7 +382,7 @@ pub(crate) fn customized(s: &App, p: &Pal) -> El {
         .grow(1.0)
         .shrink()
         .min_h(0.0)
-        .scroll_fade(rune::ScrollFade::strength(16.0).linear().full_at(0.01))
+        .scroll_fade(rune::ScrollFade::feather(20.0))
         .on_wheel(|s: &mut App, _, tx: &mut Tx| {
             s.preview_scroll_wheel(tx);
             false

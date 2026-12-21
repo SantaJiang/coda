@@ -33,7 +33,8 @@ pub(crate) fn poll_configure(s: &mut App, tx: &mut Tx) -> bool {
     if !CONFIGURE_PENDING.with(|p| p.replace(false)) {
         return false;
     }
-    s.open_connect(None, false, tx);
+    s.open_settings_at(crate::settings::pages::Page::Providers);
+    s.kernel.slots.get_mut(&crate::settings::SETTINGS_PAGES).coda_advanced = true;
     true
 }
 

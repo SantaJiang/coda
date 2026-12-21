@@ -700,5 +700,9 @@
   "rune.permission.auto": "全自动",
   "rune.permission.auto.description": "所有操作自动放行，并自动选择推荐答案。",
   "rune.composer.plan": "Plan",
-  "rune.composer.planExit": "退出 Plan"
+  "rune.composer.planExit": "退出 Plan",
+  "ui.tool.read": "Read",
+  "ui.messagePart.context.read.one": "{{count}} read",
+  "ui.messagePart.context.read.other": "{{count}} reads",
+  "settings.permissions.tool.read.title": "Read"
 }

@@ -288,17 +288,14 @@ pub fn speed_trigger<S: PickerHost>(s: &S, p: &Pal, chevron: bool) -> Option<El>
     Some(trigger(s, p, Kind::Speed, &speed, p.muted, chevron))
 }
 
-/// The effort's button. "Default", the absence of a choice, shows only while the pointer is
-/// over the composer, keyboard focus is on the effort button itself, or its list is open
-/// (`editor.css:87`); it keeps its room meanwhile without leaking on prompt keyboard focus.
+/// The effort's button. Coda keeps the level beside the model at all times, Default included:
+/// it is the current model's setting, not a hover affordance (`editor.css:87` in upstream hides
+/// Default until the composer is hovered; Coda does not).
 pub fn effort_trigger<S: PickerHost>(s: &S, p: &Pal, variant: &str, chevron: bool) -> El {
     let default = is_default_effort(variant);
     let label = if default { coda_i18n::t!("common.default").to_owned() } else { effort_label(variant) };
     let button = trigger(s, p, Kind::Effort, &label, p.muted, chevron);
-    let shown = crate::style::hover_none() || !default || s.pickers().open() == Some(Kind::Effort) || s.pickers().composer_hovered;
-    let button = button.opacity_motion(rune::Anim::INSTANT);
-    let button = if shown { button } else { button.group_opacity(0.0, 1.0) };
-    el().key("effort-slot").hover_group_focus().hover_motion(rune::Anim::INSTANT, rune::Anim::INSTANT).child(button)
+    el().key("effort-slot").hover_motion(rune::Anim::INSTANT, rune::Anim::INSTANT).child(button)
 }
 
 /// The open menu (agent, effort or project), above its trigger.

@@ -187,7 +187,7 @@ pub trait PickerHost: ComposerHost {
             Kind::Model => pk.cached_model_items(
                 &selection.model.provider,
                 &selection.model.id,
-                || models::model_items(pk, &selection.model.key()),
+                || models::model_items(pk, &selection.model.key(), self.picker_compact_menu()),
             ),
             Kind::Agent => PickerItems::from_vec(
                 pk.catalog.agents.iter().map(|a| Item::new(a.clone(), capitalize(a))).collect(),

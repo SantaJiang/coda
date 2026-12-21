@@ -312,9 +312,12 @@ fn items_inner(
     let fold_with = |effort_w: Option<f32>| {
         folds(scope, shell_w, m.agent_w, m.model_w, m.badge_w, effort_w, has_mic, dictating)
     };
-    let fold = fold_with(m.effort_w.filter(|_| !m.default_effort));
-    let effort_shows =
-        meta.has_effort && fold.effort && (!m.default_effort || fold_with(m.effort_w) == fold);
+    // A model with variants always names its current level, Default included; only a model with
+    // none hides the chip.
+    let fold = fold_with(m.effort_w);
+    // Narrow windows still fold it away with the rest of the toolbar; hovering no longer
+    // decides whether it exists.
+    let effort_shows = meta.has_effort && fold.effort;
     let agent = m.agent.as_deref().and_then(|name| match fold.agent {
         Agent::Name => Some(picker_trigger(s, p, Kind::Agent, name, p.muted, fold.chevrons)),
         Agent::Icon => Some(agent_icon(s, p, name)),

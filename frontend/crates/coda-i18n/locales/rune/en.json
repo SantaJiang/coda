@@ -829,5 +829,9 @@
   "rune.permission.auto": "Auto",
   "rune.permission.auto.description": "Allow everything and pick recommended answers automatically.",
   "rune.composer.plan": "Plan",
-  "rune.composer.planExit": "Exit Plan"
+  "rune.composer.planExit": "Exit Plan",
+  "ui.tool.read": "Read",
+  "ui.messagePart.context.read.one": "{{count}} read",
+  "ui.messagePart.context.read.other": "{{count}} reads",
+  "settings.permissions.tool.read.title": "Read"
 }

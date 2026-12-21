@@ -657,6 +657,9 @@ fn shell(s: &App, cx: &mut Cx<App>, zoom: f32) -> El {
     // One unconditional shape whether `window.right` / `window.bottom` hold anything or not: a
     // plugin filling its slot mustn't move `window-main` under a new path and reset scroll views.
     let window = col().key("window-column").w_full().h_full().child(body).children(bottom.elements).children(touch_bar).pb(foot_clear);
+    // Coda's lists have no hover fade: a moving pointer over a scrolling list must not cross-fade
+    // rows, which Rune's default 0.1 s hover track makes look like flicker.
+    let window = window.hover_motion_within(rune::Anim::INSTANT, rune::Anim::INSTANT);
     let window = if p.bg_deep.a < 1.0 { window.fill(p.bg_deep) } else { window };
     let window = if coda_modal {
         let (w, h) = cx.layout_size("window").map_or((1280.0, 800.0), |r| (r[0], r[1]));

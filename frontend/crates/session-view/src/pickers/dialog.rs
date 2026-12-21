@@ -402,12 +402,19 @@ fn compact_layer<S: PickerHost>(s: &S, p: &Pal) -> Vec<El> {
     let items = s.picker_items();
     let current = s.pickers().standard_key(&s.picker_current(Kind::Model));
     let mut list = col().key("picker-model-compact-list").w_full().shrink().min_h(0.0);
+    let (mut seen_free, mut seen_paid) = (false, false);
     for item in items.iter() {
+        if !item.free && seen_free && !seen_paid {
+            list = list.child(el().key("picker-model-sep").h(1.0).mx(6.0).my(4.0).fill(p.border));
+        }
+        if item.free { seen_free = true; } else { seen_paid = true; }
         list = list.child(compact_row::<S>(p, item, item.key == current));
     }
     let has_configure = s.picker_model_actions().contains(&ModelAction::Configure);
-    let list_h = (items.iter().count() as f32 * 32.0).clamp(32.0, 220.0);
-    let viewport = col().w_full().h(list_h).shrink().min_h(0.0).on_scroll_offset(|_| {});
+    // Coda's set is short (its free models, then the three the config keeps), so the menu grows
+    // to show it all: the section under the free ones must never be mistaken for missing.
+    let list_h = (items.iter().count() as f32 * 32.0).clamp(32.0, 480.0);
+    let viewport = col().w_full().h(list_h).shrink().min_h(0.0);
     let scroll = crate::scroller::scroller("picker-model-compact-scroll").build::<S>(p, viewport, list);
     let panel = col()
         .key("picker-model-compact")
@@ -443,13 +450,14 @@ fn compact_row<S: PickerHost>(p: &Pal, item: &Item, active: bool) -> El {
         .gap(12.0)
         .center_y()
         .radius(7.0)
-        .fill(if active { p.hover } else { Color::TRANSPARENT })
+        .fill(Color::TRANSPARENT)
         .hover(p.hover)
+        .press(p.pressed)
         .on_press(move |s: &mut S, tx: &mut Tx| {
-            s.close_picker(false);
+            // `choose_picker_tx` closes the menu itself; closing first would leave no open picker.
             s.choose_picker_tx(&key, tx);
         })
-        .child(text(item.label.clone()).font(UI).color(p.text).grow(1.0).shrink().min_w(0.0).truncate())
+        .child(text(item.label.clone()).font(UI).color(if active { p.text } else { p.muted }).grow(1.0).shrink().min_w(0.0).truncate())
         .children(item.free.then(|| text(coda_i18n::t!("model.tag.free").to_owned()).font(UI_SMALL).color(p.faint).shrink()))
         .children(active.then(|| icon(&ic::CHECK, 14.0).color(p.icon)))
 }

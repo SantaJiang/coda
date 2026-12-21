@@ -51,7 +51,9 @@ fn group_by_provider<'a>(models: impl IntoIterator<Item = &'a Model>) -> Vec<(St
 /// only when it has a model (with their provider after the name), and their models leave their
 /// provider's group, so none is listed twice. Console workspace providers list together at the
 /// first managed provider's position (even when a search hides the workspace root). Free models
-/// leave their provider for a group of their own, always last (both when browsing and searching).
+/// leave their provider for a group of their own: first in Coda's compact menu, last in the full
+/// search dialog (both when browsing and searching). The compact menu drops Favorites and Recent
+/// so a paid model can never sit above the free group.
 ///
 /// A search lists what it finds best first (an exact field match, then prefix, substring, or
 /// letters in order, with the newest model breaking ties), each provider's models together:
@@ -60,7 +62,7 @@ fn group_by_provider<'a>(models: impl IntoIterator<Item = &'a Model>) -> Vec<(St
 ///
 /// With no search, each provider's shown models go newest first and the providers in Desktop's
 /// order (`select-dialog.tsx:85-98`, `:496`): its popular ones first, then the rest by name.
-pub(super) fn model_items(pk: &Pickers, current: &str) -> Vec<Item> {
+pub(super) fn model_items(pk: &Pickers, current: &str, compact: bool) -> Vec<Item> {
     // Rows are grouped by the provider's id; the header says its name as sent.
     let item = |m: &Model, group: &str, heading: &str, note: bool| Item {
         key: m.key.to_string(), label: m.name.to_string(), group: group.to_owned(), heading: heading.to_owned(),
@@ -113,15 +115,25 @@ pub(super) fn model_items(pk: &Pickers, current: &str) -> Vec<Item> {
             pk.catalog.models.find_key(&std_key).filter(|m| !m.is_speed() && pk.visible(m) && coda_listed(m) && matches_provider(m))
         };
         let cur = find(current);
-        let favorites = dedup_aliases(prefs.favorites.iter().filter_map(|k| find(k)), current, prefs);
-        let recent = dedup_aliases(
-            prefs.recent.iter()
-                .filter_map(|k| find(k))
-                .filter(|m| !favorites.iter().any(|f| same_name(m, f)))
-                .map(|m| cur.filter(|c| same_name(m, c)).unwrap_or(m)),
-            current,
-            prefs,
-        );
+        // Coda's compact menu keeps one flat list: its free models above the person's own,
+        // never a Favorites/Recent section that would lift a paid model over the free ones.
+        let favorites = if compact {
+            Vec::new()
+        } else {
+            dedup_aliases(prefs.favorites.iter().filter_map(|k| find(k)), current, prefs)
+        };
+        let recent = if compact {
+            Vec::new()
+        } else {
+            dedup_aliases(
+                prefs.recent.iter()
+                    .filter_map(|k| find(k))
+                    .filter(|m| !favorites.iter().any(|f| same_name(m, f)))
+                    .map(|m| cur.filter(|c| same_name(m, c)).unwrap_or(m)),
+                current,
+                prefs,
+            )
+        };
         let mut rest: Vec<(usize, &Model)> = dedup_aliases(
             pk.catalog.models.iter()
                 .filter(|m| !m.is_speed() && pk.visible(m) && coda_listed(m) && matches_provider(m) && !favorites.iter().chain(&recent).any(|x| same_name(m, x))),
@@ -142,17 +154,17 @@ pub(super) fn model_items(pk: &Pickers, current: &str) -> Vec<Item> {
     let mut out: Vec<Item> = favorites.iter().map(|m| item(m, FAVORITES, coda_i18n::t!("dialog.model.favorites"), true))
         .chain(recent.iter().map(|m| item(m, RECENT, coda_i18n::t!("dialog.model.recent"), true)))
         .collect();
+    // OpenCode's free models lead; the person's own providers follow under a divider.
+    if let Some(free) = split.free && !free.items.is_empty() {
+        let heading = coda_i18n::t!("dialog.model.group.free");
+        out.extend(free.items.into_iter().map(|m| item(m, FREE, heading, false)));
+    }
     let mut push_group = |g: &coda_kit::model::ModelGroup<'_>| {
         out.extend(g.items.iter().map(|m| item(m, m.provider(), &m.group, false)));
     };
     for (idx, group) in split.groups.iter().enumerate() {
         if !managed.contains(&group.category) { push_group(group); }
         else if Some(idx) == first_managed { split.groups.iter().filter(|g| managed.contains(&g.category)).for_each(&mut push_group); }
-    }
-    // Coda's own providers lead the menu; OpenCode's free models follow.
-    if let Some(free) = split.free && !free.items.is_empty() {
-        let heading = coda_i18n::t!("dialog.model.group.free");
-        out.extend(free.items.into_iter().map(|m| item(m, FREE, heading, false)));
     }
     workspace::apply_workspace_grouping(pk, out)
 }

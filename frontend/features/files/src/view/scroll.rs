@@ -118,7 +118,7 @@ pub fn tree_scroll<H: 'static>(p: &Pal, key: &str, sid: &str, rows: El) -> El {
         .w_full()
         .grow(1.0)
         .min_h(0.0)
-        .scroll_fade(rune::ScrollFade::strength(16.0).linear().full_at(0.01))
+        .scroll_fade(rune::ScrollFade::feather(20.0))
         .on_layout_tx(move |_: &mut H, r, tx| {
             tx.live_only();
             TREE_VIEWPORT_W.with_borrow_mut(|m| {
