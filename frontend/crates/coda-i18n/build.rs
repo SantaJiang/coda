@@ -61,6 +61,11 @@ fn main() -> io::Result<()> {
             if id != "en" {
                 locales.entry(id.to_owned()).or_default().1 = Some(path);
             }
+        } else if name_str == "manifest.json" {
+            // Rune's i18n codegen also writes its own locale manifest here. Coda's bundle has
+            // `bundle_manifest.rs` and ships `<id>.txt` / `<id>.spans` beside the binary, so
+            // the codegen manifest is not part of the packaged assets.
+            continue;
         } else {
             return Err(io::Error::new(
                 io::ErrorKind::InvalidData,
