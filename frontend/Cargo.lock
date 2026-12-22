@@ -7697,7 +7697,6 @@ checksum = "589f6da84c646204747d1270a2a5661ea66ed1cced2631d546fdfb155959f9ec"
 [[package]]
 name = "winit"
 version = "0.30.13"
-source = "git+https://github.com/anomalyco/rune?rev=d1bc8097ac0fc9231a1e20c6ba032f9107046232#d1bc8097ac0fc9231a1e20c6ba032f9107046232"
 dependencies = [
  "ahash",
  "android-activity",

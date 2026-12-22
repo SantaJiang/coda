@@ -33,6 +33,7 @@ Coda 是前后端合在一起的产品仓库：
 - **原封不动使用 OpenCode 客户端的地方必须跟随上游**：`session-view`、timeline、composer、pickers、settings 页等没有被 Coda 定制过的文件，以上游最新实现为准；不要因为本地改动就长期停在旧版本。
 - Coda 自己的差异是局部补丁，不是 fork 全部：侧栏项目树、时间线工作卡/流程、Coda 设置弹窗、模型面（免费 + 1017 / GLM 5.4 / Qwen 4 Max）、托盘/关窗、品牌与功能裁剪。同步时保留或重放这些差异，不能被上游覆盖。
 - 每次同步前后检查 Coda 定制点是否还在：模型白名单、权限模式、`Worked for`/`Thought`/`Execute` 等英文关键词、设置弹窗、侧栏「本机」、托盘行为、禁用插件清单。
+- `frontend/vendor/winit` 是当前 Rune pin（2026-12-13，仍带 `vendor/winit`）的本地副本，带一个 macOS 修复（`frontend/vendor/winit.patch`，上游对应提交 `dcb1d24`）：滚动/手势触发的合成 `CursorMoved` 必须读窗口的实时光标，不能用事件里的滚动起点位置，否则滚轮后 hover 会在旧项和实时项之间来回跳。同步上游时**不要**把 `[patch.crates-io] winit` 改回 `anomalyco/rune` 的 git rev。升级 Rune 时按目标 rev 处理：仍带 `vendor/winit` 的旧 rev 重新 vendor 并重放 `frontend/vendor/winit.patch`；2026-12-15 起上游已退役 winit、改用 `rune-window`，此时删除本地副本和 path patch、恢复 Rune 的 winit 依赖，并确认 `rune-window/src/macos/hooks.rs` 的合成鼠标移动已读实时光标（对应修复 `fix(rune-window): synthesize pointer moves at the live cursor`），没有就补上同一修复。
 - 前端同步同样要跑 `bun run test`（含 guardrails）、`cargo check` 和一次 headless/实机冒烟；版本号按第 5 条处理。
 - 同步记录写进 commit message（上游仓库、tag/commit、跳过的提交和原因），必要时更新 `frontend/docs/upstream-sync/ledger.json`。
 

@@ -111,10 +111,21 @@ libmimalloc-sys = { path = "vendor/libmimalloc-sys" }
 # removed-device fence handling, `vendor/wgpu-hal` in the Rune repo), at the Rune rev pinned above.
 # Keep the rev equal to the `rune` rev.
 wgpu-hal = { git = "https://github.com/anomalyco/rune", rev = "d1bc8097ac0fc9231a1e20c6ba032f9107046232" }
-# Rune's winit (winit 0.30 as published plus `vendor/winit.patch`: a new Windows window isn't added again
-# to the taskbar it's already on, which cost CoInitializeEx and a TaskbarList COM object on the UI
-# thread before the first frame, and Wayland `content_corner_radius`). Keep the rev equal to the `rune` rev.
-winit = { git = "https://github.com/anomalyco/rune", rev = "d1bc8097ac0fc9231a1e20c6ba032f9107046232" }
+# Rune's winit (winit 0.30.13 at the Rune rev pinned above plus `vendor/winit.patch`: a new Windows
+# window isn't added again to the taskbar it's already on, which cost CoInitializeEx and a TaskbarList
+# COM object on the UI thread before the first frame, Wayland `content_corner_radius`, and the Rune
+# fork's synthetic `CursorMoved` dedup). Vendored at `vendor/winit` with one local macOS fix on top
+# (`vendor/winit.patch`): the synthetic move emitted from scroll and gesture handlers reads the
+# window's live cursor instead of the event's location, which is where a momentum scroll began.
+# Without it every scroll tick moved hover back to that old row while the mouse moved on.
+#
+# On a Rune bump: the pinned rev still vendors winit. Upstream retired `vendor/winit` on 2026-12-15
+# in favour of `rune-window`, so a rev after that needs the fix in
+# `rune-window/src/macos/hooks.rs` instead: delete this vendored copy and the path patch, restore
+# Rune's winit dependency, and confirm that file reads the live cursor (upstream fix
+# `fix(rune-window): synthesize pointer moves at the live cursor`). On an older rev, re-vendor
+# `vendor/winit` from it and re-apply `vendor/winit.patch`.
+winit = { path = "vendor/winit" }
 # Rune's sctk-adwaita (as published plus `vendor/sctk-adwaita.patch`: rounded bottom corners on Wayland
 # client-side frames and `AdwaitaFrame::content_corner_radius`). Keep the rev equal to the `rune` rev.
 sctk-adwaita = { git = "https://github.com/anomalyco/rune", rev = "d1bc8097ac0fc9231a1e20c6ba032f9107046232" }

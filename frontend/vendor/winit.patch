@@ -1,0 +1,44 @@
+# Rune's winit 0.30.13 (`vendor/winit`), plus one Coda fix on top:
+# synthetic `CursorMoved` events emitted from scroll and gesture handlers must read the window's
+# live cursor (`mouseLocationOutsideOfEventStream`), not the event's location. A momentum scroll
+# keeps the location where the gesture began, so every scroll tick re-injected the old pointer
+# position and hover alternated between the row the wheel started on and the row under the cursor.
+# Real `mouseMoved:` / `mouseDragged:` events keep their own position.
+#
+# Source: anomalyco/rune commit dcb1d24c3935a2d0f7cc2b26117d21ad84bdfe82 (based on d1bc809).
+# Re-apply with `git apply -p1` in the Rune repo after re-vendoring `vendor/winit` from a new rev.
+diff --git a/vendor/winit/src/platform_impl/macos/view.rs b/vendor/winit/src/platform_impl/macos/view.rs
+index de709d5d0..eacd880c9 100644
+--- a/vendor/winit/src/platform_impl/macos/view.rs
++++ b/vendor/winit/src/platform_impl/macos/view.rs
+@@ -1387,15 +1387,26 @@ impl WinitView {
+     }
+ 
+     fn mouse_motion(&self, event: &NSEvent) {
+-        self.mouse_motion_inner(event, false);
++        self.mouse_motion_inner(event, false, false);
+     }
+ 
++    /// A synthetic move emitted from a click, scroll or gesture so the host's pointer is current.
++    /// Those events carry the location the gesture began at, not where the pointer is now (a
++    /// momentum scroll keeps its starting location while the mouse moves), so read the window's
++    /// live cursor instead of the event's location: otherwise every scroll tick moves the host's
++    /// pointer back to the old row and hover flickers between it and the row under the cursor.
+     fn mouse_motion_if_changed(&self, event: &NSEvent) {
+-        self.mouse_motion_inner(event, true);
++        self.mouse_motion_inner(event, true, true);
+     }
+ 
+-    fn mouse_motion_inner(&self, event: &NSEvent, dedup: bool) {
+-        let window_point = unsafe { event.locationInWindow() };
++    fn mouse_motion_inner(&self, event: &NSEvent, dedup: bool, live: bool) {
++        let window_point: NSPoint = if live {
++            NSView::window(self)
++                .map(|w| unsafe { objc2::msg_send![&*w, mouseLocationOutsideOfEventStream] })
++                .unwrap_or_else(|| unsafe { event.locationInWindow() })
++        } else {
++            unsafe { event.locationInWindow() }
++        };
+         let view_point = self.convertPoint_fromView(window_point, None);
+         let frame = self.frame();
+ 
