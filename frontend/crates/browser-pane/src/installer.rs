@@ -29,13 +29,17 @@ pub const ENGINE_BUNDLE_NAME: &str = if cfg!(any(windows, target_os = "linux")) 
 } else {
     "OpenCode Browser Engine.app"
 };
-pub const ENGINE_BIN_REL: &str = if cfg!(windows) {
-    "coda-browser-engine.exe"
+/// The engine archive's main program, Coda's build name first and upstream's second. Coda installs
+/// the published upstream archive (its signatures cover the whole bundle), which still names the
+/// program `opencode-browser-engine`; a locally built Coda engine uses `coda-browser-engine`.
+pub const ENGINE_BIN_NAMES: &[&str] = if cfg!(windows) {
+    &["coda-browser-engine.exe", "opencode-browser-engine.exe"]
 } else if cfg!(target_os = "linux") {
-    "coda-browser-engine"
+    &["coda-browser-engine", "opencode-browser-engine"]
 } else {
-    "Contents/MacOS/coda-browser-engine"
+    &["Contents/MacOS/coda-browser-engine", "Contents/MacOS/opencode-browser-engine"]
 };
+pub const ENGINE_BIN_REL: &str = ENGINE_BIN_NAMES[0];
 /// Approximate archive size in decimal megabytes shown before the first download (macOS 128 MB,
 /// Linux 131 MB, Windows 142 MB; the index gives the exact size once read).
 pub const ENGINE_DOWNLOAD_MB: u64 = if cfg!(windows) { 142 } else if cfg!(target_os = "linux") { 131 } else { 128 };
@@ -380,7 +384,10 @@ pub fn installed() -> Option<Installed> {
     if let Some(bin) = dev_override("OPENCODE_BROWSER_ENGINE_BIN").map(PathBuf::from).filter(|p| p.is_file()) {
         return Some(Installed { version: None, bin });
     }
-    if let Some(bin) = dev_override("OPENCODE_BROWSER_ENGINE_APP").map(|app| PathBuf::from(app).join(ENGINE_BIN_REL)).filter(|p| p.is_file()) {
+    if let Some(bin) = dev_override("OPENCODE_BROWSER_ENGINE_APP")
+        .map(PathBuf::from)
+        .and_then(|app| ENGINE_BIN_NAMES.iter().map(|rel| app.join(rel)).find(|p| p.is_file()))
+    {
         return Some(Installed { version: None, bin });
     }
     let root = try_engines_root()?;
@@ -404,19 +411,28 @@ pub(crate) fn is_complete(version_dir: &Path) -> bool {
         return false;
     }
     #[cfg(windows)]
-    let extras = ["coda-browser-engine.dll", "chrome_elf.dll", "libcef.dll"];
+    let extras: &[&[&str]] = &[
+        &["coda-browser-engine.dll", "opencode-browser-engine.dll"],
+        &["chrome_elf.dll"],
+        &["libcef.dll"],
+    ];
     #[cfg(target_os = "linux")]
-    let extras = ["coda-browser-engine-helper", "libcef.so"];
+    let extras: &[&[&str]] = &[
+        &["coda-browser-engine-helper", "opencode-browser-engine-helper"],
+        &["libcef.so"],
+    ];
     #[cfg(target_os = "macos")]
-    let extras = [
-        "Contents/Frameworks/Chromium Embedded Framework.framework/Chromium Embedded Framework",
-        "Contents/Frameworks/Chromium Embedded Framework.framework/Libraries/libcef_sandbox.dylib",
+    let extras: &[&[&str]] = &[
+        &["Contents/Frameworks/Chromium Embedded Framework.framework/Chromium Embedded Framework"],
+        &["Contents/Frameworks/Chromium Embedded Framework.framework/Libraries/libcef_sandbox.dylib"],
     ];
     #[cfg(not(any(windows, target_os = "linux", target_os = "macos")))]
-    let extras: [&str; 0] = [];
-    extras.iter().all(|name| {
-        let file = if cfg!(target_os = "macos") { bundle.join(name) } else { bin.with_file_name(name) };
-        is_plain_file(&file)
+    let extras: &[&[&str]] = &[];
+    extras.iter().all(|names| {
+        names.iter().any(|name| {
+            let file = if cfg!(target_os = "macos") { bundle.join(name) } else { bin.with_file_name(name) };
+            is_plain_file(&file)
+        })
     })
 }
 
@@ -426,10 +442,15 @@ pub(crate) fn installed_versions(root: &Path) -> Vec<Version> {
     scan_dir_versions(root, Version::parse)
 }
 
-/// The executable inside a version's folder.
+/// The executable inside a version's folder, naming either build when both are absent.
 #[cfg(feature = "engine")]
 pub(crate) fn bin_in(version_dir: &Path) -> PathBuf {
-    version_dir.join(ENGINE_BUNDLE_NAME).join(ENGINE_BIN_REL)
+    let bundle = version_dir.join(ENGINE_BUNDLE_NAME);
+    ENGINE_BIN_NAMES
+        .iter()
+        .map(|rel| bundle.join(rel))
+        .find(|path| path.is_file())
+        .unwrap_or_else(|| bundle.join(ENGINE_BIN_REL))
 }
 
 /// Shared OS lock held on `<root>/.<version>.lock` while this process uses `version`, so
@@ -568,7 +589,12 @@ pub(crate) fn remove_old(root: &Path, keep: Version) {
                 Err(e) => Err(e),
             };
             let Ok(main) = open(bin.clone()) else { continue };
-            let Ok(helper) = open(bin.with_file_name("coda-browser-engine-helper")) else { continue };
+            let helper = ["coda-browser-engine-helper", "opencode-browser-engine-helper"]
+                .iter()
+                .map(|name| bin.with_file_name(name))
+                .find(|path| path.is_file());
+            let Some(helper) = helper else { continue };
+            let Ok(helper) = open(helper) else { continue };
             (main, helper)
         };
         if move_dir_to_trash(root, &dir, &name) {

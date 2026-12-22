@@ -108,9 +108,12 @@ fn legacy_settings() -> Option<PathBuf> {
 }
 
 fn icon() -> TrayIcon {
-    TrayIcon::rgba(22, 22, glyph(22))
-        .with_rgba(44, 44, glyph(44))
-        .point_size(22.0, 22.0)
+    // The previous desktop's Tauri tray sized its 36 px glyph to 18 pt in the menu bar
+    // (`tray-icon`'s `icon_height: f64 = 18.0`); Rune otherwise uses the whole bar thickness
+    // (22 pt), which read a size larger.
+    TrayIcon::rgba(18, 18, glyph(18))
+        .with_rgba(36, 36, glyph(36))
+        .point_size(18.0, 18.0)
         .template(cfg!(target_os = "macos"))
 }
 

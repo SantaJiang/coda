@@ -89,6 +89,8 @@ pub struct NavState {
     pub expanded_subagents: HashSet<String>,
     pub layout_editor: Option<RowLayout>,
     pub last_auto_archive: f64,
+    /// Each Customize sidebar group's folding height, animated between 0 and its rows' height.
+    pub(crate) sidebar_fold: std::cell::RefCell<HashMap<String, rune::Live<f32>>>,
     pub(crate) session_cache: std::cell::RefCell<source::SessionCache>,
     pub(crate) deferred_focus: std::cell::RefCell<DeferredFocus>,
     view_cache: std::cell::RefCell<Option<NavCached>>,

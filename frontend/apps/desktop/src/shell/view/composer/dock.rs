@@ -566,36 +566,54 @@ pub(in crate::shell::view) fn composer(s: &App, p: &Pal) -> El {
 pub(crate) fn composer_in(s: &App, p: &Pal, scope: &str) -> El {
     session_view::composer::composer_in(s, p, scope)
 }
-/// The project and checkout under a session's composer, as the previous Coda showed them.
+/// The project and checkout under a session's composer, as the previous Coda showed them: two
+/// 26 pt pills, the project's folder or 本机 monitor and its name, then the branch (`—` when the
+/// folder isn't a checkout).
 fn session_location(s: &App, p: &Pal) -> Option<El> {
     let Route::Session { id, .. } = &*rune::Tracked::untracked(&s.route) else { return None };
     let info = s.session_untracked(id)?;
     let dir = info.directory.as_str();
     let project = s.project_for_session(info);
     let name = crate::view::project_or_local(s, project, dir);
+    let local = crate::view::is_local_dir(&s.home, dir);
     let server = crate::servers::runtime::active(s);
     let branch = s.sidebar_inbox.branches.get(server, dir);
-    let branch = project.filter(|proj| coda_kit::model::project_git(&proj.id) || branch.is_some()).map(|_| {
-        let label = branch.unwrap_or_else(|| coda_i18n::t!("session.location.noBranch"));
-        row()
-            .key("branch")
+    let branch_label = match branch {
+        Some(branch) => branch.to_owned(),
+        None => coda_i18n::t!("session.location.noBranch").to_string(),
+    };
+    let pill = |key: &'static str, glyph: &'static rune::Icon, label: String, grow: bool| {
+        let mut r = row()
+            .key(key)
+            .h(26.0)
+            .px(10.0)
             .gap(6.0)
             .center_y()
-            .shrink()
-            .min_w(0.0)
-            .child(icon(&rune_theme_opencode::icons::BRANCH, 16.0).color(p.icon_muted))
-            .child(text(label.to_owned()).dir(rune::Direction::Auto).font(session_view::style::UI).color(p.muted).truncate_fade())
-    });
+            .radius(13.0)
+            .border(1.0, p.border)
+            .child(icon(glyph, 13.0).color(p.icon_muted))
+            .child(
+                text(label)
+                    .font(rune::TextStyle::new(12.0, 400.0).lh(16.0))
+                    .color(p.muted)
+                    .truncate(),
+            );
+        if grow {
+            r = r.grow(1.0).shrink().min_w(0.0);
+        } else {
+            r = r.max_w((session_view::style::dock_w() * 0.55).max(80.0)).shrink().min_w(0.0);
+        }
+        r
+    };
     Some(
         row()
             .key("composer-location")
             .w_full()
             .max_w(session_view::style::dock_w())
-            .h(28.0)
+            .h(26.0)
             .center_y()
-            .gap(12.0)
-            .child(crate::icons::badge(s, p, project, &name))
-            .child(text(name).font(session_view::style::UI).color(p.muted).truncate_fade())
-            .children(branch),
+            .gap(8.0)
+            .child(pill("project", if local { &rune_theme_opencode::icons::MONITOR } else { &rune_theme_opencode::icons::FOLDER }, name, true))
+            .child(pill("branch", &rune_theme_opencode::icons::BRANCH, branch_label, false)),
     )
 }

@@ -349,7 +349,6 @@ fn header_in_with_toggle(
         .center_y()
         .window_drag()
         .motion(crate::panels::view::SIDE_SPRING)
-        .child(collapsed_slot(s))
         .child(crumbs)
         .child(actions)
         .children(scope.is_empty().then(|| el().key(ANCHOR).size(0.0, 28.0).pin(None, Some(10.0), Some(inset_end), None)));

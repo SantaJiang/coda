@@ -61,7 +61,7 @@ pub fn page(s: &App, p: &Pal, panel_sz: [f32; 2]) -> El {
     };
 
     let fade = || rune::ScrollFade::strength(16.0);
-    let sidebar_head = sidebar_header(s, p, has_draft, !wide || medium);
+    let sidebar_head = sidebar_header(s, p, has_draft);
     let list_vp = col().w_full().grow(1.0).shrink().min_h(0.0).scroll_fade(fade());
     let list_el = list::pane(s, p, list_vp, &filtered, selected);
 
@@ -130,7 +130,7 @@ pub fn page(s: &App, p: &Pal, panel_sz: [f32; 2]) -> El {
     }
 }
 
-fn empty_header(s: &App, p: &Pal) -> El {
+fn empty_header(_s: &App, p: &Pal) -> El {
     row()
         .key("automations-header")
         .w_full()
@@ -139,11 +139,10 @@ fn empty_header(s: &App, p: &Pal) -> El {
         .gap(8.0)
         .center_y()
         .window_drag()
-        .child(crate::view::sidebar::collapsed_slot(s))
         .child(text(t!("automations.title")).key("automations-title").font(SIDEBAR_TITLE).color(p.text).truncate())
 }
 
-fn sidebar_header(s: &App, p: &Pal, has_draft: bool, show_toggle: bool) -> El {
+fn sidebar_header(s: &App, p: &Pal, has_draft: bool) -> El {
     let st = s.kernel.slots.get(&AUTOMATIONS);
     let k = &kit(p);
     let mut title_row = row()
@@ -154,7 +153,6 @@ fn sidebar_header(s: &App, p: &Pal, has_draft: bool, show_toggle: bool) -> El {
         .pr(4.0)
         .center_y()
         .window_drag()
-        .children(show_toggle.then(|| crate::view::sidebar::collapsed_slot(s)))
         .child(text(t!("automations.title")).key("automations-title").font(SIDEBAR_TITLE).color(p.muted).truncate())
         .child(spacer());
     if has_draft {

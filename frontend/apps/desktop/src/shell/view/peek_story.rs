@@ -131,7 +131,6 @@ fn view(s: &App, p: &Pal) -> El {
         .child(panel)
         .children((*s.sidebar_open).then(|| resize_handle(s, sidebar::effective_w(s))))
         .children(peek(s))
-        .children(chrome().sidebar_header().then(|| sidebar_toggle(s, p, *s.sidebar_open, sidebar::effective_w(s))))
 }
 
 rune_register::register!(crate::stories::STORY_LIST: Story = [

@@ -3,10 +3,9 @@
 
 use super::*;
 use crate::layout_state::PeekEvent;
-use coda_i18n::t;
 
 /// The peek's edge zone starts this far below the sidebar's top, clear of the traffic lights
-/// and the toggle (`sidebar-peek.ts`); the corridor reaches this far past the sidebar.
+/// (`sidebar-peek.ts`); the corridor reaches this far past the sidebar.
 const EDGE_TOP: f32 = 56.0;
 pub(super) const CORRIDOR: f32 = 15.0;
 
@@ -74,112 +73,4 @@ fn can_peek(s: &App) -> bool {
         && matches!(*s.gestures.sidebar_drag, Resize::Idle)
         && s.kernel.slots.get(&crate::session_menu::MENUS).confirming().is_none()
         && !selection::confirming_delete(s)
-}
-
-/// The sidebar toggle (`packages/app/src/shell/sidebar-toggle.tsx:121-139` `SidebarToggle`):
-/// stationary titlebar toggles (`handoff == false`, `titlebar.tsx:810`, `sidebar-toggle.tsx:130-138`)
-/// swap glyphs immediately with a `bg_deep` unread ring so `titlebar` stays static across
-/// `SIDEBAR_SPRING` frames; the travelling toggle (`handoff == true`, `sidebar-toggle.tsx:121-128`)
-/// crossfades the icons and keeps its `bg_base` unread ring inside the fading outline layer.
-pub(crate) fn toggle_button(s: &App, p: &Pal, open: bool, handoff: bool) -> El {
-    let current = s.current_tab();
-    let unread = !open
-        && s.tabs.iter().any(|t| {
-            s.tab_visible(t)
-                && Some(t.uid()) != current
-                && matches!(s.tab_status_of(t), Some(TabStatus::Unread | TabStatus::Failed))
-        });
-    let ring = 7.0 + 3.0;
-    let badge = |x, y, fill| {
-        el().key("unread")
-            .absolute(x, y)
-            .size(ring, ring)
-            .radius(ring / 2.0)
-            .fill(fill)
-            .center()
-            .child(el().size(7.0, 7.0).radius(3.5).fill(p.bg_accent))
-    };
-    let b = el()
-        .key("sidebar-toggle")
-        .role("button")
-        .label(if unread { t!("command.sidebar.toggle.unread") } else { t!("command.sidebar.toggle") })
-        .help(t!("command.sidebar.toggle"))
-        .help_keys(crate::keymap::Bind::Sidebar.keycaps())
-        .size(28.0, 28.0)
-        .radius(6.0)
-        .focus_inset(p)
-        .center()
-        .hover(p.hover)
-        .press(p.pressed)
-        .hover_motion(INSTANT, INSTANT)
-        .on_press(|s: &mut App, tx: &mut Tx| {
-            s.toggle_sidebar(tx);
-        });
-    if handoff {
-        let outline = el()
-            .key("outline")
-            .absolute(6.0, 6.0)
-            .size(16.0, 16.0)
-            .opacity(if open { 0.0 } else { 1.0 })
-            .opacity_motion(SIDEBAR_SPRING)
-            .child(icon(&ic::LAYOUT_LEFT, 16.0).color(p.icon_muted).mirror_in_rtl())
-            .children(unread.then(|| badge(16.0 - ring / 2.0 - 1.0, -ring / 2.0 + 1.0, p.bg_base)));
-        b.child(
-            icon(&ic::LAYOUT_LEFT_FULL, 16.0)
-                .color(p.icon_muted)
-                .mirror_in_rtl()
-                .absolute(6.0, 6.0)
-                .opacity(if open { 1.0 } else { 0.0 })
-                .opacity_motion(SIDEBAR_SPRING),
-        )
-        .child(outline)
-    } else {
-        b.child(
-            icon(if open { &ic::LAYOUT_LEFT_FULL } else { &ic::LAYOUT_LEFT }, 16.0)
-                .color(p.icon_muted)
-                .mirror_in_rtl()
-                .absolute(6.0, 6.0),
-        )
-        .children(
-            unread.then(|| {
-                badge(6.0 + 16.0 - ring / 2.0 - 1.0, 6.0 - ring / 2.0 + 1.0, p.bg_deep)
-                    .transition(rune::Transition::none())
-            }),
-        )
-    }
-}
-
-/// One toggle that reads as the header's and the collapsed one: it rides the sidebar's edge
-/// to the collapsed spot past the traffic lights while its glyph turns (`sidebar-toggle.tsx`).
-pub(crate) fn sidebar_toggle(s: &App, p: &Pal, open: bool, w: f32) -> El {
-    let drag = *s.gestures.sidebar_drag;
-    let mut toggle = if open && let Resize::Dragging(from) = drag {
-        let (x, y) = chrome().toggle_at(open, from);
-        let dx = sidebar_direction().apply(w - from);
-        let lv = s.kernel.slots.untracked(&SIDEBAR_LIVE);
-        lv.toggle_offset.snap([dx, 0.0]);
-        toggle_button(s, p, open, true).absolute(x, y).live_offset(&lv.toggle_offset).motion(SIDEBAR_SPRING)
-    } else {
-        let (x, y) = chrome().toggle_at(open, w);
-        toggle_button(s, p, open, true).absolute(x, y).motion(SIDEBAR_SPRING)
-    };
-    // Above a peek, which is raised over the panel.
-    if s.peek_state().shown() {
-        toggle = toggle.raise();
-    }
-    toggle
-}
-
-/// Room the session header keeps for the collapsed toggle.
-pub(crate) fn collapsed_slot(s: &App) -> El {
-    // Only read `sidebar_open` when the header actually reserves space for the toggle
-    // (macOS/Linux without a titlebar row). On Windows the toggle sits in the titlebar row, so
-    // skipping the tracked read keeps `session-header` and `timeline-fade` cached across toggles.
-    let w = if chrome().collapsed_slot() == 0.0 {
-        0.0
-    } else {
-        let open = *s.sidebar_open || !s.shows_sidebar();
-        chrome().toggle_space(open)
-    };
-    el().key("toggle-space").w(w).h(28.0).motion(SIDEBAR_SPRING)
 }

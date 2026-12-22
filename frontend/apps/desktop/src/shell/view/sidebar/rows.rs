@@ -88,7 +88,7 @@ pub(super) fn session_row(s: &App, p: &Pal, key: String, r: SessionRow) -> El {
             .role("button")
             .label(title.clone())
             .w_full()
-            .h(28.0)
+            .h(30.0)
             .pl(start)
             .pr(if mark.is_some() { 4.0 } else { 8.0 })
             .gap(8.0)
@@ -164,8 +164,7 @@ pub(super) fn group_header(s: &App, p: &Pal, key: &str, label: String, lead: Lea
         .center_y()
         .radius(6.0)
         .focus_inset(p)
-        .on_press(move |s: &mut App, tx: &mut Tx| {
-            tx.instant();
+        .on_press(move |s: &mut App, _tx: &mut Tx| {
             let c = &mut s.project_state.customize.collapsed;
             let next = !c.get(&toggle_key).copied().unwrap_or(false);
             c.insert(toggle_key.clone(), next);
@@ -222,9 +221,9 @@ pub(super) fn group_header(s: &App, p: &Pal, key: &str, label: String, lead: Lea
     if section {
         r.h(24.0).mt(if first { 0.0 } else { 8.0 })
     } else if menu_open {
-        r.h(28.0).fill(p.hover).hover(p.hover)
+        r.h(32.0).fill(p.hover).hover(p.hover)
     } else {
-        r.h(28.0).hover(p.hover)
+        r.h(32.0).hover(p.hover)
     }
 }
 
@@ -247,7 +246,7 @@ pub(super) fn ghost_button(p: &Pal, key: &str, label: &str, small: bool) -> El {
         .hover(p.hover)
         .press(p.pressed)
         .child(text(label.to_owned()).font(BUTTON).color(p.muted));
-    if small { b.ml(23.0).self_start().h(24.0) } else { b.w_full().h(28.0) }
+    if small { b.ml(23.0).self_start().h(24.0) } else { b.w_full().h(30.0) }
 }
 
 /// Explicit top-proximity state for a virtualized sidebar scroll viewport.

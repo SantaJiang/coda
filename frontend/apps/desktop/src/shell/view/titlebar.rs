@@ -1,8 +1,8 @@
 //! The titlebar row (`titlebar.tsx`): Desktop's `titlebar-v2` header across the window's top.
 //! Top tabs put the app menu (off macOS), Home, Search sessions, the tab strip and `+` in it;
-//! side tabs and the inbox, on Windows, only the app menu and the sidebar toggle. Its gaps, the
-//! bands above and below the controls and the stretch after `+` move the window, double-click
-//! to maximize it and, on Windows, right-click for the window menu.
+//! side tabs and the inbox, on Windows, only the app menu. Its gaps, the bands above and below
+//! the controls and the stretch after `+` move the window, double-click to maximize it and, on
+//! Windows, right-click for the window menu.
 
 use rune_kit::shell::{TabOrientation, TabOverflow, WindowTitlebar};
 
@@ -112,22 +112,9 @@ pub(super) fn titlebar(s: &App, p: &Pal, cx: &mut Cx<App>) -> Option<El> {
         return Some(built.build(&crate::palette::kit(p)));
     }
     if !top {
-        // Stationary titlebar toggle swaps immediately (`packages/app/src/shell/titlebar/titlebar.tsx:810`).
-        let open = *s.sidebar_open;
-        let toggle = if open {
-            // When the sidebar is open, `toggle_button` draws no unread badge and never depends on
-            // the routed session; memoizing it pauses tracked reads so `toggle_button`'s
-            // `current_tab()` never poisons `"titlebar"` with `&*s.route` on Side Tabs / Inbox switches.
-            let toggle_ver = (
-                (p.theme, p.generation, p.dark, p.forced, p.readable, coda_ui::readability::stamp()),
-                coda_i18n::locale().id(),
-                crate::keymap::overrides::version(),
-            );
-            rune::memo("sidebar-toggle", toggle_ver, || toggle_button(s, p, true, false))
-        } else {
-            toggle_button(s, p, false, false)
-        };
-        return Some(bar.leading(toggle).build(&crate::palette::kit(p)));
+        // Side tabs keep this row for the window controls and drag area only; Coda has no
+        // sidebar collapse control.
+        return Some(bar.build(&crate::palette::kit(p)));
     }
     // `-me-0.5`: the first tab's avatar 10 from Search, past the row's gap and the tab's own inset (#63108).
     // Consolidated navigation searches inline on Home (`titlebar.tsx`, #64668).

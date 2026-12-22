@@ -620,10 +620,6 @@ fn shell(s: &App, cx: &mut Cx<App>, zoom: f32) -> El {
     if let Some(handle) = crate::panels::view::resize_handle(s, p, win_w) {
         root = root.child(handle);
     }
-    // Without a titlebar row, the toggle rides the sidebar header's line (`sidebar-toggle.tsx`).
-    if side_tabs && chrome().sidebar_header() {
-        root = root.child(sidebar_toggle(s, p, *s.sidebar_open, w));
-    }
     let foot_clear = sb.foot_clear;
     // Full-width row hosting `window-main` + optional `window.right` below the pinned titlebar band.
     // `window-main` MUST omit `.w_full()`: in Taffy an explicit `width: 100%` inside a flex row

@@ -27,8 +27,7 @@ pub(crate) mod state;
 
 use peek_chrome::CORRIDOR;
 pub use peek_chrome::{PEEK_DELAY, PEEK_IN, PEEK_OUT, PEEK_SHADOW, PEEK_SHADOW_BLUR};
-pub(crate) use peek_chrome::{collapsed_slot, peek};
-pub(super) use peek_chrome::{sidebar_toggle, toggle_button};
+pub(crate) use peek_chrome::peek;
 
 // ---------------------------------------------------------------------------------------------
 // Sidebar: Desktop's vertical tabs (`shell.tsx`, `titlebar.tsx`, `tab-strip.tsx`). Top tabs have
@@ -38,9 +37,10 @@ pub(super) use peek_chrome::{sidebar_toggle, toggle_button};
 pub const SIDEBAR_W: f32 = 240.0;
 pub const SIDEBAR_MIN: f32 = 136.0;
 pub const SIDEBAR_MAX: f32 = 640.0;
-/// The sidebar's start and end padding (`--sidebar-inset-start`, `--sidebar-inset-end`).
+/// The sidebar's start and end padding (`--sidebar-inset-start`, `--sidebar-inset-end`). Coda's
+/// tree keeps its scrollbar close to the divider; 1 pt leaves the native thumb 3 pt from it.
 pub(super) const INSET_START: f32 = 11.0;
-pub(super) const INSET_END: f32 = 3.0;
+pub(super) const INSET_END: f32 = 1.0;
 /// The sidebars' shared spring, "smooth" (`panel-motion.ts`).
 pub(super) const SIDEBAR_SPRING: Spring = Spring::new(0.3, 0.0);
 /// Under Reduce Motion a peek fades in place (`0.15s`).
@@ -227,8 +227,6 @@ pub(crate) struct SidebarLive {
     pub(crate) inner_w: rune::Live<f32>,
     /// `peek-corridor` width (`w + peek_gap + CORRIDOR`).
     pub(crate) corridor_w: rune::Live<f32>,
-    /// `sidebar-toggle` horizontal offset relative to `from` when `chrome().sidebar_header()`.
-    pub(crate) toggle_offset: rune::Live<[f32; 2]>,
     /// Right-pinned `bottom-dock-wrap` / `server_cover` width (`laid_w - w`) while dragging.
     pub(crate) bottom_dock_w: rune::Live<f32>,
 }
@@ -240,7 +238,6 @@ impl Default for SidebarLive {
             aside_w: rune::Live::new(SIDEBAR_W + GAP_ROOM),
             inner_w: rune::Live::new(SIDEBAR_W),
             corridor_w: rune::Live::new(SIDEBAR_W + CORRIDOR),
-            toggle_offset: rune::Live::new([0.0, 0.0]),
             bottom_dock_w: rune::Live::new(0.0),
         }
     }
@@ -409,7 +406,6 @@ fn native_header(s: &App, p: &Pal, lights_end: f32, header_slots: Vec<El>) -> El
             .children(cfg!(target_os = "linux").then(|| crate::app_menu::button(s, p).ml(-2.0)))
             .child(spacer())
             .children(slots.map(|items| row().key("plugin-sidebar-header").gap(4.0).center_y().no_window_drag().children(items)))
-            .child(el().key("toggle-slot").size(28.0, 28.0))
     };
     if !header_slots.is_empty() {
         return build_row(Some(header_slots)).key("sidebar-header");
@@ -522,14 +518,12 @@ pub(super) fn sidebar_direction() -> DragDirection {
     DragDirection::from_reversed(coda_i18n::direction() == coda_i18n::Direction::Rtl)
 }
 
-fn snap_sidebar_live(s: &App, width: f32, drag_from: Option<f32>) {
+fn snap_sidebar_live(s: &App, width: f32) {
     let lv = s.kernel.slots.untracked(&SIDEBAR_LIVE);
     let peek_gap = if s.peek_state().shown() { GAP_ROOM } else { 0.0 };
     lv.aside_w.snap(width + GAP_ROOM);
     lv.inner_w.snap(width + peek_gap);
     lv.corridor_w.snap(width + peek_gap + CORRIDOR);
-    let dx = drag_from.map_or(0.0, |from| sidebar_direction().apply(width - from));
-    lv.toggle_offset.snap([dx, 0.0]);
     let laid_w = s.kernel.slots.untracked(&crate::panels::SIDE).laid_w.get();
     if laid_w > 0.0 {
         lv.bottom_dock_w.snap((laid_w - width).max(0.0));
@@ -581,13 +575,12 @@ pub(super) fn resize_handle(s: &App, w: f32) -> El {
                         return tx.live_only();
                     }
                     let width = next_w.or_else(|| next_state.current_value()).unwrap_or(stored_w);
-                    let drag_from = match next_drag { Resize::Dragging(from) => Some(from), _ => None };
                     let on_session = s.active_session_id().is_some() && !s.settings_open();
                     let side_shown = on_session && s.side_open();
                     let laid_w = s.kernel.slots.untracked(&crate::panels::SIDE).laid_w.get();
                     let prev_side_w = if side_shown { s.side_width(laid_w) } else { 0.0 };
                     s.kernel.slots.untracked(&SIDEBAR_LIVE).drag.set(next_state);
-                    snap_sidebar_live(s, width, drag_from);
+                    snap_sidebar_live(s, width);
                     if drag_changed {
                         *s.gestures.sidebar_drag = next_drag;
                         if side_shown {
@@ -651,7 +644,7 @@ pub(super) fn resize_handle(s: &App, w: f32) -> El {
                     if w_changed {
                         *s.sidebar_w = final_w;
                     }
-                    snap_sidebar_live(s, final_w, None);
+                    snap_sidebar_live(s, final_w);
                     if s.active_session_id().is_some() && !s.settings_open() && s.side_open() {
                         let laid_w = s.kernel.slots.untracked(&crate::panels::SIDE).laid_w.get();
                         let next_side_w = s.side_width(laid_w);

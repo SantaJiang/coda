@@ -47,7 +47,6 @@ struct RemoteModel {
 pub(crate) enum Tab {
     #[default]
     Mine,
-    Add,
     Custom,
 }
 

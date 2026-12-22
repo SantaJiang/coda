@@ -854,7 +854,6 @@
   "rune.modelSettings.needModels": "Choose at least one model.",
   "rune.modelSettings.addProvider": "Add",
   "rune.modelSettings.deleted": "Deleted",
-  "rune.modelSettings.tab.add": "Add models",
   "rune.modelSettings.import": "Import",
   "rune.modelSettings.export": "Export",
   "rune.modelSettings.importTitle": "Import model settings",

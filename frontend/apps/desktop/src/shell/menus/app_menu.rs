@@ -49,7 +49,6 @@ pub(crate) enum Act {
     CloseAll,
     /// An Edit item: the key it sends to the focused field.
     Edit(EditKey),
-    ToggleSidebar,
     ToggleTerminal,
     Reload,
     DevTools,
@@ -120,7 +119,6 @@ const MENUS: [(&str, coda_i18n::Key, &[Row]); 6] = [
         it(coda_i18n::key!("desktop.menu.selectAll"), Act::Edit(EditKey::SelectAll), Keys::Fixed("Ctrl+A")),
     ]),
     ("View", coda_i18n::key!("desktop.menu.view"), &[
-        it(coda_i18n::key!("desktop.menu.toggleSidebar"), Act::ToggleSidebar, Keys::Command(Bind::Sidebar)),
         it(coda_i18n::key!("desktop.menu.toggleTerminal"), Act::ToggleTerminal, Keys::Plugin(crate::keymap::TERMINAL_TOGGLE)),
         None,
         it(coda_i18n::key!("desktop.menu.reload"), Act::Reload, Keys::None),
@@ -286,7 +284,6 @@ fn act_slug(act: Act) -> &'static str {
         Act::Edit(EditKey::Paste) => "paste",
         Act::Edit(EditKey::Delete) => "delete",
         Act::Edit(EditKey::SelectAll) => "select-all",
-        Act::ToggleSidebar => "toggle-sidebar",
         Act::ToggleTerminal => "toggle-terminal",
         Act::Reload => "reload",
         Act::DevTools => "toggle-developer-tools",
@@ -355,12 +352,10 @@ fn close_tab_blocked_by_modal(s: &App) -> bool {
     false
 }
 
-/// Toggle Terminal needs a session, as Desktop's `terminal.toggle` command does, and Toggle
-/// Sidebar a sidebar, which top tabs don't have.
+/// Toggle Terminal needs a session, as Desktop's `terminal.toggle` command does.
 fn enabled(s: &App, act: Act) -> bool {
     match act {
         Act::ToggleTerminal => s.active_session_id().is_some(),
-        Act::ToggleSidebar => s.shows_sidebar(),
         Act::CloseTab => !close_tab_blocked_by_modal(s),
         // Off where no updater runs, as the app menu's item is (`main.ts:123`).
         Act::CheckForUpdates => crate::updater::shared_enabled(),
@@ -396,9 +391,6 @@ pub(crate) fn run(s: &mut App, act: Act, tx: &mut Tx) {
                 tx.focus(field, false);
             }
             tx.send_key(edit_key(key));
-        }
-        Act::ToggleSidebar => {
-            s.toggle_sidebar(tx);
         }
         Act::ToggleTerminal => s.toggle_terminal(tx),
         Act::Reload => {

@@ -183,7 +183,7 @@ impl WindowChrome {
         if self.bottom { 0.0 } else { self.row_h }
     }
 
-    /// Whether the sidebar opens with its own header line (traffic lights, the toggle's slot).
+    /// Whether the sidebar opens with its own header line (traffic lights, plugin slots).
     /// Room the shell keeps along its foot for a titlebar there.
     pub fn foot(&self) -> f32 {
         if self.bottom { self.row_h } else { 0.0 }
@@ -191,31 +191,6 @@ impl WindowChrome {
 
     pub fn sidebar_header(&self) -> bool {
         self.row_h == 0.0
-    }
-
-    /// The room a header at the panel's top-left keeps for the collapsed sidebar toggle,
-    /// counted from the shell inset plus the header's padding (18): past the traffic lights and
-    /// their 10pt gap (`macTrafficLightsGap`), or just the toggle and its gap (32). None while
-    /// the toggle stays in the titlebar row, or top tabs have no sidebar.
-    pub fn collapsed_slot(&self) -> f32 {
-        if !self.sidebar_header() {
-            return 0.0;
-        }
-        if self.lights_end > 0.0 { self.lights_end + 10.0 - 18.0 + 32.0 } else { 32.0 }
-    }
-
-    /// What a header's `toggle-space` takes: the collapsed slot less the toggle's 4pt gap
-    /// while the sidebar is closed.
-    pub fn toggle_space(&self, sidebar_open: bool) -> f32 {
-        let slot = self.collapsed_slot();
-        if sidebar_open || slot == 0.0 { 0.0 } else { slot - 4.0 }
-    }
-
-    /// The header line's sidebar toggle's resting spot, top-left in window points, with the
-    /// sidebar open `w` wide or closed.
-    pub fn toggle_at(&self, open: bool, w: f32) -> (f32, f32) {
-        let x = if open { w - super::INSET_END - 28.0 } else { 18.0 + self.collapsed_slot() - 4.0 - 28.0 };
-        (x, 18.0)
     }
 }
 

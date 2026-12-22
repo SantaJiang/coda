@@ -11,14 +11,36 @@ use std::collections::{HashMap, HashSet};
 use super::grouping::{self as m, Grouping, Group, Kind, Row, Status, ViewState};
 use super::rows::{HEADER, Lead, SessionRow, ghost_button, group_header, session_row};
 use super::*;
-use crate::view::tab_strip::Sections;
 use coda_i18n::t;
-use rune_kit::shell::TabBreak;
 
 /// Rows a group's footer shows before Show more, and in one ungrouped list (`RECENT_STEP`,
 /// `RECENT_STEP_UNGROUPED`).
 const STEP: usize = 5;
 const STEP_UNGROUPED: usize = 10;
+
+/// Coda's project tree spacing, as the previous desktop had it (`global.css` `.tree-root`,
+/// `.tree-session`): a 32 pt project row, 30 pt session and Show more rows, 2 pt between them,
+/// and 6 pt under an expanded project.
+const ROW_H: f32 = 30.0;
+const ROW_GAP: f32 = 2.0;
+/// The previous desktop's project fold: height 200 ms, content fade 160 ms, both ease-out.
+const FOLD: f32 = 0.2;
+const FOLD_FADE: f32 = 0.16;
+
+/// The group's animated folding height: created on its first build, then retargeted when the
+/// project folds or its rows grow. Kept beside the navigation state so view rebuilds reuse the
+/// same `Live` instead of restarting the fold.
+fn fold_height(s: &App, key: &str, open_h: f32, collapsed: bool) -> rune::Live<f32> {
+    let state = crate::shell::navigation::state(s);
+    let live = state
+        .sidebar_fold
+        .borrow_mut()
+        .entry(key.to_owned())
+        .or_insert_with(|| rune::Live::new(if collapsed { 0.0 } else { open_h }))
+        .clone();
+    live.set(if collapsed { 0.0 } else { open_h });
+    live
+}
 
 /// Coda's short age for a session row: `3m`, `5h`, `2d`, `4mo`, `1y`.
 fn age(now: i64, updated: i64) -> Option<String> {
@@ -161,9 +183,11 @@ fn leaf_plan<'g>(rows: &[Row], items: &[Item], g: &'g Group) -> Plan<'g> {
         key: g.key.clone(),
         header: (g.kind != Kind::All).then_some((g, false)),
         // Coda lists every session as one row; only an unsent draft needs the strip's editor.
-        tabs: g.rows.iter().filter(|&&i| rows[i].open && (!g.collapsed || rows[i].active) && items[i].session.is_none()).filter_map(|&i| items[i].tab).collect(),
+        // A draft stays visible while its project folds, as the composer does.
+        tabs: g.rows.iter().filter(|&&i| rows[i].open && items[i].session.is_none()).filter_map(|&i| items[i].tab).collect(),
         hide_avatars: g.kind == Kind::Project,
-        footer: if g.collapsed { active_row(rows, items, g).map(Footer::Row) } else { Some(Footer::Group(g)) },
+        // The whole project folds; the old Coda hid every session, not only the current one.
+        footer: Some(Footer::Group(g)),
     }
 }
 
@@ -240,19 +264,6 @@ fn build_view(s: &App, server_count: usize) -> (Vec<Row>, Vec<Item<'_>>, Vec<Gro
     (rows, items, groups)
 }
 
-/// Row indices under a section's open tabs (their subagents), in rendered order.
-fn tab_child_indices(rows: &[Row], items: &[Item<'_>], by_key: &HashMap<&str, usize>, plan: &Plan) -> Vec<usize> {
-    let Some(Footer::Group(g)) = plan.footer else { return vec![] };
-    g.rows
-        .iter()
-        .copied()
-        .filter(|&i| {
-            let (top, _) = anchor(rows, by_key, i);
-            top != i && rows[top].open && items[i].session.is_some()
-        })
-        .collect()
-}
-
 /// Row indices in a group's footer (capped by `limit`, keeping each shown top-level row's
 /// subagents directly after it) plus whether a Show more button follows.
 fn footer_indices(s: &App, rows: &[Row], items: &[Item<'_>], by_key: &HashMap<&str, usize>, g: &Group) -> (Vec<usize>, usize, usize, bool) {
@@ -324,20 +335,16 @@ pub(super) fn visible_entries(s: &App) -> Vec<VisibleEntry> {
                 });
             }
         }
-        if !plan.tabs.is_empty() {
-            for i in tab_child_indices(&rows, &items, &by_key, plan) {
-                push_row(&mut out, i);
-            }
-        }
+        // A folded project's rows are built only to fold, never reached; its drafts stay shown.
         match plan.footer {
-            Some(Footer::Group(g)) => {
+            Some(Footer::Group(g)) if !g.collapsed => {
                 let (indices, ..) = footer_indices(s, &rows, &items, &by_key, g);
                 for i in indices {
                     push_row(&mut out, i);
                 }
             }
             Some(Footer::Row(i)) => push_row(&mut out, i),
-            None => {}
+            _ => {}
         }
     }
     out
@@ -358,15 +365,9 @@ pub(crate) fn visible_uids(s: &App) -> Vec<String> {
                 out.push(tab.uid());
             }
         }
-        if !plan.tabs.is_empty() {
-            for i in tab_child_indices(&rows, &items, &by_key, plan) {
-                if let Some(info) = items[i].session {
-                    out.push(crate::tabs::session_uid(&items[i].server, &info.id));
-                }
-            }
-        }
+        // A folded project's rows are built only to fold, never reached; its drafts stay shown.
         match plan.footer {
-            Some(Footer::Group(g)) => {
+            Some(Footer::Group(g)) if !g.collapsed => {
                 let (indices, ..) = footer_indices(s, &rows, &items, &by_key, g);
                 for i in indices {
                     if let Some(info) = items[i].session {
@@ -379,7 +380,7 @@ pub(crate) fn visible_uids(s: &App) -> Vec<String> {
                     out.push(crate::tabs::session_uid(&items[i].server, &info.id));
                 }
             }
-            None => {}
+            _ => {}
         }
     }
     out
@@ -423,7 +424,8 @@ fn header(_s: &App, p: &Pal) -> El {
     row()
         .key("customize-header")
         .w_full()
-        .h(28.0)
+        .h(24.0)
+        .mb(8.0)
         .pl(8.0)
         .pr(4.0)
         .gap(6.0)
@@ -460,62 +462,70 @@ struct Ctx<'a, 'g> {
 }
 
 impl Ctx<'_, '_> {
-    /// The sections as official's one list has them (`sidebar-customized.tsx:481-496`,
-    /// `tab-strip.tsx:1052-1073`): ONE strip of every section's open tabs, each section's header
-    /// before its first tab and its other rows after its last, everything 3 apart
-    /// (`tab-nav.css:179-181`). One strip, so the window's one drag names one tab, and a drag
-    /// stays between its section's header and footer (`tab-strip.tsx:1205-1206`).
-    ///
-    /// An open tab's subagents stand after the section's tabs, not under their own tab as
-    /// official's do (`tabFooter`, `sidebar-customized.tsx:522-532`): a row between two tabs
-    /// would end the drag there.
+    /// The project tree as Coda's previous desktop had it: each project's 32 pt header above its
+    /// 30 pt session rows, 2 pt apart, folding and unfolding on a 200 ms ease-out height tween.
+    /// Unsent drafts stay above the folding rows, as the composer does.
     fn sections(&self, plans: &[Plan]) -> El {
-        // What stands between the tabs: its key, the tab it stands before, and its height.
-        let mut parts: Vec<(String, usize, El, f32)> = vec![];
-        let mut indices: Vec<usize> = vec![];
-        let mut bare: Vec<bool> = vec![];
-        let mut labels: Vec<Option<String>> = vec![];
-        for (n, plan) in plans.iter().enumerate() {
+        let keys: HashSet<&str> = plans.iter().map(|plan| plan.key.as_str()).collect();
+        crate::shell::navigation::state(self.s).sidebar_fold.borrow_mut().retain(|key, _| keys.contains(key.as_str()));
+        let mut list = col().key("cz-rows").w_full();
+        let mut section_seen = false;
+        for plan in plans {
+            let leaf = matches!(plan.footer, Some(Footer::Group(_)));
+            let mut block = col().key(format!("cz-plan-{}", plan.key)).w_full();
             if let Some((g, section)) = plan.header {
-                // A leaf group's 28 pt row, or a section's 24 pt title 8 under what is above it.
-                let h = if !section { 28.0 } else if n == 0 { 24.0 } else { 32.0 };
-                parts.push((format!("head-{}", plan.key), indices.len(), self.header(g, section, n == 0), h));
+                block = block.child(self.header(g, section, !section_seen));
+                section_seen |= section;
             }
-            bare.extend(plan.tabs.iter().map(|_| plan.hide_avatars));
-            labels.extend(plan.tabs.iter().map(|&tab_idx| self.tab_label(tab_idx)));
-            indices.extend(&plan.tabs);
+            if !plan.tabs.is_empty() {
+                block = block.child(
+                    crate::view::tab_strip::section_strip(self.s, self.p, &format!("cz-drafts-{}", plan.key), &plan.tabs, plan.hide_avatars)
+                        .key(format!("cz-drafts-{}", plan.key)),
+                );
+            }
             let (rows, h) = self.after(plan);
             if !rows.is_empty() {
-                parts.push((format!("foot-{}", plan.key), indices.len(), col().key(format!("cz-foot-{}", plan.key)).w_full().gap(3.0).children(rows), h));
+                let collapsed = matches!(plan.footer, Some(Footer::Group(g)) if g.collapsed);
+                let live = fold_height(self.s, &plan.key, h, collapsed);
+                let mut foot = col()
+                    .key(format!("cz-foot-{}", plan.key))
+                    .w_full()
+                    .gap(ROW_GAP)
+                    .clip_soft(0.0)
+                    .h(if collapsed { 0.0 } else { h })
+                    .live_height(live.smooth_with(rune::Curve::tween(FOLD, rune::Easing::EASE_OUT)))
+                    .offset(0.0, if collapsed { -6.0 } else { 0.0 })
+                    .offset_motion(rune::Anim::new(rune::Curve::tween(FOLD_FADE, rune::Easing::EASE_OUT)))
+                    .opacity(if collapsed { 0.0 } else { 1.0 })
+                    .opacity_motion(rune::Anim::new(rune::Curve::tween(FOLD_FADE, rune::Easing::EASE_OUT)))
+                    .children(rows);
+                if collapsed {
+                    foot = foot.inert();
+                }
+                block = block.child(foot);
             }
+            // The old tree sat 6 pt under an expanded project and 2 under a folded one.
+            let pb = if leaf && !matches!(plan.footer, Some(Footer::Group(g)) if g.collapsed) { 6.0 } else { ROW_GAP };
+            list = list.child(block.pb(pb));
         }
-        // No open tab: the headers and rows alone, as the list's rows.
-        if indices.is_empty() {
-            return col().key("cz-rows").w_full().gap(3.0).children(parts.into_iter().map(|(_, _, row, _)| row));
-        }
-        let room: f32 = parts.iter().map(|(.., h)| h + 3.0).sum();
-        let h = rune::memo::layout_with("cz-tabs-list", |r| r[3]).unwrap_or(indices.len() as f32 * 31.0 + room + 16.0);
-        let breaks = parts.into_iter().map(|(key, at, row, h)| TabBreak::new(key, at, row, h)).collect();
-        col().key("cz-tabs-box").w_full().h(h).child(crate::view::tab_strip::grouped_strip(self.s, self.p, "cz-tabs", &indices, Sections { breaks, bare, labels }))
+        list
     }
 
-    /// What stands after a section's tabs: the sessions under its open tabs (their subagents),
-    /// then its footer, each row 28 high (Show more 24) and 3 apart; and their height together.
+    /// The rows under a section's header: its sessions and Show more, each 30 high and 2 apart;
+    /// and their height together, which the fold animates to zero.
     fn after(&self, plan: &Plan) -> (Vec<El>, f32) {
-        let mut rows = if plan.tabs.is_empty() { vec![] } else { self.tab_children(plan) };
-        let mut more = false;
+        let mut rows = Vec::new();
         match plan.footer {
             Some(Footer::Group(g)) => {
                 let (footer, button) = self.footer(g);
                 rows.extend(footer);
-                more = button.is_some();
                 rows.extend(button);
             }
             Some(Footer::Row(i)) => rows.extend(self.session(i, true)),
             None => {}
         }
         let n = rows.len() as f32;
-        let h = if rows.is_empty() { 0.0 } else { n * 28.0 + (n - 1.0) * 3.0 - if more { 4.0 } else { 0.0 } };
+        let h = if n == 0.0 { 0.0 } else { n * ROW_H + (n - 1.0) * ROW_GAP };
         (rows, h)
     }
     fn header(&self, g: &Group, section: bool, first: bool) -> El {
@@ -542,14 +552,6 @@ impl Ctx<'_, '_> {
         group_header(s, self.p, &g.key, label, lead, section, first, g.collapsed, g.open, new_session, project_menu)
     }
 
-    /// The sessions under each open tab in the section: its subagents (`tabFooter`), after them.
-    fn tab_children(&self, plan: &Plan) -> Vec<El> {
-        tab_child_indices(self.rows, self.items, self.by_key, plan)
-            .into_iter()
-            .filter_map(|i| self.session(i, false))
-            .collect()
-    }
-
     /// `GroupFooter`: the group's sessions no open tab anchors, its first `limit` top-level ones
     /// with their subagents, and Show more while there are more.
     fn footer(&self, g: &Group) -> (Vec<El>, Option<El>) {
@@ -557,7 +559,7 @@ impl Ctx<'_, '_> {
         let out: Vec<El> = indices.into_iter().filter_map(|i| self.session(i, false)).collect();
         let key = g.key.clone();
         let more = has_more.then(|| {
-            ghost_button(self.p, &format!("cz-more-{}", g.key), t!("sidebar.organize.showMore"), true).on_press(move |s: &mut App, tx: &mut Tx| {
+            ghost_button(self.p, &format!("cz-more-{}", g.key), t!("sidebar.organize.showMore"), false).on_press(move |s: &mut App, tx: &mut Tx| {
                 tx.instant();
                 s.project_state.customize.limits.insert(key.clone(), limit + step);
             })
@@ -577,13 +579,6 @@ impl Ctx<'_, '_> {
             return None;
         }
         crate::servers::registry::tag_of(self.s, &self.items[i].server)
-    }
-
-    /// Trailing server label for an open tab row (`tabLabel`,
-    /// `packages/app/src/shell/titlebar/sidebar-customized.tsx:954-965`).
-    fn tab_label(&self, tab_idx: usize) -> Option<String> {
-        let row_idx = self.items.iter().position(|it| it.tab == Some(tab_idx))?;
-        self.row_label(row_idx).or_else(|| age(*self.s.now_ms, self.rows[row_idx].updated))
     }
 
     /// A session row (`SessionRowItem`), `flat` for a collapsed group's current one; none for a

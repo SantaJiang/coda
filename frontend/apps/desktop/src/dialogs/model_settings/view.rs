@@ -41,7 +41,6 @@ pub(crate) fn view(s: &App, p: &Pal, size: (f32, f32)) -> El {
         .child(tabs(d, p))
         .child(match d.tab {
             Tab::Mine => mine(d, p),
-            Tab::Add => add(s, p),
             Tab::Custom => custom(d, p),
         })
         .children(footer(d, p));
@@ -89,7 +88,6 @@ fn tabs(d: &ModelSettings, p: &Pal) -> El {
         row()
             .key(match tab {
                 Tab::Mine => "model-settings-tab-mine",
-                Tab::Add => "model-settings-tab-add",
                 Tab::Custom => "model-settings-tab-custom",
             })
             .role("tab")
@@ -110,7 +108,6 @@ fn tabs(d: &ModelSettings, p: &Pal) -> El {
         .pb(8.0)
         .gap(4.0)
         .child(item(Tab::Mine, t!("rune.modelSettings.tab.mine").to_string(), d.tab == Tab::Mine))
-        .child(item(Tab::Add, t!("rune.modelSettings.tab.add").to_string(), d.tab == Tab::Add))
         .child(item(Tab::Custom, t!("rune.modelSettings.tab.custom").to_string(), d.tab == Tab::Custom))
 }
 
@@ -232,13 +229,6 @@ fn confirm(p: &Pal, count: usize) -> El {
                         ),
                 ),
         )
-}
-
-fn add(s: &App, p: &Pal) -> El {
-    let viewport = col().w_full().grow(1.0).shrink().min_h(0.0).scroll_fade(rune::ScrollFade::feather(16.0));
-    let page = crate::settings::pages::providers::view(s, p);
-    let scroll = coda_ui::scroller::scroller("model-settings-add-scroll").build::<App>(p, viewport, page);
-    col().key("model-settings-add").w_full().grow(1.0).min_h(0.0).px(14.0).child(scroll)
 }
 
 fn custom(d: &ModelSettings, p: &Pal) -> El {
