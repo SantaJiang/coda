@@ -582,8 +582,10 @@ fn session_location(s: &App, p: &Pal) -> Option<El> {
         Some(branch) => branch.to_owned(),
         None => coda_i18n::t!("session.location.noBranch").to_string(),
     };
-    let pill = |key: &'static str, glyph: &'static rune::Icon, label: String, grow: bool| {
-        let mut r = row()
+    // Pills hug their label as the previous desktop's did (`ctx-pill`), capped so a long
+    // project name truncates instead of pushing the branch pill off the dock.
+    let pill = |key: &'static str, glyph: &'static rune::Icon, label: String, share: f32| {
+        row()
             .key(key)
             .h(26.0)
             .px(10.0)
@@ -591,19 +593,16 @@ fn session_location(s: &App, p: &Pal) -> Option<El> {
             .center_y()
             .radius(13.0)
             .border(1.0, p.border)
+            .max_w((session_view::style::dock_w() * share).max(80.0))
+            .shrink()
+            .min_w(0.0)
             .child(icon(glyph, 13.0).color(p.icon_muted))
             .child(
                 text(label)
                     .font(rune::TextStyle::new(12.0, 400.0).lh(16.0))
                     .color(p.muted)
                     .truncate(),
-            );
-        if grow {
-            r = r.grow(1.0).shrink().min_w(0.0);
-        } else {
-            r = r.max_w((session_view::style::dock_w() * 0.55).max(80.0)).shrink().min_w(0.0);
-        }
-        r
+            )
     };
     Some(
         row()
@@ -613,7 +612,7 @@ fn session_location(s: &App, p: &Pal) -> Option<El> {
             .h(26.0)
             .center_y()
             .gap(8.0)
-            .child(pill("project", if local { &rune_theme_opencode::icons::MONITOR } else { &rune_theme_opencode::icons::FOLDER }, name, true))
-            .child(pill("branch", &rune_theme_opencode::icons::BRANCH, branch_label, false)),
+            .child(pill("project", if local { &rune_theme_opencode::icons::MONITOR } else { &rune_theme_opencode::icons::FOLDER }, name, 0.65))
+            .child(pill("branch", &rune_theme_opencode::icons::BRANCH, branch_label, 0.35)),
     )
 }
