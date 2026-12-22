@@ -56,6 +56,8 @@ export OPENCODE_RUNE_BUNDLE_CLI=0
 export OPENCODE_NO_PGO=1
 export OPENCODE_RUNE_PROFILE="${OPENCODE_RUNE_PROFILE:-release-thin}"
 
+bash "$FRONTEND/scripts/rune-prepare.sh"
+
 echo "==> 构建 Coda.app（profile=${OPENCODE_RUNE_PROFILE}）"
 bash "$FRONTEND/apps/desktop/scripts/build-app.sh" "$OUT"
 APP="$OUT/Coda.app"

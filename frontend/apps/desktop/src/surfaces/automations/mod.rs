@@ -3,7 +3,7 @@
 //! Shows where automations run (folder, project) and which session they wake, with
 //! run now/pause/resume/delete controls, session links, and New automation draft creation.
 
-#![forbid(unsafe_code)]
+#![deny(unsafe_code)]
 
 mod delete_dialog;
 mod detail;

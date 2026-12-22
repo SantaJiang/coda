@@ -4,7 +4,7 @@
 use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
 
-use rune::present::RetainedLayerId;
+use coda_rune_compat::RetainedLayerId;
 
 use coda_kit::model::{Message, Part};
 

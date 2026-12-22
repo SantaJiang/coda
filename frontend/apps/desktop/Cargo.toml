@@ -1,6 +1,6 @@
 [package]
 name = "coda-desktop"
-version = "2.10.4"
+version = "2.11.0"
 description = "OpenCode (Rune), the native Rune desktop client for OpenCode"
 edition.workspace = true
 license.workspace = true
@@ -40,6 +40,7 @@ knobs = ["rune-knobs/panel"]
 web-preview = ["knobs", "perf-monitor"]
 
 [dependencies]
+coda-rune-compat = { path = "../../crates/rune-compat" }
 base64.workspace = true
 net-trust = { path = "../../crates/net-trust" }
 url.workspace = true

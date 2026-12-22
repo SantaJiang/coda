@@ -12,7 +12,6 @@ coda-i18n = { path = "../../crates/coda-i18n" }
 coda-kernel = { path = "../../crates/coda-kernel" }
 coda-ui = { path = "../../crates/coda-ui" }
 rune.workspace = true
-wgpu = { version = "30", default-features = false }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 procwatch.workspace = true

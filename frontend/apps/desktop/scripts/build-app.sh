@@ -430,6 +430,7 @@ if [ "${OPENCODE_RUNE_SKIP_CARGO_BUILD:-0}" != "1" ]; then
       fi
     fi
 
+    bash "$ROOT/scripts/rune-prepare.sh"
     cargo_args=(build --profile "$PROFILE" --locked -p coda-desktop --manifest-path "$ROOT/Cargo.toml")
     if [ "$use_named_target" = 1 ]; then
       cargo_args+=(--target "$target_triple")

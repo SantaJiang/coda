@@ -343,7 +343,7 @@ pub trait FilesHost: coda_kernel::AppEnv + coda_kernel::AppFeedback {
     }
     /// Returns the certified `RetainedLayerId` when `(sid, path)` is the window's single
     /// designated `PoseOnly` Files HTML scroll owner right now (`None` otherwise).
-    fn html_pose_layer_id(&self, p: &Pal, sid: &str, path: &str) -> Option<rune::present::RetainedLayerId> {
+    fn html_pose_layer_id(&self, p: &Pal, sid: &str, path: &str) -> Option<coda_rune_compat::RetainedLayerId> {
         let _ = (p, sid, path);
         None
     }
@@ -355,7 +355,7 @@ pub trait FilesHost: coda_kernel::AppEnv + coda_kernel::AppFeedback {
         p: &Pal,
         sid: &str,
         path: &str,
-    ) -> Option<rune::present::RetainedLayerId> {
+    ) -> Option<coda_rune_compat::RetainedLayerId> {
         let _ = (p, sid, path);
         None
     }

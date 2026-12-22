@@ -7,6 +7,7 @@ license.workspace = true
 publish = false
 
 [dependencies]
+coda-rune-compat = { path = "../../crates/rune-compat" }
 harness-log = { path = "../../crates/harness-log" }
 browser-policy = { path = "../../crates/browser-policy" }
 coda-code-view = { path = "../../crates/coda-code-view" }

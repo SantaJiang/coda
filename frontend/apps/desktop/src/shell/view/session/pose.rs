@@ -46,13 +46,13 @@ pub(crate) fn timeline_owns_pose(app: &App) -> Option<&str> {
     non_empty.then_some(shown)
 }
 
-/// Resolves the certified `owner_slot = 0` [`rune::present::RetainedLayerId`] for `session` when
+/// Resolves the certified `owner_slot = 0` [`coda_rune_compat::RetainedLayerId`] for `session` when
 /// the timeline currently owns this window's `PoseOnly` slot.
 pub(crate) fn layer_id(
     app: &App,
     p: &Pal,
     session: &str,
-) -> Option<rune::present::RetainedLayerId> {
+) -> Option<coda_rune_compat::RetainedLayerId> {
     if timeline_owns_pose(app) != Some(session) {
         return None;
     }

@@ -373,7 +373,7 @@ impl FilesHost for App {
         p: &Pal,
         sid: &str,
         path: &str,
-    ) -> Option<rune::present::RetainedLayerId> {
+    ) -> Option<coda_rune_compat::RetainedLayerId> {
         pose::html_pose_layer_id(self, p, sid, path)
     }
 
@@ -382,7 +382,7 @@ impl FilesHost for App {
         p: &Pal,
         sid: &str,
         path: &str,
-    ) -> Option<rune::present::RetainedLayerId> {
+    ) -> Option<coda_rune_compat::RetainedLayerId> {
         pose::code_pose_layer_id(self, p, sid, path)
     }
 

@@ -1,0 +1,97 @@
+# Coda's local Rune fix, applied to the pinned Rune git checkout by `scripts/rune-prepare.sh`
+# (`crates/rune-window/src/macos/hooks.rs`, `view.rs`, `tests.rs`):
+# synthetic `CursorMoved` events emitted from scroll and gesture handlers must read the window's live
+# cursor (`mouseLocationOutsideOfEventStream`), not the event's location. A momentum scroll keeps the
+# location where the gesture began, so every scroll tick re-injected the old pointer position and
+# hover alternated between the row the wheel started on and the row under the cursor.
+# Real `mouseMoved:` / `mouseDragged:` events keep their own position.
+#
+# Upstream Rune retired `vendor/winit` on 2026-12-15 and moved the window layer to `rune-window`;
+# this patch is against the pinned Rune rev. Re-generate it when the pin moves, and delete it once
+# upstream contains the fix.
+diff --git a/crates/rune-window/src/macos/hooks.rs b/crates/rune-window/src/macos/hooks.rs
+index 2d6b6b95f..544544de5 100644
+--- a/crates/rune-window/src/macos/hooks.rs
++++ b/crates/rune-window/src/macos/hooks.rs
+@@ -615,11 +615,26 @@ impl super::view::RuneView {
+     }
+ 
+     pub(crate) fn mouse_motion(&self, event: &NSEvent) {
+-        self.mouse_motion_inner(event, false);
+-    }
+-
+-    pub(crate) fn mouse_motion_inner(&self, event: &NSEvent, dedup: bool) {
+-        let window_point = event.location_in_window();
++        self.mouse_motion_inner(event, false, false);
++    }
++
++    pub(crate) fn mouse_motion_inner(&self, event: &NSEvent, dedup: bool, live: bool) {
++        let event_point = event.location_in_window();
++        let window_point = if live {
++            // A synthetic move from a click, scroll or gesture keeps the host's pointer current.
++            // Those events carry the location the gesture began at, not where the pointer is now
++            // (a momentum scroll keeps its starting location while the mouse moves), so read the
++            // window's live cursor: otherwise every scroll tick moves the host's pointer back to
++            // the old row and hover flickers between it and the row under the cursor.
++            let live_point: Option<NSPoint> =
++                NSView::window(self).map(|w| {
++                    // SAFETY: `w` is a live `NSWindow` on the main thread.
++                    unsafe { msg_send![&*w, mouseLocationOutsideOfEventStream] }
++                });
++            synthetic_motion_point(live_point, event_point)
++        } else {
++            event_point
++        };
+         let view_point = self.convert_point_from_view(window_point, None);
+         let frame = self.frame();
+ 
+@@ -653,3 +668,10 @@ impl super::view::RuneView {
+         });
+     }
+ }
++
++/// Where a synthetic pointer move reports: the window's live cursor when AppKit has one, else
++/// the event's own location (the view is leaving the window or has no window yet).
++#[inline]
++pub(crate) fn synthetic_motion_point(live: Option<NSPoint>, event: NSPoint) -> NSPoint {
++    live.unwrap_or(event)
++}
+diff --git a/crates/rune-window/src/macos/tests.rs b/crates/rune-window/src/macos/tests.rs
+index e867bcff3..ad7b7a413 100644
+--- a/crates/rune-window/src/macos/tests.rs
++++ b/crates/rune-window/src/macos/tests.rs
+@@ -11,6 +11,7 @@ use super::fullscreen::{
+     FullscreenHideAction, FullscreenHideEvent, FullscreenHideState,
+     clamped_frame_preserving_top_left,
+ };
++use super::hooks::synthetic_motion_point;
+ use super::gestures::{
+     CursorRectKind, PHASE_BEGAN, PHASE_CANCELLED, PHASE_CHANGED, PHASE_ENDED, PHASE_MAY_BEGIN,
+     PHASE_NONE, PHASE_STATIONARY, cursor_rect_action, cursor_rect_inset_flags,
+@@ -923,3 +924,14 @@ fn macos_ime_nested_key_down_restores_outer_state_and_isolates_direct_replacemen
+     assert_eq!(select_ime_replacement(q.take_direct_commit_replacement(), || shared.take()), Some(7..9));
+     assert_eq!(shared, None);
+ }
++
++
++#[test]
++fn synthetic_mouse_motion_prefers_the_live_cursor() {
++    let event = NSPoint::new(100.0, 200.0);
++    let live = NSPoint::new(101.0, 201.0);
++    let fallback = synthetic_motion_point(None, event);
++    assert_eq!((fallback.x, fallback.y), (event.x, event.y));
++    let current = synthetic_motion_point(Some(live), event);
++    assert_eq!((current.x, current.y), (live.x, live.y));
++}
+diff --git a/crates/rune-window/src/macos/view.rs b/crates/rune-window/src/macos/view.rs
+index dd9d119c5..64da28fd5 100644
+--- a/crates/rune-window/src/macos/view.rs
++++ b/crates/rune-window/src/macos/view.rs
+@@ -941,6 +941,6 @@ impl RuneView {
+     }
+ 
+     pub(crate) fn mouse_motion_if_changed(&self, event: &NSEvent) {
+-        self.mouse_motion_inner(event, true);
++        self.mouse_motion_inner(event, true, true);
+     }
+ }

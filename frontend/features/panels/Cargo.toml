@@ -7,6 +7,7 @@ license.workspace = true
 publish = false
 
 [dependencies]
+coda-rune-compat = { path = "../../crates/rune-compat" }
 coda-i18n = { path = "../../crates/coda-i18n" }
 coda-kernel = { path = "../../crates/coda-kernel" }
 coda-runtime = { path = "../../crates/coda-runtime" }

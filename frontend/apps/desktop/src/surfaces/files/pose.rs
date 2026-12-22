@@ -20,7 +20,7 @@ pub(super) fn html_pose_layer_id(
     p: &Pal,
     sid: &str,
     path: &str,
-) -> Option<rune::present::RetainedLayerId> {
+) -> Option<coda_rune_compat::RetainedLayerId> {
     let (owner_slot, doc_rev, page) = designated_html_pose_slot(app, sid, path)?;
     if let Some(plugin) = crate::plugin_host::cx::rendering() {
         if plugin.as_ref() != "file" || app.narrow() {
@@ -302,7 +302,7 @@ pub(super) fn code_pose_layer_id(
     p: &Pal,
     sid: &str,
     path: &str,
-) -> Option<rune::present::RetainedLayerId> {
+) -> Option<coda_rune_compat::RetainedLayerId> {
     let plugin = crate::plugin_host::cx::rendering()?;
     if plugin.as_ref() != "file"
         || !rune::Tracked::untracked(&app.plugins).is_builtin_plugin("file")
@@ -339,7 +339,7 @@ pub(super) fn code_pose_layer_id(
     // The same `(owner32 << 32) | gen32` layout as `crate::files::html::pose_layer_id`, on slot 7.
     let gen32 = ((raw as u32) ^ ((raw >> 32) as u32)).max(1);
     let owner32 = ((window_id.max(1) & 0x1FFF_FFFF) << 3) | 7;
-    Some(rune::present::RetainedLayerId(
+    Some(coda_rune_compat::RetainedLayerId(
         (u64::from(owner32) << 32) | u64::from(gen32),
     ))
 }

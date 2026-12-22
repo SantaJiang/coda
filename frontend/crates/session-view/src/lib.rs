@@ -536,7 +536,7 @@ pub trait TimelineHost: Sized + 'static {
         true
     }
     fn on_timeline_near_top(&mut self, _session: &str, _near_top: bool) -> bool { false }
-    fn timeline_pose_layer_id(&self, p: &palette::Pal, session: &str) -> Option<rune::present::RetainedLayerId> {
+    fn timeline_pose_layer_id(&self, p: &palette::Pal, session: &str) -> Option<coda_rune_compat::RetainedLayerId> {
         (!self.assistive()).then(|| timeline::pose_layer_id(1, session, p, scroller::device_scale()))
     }
     fn on_timeline_selection_change(_s: &mut Self, _change: &SelectionChange, _tx: &mut Tx) {}

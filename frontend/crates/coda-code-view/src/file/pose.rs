@@ -11,7 +11,7 @@
 use std::hash::{DefaultHasher, Hash, Hasher};
 
 use rune::El;
-use rune::present::{PopulatedRange, RetainedLayerId, RetainedLayerSpec, ScrollConfig};
+use coda_rune_compat::{PopulatedRange, RetainedLayerId, RetainedLayerSpec, ScrollConfig};
 
 use super::state::CodeDocState;
 

@@ -130,6 +130,12 @@ fn saturating_delta(current: &PoseTelemetry, baseline: &PoseTelemetry) -> PoseTe
     {
         *dst = cur.saturating_sub(*base);
     }
+    let no_armed_subreasons = std::array::from_fn(|i| {
+        current.no_armed_subreasons[i].saturating_sub(baseline.no_armed_subreasons[i])
+    });
+    let dirty_subreasons = std::array::from_fn(|i| {
+        current.dirty_subreasons[i].saturating_sub(baseline.dirty_subreasons[i])
+    });
     PoseTelemetry {
         wheel_frames_total: current
             .wheel_frames_total
@@ -156,6 +162,14 @@ fn saturating_delta(current: &PoseTelemetry, baseline: &PoseTelemetry) -> PoseTe
             .rejected_total
             .saturating_sub(baseline.rejected_total),
         rejections,
+        no_armed_subreasons,
+        dirty_subreasons,
+        blocking_anim_sources_mask: current.blocking_anim_sources_mask
+            & !baseline.blocking_anim_sources_mask,
+        arms_committed: current.arms_committed.saturating_sub(baseline.arms_committed),
+        zero_yield_suppressions: current
+            .zero_yield_suppressions
+            .saturating_sub(baseline.zero_yield_suppressions),
     }
 }
 
@@ -168,6 +182,12 @@ fn saturating_add(lhs: &PoseTelemetry, rhs: &PoseTelemetry) -> PoseTelemetry {
     {
         *dst = a.saturating_add(*b);
     }
+    let no_armed_subreasons = std::array::from_fn(|i| {
+        lhs.no_armed_subreasons[i].saturating_add(rhs.no_armed_subreasons[i])
+    });
+    let dirty_subreasons = std::array::from_fn(|i| {
+        lhs.dirty_subreasons[i].saturating_add(rhs.dirty_subreasons[i])
+    });
     PoseTelemetry {
         wheel_frames_total: lhs
             .wheel_frames_total
@@ -190,6 +210,13 @@ fn saturating_add(lhs: &PoseTelemetry, rhs: &PoseTelemetry) -> PoseTelemetry {
             .saturating_add(rhs.pose_chrome_bytes_written),
         rejected_total: lhs.rejected_total.saturating_add(rhs.rejected_total),
         rejections,
+        no_armed_subreasons,
+        dirty_subreasons,
+        blocking_anim_sources_mask: lhs.blocking_anim_sources_mask | rhs.blocking_anim_sources_mask,
+        arms_committed: lhs.arms_committed.saturating_add(rhs.arms_committed),
+        zero_yield_suppressions: lhs
+            .zero_yield_suppressions
+            .saturating_add(rhs.zero_yield_suppressions),
     }
 }
 
@@ -203,10 +230,22 @@ fn raw_regressed(prev: &PoseTelemetry, next: &PoseTelemetry) -> bool {
         || next.pose_chrome_quad_writes < prev.pose_chrome_quad_writes
         || next.pose_chrome_bytes_written < prev.pose_chrome_bytes_written
         || next.rejected_total < prev.rejected_total
+        || next.arms_committed < prev.arms_committed
+        || next.zero_yield_suppressions < prev.zero_yield_suppressions
         || next
             .rejections
             .iter()
             .zip(prev.rejections.iter())
+            .any(|(n, p)| n < p)
+        || next
+            .no_armed_subreasons
+            .iter()
+            .zip(prev.no_armed_subreasons.iter())
+            .any(|(n, p)| n < p)
+        || next
+            .dirty_subreasons
+            .iter()
+            .zip(prev.dirty_subreasons.iter())
             .any(|(n, p)| n < p)
 }
 

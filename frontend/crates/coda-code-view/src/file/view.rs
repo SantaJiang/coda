@@ -17,6 +17,7 @@ use super::pose::PoseRoute;
 use super::state::{CodeDocState, Content, FileLineSelection};
 use crate::notes::{Handoff, LineNotes, LineRange};
 use crate::{CodeLook, EDGE_FADE, LINE_H, TraceHooks, expand_tabs};
+use coda_rune_compat::ElRetainedLayer;
 
 const INSTANT: Anim = Anim::INSTANT;
 /// Hard UTF-8 byte ceiling shaped per visual line in `code_col_base` so multi-megabyte minified
@@ -77,7 +78,7 @@ impl<S: 'static> CodeViewer<S> {
     /// The layer attaches only while the document is eligible
     /// (`CodeDocState::pose_scroll_eligible`) and its line comments are quiet
     /// (`LineNotes::pose_quiet`); otherwise the view draws as before.
-    pub fn pose_scroll(mut self, layer: Option<rune::present::RetainedLayerId>) -> Self {
+    pub fn pose_scroll(mut self, layer: Option<coda_rune_compat::RetainedLayerId>) -> Self {
         self.pose = PoseRoute::Pilot(layer);
         self
     }

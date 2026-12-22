@@ -206,6 +206,10 @@ pub fn composer_in<S: ComposerHost>(s: &S, p: &Pal, scope: &str) -> El {
                                 let vp = col()
                                     .w_full()
                                     .shrink()
+                                    // A scroll viewport has no intrinsic height of its own in the
+                                    // current layout engine; keep the single-line editor's 44 pt
+                                    // visible instead of collapsing it to zero.
+                                    .min_h(EDITOR_MIN_H)
                                     .scroll_fade(rune::ScrollFade::feather(16.0).end_only())
                                     .scroll_margin(16.0);
                                 let vp = if fade { vp.clip_fade_linear(0.0, 16.0, 0.0, 0.0) } else { vp };

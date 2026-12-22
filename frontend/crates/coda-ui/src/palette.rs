@@ -406,7 +406,8 @@ pub(crate) fn parse_theme_value(v: &serde_json::Value, dark: bool) -> Result<The
             return Err(format!("theme: non-ASCII hex value for {section}.{k}"));
         }
     }
-    Theme::from_value(v, dark)
+    let src = serde_json::to_string(v).map_err(|e| format!("theme: {e}"))?;
+    Theme::from_json(&src, dark)
 }
 
 fn default_theme(dark: bool) -> Option<Theme> {

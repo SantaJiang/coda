@@ -16,7 +16,7 @@ pub(super) struct Gpu {
 }
 
 enum TargetBacking {
-    Uploaded(wgpu::Texture),
+    Uploaded(rune::wgpu::Texture),
     #[cfg(any(target_os = "windows", target_os = "macos"))]
     Imported(#[allow(dead_code)] rune::native_surface::ImportedSurface),
 }
@@ -24,18 +24,18 @@ enum TargetBacking {
 /// One page or sheet viewport's bound texture.
 struct Target {
     backing: TargetBacking,
-    bind: wgpu::BindGroup,
-    uniform: wgpu::Buffer,
+    bind: rune::wgpu::BindGroup,
+    uniform: rune::wgpu::Buffer,
     size: [u32; 2],
     version: u64,
 }
 
 struct Blit {
-    layout: wgpu::BindGroupLayout,
-    pipelines: FxHashMap<wgpu::TextureFormat, wgpu::RenderPipeline>,
-    shader: wgpu::ShaderModule,
-    pipeline_layout: wgpu::PipelineLayout,
-    sampler: wgpu::Sampler,
+    layout: rune::wgpu::BindGroupLayout,
+    pipelines: FxHashMap<rune::wgpu::TextureFormat, rune::wgpu::RenderPipeline>,
+    shader: rune::wgpu::ShaderModule,
+    pipeline_layout: rune::wgpu::PipelineLayout,
+    sampler: rune::wgpu::Sampler,
 }
 
 #[repr(C)]
@@ -49,7 +49,7 @@ struct SlotUniform {
 }
 
 impl OfficeCompositor {
-    pub(super) fn prepare_inner(&mut self, slots: &[(u32, [f32; 4])], device: &wgpu::Device, queue: &wgpu::Queue, key: DeviceKey) -> (bool, bool) {
+    pub(super) fn prepare_inner(&mut self, slots: &[(u32, [f32; 4])], device: &rune::wgpu::Device, queue: &rune::wgpu::Queue, key: DeviceKey) -> (bool, bool) {
         #[cfg_attr(not(target_os = "macos"), allow(unused_mut))]
         let mut dropped_imported = false;
         let marks: Vec<u32> = slots.iter().map(|(m, _)| *m).collect();
@@ -127,19 +127,19 @@ impl OfficeCompositor {
                         match &target.backing {
                             TargetBacking::Uploaded(texture) => {
                                 queue.write_texture(
-                                    wgpu::TexelCopyTextureInfo {
+                                    rune::wgpu::TexelCopyTextureInfo {
                                         texture,
                                         mip_level: 0,
-                                        origin: wgpu::Origin3d::ZERO,
-                                        aspect: wgpu::TextureAspect::All,
+                                        origin: rune::wgpu::Origin3d::ZERO,
+                                        aspect: rune::wgpu::TextureAspect::All,
                                     },
                                     rgba,
-                                    wgpu::TexelCopyBufferLayout {
+                                    rune::wgpu::TexelCopyBufferLayout {
                                         offset: 0,
                                         bytes_per_row: Some(bytes_per_row),
                                         rows_per_image: Some(size[1]),
                                     },
-                                    wgpu::Extent3d { width: size[0], height: size[1], depth_or_array_layers: 1 },
+                                    rune::wgpu::Extent3d { width: size[0], height: size[1], depth_or_array_layers: 1 },
                                 );
                             }
                             #[cfg(any(target_os = "windows", target_os = "macos"))]
@@ -190,7 +190,7 @@ impl OfficeCompositor {
     }
 
     /// Draws page slot `site` into the open render pass.
-    pub fn draw(&mut self, pass: &mut wgpu::RenderPass<'_>, site: &rune::render::EffectSite<'_>, queue: &wgpu::Queue, device: &wgpu::Device) {
+    pub fn draw(&mut self, pass: &mut rune::wgpu::RenderPass<'_>, site: &rune::render::EffectSite<'_>, queue: &rune::wgpu::Queue, device: &rune::wgpu::Device) {
         let Some(Ok(gpu)) = self.gpu.as_mut() else { return };
         let Some(target) = gpu.targets.get(&site.mark) else { return };
         let i = site.instance;
@@ -203,7 +203,7 @@ impl OfficeCompositor {
         };
         let blit = &mut gpu.blit;
         let format = site.format;
-        if let Err(reason) = catch(|| Ok(blit.pipeline(device, format) as *const wgpu::RenderPipeline)) {
+        if let Err(reason) = catch(|| Ok(blit.pipeline(device, format) as *const rune::wgpu::RenderPipeline)) {
             eprintln!("office: page blit failed: {reason}");
             registry::fail_marks(&[site.mark], &reason);
             return;
@@ -230,7 +230,7 @@ fn catch<T>(f: impl FnOnce() -> Result<T, String>) -> Result<T, String> {
 }
 
 impl Gpu {
-    fn new(device: &wgpu::Device, key: DeviceKey) -> Result<Gpu, String> {
+    fn new(device: &rune::wgpu::Device, key: DeviceKey) -> Result<Gpu, String> {
         let blit = catch(|| Ok(Blit::new(device)))?;
         Ok(Gpu { key, blit, targets: FxHashMap::default() })
     }
@@ -241,40 +241,40 @@ impl Gpu {
     }
 }
 
-fn create_uniform(device: &wgpu::Device) -> wgpu::Buffer {
-    device.create_buffer(&wgpu::BufferDescriptor {
+fn create_uniform(device: &rune::wgpu::Device) -> rune::wgpu::Buffer {
+    device.create_buffer(&rune::wgpu::BufferDescriptor {
         label: Some("office slot"),
         size: std::mem::size_of::<SlotUniform>() as u64,
-        usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
+        usage: rune::wgpu::BufferUsages::UNIFORM | rune::wgpu::BufferUsages::COPY_DST,
         mapped_at_creation: false,
     })
 }
 
-fn create_bind_group(device: &wgpu::Device, blit: &Blit, uniform: &wgpu::Buffer, view: &wgpu::TextureView) -> wgpu::BindGroup {
-    device.create_bind_group(&wgpu::BindGroupDescriptor {
+fn create_bind_group(device: &rune::wgpu::Device, blit: &Blit, uniform: &rune::wgpu::Buffer, view: &rune::wgpu::TextureView) -> rune::wgpu::BindGroup {
+    device.create_bind_group(&rune::wgpu::BindGroupDescriptor {
         label: Some("office slot"),
         layout: &blit.layout,
         entries: &[
-            wgpu::BindGroupEntry { binding: 0, resource: uniform.as_entire_binding() },
-            wgpu::BindGroupEntry { binding: 1, resource: wgpu::BindingResource::TextureView(view) },
-            wgpu::BindGroupEntry { binding: 2, resource: wgpu::BindingResource::Sampler(&blit.sampler) },
+            rune::wgpu::BindGroupEntry { binding: 0, resource: uniform.as_entire_binding() },
+            rune::wgpu::BindGroupEntry { binding: 1, resource: rune::wgpu::BindingResource::TextureView(view) },
+            rune::wgpu::BindGroupEntry { binding: 2, resource: rune::wgpu::BindingResource::Sampler(&blit.sampler) },
         ],
     })
 }
 
 impl Target {
-    fn new_uploaded(device: &wgpu::Device, blit: &Blit, size: [u32; 2]) -> Target {
-        let texture = device.create_texture(&wgpu::TextureDescriptor {
+    fn new_uploaded(device: &rune::wgpu::Device, blit: &Blit, size: [u32; 2]) -> Target {
+        let texture = device.create_texture(&rune::wgpu::TextureDescriptor {
             label: Some("office page"),
-            size: wgpu::Extent3d { width: size[0], height: size[1], depth_or_array_layers: 1 },
+            size: rune::wgpu::Extent3d { width: size[0], height: size[1], depth_or_array_layers: 1 },
             mip_level_count: 1,
             sample_count: 1,
-            dimension: wgpu::TextureDimension::D2,
-            format: wgpu::TextureFormat::Rgba8Unorm,
-            usage: wgpu::TextureUsages::COPY_DST | wgpu::TextureUsages::TEXTURE_BINDING,
+            dimension: rune::wgpu::TextureDimension::D2,
+            format: rune::wgpu::TextureFormat::Rgba8Unorm,
+            usage: rune::wgpu::TextureUsages::COPY_DST | rune::wgpu::TextureUsages::TEXTURE_BINDING,
             view_formats: &[],
         });
-        let view = texture.create_view(&wgpu::TextureViewDescriptor::default());
+        let view = texture.create_view(&rune::wgpu::TextureViewDescriptor::default());
         let uniform = create_uniform(device);
         let bind = create_bind_group(device, blit, &uniform, &view);
         Target { backing: TargetBacking::Uploaded(texture), bind, uniform, size, version: u64::MAX }
@@ -282,14 +282,14 @@ impl Target {
 
     #[cfg(any(target_os = "windows", target_os = "macos"))]
     fn new_imported(
-        device: &wgpu::Device,
+        device: &rune::wgpu::Device,
         blit: &Blit,
         size: [u32; 2],
         version: u64,
         surface: rune::native_surface::ImportedSurface,
-        reuse_uniform: Option<wgpu::Buffer>,
+        reuse_uniform: Option<rune::wgpu::Buffer>,
     ) -> Target {
-        let view = surface.texture().create_view(&wgpu::TextureViewDescriptor::default());
+        let view = surface.texture().create_view(&rune::wgpu::TextureViewDescriptor::default());
         let uniform = reuse_uniform.unwrap_or_else(|| create_uniform(device));
         let bind = create_bind_group(device, blit, &uniform, &view);
         Target { backing: TargetBacking::Imported(surface), bind, uniform, size, version }
@@ -297,50 +297,50 @@ impl Target {
 }
 
 impl Blit {
-    fn new(device: &wgpu::Device) -> Blit {
-        let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+    fn new(device: &rune::wgpu::Device) -> Blit {
+        let shader = device.create_shader_module(rune::wgpu::ShaderModuleDescriptor {
             label: Some("office blit"),
-            source: wgpu::ShaderSource::Wgsl(format!("{}\n{}", rune::render::CLIP_WGSL, include_str!("../blit.wgsl")).into()),
+            source: rune::wgpu::ShaderSource::Wgsl(format!("{}\n{}", rune::render::CLIP_WGSL, include_str!("../blit.wgsl")).into()),
         });
-        let entry = |binding, ty| wgpu::BindGroupLayoutEntry { binding, visibility: wgpu::ShaderStages::VERTEX_FRAGMENT, ty, count: None };
-        let layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+        let entry = |binding, ty| rune::wgpu::BindGroupLayoutEntry { binding, visibility: rune::wgpu::ShaderStages::VERTEX_FRAGMENT, ty, count: None };
+        let layout = device.create_bind_group_layout(&rune::wgpu::BindGroupLayoutDescriptor {
             label: Some("office blit"),
             entries: &[
-                entry(0, wgpu::BindingType::Buffer { ty: wgpu::BufferBindingType::Uniform, has_dynamic_offset: false, min_binding_size: None }),
-                entry(1, wgpu::BindingType::Texture { sample_type: wgpu::TextureSampleType::Float { filterable: true }, view_dimension: wgpu::TextureViewDimension::D2, multisampled: false }),
-                entry(2, wgpu::BindingType::Sampler(wgpu::SamplerBindingType::Filtering)),
+                entry(0, rune::wgpu::BindingType::Buffer { ty: rune::wgpu::BufferBindingType::Uniform, has_dynamic_offset: false, min_binding_size: None }),
+                entry(1, rune::wgpu::BindingType::Texture { sample_type: rune::wgpu::TextureSampleType::Float { filterable: true }, view_dimension: rune::wgpu::TextureViewDimension::D2, multisampled: false }),
+                entry(2, rune::wgpu::BindingType::Sampler(rune::wgpu::SamplerBindingType::Filtering)),
             ],
         });
-        let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+        let pipeline_layout = device.create_pipeline_layout(&rune::wgpu::PipelineLayoutDescriptor {
             label: Some("office blit"),
             bind_group_layouts: &[Some(&layout)],
             immediate_size: 0,
         });
-        let sampler = device.create_sampler(&wgpu::SamplerDescriptor {
+        let sampler = device.create_sampler(&rune::wgpu::SamplerDescriptor {
             label: Some("office page"),
-            mag_filter: wgpu::FilterMode::Linear,
-            min_filter: wgpu::FilterMode::Linear,
+            mag_filter: rune::wgpu::FilterMode::Linear,
+            min_filter: rune::wgpu::FilterMode::Linear,
             ..Default::default()
         });
         Blit { layout, pipelines: FxHashMap::default(), shader, pipeline_layout, sampler }
     }
 
-    fn pipeline(&mut self, device: &wgpu::Device, format: wgpu::TextureFormat) -> &wgpu::RenderPipeline {
+    fn pipeline(&mut self, device: &rune::wgpu::Device, format: rune::wgpu::TextureFormat) -> &rune::wgpu::RenderPipeline {
         let (shader, layout) = (&self.shader, &self.pipeline_layout);
         self.pipelines.entry(format).or_insert_with(|| {
-            device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+            device.create_render_pipeline(&rune::wgpu::RenderPipelineDescriptor {
                 label: Some("office blit"),
                 layout: Some(layout),
-                vertex: wgpu::VertexState { module: shader, entry_point: Some("vs"), compilation_options: Default::default(), buffers: &[] },
-                fragment: Some(wgpu::FragmentState {
+                vertex: rune::wgpu::VertexState { module: shader, entry_point: Some("vs"), compilation_options: Default::default(), buffers: &[] },
+                fragment: Some(rune::wgpu::FragmentState {
                     module: shader,
                     entry_point: Some("fs"),
                     compilation_options: Default::default(),
-                    targets: &[Some(wgpu::ColorTargetState { format, blend: Some(wgpu::BlendState::PREMULTIPLIED_ALPHA_BLENDING), write_mask: wgpu::ColorWrites::ALL })],
+                    targets: &[Some(rune::wgpu::ColorTargetState { format, blend: Some(rune::wgpu::BlendState::PREMULTIPLIED_ALPHA_BLENDING), write_mask: rune::wgpu::ColorWrites::ALL })],
                 }),
-                primitive: wgpu::PrimitiveState { topology: wgpu::PrimitiveTopology::TriangleStrip, ..Default::default() },
+                primitive: rune::wgpu::PrimitiveState { topology: rune::wgpu::PrimitiveTopology::TriangleStrip, ..Default::default() },
                 depth_stencil: None,
-                multisample: wgpu::MultisampleState::default(),
+                multisample: rune::wgpu::MultisampleState::default(),
                 multiview_mask: None,
                 cache: None,
             })

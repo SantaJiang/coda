@@ -18,11 +18,12 @@ use std::sync::Arc;
 
 use coda_search::{SlabFind, SlabMatch};
 use coda_ui::palette::Pal;
-use rune::present::{PopulatedRange, RetainedLayerId, RetainedLayerSpec, ScrollConfig};
+use coda_rune_compat::{PopulatedRange, RetainedLayerId, RetainedLayerSpec, ScrollConfig};
 use rune::{Color, El, GrowthSpec, ScrollSpec, Span, TextHighlight, TextStyle, Tx, col, el, row, text};
 use rune_kit::ScrollBar;
 
 use super::label_find::LabelDoc;
+use coda_rune_compat::ElRetainedLayer;
 
 const READ_MAX_W: f32 = 820.0;
 const MIN_VIRTUAL_ITEMS: usize = 24;

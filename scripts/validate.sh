@@ -5,6 +5,7 @@ cd "$ROOT"
 export PATH="$HOME/.cargo/bin:$PATH"
 bun scripts/check-versions.ts
 bun scripts/backend-source.ts
+bash frontend/scripts/rune-prepare.sh
 bun run test
 (cd frontend && cargo check --locked -p coda-desktop)
 bun run --cwd backend/packages/core typecheck

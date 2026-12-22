@@ -493,7 +493,7 @@ fn strip(
                         menus.on.as_ref() == Some(&tgt) || menus.renames(&tgt) || previewed == Some(uid.as_str())
                     }
                 };
-                TabSlot { id: uid.as_str().into(), pinned: false, two_line: false, keep }
+                TabSlot::new(uid.as_str()).pinned(false).two_line(false).keep(keep)
             })
             .collect();
         let order: std::rc::Rc<[usize]> = indices.into();

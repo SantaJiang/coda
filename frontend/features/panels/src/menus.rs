@@ -7,7 +7,7 @@ use coda_ui::keymap::{self, Bind};
 use coda_ui::palette::Pal;
 use coda_ui::popover::{self, MENU, Opt};
 use coda_ui::style::UI;
-use rune::present::{PopulatedRange, RetainedLayerId, RetainedLayerSpec, ScrollConfig};
+use coda_rune_compat::{PopulatedRange, RetainedLayerId, RetainedLayerSpec, ScrollConfig};
 use rune::{Align, Anim, El, Icon, Key, KeyEvent, PointerPress, ScrollSpec, Side, Tx, col, el, icon, row, text};
 use rune_knobs::Knobs;
 
@@ -18,6 +18,7 @@ use crate::state::{
 };
 use crate::tabs::{SessionTabs, split_panel_key};
 use crate::{Launch, PanelLauncherDesc, SessionPane};
+use coda_rune_compat::ElRetainedLayer;
 
 const INSTANT: Anim = Anim::INSTANT;
 

@@ -16,6 +16,7 @@ use crate::knobs::{JUMP_PLACE, JUMP_STYLE};
 use crate::palette::{Elevate as _, Pal};
 use crate::returning::{self, Returning};
 use crate::style::{DOCK_SIDE, UI_SMALL, activity_ring_sized, activity_ring_static};
+use coda_rune_compat::ElRetainedLayer;
 
 /// ⌥⇧⌘K › Jump to latest: visual surface/placement style and horizontal position.
 pub const GROUP: Group = Group::new("Jump to latest", "jump-latest", &[JUMP_STYLE, JUMP_PLACE])
@@ -553,8 +554,8 @@ pub fn timeline_scroll_with_top<S: TimelineHost>(
         && let Some(layer_id) = s.timeline_pose_layer_id(p, id)
     {
         scroll = scroll.retained_layer(
-            rune::present::RetainedLayerSpec::new(layer_id).with_scroll(
-                rune::present::ScrollConfig::vertical(rune::present::PopulatedRange::default(), 0.0),
+            coda_rune_compat::RetainedLayerSpec::new(layer_id).with_scroll(
+                coda_rune_compat::ScrollConfig::vertical(coda_rune_compat::PopulatedRange::default(), 0.0),
             ),
         );
     }

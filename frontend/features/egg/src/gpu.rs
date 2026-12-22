@@ -19,10 +19,10 @@ use super::{Egg, EggHost, draw};
 trait EggFrame {
     fn egg(&self) -> &Egg;
     fn instances(&self) -> &[Instance];
-    fn device(&self) -> &wgpu::Device;
+    fn device(&self) -> &rune::wgpu::Device;
     fn device_key(&self) -> DeviceKey;
-    fn encoder(&mut self) -> &mut wgpu::CommandEncoder;
-    fn write_buffer(&mut self, buffer: &wgpu::Buffer, offset: u64, data: &[u8]);
+    fn encoder(&mut self) -> &mut rune::wgpu::CommandEncoder;
+    fn write_buffer(&mut self, buffer: &rune::wgpu::Buffer, offset: u64, data: &[u8]);
 }
 
 impl<H: EggHost + 'static> EggFrame for Frame<'_, H> {
@@ -34,7 +34,7 @@ impl<H: EggHost + 'static> EggFrame for Frame<'_, H> {
         &self.rt.instances
     }
 
-    fn device(&self) -> &wgpu::Device {
+    fn device(&self) -> &rune::wgpu::Device {
         self.device
     }
 
@@ -42,11 +42,11 @@ impl<H: EggHost + 'static> EggFrame for Frame<'_, H> {
         Frame::device_key(self)
     }
 
-    fn encoder(&mut self) -> &mut wgpu::CommandEncoder {
+    fn encoder(&mut self) -> &mut rune::wgpu::CommandEncoder {
         self.encoder
     }
 
-    fn write_buffer(&mut self, buffer: &wgpu::Buffer, offset: u64, data: &[u8]) {
+    fn write_buffer(&mut self, buffer: &rune::wgpu::Buffer, offset: u64, data: &[u8]) {
         Frame::write_buffer(self, buffer, offset, data);
     }
 }
@@ -113,15 +113,15 @@ pub struct EggGpu {
 
 struct Gpu {
     key: DeviceKey,
-    shapes: wgpu::ShaderModule,
-    slot_layout: wgpu::BindGroupLayout,
-    layer_layout: wgpu::BindGroupLayout,
-    slot_pipeline_layout: wgpu::PipelineLayout,
-    shape_pipes: HashMap<wgpu::TextureFormat, wgpu::RenderPipeline>,
-    blit_pipes: HashMap<wgpu::TextureFormat, wgpu::RenderPipeline>,
-    pin_max: wgpu::RenderPipeline,
-    pin_over: wgpu::RenderPipeline,
-    sampler: wgpu::Sampler,
+    shapes: rune::wgpu::ShaderModule,
+    slot_layout: rune::wgpu::BindGroupLayout,
+    layer_layout: rune::wgpu::BindGroupLayout,
+    slot_pipeline_layout: rune::wgpu::PipelineLayout,
+    shape_pipes: HashMap<rune::wgpu::TextureFormat, rune::wgpu::RenderPipeline>,
+    blit_pipes: HashMap<rune::wgpu::TextureFormat, rune::wgpu::RenderPipeline>,
+    pin_max: rune::wgpu::RenderPipeline,
+    pin_over: rune::wgpu::RenderPipeline,
+    sampler: rune::wgpu::Sampler,
     layers: [Option<Layer>; 2],
     slots: HashMap<u32, SlotRes>,
 }
@@ -131,15 +131,15 @@ struct Gpu {
 /// top-left `size`: pins flying change the region every frame, and a texture a frame is a driver
 /// allocation a frame.
 struct Layer {
-    view: wgpu::TextureView,
+    view: rune::wgpu::TextureView,
     size: [u32; 2],
     cap: [u32; 2],
-    uniform: wgpu::Buffer,
-    bind: wgpu::BindGroup,
+    uniform: rune::wgpu::Buffer,
+    bind: rune::wgpu::BindGroup,
     quads: Buffer,
-    blit_uniform: wgpu::Buffer,
+    blit_uniform: rune::wgpu::Buffer,
     blit_written: Option<SlotUniform>,
-    blit_bind: wgpu::BindGroup,
+    blit_bind: rune::wgpu::BindGroup,
 }
 
 /// A slot's uniform and shape buffer.
@@ -152,15 +152,15 @@ pub fn on_gpu() -> bool {
 }
 
 struct SlotRes {
-    uniform: wgpu::Buffer,
+    uniform: rune::wgpu::Buffer,
     /// What `uniform` holds: a write (a staging buffer on D3D12) only when it changes.
     written: Option<SlotUniform>,
-    bind: wgpu::BindGroup,
+    bind: rune::wgpu::BindGroup,
     shapes: Buffer,
 }
 
 struct Buffer {
-    buf: Option<wgpu::Buffer>,
+    buf: Option<rune::wgpu::Buffer>,
     cap: u64,
     count: u32,
 }
@@ -177,7 +177,7 @@ impl Buffer {
         }
         let need = (bytes.len() as u64).next_power_of_two().max(1024);
         if self.cap < bytes.len() as u64 || self.buf.is_none() {
-            self.buf = Some(f.device().create_buffer(&wgpu::BufferDescriptor { label: Some(label), size: need, usage: wgpu::BufferUsages::VERTEX | wgpu::BufferUsages::COPY_DST, mapped_at_creation: false }));
+            self.buf = Some(f.device().create_buffer(&rune::wgpu::BufferDescriptor { label: Some(label), size: need, usage: rune::wgpu::BufferUsages::VERTEX | rune::wgpu::BufferUsages::COPY_DST, mapped_at_creation: false }));
             self.cap = need;
         }
         if let Some(buf) = &self.buf {
@@ -255,7 +255,7 @@ impl EggGpu {
     }
 
     /// Draws the egg's slot `site` into the open pass.
-    pub fn draw(&mut self, pass: &mut wgpu::RenderPass<'_>, site: &EffectSite<'_>, queue: &wgpu::Queue, device: &wgpu::Device) {
+    pub fn draw(&mut self, pass: &mut rune::wgpu::RenderPass<'_>, site: &EffectSite<'_>, queue: &rune::wgpu::Queue, device: &rune::wgpu::Device) {
         let Some(gpu) = self.gpu.as_mut() else { return };
         let i = site.instance;
         let uniform = |dest: [f32; 4]| SlotUniform {
@@ -315,39 +315,39 @@ pub fn mark(i: &Instance) -> u32 {
 }
 
 impl Gpu {
-    fn new(device: &wgpu::Device, key: DeviceKey) -> Gpu {
-        let shapes = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+    fn new(device: &rune::wgpu::Device, key: DeviceKey) -> Gpu {
+        let shapes = device.create_shader_module(rune::wgpu::ShaderModuleDescriptor {
             label: Some("egg shapes"),
-            source: wgpu::ShaderSource::Wgsl(format!("{}\n{}", rune::render::CLIP_WGSL, include_str!("egg.wgsl")).into()),
+            source: rune::wgpu::ShaderSource::Wgsl(format!("{}\n{}", rune::render::CLIP_WGSL, include_str!("egg.wgsl")).into()),
         });
-        let pins = device.create_shader_module(wgpu::ShaderModuleDescriptor { label: Some("egg pins"), source: wgpu::ShaderSource::Wgsl(include_str!("pins.wgsl").into()) });
-        let entry = |binding, ty| wgpu::BindGroupLayoutEntry { binding, visibility: wgpu::ShaderStages::VERTEX_FRAGMENT, ty, count: None };
-        let uniform = wgpu::BindingType::Buffer { ty: wgpu::BufferBindingType::Uniform, has_dynamic_offset: false, min_binding_size: None };
-        let slot_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+        let pins = device.create_shader_module(rune::wgpu::ShaderModuleDescriptor { label: Some("egg pins"), source: rune::wgpu::ShaderSource::Wgsl(include_str!("pins.wgsl").into()) });
+        let entry = |binding, ty| rune::wgpu::BindGroupLayoutEntry { binding, visibility: rune::wgpu::ShaderStages::VERTEX_FRAGMENT, ty, count: None };
+        let uniform = rune::wgpu::BindingType::Buffer { ty: rune::wgpu::BufferBindingType::Uniform, has_dynamic_offset: false, min_binding_size: None };
+        let slot_layout = device.create_bind_group_layout(&rune::wgpu::BindGroupLayoutDescriptor {
             label: Some("egg slot"),
             entries: &[
                 entry(0, uniform),
-                entry(1, wgpu::BindingType::Texture { sample_type: wgpu::TextureSampleType::Float { filterable: true }, view_dimension: wgpu::TextureViewDimension::D2, multisampled: false }),
-                entry(2, wgpu::BindingType::Sampler(wgpu::SamplerBindingType::Filtering)),
+                entry(1, rune::wgpu::BindingType::Texture { sample_type: rune::wgpu::TextureSampleType::Float { filterable: true }, view_dimension: rune::wgpu::TextureViewDimension::D2, multisampled: false }),
+                entry(2, rune::wgpu::BindingType::Sampler(rune::wgpu::SamplerBindingType::Filtering)),
             ],
         });
-        let layer_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor { label: Some("egg layer"), entries: &[entry(0, uniform)] });
-        let slot_pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor { label: Some("egg slot"), bind_group_layouts: &[Some(&slot_layout)], immediate_size: 0 });
-        let layer_pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor { label: Some("egg layer"), bind_group_layouts: &[Some(&layer_layout)], immediate_size: 0 });
-        let max = wgpu::BlendComponent { src_factor: wgpu::BlendFactor::One, dst_factor: wgpu::BlendFactor::One, operation: wgpu::BlendOperation::Max };
-        let pin_max = pin_pipeline(device, &pins, &layer_pipeline_layout, wgpu::BlendState { color: max, alpha: max });
-        let pin_over = pin_pipeline(device, &pins, &layer_pipeline_layout, wgpu::BlendState::PREMULTIPLIED_ALPHA_BLENDING);
-        let sampler = device.create_sampler(&wgpu::SamplerDescriptor { label: Some("egg layer"), mag_filter: wgpu::FilterMode::Linear, min_filter: wgpu::FilterMode::Linear, ..Default::default() });
+        let layer_layout = device.create_bind_group_layout(&rune::wgpu::BindGroupLayoutDescriptor { label: Some("egg layer"), entries: &[entry(0, uniform)] });
+        let slot_pipeline_layout = device.create_pipeline_layout(&rune::wgpu::PipelineLayoutDescriptor { label: Some("egg slot"), bind_group_layouts: &[Some(&slot_layout)], immediate_size: 0 });
+        let layer_pipeline_layout = device.create_pipeline_layout(&rune::wgpu::PipelineLayoutDescriptor { label: Some("egg layer"), bind_group_layouts: &[Some(&layer_layout)], immediate_size: 0 });
+        let max = rune::wgpu::BlendComponent { src_factor: rune::wgpu::BlendFactor::One, dst_factor: rune::wgpu::BlendFactor::One, operation: rune::wgpu::BlendOperation::Max };
+        let pin_max = pin_pipeline(device, &pins, &layer_pipeline_layout, rune::wgpu::BlendState { color: max, alpha: max });
+        let pin_over = pin_pipeline(device, &pins, &layer_pipeline_layout, rune::wgpu::BlendState::PREMULTIPLIED_ALPHA_BLENDING);
+        let sampler = device.create_sampler(&rune::wgpu::SamplerDescriptor { label: Some("egg layer"), mag_filter: rune::wgpu::FilterMode::Linear, min_filter: rune::wgpu::FilterMode::Linear, ..Default::default() });
         Gpu { key, shapes, slot_layout, layer_layout, slot_pipeline_layout, shape_pipes: HashMap::new(), blit_pipes: HashMap::new(), pin_max, pin_over, sampler, layers: [None, None], slots: HashMap::new() }
     }
 
-    fn slot(&mut self, device: &wgpu::Device, mark: u32) -> &mut SlotRes {
+    fn slot(&mut self, device: &rune::wgpu::Device, mark: u32) -> &mut SlotRes {
         let (layout, sampler) = (&self.slot_layout, &self.sampler);
         self.slots.entry(mark).or_insert_with(|| {
-            let uniform = device.create_buffer(&wgpu::BufferDescriptor { label: Some("egg slot"), size: std::mem::size_of::<SlotUniform>() as u64, usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST, mapped_at_creation: false });
+            let uniform = device.create_buffer(&rune::wgpu::BufferDescriptor { label: Some("egg slot"), size: std::mem::size_of::<SlotUniform>() as u64, usage: rune::wgpu::BufferUsages::UNIFORM | rune::wgpu::BufferUsages::COPY_DST, mapped_at_creation: false });
             // Shapes sample no texture; a 1x1 one fills the slot layout's binding.
-            let dummy = device.create_texture(&wgpu::TextureDescriptor { label: Some("egg none"), size: wgpu::Extent3d { width: 1, height: 1, depth_or_array_layers: 1 }, mip_level_count: 1, sample_count: 1, dimension: wgpu::TextureDimension::D2, format: wgpu::TextureFormat::Rgba8Unorm, usage: wgpu::TextureUsages::TEXTURE_BINDING, view_formats: &[] });
-            let view = dummy.create_view(&wgpu::TextureViewDescriptor::default());
+            let dummy = device.create_texture(&rune::wgpu::TextureDescriptor { label: Some("egg none"), size: rune::wgpu::Extent3d { width: 1, height: 1, depth_or_array_layers: 1 }, mip_level_count: 1, sample_count: 1, dimension: rune::wgpu::TextureDimension::D2, format: rune::wgpu::TextureFormat::Rgba8Unorm, usage: rune::wgpu::TextureUsages::TEXTURE_BINDING, view_formats: &[] });
+            let view = dummy.create_view(&rune::wgpu::TextureViewDescriptor::default());
             let bind = slot_bind(device, layout, &uniform, &view, sampler);
             SlotRes { uniform, written: None, bind, shapes: Buffer::new() }
         })
@@ -365,9 +365,9 @@ impl Gpu {
         let u = LayerUniform { view: [at.region[0] as f32, at.region[1] as f32, size[0] as f32, size[1] as f32], scale: [at.scale, 0.0, 0.0, 0.0] };
         f.write_buffer(&l.uniform, 0, bytemuck::bytes_of(&u));
         l.quads.upload(f, bytemuck::cast_slice(quads), quads.len() as u32, "egg pins");
-        let mut pass = f.encoder().begin_render_pass(&wgpu::RenderPassDescriptor {
+        let mut pass = f.encoder().begin_render_pass(&rune::wgpu::RenderPassDescriptor {
             label: Some("egg pins"),
-            color_attachments: &[Some(wgpu::RenderPassColorAttachment { view: &l.view, depth_slice: None, resolve_target: None, ops: wgpu::Operations { load: wgpu::LoadOp::Clear(wgpu::Color::TRANSPARENT), store: wgpu::StoreOp::Store } })],
+            color_attachments: &[Some(rune::wgpu::RenderPassColorAttachment { view: &l.view, depth_slice: None, resolve_target: None, ops: rune::wgpu::Operations { load: rune::wgpu::LoadOp::Clear(rune::wgpu::Color::TRANSPARENT), store: rune::wgpu::StoreOp::Store } })],
             depth_stencil_attachment: None,
             timestamp_writes: None,
             occlusion_query_set: None,
@@ -393,68 +393,68 @@ impl Gpu {
         }
     }
 
-    fn layer(&self, device: &wgpu::Device, cap: [u32; 2]) -> Layer {
-        let texture = device.create_texture(&wgpu::TextureDescriptor {
+    fn layer(&self, device: &rune::wgpu::Device, cap: [u32; 2]) -> Layer {
+        let texture = device.create_texture(&rune::wgpu::TextureDescriptor {
             label: Some("egg pins"),
-            size: wgpu::Extent3d { width: cap[0], height: cap[1], depth_or_array_layers: 1 },
+            size: rune::wgpu::Extent3d { width: cap[0], height: cap[1], depth_or_array_layers: 1 },
             mip_level_count: 1,
             sample_count: 1,
-            dimension: wgpu::TextureDimension::D2,
-            format: wgpu::TextureFormat::Rgba8Unorm,
-            usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::TEXTURE_BINDING,
+            dimension: rune::wgpu::TextureDimension::D2,
+            format: rune::wgpu::TextureFormat::Rgba8Unorm,
+            usage: rune::wgpu::TextureUsages::RENDER_ATTACHMENT | rune::wgpu::TextureUsages::TEXTURE_BINDING,
             view_formats: &[],
         });
-        let view = texture.create_view(&wgpu::TextureViewDescriptor::default());
-        let uniform = device.create_buffer(&wgpu::BufferDescriptor { label: Some("egg layer"), size: std::mem::size_of::<LayerUniform>() as u64, usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST, mapped_at_creation: false });
-        let bind = device.create_bind_group(&wgpu::BindGroupDescriptor { label: Some("egg layer"), layout: &self.layer_layout, entries: &[wgpu::BindGroupEntry { binding: 0, resource: uniform.as_entire_binding() }] });
-        let blit_uniform = device.create_buffer(&wgpu::BufferDescriptor { label: Some("egg blit"), size: std::mem::size_of::<SlotUniform>() as u64, usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST, mapped_at_creation: false });
+        let view = texture.create_view(&rune::wgpu::TextureViewDescriptor::default());
+        let uniform = device.create_buffer(&rune::wgpu::BufferDescriptor { label: Some("egg layer"), size: std::mem::size_of::<LayerUniform>() as u64, usage: rune::wgpu::BufferUsages::UNIFORM | rune::wgpu::BufferUsages::COPY_DST, mapped_at_creation: false });
+        let bind = device.create_bind_group(&rune::wgpu::BindGroupDescriptor { label: Some("egg layer"), layout: &self.layer_layout, entries: &[rune::wgpu::BindGroupEntry { binding: 0, resource: uniform.as_entire_binding() }] });
+        let blit_uniform = device.create_buffer(&rune::wgpu::BufferDescriptor { label: Some("egg blit"), size: std::mem::size_of::<SlotUniform>() as u64, usage: rune::wgpu::BufferUsages::UNIFORM | rune::wgpu::BufferUsages::COPY_DST, mapped_at_creation: false });
         let blit_bind = slot_bind(device, &self.slot_layout, &blit_uniform, &view, &self.sampler);
         Layer { view, size: cap, cap, uniform, bind, quads: Buffer::new(), blit_uniform, blit_written: None, blit_bind }
     }
 
-    fn shape_pipe(&mut self, device: &wgpu::Device, format: wgpu::TextureFormat) -> &wgpu::RenderPipeline {
+    fn shape_pipe(&mut self, device: &rune::wgpu::Device, format: rune::wgpu::TextureFormat) -> &rune::wgpu::RenderPipeline {
         let (module, layout) = (&self.shapes, &self.slot_pipeline_layout);
         self.shape_pipes.entry(format).or_insert_with(|| {
-            let attrs = wgpu::vertex_attr_array![0 => Float32x4, 1 => Float32x4, 2 => Float32x4, 3 => Float32x4, 4 => Float32x4, 5 => Float32x4];
-            let buffers = [wgpu::VertexBufferLayout { array_stride: std::mem::size_of::<Shape>() as u64, step_mode: wgpu::VertexStepMode::Instance, attributes: &attrs }];
-            pipeline(device, module, layout, "shape_vs", "shape_fs", &buffers, format, wgpu::BlendState::PREMULTIPLIED_ALPHA_BLENDING)
+            let attrs = rune::wgpu::vertex_attr_array![0 => Float32x4, 1 => Float32x4, 2 => Float32x4, 3 => Float32x4, 4 => Float32x4, 5 => Float32x4];
+            let buffers = [rune::wgpu::VertexBufferLayout { array_stride: std::mem::size_of::<Shape>() as u64, step_mode: rune::wgpu::VertexStepMode::Instance, attributes: &attrs }];
+            pipeline(device, module, layout, "shape_vs", "shape_fs", &buffers, format, rune::wgpu::BlendState::PREMULTIPLIED_ALPHA_BLENDING)
         })
     }
 
-    fn blit_pipe(&mut self, device: &wgpu::Device, format: wgpu::TextureFormat) -> &wgpu::RenderPipeline {
+    fn blit_pipe(&mut self, device: &rune::wgpu::Device, format: rune::wgpu::TextureFormat) -> &rune::wgpu::RenderPipeline {
         let (module, layout) = (&self.shapes, &self.slot_pipeline_layout);
-        self.blit_pipes.entry(format).or_insert_with(|| pipeline(device, module, layout, "blit_vs", "blit_fs", &[], format, wgpu::BlendState::PREMULTIPLIED_ALPHA_BLENDING))
+        self.blit_pipes.entry(format).or_insert_with(|| pipeline(device, module, layout, "blit_vs", "blit_fs", &[], format, rune::wgpu::BlendState::PREMULTIPLIED_ALPHA_BLENDING))
     }
 }
 
-fn slot_bind(device: &wgpu::Device, layout: &wgpu::BindGroupLayout, uniform: &wgpu::Buffer, view: &wgpu::TextureView, sampler: &wgpu::Sampler) -> wgpu::BindGroup {
-    device.create_bind_group(&wgpu::BindGroupDescriptor {
+fn slot_bind(device: &rune::wgpu::Device, layout: &rune::wgpu::BindGroupLayout, uniform: &rune::wgpu::Buffer, view: &rune::wgpu::TextureView, sampler: &rune::wgpu::Sampler) -> rune::wgpu::BindGroup {
+    device.create_bind_group(&rune::wgpu::BindGroupDescriptor {
         label: Some("egg slot"),
         layout,
         entries: &[
-            wgpu::BindGroupEntry { binding: 0, resource: uniform.as_entire_binding() },
-            wgpu::BindGroupEntry { binding: 1, resource: wgpu::BindingResource::TextureView(view) },
-            wgpu::BindGroupEntry { binding: 2, resource: wgpu::BindingResource::Sampler(sampler) },
+            rune::wgpu::BindGroupEntry { binding: 0, resource: uniform.as_entire_binding() },
+            rune::wgpu::BindGroupEntry { binding: 1, resource: rune::wgpu::BindingResource::TextureView(view) },
+            rune::wgpu::BindGroupEntry { binding: 2, resource: rune::wgpu::BindingResource::Sampler(sampler) },
         ],
     })
 }
 
-fn pin_pipeline(device: &wgpu::Device, module: &wgpu::ShaderModule, layout: &wgpu::PipelineLayout, blend: wgpu::BlendState) -> wgpu::RenderPipeline {
-    let attrs = wgpu::vertex_attr_array![0 => Float32x2, 1 => Float32x2, 2 => Float32x2, 3 => Float32x4];
-    let buffers = [wgpu::VertexBufferLayout { array_stride: 40, step_mode: wgpu::VertexStepMode::Instance, attributes: &attrs }];
-    pipeline(device, module, layout, "pins_vs", "pins_fs", &buffers, wgpu::TextureFormat::Rgba8Unorm, blend)
+fn pin_pipeline(device: &rune::wgpu::Device, module: &rune::wgpu::ShaderModule, layout: &rune::wgpu::PipelineLayout, blend: rune::wgpu::BlendState) -> rune::wgpu::RenderPipeline {
+    let attrs = rune::wgpu::vertex_attr_array![0 => Float32x2, 1 => Float32x2, 2 => Float32x2, 3 => Float32x4];
+    let buffers = [rune::wgpu::VertexBufferLayout { array_stride: 40, step_mode: rune::wgpu::VertexStepMode::Instance, attributes: &attrs }];
+    pipeline(device, module, layout, "pins_vs", "pins_fs", &buffers, rune::wgpu::TextureFormat::Rgba8Unorm, blend)
 }
 
 #[allow(clippy::too_many_arguments)]
-fn pipeline(device: &wgpu::Device, module: &wgpu::ShaderModule, layout: &wgpu::PipelineLayout, vs: &str, fs: &str, buffers: &[wgpu::VertexBufferLayout<'_>], format: wgpu::TextureFormat, blend: wgpu::BlendState) -> wgpu::RenderPipeline {
-    device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+fn pipeline(device: &rune::wgpu::Device, module: &rune::wgpu::ShaderModule, layout: &rune::wgpu::PipelineLayout, vs: &str, fs: &str, buffers: &[rune::wgpu::VertexBufferLayout<'_>], format: rune::wgpu::TextureFormat, blend: rune::wgpu::BlendState) -> rune::wgpu::RenderPipeline {
+    device.create_render_pipeline(&rune::wgpu::RenderPipelineDescriptor {
         label: Some("egg"),
         layout: Some(layout),
-        vertex: wgpu::VertexState { module, entry_point: Some(vs), compilation_options: Default::default(), buffers: &buffers.iter().cloned().map(Some).collect::<Vec<_>>() },
-        fragment: Some(wgpu::FragmentState { module, entry_point: Some(fs), compilation_options: Default::default(), targets: &[Some(wgpu::ColorTargetState { format, blend: Some(blend), write_mask: wgpu::ColorWrites::ALL })] }),
-        primitive: wgpu::PrimitiveState { topology: wgpu::PrimitiveTopology::TriangleStrip, ..Default::default() },
+        vertex: rune::wgpu::VertexState { module, entry_point: Some(vs), compilation_options: Default::default(), buffers: &buffers.iter().cloned().map(Some).collect::<Vec<_>>() },
+        fragment: Some(rune::wgpu::FragmentState { module, entry_point: Some(fs), compilation_options: Default::default(), targets: &[Some(rune::wgpu::ColorTargetState { format, blend: Some(blend), write_mask: rune::wgpu::ColorWrites::ALL })] }),
+        primitive: rune::wgpu::PrimitiveState { topology: rune::wgpu::PrimitiveTopology::TriangleStrip, ..Default::default() },
         depth_stencil: None,
-        multisample: wgpu::MultisampleState::default(),
+        multisample: rune::wgpu::MultisampleState::default(),
         multiview_mask: None,
         cache: None,
     })

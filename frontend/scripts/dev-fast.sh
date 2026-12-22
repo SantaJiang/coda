@@ -18,6 +18,8 @@ if [ "${OPENCODE_DEV_OFFICE:-0}" = "1" ]; then
   FEATURES="knobs,office"
 fi
 
+bash "$ROOT/scripts/rune-prepare.sh"
+
 CARGO_ARGS=(run --profile dev-fast -p coda-desktop --no-default-features --features "$FEATURES")
 
 if [ "${OPENCODE_DEV_SCCACHE:-0}" = "1" ]; then
