@@ -1,7 +1,6 @@
 //! Bulk actions executed from the sidebar selection bar and bulk context menu
 //! (`packages/app/src/shell/titlebar/sidebar-selection.tsx`, `opencode#69476`).
 
-use coda_i18n::t;
 use coda_kernel::AppOverlays as _;
 use coda_kit::servers::ServerKey;
 use rune::Tx;
@@ -235,6 +234,7 @@ pub(crate) fn execute_delete_selected(s: &mut App, tx: &mut Tx) {
             }
             s.hide_home_project_sessions(&server, &tree);
             s.session_search.invalidate();
+            s.drop_gone_sessions(&server, &tree, tx);
             hidden
         });
         gone.push((server, id, hidden.unwrap_or_default()));
@@ -242,12 +242,8 @@ pub(crate) fn execute_delete_selected(s: &mut App, tx: &mut Tx) {
     if gone.is_empty() {
         return;
     }
-    let n = gone.len();
-    let label = if n == 1 {
-        t!("rune.undo.sessionDeleted").to_owned()
-    } else {
-        t!("rune.undo.sessionsDeleted", count = n)
-    };
-    crate::undo::offer(s, &label, crate::undo::Undoable::DeletedMany(gone));
+    for (server, id, hidden) in gone {
+        s.send_delete(server, id, hidden, tx);
+    }
     tx.animated();
 }

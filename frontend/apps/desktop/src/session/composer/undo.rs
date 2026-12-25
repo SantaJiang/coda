@@ -1,12 +1,11 @@
 //! One way back for what the app lets a person throw away, beyond Desktop (which has none of
 //! these): a draft tab closed with words or files in it, a window closed with its tabs, a session
-//! archived or deleted, a server removed, a tab snoozed. Each is offered back for as long as its toast shows (8 s,
+//! archived, a server removed, a tab snoozed. Each is offered back for as long as its toast shows (8 s,
 //! held while the pointer is on it): its `Undo` runs the inverse. Each is done at once, as
-//! Desktop does it, except a delete, which the server can't undo: it's only hidden until the toast
-//! goes, sent then (at once when the app quits), and Undo shows it again. A closed draft tab and a
-//! closed window stay reopenable after the toast (⇧⌘T, Reopen closed window), across a restart
-//! too; archives stay for ⌘Z and ⇧⌘Z a while longer (`archive_trail`), and archives made while
-//! their toast shows join it; the others' way back ends with their toast.
+//! Desktop does it. A closed draft tab and a closed window stay reopenable after the toast
+//! (⇧⌘T, Reopen closed window), across a restart too; archives stay for ⌘Z and ⇧⌘Z a while
+//! longer (`archive_trail`), and archives made while their toast shows join it; the others'
+//! way back ends with their toast.
 //!
 //! One machine for every window's offers: an offer lives exactly as long as its toast.
 
@@ -32,9 +31,6 @@ pub enum Undoable {
     Archived,
     /// A server added by address, removed: it's listed again where it was, password and all.
     Server { server: crate::servers::Server, index: usize },
-    /// Session `session` on `server` and its subagents (`hidden`), deleted: off the list at once,
-    /// the delete sent only when the toast goes (`session_menu::delete`). Undo lists them again.
-    Deleted { server: ServerKey, session: String, hidden: Vec<coda_kit::model::SessionInfo> },
     /// A queued prompt of `session`, removed: it goes back into the queue where it was (into the
     /// composer once the session's turn has ended).
     Unqueued { session: String, removed: coda_feature_inbox::queue::Removed },
@@ -42,18 +38,8 @@ pub enum Undoable {
     Comment(crate::line_comments::Discarded),
     /// Sidebar sections as they were before one was removed: they come back, tabs and all.
     Sections(Box<crate::tabs::sections::Doc>),
-    /// Several sessions deleted at once (`tabs::sections::delete`), each on its server with its
-    /// subagents: as `Deleted`, sent only when the toast goes.
-    DeletedMany(Vec<(ServerKey, String, Vec<coda_kit::model::SessionInfo>)>),
     /// Tab `uid`, snoozed (`tabs::snooze`): it comes back in its place, shown if it was.
     Snoozed { uid: String, shown: bool },
-}
-
-impl Undoable {
-    /// Done only when its toast goes, not when it's offered.
-    fn deferred(&self) -> bool {
-        matches!(self, Undoable::Deleted { .. } | Undoable::DeletedMany(_))
-    }
 }
 
 /// One offer: `what` goes back if toast `toast`'s Undo is pressed.
@@ -91,8 +77,6 @@ pub enum Event {
 pub enum Effect {
     /// Put `what` back.
     Run(Undoable),
-    /// Do `what` now: its toast went, was replaced in place, or the app quits while it was waiting.
-    Commit(Undoable),
 }
 
 /// Offers in flight at most; older ones' toasts are gone by then anyway.
@@ -103,26 +87,21 @@ impl Undos {
         match event {
             Event::Offered { toast, what } => {
                 // `status_toast::show` updates a matching toast in place without closing it,
-                // reusing its id. Replacing a pending deferred offer (e.g. consecutive session
-                // deletes) must commit the previous one rather than dropping it while its
-                // sessions remain hidden.
-                let at = self.offers.iter().position(|o| o.toast == toast);
-                let replaced = at.map(|i| self.offers.remove(i).what).filter(Undoable::deferred);
+                // reusing its id.
+                if let Some(at) = self.offers.iter().position(|o| o.toast == toast) {
+                    self.offers.remove(at);
+                }
                 self.offers.push(Offer { toast, what });
-                // Kept by count only while nothing waits on them: a deferred one goes when its toast does.
                 let over = self.offers.len().saturating_sub(MAX);
-                let mut dropped = 0;
-                self.offers.retain(|o| {
-                    let drop = dropped < over && !o.what.deferred();
-                    dropped += usize::from(drop);
-                    !drop
-                });
-                replaced.map(Effect::Commit)
+                if over > 0 {
+                    self.offers.drain(..over);
+                }
+                None
             }
             Event::ToastClosed(toast) => {
                 let at = self.offers.iter().position(|o| o.toast == toast)?;
-                let offer = self.offers.remove(at);
-                offer.what.deferred().then_some(Effect::Commit(offer.what))
+                self.offers.remove(at);
+                None
             }
             Event::UndoPressed(toast) => {
                 let at = self.offers.iter().position(|o| o.toast == toast)?;
@@ -138,34 +117,30 @@ impl Undos {
 }
 
 /// `what` was just done: a toast titled `title` offers it back. A run with no server to undo
-/// against (a story, a fixture) offers nothing and does a deferred `what` at once.
+/// against (a story, a fixture) offers nothing.
 pub fn offer(s: &mut App, title: &str, what: Undoable) {
     let _ = offer_tracked(s, title, what);
 }
 
 fn record_offer(s: &mut App, toast: u64, what: Undoable) {
-    if let Some(Effect::Commit(prev)) = s.composer_ext.undos.step(Event::Offered { toast, what }) {
-        commit(s, prev, &mut Tx::default());
-    }
+    let _ = s.composer_ext.undos.step(Event::Offered { toast, what });
 }
 
 /// Like [`offer`], returning the toast id when a toast was posted so a keyboard undo stack can
 /// dismiss it if ⌘Z runs first.
 pub fn offer_tracked(s: &mut App, title: &str, what: Undoable) -> Option<u64> {
     if !s.live() {
-        commit(s, what, &mut Tx::default());
         return None;
     }
     let toast = crate::status_toast::undoable(s, title);
     if toast == 0 {
-        commit(s, what, &mut Tx::default());
         return None;
     }
     record_offer(s, toast, what);
     Some(toast)
 }
 
-/// Drops a pending non-deferred offer and closes its toast after keyboard ⌘Z handled it.
+/// Drops a pending offer and closes its toast after keyboard ⌘Z handled it.
 pub fn dismiss_offer(s: &mut App, toast: u64) {
     let _ = s.composer_ext.undos.step(Event::ToastClosed(toast));
     crate::status_toast::dismiss_id(s, toast);
@@ -174,7 +149,6 @@ pub fn dismiss_offer(s: &mut App, toast: u64) {
 /// [`offer`] in every run, a story's too: for what is done at once and put back without a
 /// server.
 pub fn offer_now(s: &mut App, title: &str, what: Undoable) {
-    debug_assert!(!what.deferred());
     let toast = crate::status_toast::undoable(s, title);
     if toast != 0 {
         record_offer(s, toast, what);
@@ -314,32 +288,13 @@ fn restore(s: &mut App, batch: Batch, tx: &mut Tx) {
     }
 }
 
-/// Toast `toast` went: what it held back is done now (the next poll wakes for its answer).
+/// Toast `toast` went: its offer is dropped.
 pub fn toast_closed(s: &mut App, toast: u64) {
-    if let Some(Effect::Commit(what)) = s.composer_ext.undos.step(Event::ToastClosed(toast)) {
-        commit(s, what, &mut Tx::default());
-    }
+    let _ = s.composer_ext.undos.step(Event::ToastClosed(toast));
 }
 
-/// The app quits: everything still waiting on its toast is done now.
-pub fn commit_all(s: &mut App) {
-    let toasts: Vec<u64> = s.composer_ext.undos.offers.iter().filter(|o| o.what.deferred()).map(|o| o.toast).collect();
-    for toast in toasts {
-        toast_closed(s, toast);
-    }
-}
-
-fn commit(s: &mut App, what: Undoable, tx: &mut Tx) {
-    match what {
-        Undoable::Deleted { server, session, hidden } => s.send_delete(server, session, hidden, tx),
-        Undoable::DeletedMany(all) => {
-            for (server, session, hidden) in all {
-                s.send_delete(server, session, hidden, tx);
-            }
-        }
-        _ => {}
-    }
-}
+/// The app quits: pending offers end with their toasts.
+pub fn commit_all(_s: &mut App) {}
 
 fn run(s: &mut App, what: Undoable, toast: u64, tx: &mut Tx) {
     match what {
@@ -349,15 +304,9 @@ fn run(s: &mut App, what: Undoable, toast: u64, tx: &mut Tx) {
         // Its batch is the trail's (`pressed`).
         Undoable::Archived => {}
         Undoable::Server { server, index } => crate::servers::put_back(server, index),
-        Undoable::Deleted { server, hidden, .. } => s.undelete(&server, hidden),
         Undoable::Unqueued { session, removed } => s.unwithdraw(&session, removed),
         Undoable::Comment(discarded) => s.restore_discarded_comment(discarded, tx),
         Undoable::Sections(doc) => crate::tabs::sections::put_back(s, *doc, toast),
-        Undoable::DeletedMany(all) => {
-            for (server, _, hidden) in all {
-                s.undelete(&server, hidden);
-            }
-        }
         Undoable::Snoozed { uid, shown } => crate::tabs::snooze::wake(s, &uid, crate::tabs::snooze::How::Undone { shown }, tx),
     }
 }

@@ -13,8 +13,8 @@ use crate::user_parts::composer_pill_style;
 
 /// The room a scroll bar takes from layout where a scroll box reserves it (`scrollbar.css`).
 const SCROLLBAR: f32 = 8.0;
-/// Single-line prompt editor height (`20 pt` line + `16 pt` top + `8 pt` bottom padding).
-const EDITOR_MIN_H: f32 = 20.0 + 16.0 + 8.0;
+/// Empty prompt editor height: three `20 pt` lines + `16 pt` top + `8 pt` bottom padding.
+const EDITOR_MIN_H: f32 = 20.0 * 3.0 + 16.0 + 8.0;
 
 /// The prompt's name and the suggestion row it names, for a screen reader: built only while one
 /// reads the window, so a keystroke without one makes nothing for them.
@@ -127,7 +127,7 @@ pub fn composer_in<S: ComposerHost>(s: &S, p: &Pal, scope: &str) -> El {
         .role("form")
         .w_full()
         .max_w(crate::style::dock_w())
-        .min_h(if docked && s.composer_shell_mode() { 44.0 } else { 88.0 })
+        .min_h(if docked && s.composer_shell_mode() { 44.0 } else { EDITOR_MIN_H + 44.0 })
         // `rounded-xl` (`editor.tsx:254`): the app's `--radius-xl` is 0.625rem (`theme.css:50`).
         .corners([RADIUS; 4])
         // Never call window-wide `tx.instant()` here: when a multi-line composer shrinks on
@@ -160,23 +160,26 @@ pub fn composer_in<S: ComposerHost>(s: &S, p: &Pal, scope: &str) -> El {
         None => box_el,
     };
     let edit = s.composer_edit();
-    // Gate offscreen clip-fade mask layers off for 1-line non-overflowing prompts: a single
-    // line (`20 pt`) sits cleanly inside `16 pt` top / `8 pt` bottom padding without reaching
-    // either feathered edge. Enable while height is held for history previews or once the
-    // prompt contains a newline or measures taller than a single line (`EDITOR_MIN_H`).
-    let multiline = edit.text.contains('\n')
+    // Gate offscreen clip-fade mask layers off while the prompt still fits the empty three-line
+    // editor. Enable while height is held for history previews or once the prompt has more than
+    // three lines or measures taller than `EDITOR_MIN_H`.
+    let multiline = edit.text.bytes().filter(|&b| b == b'\n').count() >= 3
         || (scope.is_empty()
             && !edit.text.is_empty()
             && rune::memo::layout_with("prompt", |r| r[3] > EDITOR_MIN_H + 0.5).unwrap_or(false));
     let fade = held.is_some() || multiline;
+    // The scroll viewport has no intrinsic height, so size it to the prompt: three lines
+    // when empty, then grow with the text until `COMPOSER_MAX_H` and scroll after that.
+    let prompt_h = rune::memo::layout_with("prompt", |r| r[3]).unwrap_or(EDITOR_MIN_H).max(EDITOR_MIN_H);
+    let editor_h = prompt_h.min(COMPOSER_MAX_H);
     match face {
         Some(face) => box_el.children(face),
         None => {
-            // Top-anchor `{f}/editor` at fixed `44 pt` height inside `editor` on the draft source
-            // so shrinking from tall multiline or attachment-bearing drafts (`148..292 pt -> 88 pt`)
-            // starts from `editor`'s actual top edge (below any attachment chips) with
-            // `ph == n.local.h == 44 pt` throughout the flight, avoiding `.matched_crop()` vertical
-            // centering jumps on the placeholder and focused caret.
+            // Top-anchor `{f}/editor` at the empty three-line height inside `editor` on the draft
+            // source so shrinking from tall multiline or attachment-bearing drafts starts from
+            // `editor`'s actual top edge (below any attachment chips) with
+            // `ph == n.local.h == EDITOR_MIN_H` throughout the flight, avoiding `.matched_crop()`
+            // vertical centering jumps on the placeholder and focused caret.
             let editor_anchor = flight.as_ref().filter(|_| !flight_dest).map(|f| {
                 el().key("editor-flight-anchor")
                     .inert()
@@ -193,7 +196,7 @@ pub fn composer_in<S: ComposerHost>(s: &S, p: &Pal, scope: &str) -> El {
                 .grow(if held.is_some() { 1.0 } else { 0.0 })
                 .children(editor_anchor)
                 // `composer-scroll`: a plain `overflow-y: auto` box's bar (`editor.tsx:296-300`), in
-                // the room `editor-pad` keeps for it. Drop the 180 pt cap while holding height for
+                // the room `editor-pad` keeps for it. Drop the height cap while holding height for
                 // history previews (`editor.tsx:297`).
                 .child(
                     crate::scroller::scroller("editor-scroll")
@@ -201,19 +204,19 @@ pub fn composer_in<S: ComposerHost>(s: &S, p: &Pal, scope: &str) -> El {
                         .build::<S>(
                             p,
                             {
-                                // Skip GPU clip-fade mask layers on 1-line non-overflowing prompts
-                                // where no text reaches the top 16 pt or bottom 8 pt padding.
+                                // Skip GPU clip-fade mask layers while the prompt still fits the
+                                // empty three-line editor and no text reaches the padded edges.
                                 let vp = col()
                                     .w_full()
                                     .shrink()
                                     // A scroll viewport has no intrinsic height of its own in the
-                                    // current layout engine; keep the single-line editor's 44 pt
+                                    // current layout engine; keep the empty three-line editor
                                     // visible instead of collapsing it to zero.
                                     .min_h(EDITOR_MIN_H)
                                     .scroll_fade(rune::ScrollFade::feather(16.0).end_only())
                                     .scroll_margin(16.0);
                                 let vp = if fade { vp.clip_fade_linear(0.0, 16.0, 0.0, 0.0) } else { vp };
-                                if held.is_some() { vp.grow(1.0) } else { vp.max_h(COMPOSER_MAX_H) }
+                                if held.is_some() { vp.grow(1.0) } else { vp.h(editor_h).max_h(COMPOSER_MAX_H) }
                             },
                             // The scroll box keeps its 8 pt scroll bar's room at its end
                             // (`scrollbar-gutter: stable`, `--scrollbar-size`), on the app's side.
@@ -268,7 +271,7 @@ pub fn composer_in<S: ComposerHost>(s: &S, p: &Pal, scope: &str) -> El {
                                             )
                                             // `ps-4 pt-4 pb-2`, and 12 less the gutter at the end
                                             // (`editor.tsx:314`, `editor.css:29-34`), on the editor itself,
-                                            // so they follow its own direction and cover the full 44 pt hit box.
+                                            // so they follow its own direction and cover the empty editor's hit box.
                                             .pl(16.0)
                                             .pr(12.0 - SCROLLBAR)
                                             .pt(16.0)

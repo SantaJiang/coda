@@ -544,6 +544,7 @@ impl App {
     /// authoritative `SessionInfo` (`packages/client/src/solid/data.ts:901-905` calls `session.sync`).
     fn apply_created(&mut self, ty: &str, data: &Value, sid: &str, now: i64) -> bool {
         if ty != "session.created" || sid.is_empty() { return false; }
+        if self.delete_pending(crate::servers::runtime::active(self), sid) { return false; }
         let Some(parent) = data["parentID"].as_str().filter(|p| !p.is_empty()) else { return false };
         if let Some(idx) = self.session_index(sid) {
             if rune::Tracked::untracked(&self.sessions)[idx].parent.is_none() {

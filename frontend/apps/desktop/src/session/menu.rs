@@ -150,10 +150,6 @@ impl SessionMenuHost for App {
         crate::status_toast::failed_wire(self, title, &error);
     }
 
-    fn offer_delete_undo(&mut self, title: &str, server: ServerKey, session: String, hidden: Vec<SessionInfo>) {
-        crate::undo::offer(self, title, crate::undo::Undoable::Deleted { server, session, hidden });
-    }
-
     fn storage_ready(&self) -> bool {
         crate::storage::is_ready()
     }
@@ -261,9 +257,10 @@ impl SessionMenuHost for App {
         crate::servers::runtime::with_server(self, server, |s| App::unarchive_session(s, id));
     }
 
-    fn on_sessions_hidden(&mut self, server: &ServerKey, ids: &[String]) {
+    fn on_sessions_hidden(&mut self, server: &ServerKey, ids: &[String], tx: &mut Tx) {
         self.hide_home_project_sessions(server, ids);
         self.session_search.invalidate();
+        self.drop_gone_sessions(server, ids, tx);
     }
 
     fn on_sessions_unhidden(&mut self, server: &ServerKey) {
@@ -283,19 +280,7 @@ impl SessionMenuHost for App {
         for sid in gone {
             self.close_browser_tabs_for_session(sid);
         }
-        self.forget_history(|_, x| gone.iter().any(|g| g == x));
-        let open_gone = matches!(&*self.route, Route::Session { id: open, server: on } if on == server && (gone.contains(open) || gone.iter().any(|g| g == self.root_of(open))));
-        self.tabs.retain(|t| t.is_draft() || t.server != *server || !gone.contains(&t.id));
-        self.gestures.closed.remove(|id| gone.iter().any(|g| g == id));
-        crate::tabs::snooze::forget(self, server, gone);
-        if open_gone {
-            if let Some(next) = self.pick_inbox_successor(server, gone) {
-                self.open_inbox_session(&next, tx);
-            } else {
-                self.go_home(tx);
-            }
-        }
-        App::save_tabs(self);
+        self.drop_gone_sessions(server, gone, tx);
     }
 
     fn on_archive_replied(&mut self, session: String, ok: bool, tx: &mut Tx) {
@@ -359,8 +344,26 @@ impl App {
         send_delete(self, server, session, hidden, tx);
     }
 
-    pub(crate) fn undelete(&mut self, server: &ServerKey, hidden: Vec<SessionInfo>) {
-        undelete(self, server, hidden);
+    /// Whether `id` on `server` is hidden until its in-flight delete is answered.
+    pub(crate) fn delete_pending(&self, server: &ServerKey, id: &str) -> bool {
+        self.kernel.slots.get(&MENUS).sent.holds(server, id)
+    }
+
+    /// Closes tabs and leaves the page of sessions that are gone or hidden for a delete in flight.
+    pub(crate) fn drop_gone_sessions(&mut self, server: &ServerKey, gone: &[String], tx: &mut Tx) {
+        self.forget_history(|_, x| gone.iter().any(|g| g == x));
+        let open_gone = matches!(&*self.route, Route::Session { id: open, server: on } if on == server && (gone.contains(open) || gone.iter().any(|g| g == self.root_of(open))));
+        self.tabs.retain(|t| t.is_draft() || t.server != *server || !gone.contains(&t.id));
+        self.gestures.closed.remove(|id| gone.iter().any(|g| g == id));
+        crate::tabs::snooze::forget(self, server, gone);
+        if open_gone {
+            if let Some(next) = self.pick_inbox_successor(server, gone) {
+                self.open_inbox_session(&next, tx);
+            } else {
+                self.go_home(tx);
+            }
+        }
+        App::save_tabs(self);
     }
 
     pub(crate) fn exporting(&self, server: &ServerKey, id: &str) -> bool {

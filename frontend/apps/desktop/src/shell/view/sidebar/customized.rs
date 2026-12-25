@@ -98,6 +98,11 @@ fn gather(s: &App, show_subagents: bool) -> (Vec<Row>, Vec<Item<'_>>) {
         let uid = t.uid();
         let face = crate::view::tab_strip::face(s, t);
         let session = (t.server == here && !t.is_draft()).then(|| s.session_untracked(&t.id)).flatten();
+        // A delete in flight hides the session; keep its leftover tab out of the strip so it
+        // cannot reappear as a closable first row.
+        if !t.is_draft() && t.server == here && session.is_none() && s.delete_pending(&here, &t.id) {
+            continue;
+        }
         let key = if t.is_draft() { uid.clone() } else { super::state::key(t.server.as_str(), &t.id) };
         rows.push(Row {
             key,

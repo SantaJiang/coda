@@ -220,12 +220,6 @@ pub trait SessionMenuHost: coda_kernel::AppEnv + coda_kernel::AppOverlays {
     fn toast_wire_error_titled(&mut self, title: &str, error: WireError) {
         let _ = (title, error);
     }
-    /// Offers an undoable delete toast; when the toast expires or the app quits, the host calls
-    /// [`crate::send_delete`], or [`crate::undelete`] if the user presses Undo.
-    fn offer_delete_undo(&mut self, title: &str, server: ServerKey, session: String, hidden: Vec<SessionInfo>) {
-        let _ = (title, server, session, hidden);
-    }
-
     /// Whether persistent storage is hydrated and ready to read/write.
     fn storage_ready(&self) -> bool {
         false
@@ -312,9 +306,9 @@ pub trait SessionMenuHost: coda_kernel::AppEnv + coda_kernel::AppOverlays {
     /// (`packages/app/src/shell/titlebar/inbox.tsx:212-248`, `opencode#66558`).
     fn record_inbox_shown(&mut self) {}
     /// Prunes locally hidden sessions `ids` on `server` from auxiliary caches (such as Home's
-    /// selected-project cache and search index) while the undoable delete toast is open.
-    fn on_sessions_hidden(&mut self, server: &ServerKey, ids: &[String]) {
-        let _ = (server, ids);
+    /// selected-project cache and search index) and closes their tabs while the delete is in flight.
+    fn on_sessions_hidden(&mut self, server: &ServerKey, ids: &[String], tx: &mut Tx) {
+        let _ = (server, ids, tx);
     }
     /// Notifies auxiliary caches after an undone or failed delete puts hidden sessions back on `server`.
     fn on_sessions_unhidden(&mut self, server: &ServerKey) {

@@ -325,6 +325,9 @@ impl App {
         let incoming_len = list.len();
         let complete = incoming_len < coda_kit::client::SESSION_INDEX_LIMIT;
         let viewed: HashMap<Arc<str>, OptTimestamp> = self.sessions.iter().map(|s| (s.id.clone_arc(), s.viewed)).collect();
+        let here = crate::servers::runtime::active(self).clone();
+        let pending: HashSet<String> = list.iter().filter(|info| self.delete_pending(&here, info.id.as_str())).map(|info| info.id.to_string()).collect();
+        list.retain(|info| !pending.contains(info.id.as_str()));
         for info in &mut list {
             if let Some((existing_id, &old)) = viewed.get_key_value(info.id.as_str()) {
                 info.id = SharedStr::from(Arc::clone(existing_id));
@@ -334,9 +337,10 @@ impl App {
         self.recent_page.listed(&list);
         let new_oldest = self.recent_page.range.map(|(min, _)| min);
         self.recent_reload.step(Event::Listed, Instant::now());
-        let here = crate::servers::runtime::active(self).clone();
         let mut verify = Vec::new();
+        let pending_old: HashSet<String> = self.sessions.iter().filter(|old| self.delete_pending(&here, old.id.as_str())).map(|old| old.id.to_string()).collect();
         for old in self.sessions.drain(..) {
+            if pending_old.contains(old.id.as_str()) { continue; }
             if self.recent_page.entries.contains_key(old.id.as_str()) { continue; }
             let vanished = old.parent.is_none()
                 && !old.is_archived()

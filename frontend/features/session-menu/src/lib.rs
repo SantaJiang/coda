@@ -121,8 +121,8 @@ pub struct Menus {
     pub dialog_edit: TextEdit,
     /// Delete's confirmation.
     pub(crate) delete: delete::Delete,
-    /// Deletes sent (their undo toast went), until the server answers.
-    pub(crate) sent: delete::Sent,
+    /// Deletes sent, until the server answers.
+    pub sent: delete::Sent,
     /// The storybook's drawn menu lights this item.
     pub hot: Option<String>,
 }

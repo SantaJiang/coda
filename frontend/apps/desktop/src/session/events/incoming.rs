@@ -377,10 +377,14 @@ pub(crate) fn reply(s: &mut App, m: Incoming, tx: &mut Tx) -> bool {
                     }
                 }
                 None => {
-                    let root = s.root_of(&info.id).to_owned();
-                    let tab_before = s.tab_status(&root);
-                    s.sessions.push(info);
-                    (true, false, Some((root, tab_before)))
+                    if s.delete_pending(crate::servers::runtime::active(s), info.id.as_str()) {
+                        (false, false, None)
+                    } else {
+                        let root = s.root_of(&info.id).to_owned();
+                        let tab_before = s.tab_status(&root);
+                        s.sessions.push(info);
+                        (true, false, Some((root, tab_before)))
+                    }
                 }
             };
             if let Some((sid, boundary)) = revert_sid {

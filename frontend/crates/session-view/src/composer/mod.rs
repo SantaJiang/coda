@@ -1,6 +1,6 @@
-//! Shared OpenCode session composer (`p254`): OpenCode (Rune)'s auto-growing editor (`180pt` cap
-//! with internal edge-faded scroll), attachment chips & image paste, prompt history (`history`),
-//! `+` attach button, and instant Send / Stop button with `stop_glyph_swap()`.
+//! Shared OpenCode session composer (`p254`): Coda's auto-growing editor (three lines when empty,
+//! `220pt` cap with internal edge-faded scroll), attachment chips & image paste, prompt history
+//! (`history`), `+` attach button, and instant Send / Stop button with `stop_glyph_swap()`.
 
 pub mod attachments;
 mod field_menu;
@@ -22,8 +22,8 @@ use crate::focus::FocusExt;
 use crate::palette::Pal;
 use crate::style::DOCK_SIDE;
 
-/// The editor's height cap, its padding included (Desktop's `max-h-[180px]`).
-pub const COMPOSER_MAX_H: f32 = 180.0;
+/// The editor's height cap, its padding included (Tauri Coda's `COMPOSER_MAX_HEIGHT`).
+pub const COMPOSER_MAX_H: f32 = 220.0;
 pub const PROMPT: TextStyle = TextStyle::new(13.0, 440.0).lh(20.0);
 /// Shell mode's editor (`editor.tsx:322`): the prompt's 13/20 at 440 in the mono face, -0.04 tracking.
 pub const SHELL_PROMPT: TextStyle = TextStyle::new(13.0, 440.0).mono().lh(20.0).tracking(-0.04);
