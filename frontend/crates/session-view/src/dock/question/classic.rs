@@ -96,9 +96,8 @@ pub(super) fn press_option<S: DockHost>(s: &mut S, i: usize, composer_mode: bool
     let modality = InputModality::from_visible(tx.focus_visible());
     let ev = if composer_mode { Event::Highlight { option: i, modality } } else { Event::Modality(modality) };
     step(&mut d.state, ev);
-    if composer_mode && !f.multi(tab) {
-        next(s, &f, tx);
-    }
+    // Coda: a click only selects. Next/Send (or Enter) confirms, even for a single question, so
+    // a misclick can be changed before the dock submits or advances.
 }
 
 pub(super) struct OptionContent<'a> {

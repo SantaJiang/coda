@@ -2,7 +2,7 @@
 
 - **Updated:** 2026-12-13
 - **Upstream `origin/dev` audited:** `f6e0c2d083` -> `3310abff2a` (**1888** post-14 Nov commits: **589** in ledger + **1299** skipped) plus **15** pre-14 Nov carry-over rows (`3751be8138..f6e0c2d083`) and 6 owner-split sub-rows of `UP-095`.
-- **`opencode-rune` `origin/dev` checked:** `fcf0ea6767`.
+- **`opencode-rune` `origin/dev` checked:** `015fd91397`.
 - **Total ledger rows:** **610** - **428** have it, **175** not applicable, **1** differs on purpose, **2** partly, **4** missing.
 - **Machine-readable twin:** `docs/upstream-sync/ledger.json` (generated together; identical rows).
 - **Status vs. Reviewed:** a row is **have it** only when its code is merged on `dev`; security-review tracking for browser rows lives in the separate **Reviewed** column.

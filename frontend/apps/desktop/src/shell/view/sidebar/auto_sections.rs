@@ -74,7 +74,7 @@ fn header(s: &App, p: &Pal, g: &Group, first: bool) -> El {
     use session_view::style::{DOT, Dot, status_dot};
     let dot = |d: Dot| el().key("mark").child(status_dot(p, d, DOT));
     let mark = auto_groups::mark(s, g).map(|m| match m {
-        Mark::Busy => activity_ring(p).key("ring"),
+        Mark::Busy => busy_dot(p).key("busy"),
         Mark::Attention => dot(Dot::Attention),
         Mark::Unread => dot(Dot::Unread),
     });

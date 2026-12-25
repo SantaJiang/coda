@@ -74,7 +74,8 @@ done
 target="${CARGO_TARGET_DIR:-$frontend/target}"
 if [ -d "$target" ]; then
   find "$target" -mindepth 2 -maxdepth 4 \
-    \( -path "*/deps/*rune_window*" -o -path "*/.fingerprint/rune-window-*" \) \
+    \( -path "*/deps/*rune_window*" -o -path "*/.fingerprint/rune-window-*" \
+       -o -path "*/deps/*rune_runtime*" -o -path "*/.fingerprint/rune-runtime-*" \) \
     -prune -exec rm -rf {} + 2>/dev/null || true
 fi
 printf '%s\n' "$signature" > "$stamp"

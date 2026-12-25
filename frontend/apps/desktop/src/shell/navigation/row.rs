@@ -342,7 +342,7 @@ fn render_session_row(
                 // unread), with trailing dot for attention/failure.
                 let project = session_project(s, sr);
                 let leading = match sr.status {
-                    Status::Working => el().key("avatar").size(16.0, 16.0).center().child(session_view::style::activity_ring_sized(p, 12.0)),
+                    Status::Working => el().key("avatar").size(16.0, 16.0).center().child(session_view::style::busy_dot(p)),
                     Status::Unread => crate::icons::session_avatar(s, p, project.as_deref(), &info.project_name, false, true).key("avatar"),
                     _ => el().key("avatar").size(16.0, 16.0).center().child(crate::icons::badge(s, p, project.as_deref(), &info.project_name)),
                 };

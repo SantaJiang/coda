@@ -1,12 +1,10 @@
 {
-  "base": "af61279cc079a90a911258eea4d20790a4ad2ac7",
-  "revision": "c613e958aeb0e5a07aec547dba53b94f0a46391f",
+  "base": "e78283a2217c8c7501c5b45a4687ab1781f8e8c2",
   "patches": [
     "coda-home.patch",
     "coda-directory.patch",
     "coda-env.patch",
     "coda-config-write.patch",
-    "coda-env-secret.patch",
     "coda-local-auth.patch",
     "coda-ticket-header.patch",
     "coda-runtime-env.patch",

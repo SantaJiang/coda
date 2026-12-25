@@ -1,5 +1,5 @@
 diff --git a/packages/cli/src/server-process.ts b/packages/cli/src/server-process.ts
-index b372851230..4af30786ba 100644
+index a41ff34043..af022870f8 100644
 --- a/packages/cli/src/server-process.ts
 +++ b/packages/cli/src/server-process.ts
 @@ -36,7 +36,7 @@ export const run = Effect.fnUntraced(function* (options: Options) {
@@ -11,7 +11,7 @@ index b372851230..4af30786ba 100644
            ),
          ],
        }),
-@@ -88,20 +88,27 @@ const processEffect = Effect.fnUntraced(function* (options: Options) {
+@@ -89,20 +89,27 @@ const processEffect = Effect.fnUntraced(function* (options: Options) {
          delete process.env.OPENCODE_PASSWORD
          delete process.env.OPENCODE_SERVER_PASSWORD
        }
@@ -43,7 +43,7 @@ index b372851230..4af30786ba 100644
              version: OPENCODE_VERSION,
              channel: OPENCODE_CHANNEL,
            },
-@@ -120,7 +127,7 @@ const processEffect = Effect.fnUntraced(function* (options: Options) {
+@@ -121,7 +128,7 @@ const processEffect = Effect.fnUntraced(function* (options: Options) {
              fetch: !truthy(process.env.OPENCODE_DISABLE_MODELS_FETCH),
            },
            config: {
@@ -52,7 +52,7 @@ index b372851230..4af30786ba 100644
              project: !truthy(
                process.env.OPENCODE_CONFIG_PROJECT_DISABLE ?? process.env.OPENCODE_DISABLE_PROJECT_CONFIG,
              ),
-@@ -129,8 +136,8 @@ const processEffect = Effect.fnUntraced(function* (options: Options) {
+@@ -130,8 +137,8 @@ const processEffect = Effect.fnUntraced(function* (options: Options) {
                truthy(process.env.OPENCODE_DISABLE_CLAUDE_CODE) ||
                truthy(process.env.OPENCODE_DISABLE_CLAUDE_CODE_SKILLS)
              ),
@@ -63,7 +63,7 @@ index b372851230..4af30786ba 100644
            },
            instructions: {
              claude: !(
-@@ -154,6 +161,9 @@ const processEffect = Effect.fnUntraced(function* (options: Options) {
+@@ -155,6 +162,9 @@ const processEffect = Effect.fnUntraced(function* (options: Options) {
            : {
                onListen: (address, shutdown) =>
                  Effect.gen(function* () {
@@ -73,7 +73,7 @@ index b372851230..4af30786ba 100644
                    if (!config.password) yield* ServiceConfig.password(password)
                    const registrationInterval = process.env.OPENCODE_TEST_HOME
                      ? Number(process.env.OPENCODE_SERVICE_REGISTRATION_INTERVAL_MS)
-@@ -225,7 +235,7 @@ const processEffect = Effect.fnUntraced(function* (options: Options) {
+@@ -231,7 +241,7 @@ const processEffect = Effect.fnUntraced(function* (options: Options) {
        }
        const url = HttpServer.formatAddress(server.address)
        console.log(options.mode === "stdio" ? JSON.stringify({ url }) : `server listening on ${url}`)
@@ -83,10 +83,10 @@ index b372851230..4af30786ba 100644
          ? server.shutdown
          : options.mode === "stdio"
 diff --git a/packages/server/src/process.ts b/packages/server/src/process.ts
-index b99406221e..89b79011c8 100644
+index 0a43691139..0301e06bd1 100644
 --- a/packages/server/src/process.ts
 +++ b/packages/server/src/process.ts
-@@ -59,9 +59,10 @@ export const start = Effect.fn("ServerProcess.start")(function* <E, R>(
+@@ -121,9 +121,10 @@ export const start = Effect.fn("ServerProcess.start")(function* <E, R>(
    transform?: Transform,
    remoteURLs?: () => ReadonlyArray<string>,
  ) {
@@ -99,7 +99,7 @@ index b99406221e..89b79011c8 100644
    const port = Option.fromNullishOr(options.port)
    const shutdown = yield* Latch.make()
    const status = yield* Status.make()
-@@ -211,7 +212,7 @@ function addressInUse(error: unknown) {
+@@ -280,7 +281,7 @@ function addressInUse(error: unknown) {
  }
  
  function dispatch(
@@ -108,7 +108,7 @@ index b99406221e..89b79011c8 100644
    status: Status.Interface,
    application: Ref.Ref<Option.Option<App>>,
    machinesFlag: Ref.Ref<Effect.Effect<boolean>>,
-@@ -219,7 +220,11 @@ function dispatch(
+@@ -288,7 +289,11 @@ function dispatch(
    urls: () => ReadonlyArray<string>,
    tmp: string,
  ): App {
@@ -121,7 +121,7 @@ index b99406221e..89b79011c8 100644
    return Effect.gen(function* () {
      const request = yield* HttpServerRequest.HttpServerRequest
      const url = rawRequestURL(request.url)
-@@ -228,7 +233,7 @@ function dispatch(
+@@ -297,7 +302,7 @@ function dispatch(
      const machines = yield* Ref.get(machinesFlag)
      const ready = state.type === "ready" && Option.isSome(app)
      if (request.method === "GET" && url?.pathname === "/api/info" && !ready) {
@@ -130,7 +130,7 @@ index b99406221e..89b79011c8 100644
        return yield* infoResponse(status, version, urls, tmp)
      }
      const ticket =
-@@ -239,6 +244,7 @@ function dispatch(
+@@ -308,6 +313,7 @@ function dispatch(
            hasMcpClientTicketURL(url))) ||
          ((request.method === "GET" || request.method === "HEAD") && hasMachineFileTicketURL(url)))
      if (

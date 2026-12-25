@@ -8,6 +8,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod busy;
 pub mod dialog;
 pub mod drum;
 pub mod find_bar;

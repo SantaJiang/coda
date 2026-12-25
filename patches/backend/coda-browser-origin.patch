@@ -56,10 +56,10 @@ index d0ed3b7af5..f51f7e81fc 100644
  }
  
 diff --git a/packages/server/test/request-site.test.ts b/packages/server/test/request-site.test.ts
-index 119f692f1d..e7c23c6508 100644
+index de5aedb47e..6d2fd1224b 100644
 --- a/packages/server/test/request-site.test.ts
 +++ b/packages/server/test/request-site.test.ts
-@@ -90,3 +90,36 @@ test("RequestSite rejects duplicate slashes, case/percent-encoding variants, and
+@@ -98,3 +98,36 @@ test("RequestSite rejects duplicate slashes, case/percent-encoding variants, and
    expect(check("//a:b/api/info")).toBe(false)
    expect(check("/api/experimental/artifacts/art_1/view/")).toBe(false)
  })

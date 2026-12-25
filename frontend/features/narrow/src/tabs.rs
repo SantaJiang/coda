@@ -14,7 +14,7 @@ static SESSIONS_STACK: Icon = Icon {
 use rune_theme_opencode::icons as ic;
 use coda_ui::focus::FocusExt;
 use coda_ui::palette::{Pal, kit};
-use coda_ui::style::{INSTANT, activity_ring, tab_busy_glyph};
+use coda_ui::style::{INSTANT, busy_dot, tab_busy_glyph};
 use coda_ui::tab::TabExt;
 
 use crate::host::{NarrowHost, NarrowTab, NarrowTabStatus};
@@ -107,7 +107,7 @@ pub fn trigger<H: NarrowHost + 'static>(s: &H, p: &Pal) -> El {
         .children(open.then(|| wash(p.hover, 6.0)))
         .child(row().key("avatar").size(16.0, 16.0).center().child(lead))
         .child(text(title).key("title").font(ROW).color(p.text).truncate().grow(1.0).shrink().min_w(0.0))
-        .children(busy.then(|| activity_ring(p)))
+        .children(busy.then(|| busy_dot(p)))
         .child(text(s.tab_count().to_string()).key("count").font(ROW).color(p.muted));
     if open {
         b = b.fill(p.layer2);

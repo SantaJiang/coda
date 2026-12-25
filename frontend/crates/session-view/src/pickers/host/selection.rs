@@ -7,6 +7,7 @@ pub(super) fn apply(host: &mut impl PickerHost, kind: Kind, key: &str) -> bool {
     let mut selected = host.selection();
     let session = host.picker_scope();
     let draft = host.picker_draft();
+    let keeps_effort = host.picker_keeps_effort();
     // An open session's selection owns the effort it shows, whatever is saved or
     // configured later (`selection.tsx` `set`); a draft's goes on inheriting until one is
     // chosen (`composer/selection.ts` `set`).
@@ -29,7 +30,9 @@ pub(super) fn apply(host: &mut impl PickerHost, kind: Kind, key: &str) -> bool {
             let staged = pk.staged.get(key).cloned();
             match staged {
                 Some(staged) => {
-                    pk.prefs.set_variant(&std_key, &staged);
+                    if keeps_effort {
+                        pk.prefs.set_variant(&std_key, &staged);
+                    }
                     selected.model.variant = staged;
                     selected.effort = Effort::Chosen;
                 }
@@ -82,7 +85,9 @@ pub(super) fn apply(host: &mut impl PickerHost, kind: Kind, key: &str) -> bool {
             selected.model.variant = if key == "default" { String::new() } else { key.into() };
             selected.effort = Effort::Chosen;
             let std_key = pk.standard_key(&selected.model.key());
-            pk.prefs.set_variant(&std_key, &selected.model.variant);
+            if keeps_effort {
+                pk.prefs.set_variant(&std_key, &selected.model.variant);
+            }
         }
         Kind::Speed => {
             let sp = (key != "standard").then_some(key);
@@ -102,9 +107,14 @@ pub(super) fn apply(host: &mut impl PickerHost, kind: Kind, key: &str) -> bool {
 pub(super) fn commit(host: &mut impl PickerHost, mut selected: Selection, kind: Kind) {
     let session = host.picker_scope();
     let draft = host.picker_draft();
+    let keeps_effort = host.picker_keeps_effort();
     let pk = host.pickers_mut();
     if selected.effort == Effort::Inherited {
-        selected.model.variant = pk.inherited_effort(&selected.agent, &selected.model.key());
+        selected.model.variant = if keeps_effort {
+            pk.inherited_effort(&selected.agent, &selected.model.key())
+        } else {
+            String::new()
+        };
         if !draft { selected.effort = Effort::Chosen; }
     }
     if draft && kind != Kind::Agent { pk.remember_draft_pick(&session, &selected); }

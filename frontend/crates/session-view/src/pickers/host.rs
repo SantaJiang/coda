@@ -14,6 +14,7 @@ use crate::composer::ComposerHost;
 use crate::palette::Pal;
 use crate::popover::{self as pop, cycle};
 
+pub use models::coda_listed;
 pub(super) use models::{cmp_provider_rank, provider_rank};
 
 /// Host hooks for the agent, model and effort pickers. The provided methods are the pickers'
@@ -49,6 +50,9 @@ pub trait PickerHost: ComposerHost {
     fn picker_reverted(&self) -> bool { false }
     /// The model when neither the session nor its agent names one.
     fn picker_fallback_model(&self) -> Option<ModelRef> { None }
+    /// Whether a model's last chosen effort is kept for the next session. Coda keeps the model
+    /// and permission, and starts each new session at the model's default effort.
+    fn picker_keeps_effort(&self) -> bool { true }
     /// On a subagent's page: its session id and what it runs with. A reply to it always names
     /// its agent and model, so it carries on as itself.
     fn picker_subagent(&self) -> Option<(String, Selection)> { None }
@@ -136,6 +140,11 @@ pub trait PickerHost: ComposerHost {
     /// and the configured one may have changed since it was kept (`composer/selection.ts`
     /// `variant.current`).
     fn with_inherited(&self, pick: Selection) -> Selection {
+        if !self.picker_keeps_effort() && pick.effort == Effort::Inherited {
+            let mut pick = pick;
+            pick.model.variant.clear();
+            return pick;
+        }
         self.pickers().resolve_selection(pick)
     }
 

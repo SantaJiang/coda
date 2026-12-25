@@ -22,9 +22,10 @@ pub use composer_fold::{
 
 const MAC: bool = cfg!(target_os = "macos");
 
-/// Newly arrived questions ignore submit keys (`Enter`, `⌘↵` / `Ctrl+↵`, and single-choice `1–9`
-/// auto-submit in composer mode) for 800 ms unless the user first navigates or clicks inside the
-/// dock (`TYPING_PAUSE_MS`, `packages/app/src/session/requests/session-question-dock-classic.tsx:30,395-425`).
+/// Newly arrived questions ignore submit keys (`Enter`, `⌘↵` / `Ctrl+↵`) for 800 ms unless the
+/// user first navigates or clicks inside the dock (`TYPING_PAUSE_MS`,
+/// `packages/app/src/session/requests/session-question-dock-classic.tsx:30,395-425`).
+/// Coda keeps a click or `1–9` as a selection only; Next/Send confirms.
 pub const ARRIVAL_ENTER_GUARD_SECS: f64 = 0.8;
 
 #[derive(Clone, Debug, Default, PartialEq)]

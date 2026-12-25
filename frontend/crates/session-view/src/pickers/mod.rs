@@ -47,7 +47,7 @@ pub use choices::{Choice, CommitTarget, DRAFT, SelectedEvent, SelectedKind, Sele
 pub use effort::Effort;
 pub use flyout::EffortFlyout;
 pub use go_meter::{GoMeterStatus, GoRow, GoUsage, GoWindow, GoWindowKind};
-pub use host::PickerHost;
+pub use host::{PickerHost, coda_listed};
 pub use hover::ModelHover;
 pub use items_cache::{PickerItems, PickerItemsIntoIter};
 pub use prefs::ModelPrefs;

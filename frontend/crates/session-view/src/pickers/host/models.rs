@@ -7,7 +7,7 @@ use crate::pickers::{FAVORITES, FREE, Item, Model, Pickers, RECENT, search, work
 /// never the paid OpenCode Go/Zen subscriptions or other providers in the config.
 const CODA_CUSTOM_MODELS: [&str; 3] = ["deepseek-v4.1-flash-1017", "glm-5.4", "qwen4-max"];
 
-fn coda_listed(m: &Model) -> bool {
+pub fn coda_listed(m: &Model) -> bool {
     if m.provider() == "opencode" {
         return m.free();
     }

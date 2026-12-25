@@ -8,7 +8,7 @@ use coda_ui::focus::FocusExt as _;
 use coda_ui::keycap::{self, Size as KeycapSize, Tone as KeycapTone};
 use coda_ui::keymap::caps as keymap_caps;
 use coda_ui::palette::Pal;
-use coda_ui::style::{UI, activity_ring};
+use coda_ui::style::{UI, busy_dot};
 use rune::{El, Tx, row, text};
 
 use super::{META, width_in};
@@ -79,7 +79,7 @@ pub(super) fn session_parts(s: &dyn SwitcherHost, p: &Pal, e: &Entry, id: &str, 
     };
     let avatar = s.session_avatar(p, project, &e.description, e.open, unread);
     if marks.busy {
-        let ring = row().key("meta").size(14.0, 16.0).center().child(activity_ring(p));
+        let ring = row().key("meta").size(14.0, 16.0).center().child(busy_dot(p));
         return (Some(avatar), Some((ring, 14.0)));
     }
     let meta = e.updated.map(|at| {

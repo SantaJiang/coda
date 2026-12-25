@@ -33,7 +33,7 @@ Coda 是前后端合在一起的产品仓库：
 - **原封不动使用 OpenCode 客户端的地方必须跟随上游**：`session-view`、timeline、composer、pickers、settings 页等没有被 Coda 定制过的文件，以上游最新实现为准；不要因为本地改动就长期停在旧版本。
 - Coda 自己的差异是局部补丁，不是 fork 全部：侧栏项目树、时间线工作卡/流程、Coda 设置弹窗、模型面（免费 + 1017 / GLM 5.4 / Qwen 4 Max）、托盘/关窗、品牌与功能裁剪。同步时保留或重放这些差异，不能被上游覆盖。
 - 每次同步前后检查 Coda 定制点是否还在：模型白名单、权限模式、`Worked for`/`Thought`/`Execute` 等英文关键词、设置弹窗、侧栏「本机」、托盘行为、禁用插件清单。
-- `frontend/patches/rune/*.patch` 是 Coda 对 Rune 自身 crates 的行为性修复（Cargo 的 `[patch]` 覆盖不了 git 依赖内部的 path 依赖）。当前补丁 `rune-window-live-cursor.patch` 修复 macOS 滚动时合成 `CursorMoved` 使用滚动起点、导致 hover 在旧项和实时项之间来回跳的问题；`frontend/scripts/rune-prepare.sh` 会在构建前把补丁应用到 Cargo 为当前 pin 生成的 Rune checkout。`scripts/pack.sh`、`scripts/validate.sh`、`frontend/apps/desktop/scripts/build-app.sh`、`frontend/scripts/dev-fast.sh` 已调用它；直接 `cargo build` 前要先运行 `bash frontend/scripts/rune-prepare.sh`。升级 Rune pin 时按新 rev 重新生成补丁；上游包含该修复后删除补丁。
+- `frontend/patches/rune/*.patch` 是 Coda 对 Rune 自身 crates 的行为性修复（Cargo 的 `[patch]` 覆盖不了 git 依赖内部的 path 依赖）。当前补丁：`rune-window-live-cursor.patch` 修复 macOS 滚动时合成 `CursorMoved` 使用滚动起点、导致 hover 在旧项和实时项之间来回跳的问题；`rune-wheel-latch-pointer.patch` 让未分相的滚轮/精确滚动在指针移开后仍锁在原来的滚动区域，直到这一轮结束，避免会话页滚完后滑到侧栏时把剩余滚动甩到左侧列表。`frontend/scripts/rune-prepare.sh` 会在构建前把补丁应用到 Cargo 为当前 pin 生成的 Rune checkout。`scripts/pack.sh`、`scripts/validate.sh`、`frontend/apps/desktop/scripts/build-app.sh`、`frontend/scripts/dev-fast.sh` 已调用它；直接 `cargo build` 前要先运行 `bash frontend/scripts/rune-prepare.sh`。升级 Rune pin 时按新 rev 重新生成补丁；上游包含该修复后删除补丁。
 - 前端同步同样要跑 `bun run test`（含 guardrails）、`cargo check` 和一次 headless/实机冒烟；版本号按第 5 条处理。
 - 同步记录写进 commit message（上游仓库、tag/commit、跳过的提交和原因），必要时更新 `frontend/docs/upstream-sync/ledger.json`。
 
@@ -71,15 +71,14 @@ git -C backend apply ../patches/backend/<name>.patch
 
 如果上游改动了相关代码导致 apply 失败，要**手工把同等语义合并进新代码**，然后重新生成补丁文件（`git -C backend diff > patches/backend/<name>.patch`），保持补丁与子模块实际改动一致。
 
-v1 时代的补丁系列随协议切换停用。当前补丁都相对 `v2.6.3`：
+v1 时代的补丁系列随协议切换停用。当前补丁都相对 `v2.6.7`：
 
 | 补丁 | 位置 | 作用 |
 |---|---|---|
 | `coda-home.patch` | `packages/util/src/global-roots.ts`、`packages/util/src/global.ts` | `CODA_HOME` 或 `CODA_CLIENT=coda` 时，把 config/data 收到 `~/.coda`，cache/state 放在其子目录。配置目录同时接受 `CODA_CONFIG_DIR`。 |
 | `coda-directory.patch` | `packages/server/src/location.ts`、`packages/server/src/handlers/artifact.ts` | 定位目录（含 Artifact）时接受 `x-coda-directory`，并继续接受上游头。 |
 | `coda-env.patch` | `packages/cli/src/database-path.ts` | 数据库路径优先读 `CODA_DB`、`CODA_CHANNEL`。 |
-| `coda-config-write.patch` | 配置补丁类型与 `Config.update` | 全局配置写入可以合并 `agent`、`provider` 和 `mcp`，并按名字删除 MCP 服务器。Agent 参数、模型设置和 MCP 管理都靠这一条落盘。 |
-| `coda-env-secret.patch` | `packages/core/src/env-secret.ts` | 保留 `CODA_CONFIG` 不能被项目密钥注入覆盖，和上游保留的 `OPENCODE_CONFIG` 对齐。 |
+| `coda-config-write.patch` | 配置补丁类型与 `Config.update` | 全局配置写入可以合并 `agent`、`provider`、`providers` 和 `mcp`，并按名字删除 provider 与 MCP 服务器。Agent 参数、模型设置和 MCP 管理都靠这一条落盘。 |
 | `coda-local-auth.patch` | `packages/cli/src/server-process.ts`、`packages/server/src/process.ts` | `CODA_CLIENT=coda` 的桌面 sidecar 只监听本机，不再生成网页端拿不到的随机密码，并跳过上游 Web UI。显式设置 `OPENCODE_PASSWORD` 时仍然启用认证。serve 进程同时改读 `CODA_CONFIG*`。 |
 | `coda-ticket-header.patch` | PTY / MCP ticket 协议与 server handlers | ticket 请求头改为 `x-coda-ticket`，同时兼容上游 `x-opencode-ticket`；Coda 自己只发新名。 |
 | `coda-runtime-env.patch` | CLI 启动、更新和编译 | 优先接受 `CODA_CONFIG*`、`CODA_CLIENT` 和 `CODA_DISABLE_AUTOUPDATE`，编译时使用 Coda 的 CLI 名称和 User-Agent。 |
@@ -106,11 +105,11 @@ bash ./scripts/install-hooks.sh
 bash ./scripts/sync-backend-mirror.sh
 ```
 
-本地同步上游仍用 `anomalyco/opencode`（可加 remote 名 `upstream`）。桌面端 sidecar 从 **2.0.0** 起跟 **`v2` 标签**（当前 `v2.6.3`），客户端走 `/api/*`。不要再同步 `upstream/v1`。流程：同步 → 打补丁 / 关键字替换 → 更新父仓库 gitlink → 推父仓库（hook 会推镜像）。未装 hook 时，推 `main` 前务必先跑一遍 `sync-backend-mirror.sh`，否则 Pack 会在 submodule 步骤以 exit 128 失败。
+本地同步上游仍用 `anomalyco/opencode`（可加 remote 名 `upstream`）。桌面端 sidecar 从 **2.0.0** 起跟 **`v2` 标签**（当前 `v2.6.7`），客户端走 `/api/*`。不要再同步 `upstream/v1`。流程：同步 → 打补丁 / 关键字替换 → 更新父仓库 gitlink → 推父仓库（hook 会推镜像）。未装 hook 时，推 `main` 前务必先跑一遍 `sync-backend-mirror.sh`，否则 Pack 会在 submodule 步骤以 exit 128 失败。
 
 ## 5. 版本号
 
-当前软件版本是 **2.11.0**。下面两处必须保持同一个 `x.y.z`，改一处就要一起改：
+当前软件版本是 **2.11.1**。下面两处必须保持同一个 `x.y.z`，改一处就要一起改：
 
 | 文件 | 字段 |
 |---|---|

@@ -68,8 +68,8 @@ pub(super) fn confirmation_code(c: &Conn) -> Option<String> {
     })
 }
 
-/// `WaitingButton` (`step-actions.tsx`): the loading button with a 16 pt Soft Radar in
-/// `icon_muted` before its words, 6 in from the left (`!ps-1.5`), 6 apart.
+/// `WaitingButton` (`step-actions.tsx`): the loading button with Coda's 16 pt ring before its
+/// words, 6 in from the left (`!ps-1.5`), 6 apart.
 pub(super) fn wait_button(p: &Pal, title: &str) -> El {
     let label = title.to_owned();
     let spinner = coda_ui::style::activity_ring_sized(p, 16.0);

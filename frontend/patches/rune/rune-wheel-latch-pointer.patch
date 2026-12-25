@@ -1,0 +1,55 @@
+# Coda's local Rune fix, applied to the pinned Rune git checkout by `scripts/rune-prepare.sh`
+# (`crates/rune-runtime/src/runtime/scroll/x/lock.rs`):
+# an unphased wheel/precise run stays latched to the viewport it began on until `RUN_IDLE`, even
+# after the pointer moves. Chromium's 10 pt slop retargeted leftover deltas onto whichever pane
+# the pointer entered, so scrolling the session and then moving to the sidebar dumped the rest of
+# the run onto the sidebar list.
+#
+# Re-generate this patch when the pin moves, and delete it once upstream contains the fix.
+diff --git a/crates/rune-runtime/src/runtime/scroll/x/lock.rs b/crates/rune-runtime/src/runtime/scroll/x/lock.rs
+index dd3b41359..539d3c53a 100644
+--- a/crates/rune-runtime/src/runtime/scroll/x/lock.rs
++++ b/crates/rune-runtime/src/runtime/scroll/x/lock.rs
+@@ -20,11 +20,11 @@ const ACTIVE_GESTURE_IDLE: f64 = 0.2;
+ /// scheduling a `dt = 0.0` wake spin.
+ const PHASED_HOLD_SLACK: f64 = 1e-6;
+ /// A run of vertical deltas stays with the viewport it began on while each comes within this
+-/// many seconds of the last and the pointer within this many points of where it began, as
+-/// Chromium latches a wheel's scroll (`content/browser/renderer_host/input/
+-/// mouse_wheel_phase_handler.cc`: `kDefaultMouseWheelLatchingTransaction`, `kWheelLatchingSlopRegion`).
++/// many seconds of the last, as Chromium latches a wheel's scroll (`content/browser/renderer_host/input/
++/// mouse_wheel_phase_handler.cc`: `kDefaultMouseWheelLatchingTransaction`). Pointer movement does
++/// not retarget the rest of the run: leftover deltas after the pointer leaves would otherwise
++/// scroll the viewport under the new pointer.
+ #[doc(hidden)] pub const RUN_IDLE: f64 = 0.5;
+-const RUN_SLOP: f32 = 10.0;
+ 
+ /// The wheel or trackpad gesture in progress, and who has it. Its phase carries when its last
+ /// delta came and, once the platform ended it, when that was: one fact, in one place.
+@@ -600,14 +600,13 @@ impl WheelLock {
+     }
+ 
+     /// The viewport a vertical delta `dy` at (x, y) at `now` keeps to, when it continues the run.
+-    /// A platform-phased gesture (trackpad) stays latched across pointer movement until it ends
+-    /// (Chromium's `MouseWheelPhaseHandler` only applies `kWheelLatchingSlopRegion` and
+-    /// `HasDifferentModifiers` to timer-based unphased mouse-wheel runs).
++    /// Both platform-phased trackpad gestures and unphased mouse-wheel / precise runs stay latched
++    /// across pointer movement until the run ends, so leftover deltas cannot jump to another pane.
+     #[doc(hidden)] pub fn vertical_run(
+         &self,
+         now: f64,
+-        x: f32,
+-        y: f32,
++        _x: f32,
++        _y: f32,
+         dy: f32,
+         mods: crate::Mods,
+         phased: bool,
+@@ -617,7 +616,6 @@ impl WheelLock {
+             now - run.at <= PHASED_IDLE && (run.moved || (dy < 0.0) == run.down)
+         } else if !run.phased && !phased {
+             now - run.at <= RUN_IDLE
+-                && (x - run.x).hypot(y - run.y) < RUN_SLOP
+                 && run.mods == mods
+                 && (run.moved || (dy < 0.0) == run.down)
+         } else {

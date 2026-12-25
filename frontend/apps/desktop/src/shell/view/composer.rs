@@ -465,17 +465,26 @@ impl ComposerHost for App {
 impl App {
     fn composer_on_key_inner(&mut self, ev: &KeyEvent, tx: &mut Tx) -> bool {
         crate::tab_hints::key_down(self, ev, tx);
-        // Coda's send shortcut: with ⌘/Ctrl+Enter as the send key, a plain Return writes a line.
+        // Coda's send shortcut: with ⌘/Ctrl+Enter as the send key, a plain Return writes a line
+        // and ⌘/Ctrl+Enter sends with Follow-up behavior. Official OpenCode binds ⌘/Ctrl+Enter as
+        // the alternate delivery, which would turn Queue into Steer when that chord is Send.
         if ev.key == Key::Enter
-            && ev.mods == Default::default()
             && self.settings.send_shortcut == crate::settings::SendShortcut::ModEnter
             && !self.composer.is_composing()
         {
-            if !tx.key_repeat() {
-                self.composer.insert("\n");
-                self.composer_on_change(tx);
+            if ev.mods == Default::default() {
+                if !tx.key_repeat() {
+                    self.composer.insert("\n");
+                    self.composer_on_change(tx);
+                }
+                return true;
             }
-            return true;
+            if (ev.mods.cmd || ev.mods.ctrl) && !ev.mods.alt && !ev.mods.shift {
+                if !tx.key_repeat() {
+                    self.send(tx);
+                }
+                return true;
+            }
         }
         // editor.tsx:343, 387-395: on touch, Return writes a line and Mod+Return submits (never stops).
         if ev.key == Key::Enter && self.composer_docked_actions() && !self.composer.is_composing() {

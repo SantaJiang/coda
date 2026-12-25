@@ -67,7 +67,7 @@ pub(super) fn render_section_header(s: &App, p: &Pal, sec: &Section) -> El {
     let hidden_mark = (!tray).then_some(sec.hidden_mark).flatten().map(|m| match m {
         HiddenMark::Attention => el().size(7.0, 7.0).radius(3.5).fill(p.v1_icon_warning),
         HiddenMark::Unread => el().size(7.0, 7.0).radius(3.5).fill(p.bg_accent),
-        HiddenMark::Working => session_view::style::activity_ring_sized(p, 12.0),
+        HiddenMark::Working => session_view::style::busy_dot(p),
     });
     let title_el = text(label.clone()).font(SECTION_HEAD).color(p.faint).shrink().min_w(0.0).truncate();
     let title_el = if has_leading { title_el.ml(4.0) } else { title_el };
@@ -109,7 +109,7 @@ pub(super) fn render_section_header(s: &App, p: &Pal, sec: &Section) -> El {
         hdr = if tray {
             hdr
                 .child(title_el)
-                .children(tray_label.is_some().then(|| session_view::style::activity_ring_sized(p, 12.0).ml(4.0)))
+                .children(tray_label.is_some().then(|| session_view::style::busy_dot(p).ml(4.0)))
                 .child(spacer())
                 .child(
                     icon(&ic::CHEVRON_DOWN, 12.0)

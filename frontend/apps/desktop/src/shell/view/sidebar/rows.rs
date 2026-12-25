@@ -71,7 +71,7 @@ pub(super) fn session_row(s: &App, p: &Pal, key: String, r: SessionRow) -> El {
     rune::memo(key.as_str(), row_ver, || {
         let highlighted = active || multi_selected;
         let mark = match status {
-            Some(crate::TabStatus::Busy) => Some(activity_ring(p).key("ring")),
+            Some(crate::TabStatus::Busy) => Some(busy_dot(p).key("busy")),
             _ if muted => Some(super::pins::muted_mark(p)),
             Some(crate::TabStatus::Attention) => Some(status_dot(p, Dot::Attention, DOT)),
             Some(crate::TabStatus::Unread) if !active => Some(status_dot(p, Dot::Unread, DOT)),

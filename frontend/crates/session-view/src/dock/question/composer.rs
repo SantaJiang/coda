@@ -79,7 +79,8 @@ pub fn face<S: DockHost>(s: &S, p: &Pal) -> Option<Vec<El>> {
             let base = option_row(p, picked, is_active, prev_picked, next_picked, desc.is_empty());
             let row_el = attach_option_content(base, p, OptionContent { role: "option", multi, idx: i, label, desc, picked, instant: reduced, unpicked: Some(p.layer1), gap: 2.0 });
             let row_el = if live {
-                // Listbox `q-options-{tab}` is the single Tab stop (`session-question-dock-classic.tsx:81`); single-choice clicks advance (`opencode#68047`).
+                // Listbox `q-options-{tab}` is the single Tab stop (`session-question-dock-classic.tsx:81`).
+                // Coda: a click selects; Next/Send confirms, even when there is only one question.
                 row_el.focusable(false)
                     .on_hover_change(move |s: &mut S, inside: bool, _tx: &mut Tx| {
                         if inside && let Some(f) = asking(s) && !editing(s, &f, place(s, &f).0) {
@@ -334,19 +335,15 @@ pub fn key<S: DockHost>(s: &mut S, ev: &KeyEvent, tx: &mut Tx) -> bool {
         }
         return true;
     }
-    let is_digit = digit.is_some();
     let pick_idx = if matches!(&ev.key, Key::Text(t) if t == " ") || enter_kind == Some(Enter::Select) { active } else { digit };
     let Some(i) = pick_idx.filter(|&i| i < n) else { return false };
     if !tx.key_repeat() {
-        if is_digit && !f.multi(tab) && !s.dock().allow_submit_key(&f.id, s.clock()) {
-            return true;
-        }
         s.dock().note_interacted(&f.id);
         select(s, &f, tab, i);
         let d = dock(s, &f);
         d.focus = i;
         step(&mut d.state, Event::Highlight { option: i, modality: InputModality::Keyboard });
-        if is_digit && !f.multi(tab) { next(s, &f, tx) } else { reveal_option(&f.id, tab, i, tx) }
+        reveal_option(&f.id, tab, i, tx);
     }
     true
 }

@@ -660,6 +660,6 @@ pub(super) fn resize_handle(s: &App, w: f32) -> El {
 
 
 
-/// Desktop's activity spinner, "Soft Radar": a 5×5 dot matrix whose sweep head steps clockwise
-/// around each square ring, leaving a fading trail (`spinner-radar.ts`), 14px, icon-muted.
-pub(crate) use session_view::style::{activity_ring, activity_ring_sized};
+/// Coda session-list busy mark: the old pulsing blue dot. Chrome that is still loading keeps
+/// the thin ring (`activity_ring_sized`).
+pub(crate) use session_view::style::{activity_ring_sized, busy_dot};

@@ -564,7 +564,7 @@ impl Parts {
             }
             labels
         };
-        Parts { avatar, labels, project: project_el, ring: busy.then(|| activity_ring(p).key("ring")) }
+        Parts { avatar, labels, project: project_el, ring: busy.then(|| busy_dot(p).key("busy")) }
     }
 }
 

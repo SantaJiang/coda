@@ -1,5 +1,5 @@
 diff --git a/packages/cli/script/build.ts b/packages/cli/script/build.ts
-index 6e5b6391a7..a97eceabea 100755
+index c2909eb8fc..160da05148 100755
 --- a/packages/cli/script/build.ts
 +++ b/packages/cli/script/build.ts
 @@ -19,6 +19,7 @@ import { bundledModelsSnapshot, modelsSnapshotPlugin } from "../../core/script/m
@@ -10,7 +10,7 @@ index 6e5b6391a7..a97eceabea 100755
  const outdir = path.resolve(
    dir,
    process.argv.find((arg) => arg.startsWith("--outdir="))?.slice("--outdir=".length) ?? "dist",
-@@ -231,7 +232,7 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
+@@ -232,7 +233,7 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
        outfile: path.join(outdir, name, "bin", binary),
        execArgv: [
          "--smol",
@@ -19,7 +19,7 @@ index 6e5b6391a7..a97eceabea 100755
          "--use-system-ca",
          "--no-warnings",
          "--",
-@@ -240,7 +241,7 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
+@@ -241,7 +242,7 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
      },
      define: {
        OPENCODE_VERSION: `'${Script.version}'`,

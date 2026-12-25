@@ -568,7 +568,7 @@ fn card(
             InboxStatus::Queued(count) => {
                 end = end.child(text(coda_i18n::plural!("session.queue.count", count)).key("queued").font(AGE).color(p.muted));
             }
-            InboxStatus::Working => end = end.child(activity_ring(p)),
+            InboxStatus::Working => end = end.child(session_view::style::busy_dot(p)),
             status => {
                 use session_view::style::{DOT, Dot, status_dot};
                 let dot = match status {

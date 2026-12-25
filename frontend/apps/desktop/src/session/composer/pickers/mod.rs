@@ -82,9 +82,35 @@ impl PickerHost for App {
         let Route::Session { id, .. } = rune::Tracked::untracked(&self.route) else { return false };
         self.session_untracked(id).is_some_and(coda_kit::model::SessionInfo::has_revert)
     }
-    /// Desktop's order, not another session's model: a server with no sessions still names one.
+    /// Coda's new session starts with the last model the person picked, if the menu still lists
+    /// it. Official Desktop prefers the config's `model`, which here can be an older id the menu
+    /// no longer shows.
     fn picker_fallback_model(&self) -> Option<ModelRef> {
-        self.composer_ext.pickers.fallback_model()
+        let pk = &self.composer_ext.pickers;
+        let pick = |m: &coda_kit::model::Model| ModelRef {
+            id: m.id().to_owned(),
+            provider: m.provider().to_owned(),
+            variant: String::new(),
+        };
+        let loaded = pk.models_loaded();
+        for key in &pk.prefs.recent {
+            let Some((provider, id)) = key.split_once(':') else { continue };
+            match pk.catalog.models.iter().find(|m| m.provider() == provider && m.id() == id) {
+                Some(m) if crate::pickers::coda_listed(m) => return Some(pick(m)),
+                Some(_) => continue,
+                // The boot catalog is a short subset; keep the last pick until the live list lands.
+                None if !loaded => {
+                    return Some(ModelRef { id: id.to_owned(), provider: provider.to_owned(), variant: String::new() });
+                }
+                None => continue,
+            }
+        }
+        pk.fallback_model()
+            .filter(|m| pk.catalog.models.find_ref(&m.provider, &m.id).is_some_and(crate::pickers::coda_listed))
+            .or_else(|| pk.catalog.models.iter().find(|m| crate::pickers::coda_listed(m)).map(pick))
+    }
+    fn picker_keeps_effort(&self) -> bool {
+        false
     }
     fn picker_subagent(&self) -> Option<(String, Selection)> {
         self.subagent_page().map(|i| (
